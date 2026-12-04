@@ -212,6 +212,13 @@ def _stamp_root(root: Path, config: KilnConfig) -> None:
     (root / _NVMRC).write_text(f"{NODE_MAJOR}\n", encoding="utf-8")
     _pin_and_name_package(root / "package.json", config.name)
     _configure_nx(root, config)
+    changelog = root / "CHANGELOG.md"
+    if (
+        config.archetype == "node-lib"
+        and config.release_group != "independent"
+        and not changelog.exists()
+    ):
+        changelog.write_text("# Changelog\n\n## [Unreleased]\n", encoding="utf-8")
 
 
 def _place_app(root: Path, config: KilnConfig) -> None:

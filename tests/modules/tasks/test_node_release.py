@@ -121,6 +121,7 @@ def _runner(repo: Path, tmp_path: Path) -> Run:
         env: dict[str, str] | None = None,
         view: str = "none",
         tarball: bool = False,
+        devops: str = "echo notes",
     ) -> subprocess.CompletedProcess[str]:
         reply = {"none": "exit 1", "draft": "echo true", "published": "echo false"}
         _stub(
@@ -133,7 +134,7 @@ def _runner(repo: Path, tmp_path: Path) -> Run:
         _stub(bin_dir, "pnpm", f'echo "pnpm $*" >> "{log}"\n{make}')
         _stub(bin_dir, "uv", f'echo "uv $*" >> "{log}"\ncat > /dev/null')
         # `uvx` is `{{.DEVOPS}}`: the notes command is faked.
-        _stub(bin_dir, "uvx", f'echo "uvx $*" >> "{log}"; echo notes')
+        _stub(bin_dir, "uvx", f'echo "uvx $*" >> "{log}"; {devops}')
         return subprocess.run(
             ["task", *args],
             cwd=repo,
@@ -316,41 +317,37 @@ def test_version_prints_the_release_version(run: Run) -> None:
 
 
 BUMP = "pnpm exec nx release version {} --git-commit=false --git-tag=false --stage-changes=false"
-CHANGELOG = (
-    "pnpm exec nx release changelog 1.2.3 --git-commit=false --git-tag=false"
-    " --stage-changes=false"
-)
 
 
-def _bump_calls(tmp_path: Path, spec: str, tail: str) -> None:
+def _bump_calls(tmp_path: Path, spec: str) -> None:
     calls = _calls(tmp_path)
     assert len(calls) >= 3, calls
-    assert calls[0] == BUMP.format(spec)
-    assert calls[1] == CHANGELOG + tail
+    assert calls[0].startswith("uvx ")
+    assert calls[0].endswith(" kiln-devops notes CHANGELOG.md Unreleased")
+    assert calls[1] == BUMP.format(spec)
+    assert calls[2].startswith("uvx ")
+    assert calls[2].endswith(" kiln-devops changelog CHANGELOG.md 1.2.3")
     # The Markdown format task runs mdformat in batches: one call or several.
-    assert all(c.startswith("uv run --group docs mdformat") for c in calls[2:])
+    assert all(c.startswith("uv run --group docs mdformat") for c in calls[3:])
 
 
-def test_a_bump_writes_the_changelog_then_formats(run: Run, tmp_path: Path) -> None:
+def test_a_bump_stamps_the_changelog_then_formats(run: Run, tmp_path: Path) -> None:
     done = run("version", "--", "minor")
     assert done.returncode == 0, done.stdout + done.stderr
-    _bump_calls(tmp_path, "minor", " --first-release")
-    assert done.stdout.strip() == ""
+    _bump_calls(tmp_path, "minor")
 
 
-def test_no_first_release_flag_once_a_tag_exists(
-    run: Run, tmp_path: Path, repo: Path
-) -> None:
-    git(repo, "tag", "v1.0.0")
-    done = run("version", "--", "minor")
-    assert done.returncode == 0, done.stdout + done.stderr
-    _bump_calls(tmp_path, "minor", "")
+def test_a_bump_stops_when_the_notes_are_missing(run: Run, tmp_path: Path) -> None:
+    done = run("version", "--", "minor", devops="exit 1")
+    assert done.returncode != 0
+    calls = _calls(tmp_path)
+    assert len(calls) == 1 and calls[0].startswith("uvx "), calls
 
 
 def test_an_exact_version_is_passed_through(run: Run, tmp_path: Path) -> None:
     done = run("version", "--", "1.3.0")
     assert done.returncode == 0, done.stdout + done.stderr
-    _bump_calls(tmp_path, "1.3.0", " --first-release")
+    _bump_calls(tmp_path, "1.3.0")
 
 
 def test_no_argument_has_no_side_effects(run: Run, tmp_path: Path) -> None:
@@ -419,13 +416,13 @@ def test_descriptions(cell: Path) -> None:
     assert "CHANGELOG.md" in node
     assert "CHANGELOG.md" in root
     assert node == (
-        "Print the publishable projects' version, or bump it, write its CHANGELOG.md"
-        " section and format it (pass -- patch|minor|major|x.y.z); the root version"
+        "Print the publishable projects' version, or bump it, stamp its CHANGELOG.md"
+        " [Unreleased] section and format it (pass -- patch|minor|major|x.y.z); the root version"
         " task runs it."
     )
     assert root == (
-        "Print the publishable projects' version, or bump it, write its CHANGELOG.md"
-        " section and format it (pass -- patch|minor|major|x.y.z)."
+        "Print the publishable projects' version, or bump it, stamp its CHANGELOG.md"
+        " [Unreleased] section and format it (pass -- patch|minor|major|x.y.z)."
     )
 
 
@@ -486,10 +483,6 @@ INDEPENDENT_BUMP = (
     "pnpm exec nx release version minor --projects=a --git-commit=false"
     " --git-tag=false --stage-changes=false"
 )
-INDEPENDENT_CHANGELOG = (
-    "pnpm exec nx release changelog 1.2.3 --projects=a --git-commit=false"
-    " --git-tag=false --stage-changes=false"
-)
 
 
 def test_independent_version_prints_each_project(
@@ -507,22 +500,20 @@ def test_independent_bump_versions_one_project(
     done = independent_run("version", "--", "minor", "a")
     assert done.returncode == 0, done.stdout + done.stderr
     calls = _calls(tmp_path)
-    assert calls[0] == INDEPENDENT_BUMP
-    assert calls[1] == INDEPENDENT_CHANGELOG + " --first-release"
-    assert len(calls) >= 3
-    assert all(c.startswith("uv run --group docs mdformat") for c in calls[2:])
+    assert len(calls) >= 3, calls
+    assert calls[0].endswith(" kiln-devops notes libs/a/CHANGELOG.md Unreleased")
+    assert calls[1] == INDEPENDENT_BUMP
+    assert calls[2].endswith(" kiln-devops changelog libs/a/CHANGELOG.md 1.2.3")
+    assert all(c.startswith("uv run --group docs mdformat") for c in calls[3:])
 
 
-@pytest.mark.parametrize(
-    ("tag", "first"), [("a-v1.0.0", ""), ("b-v1.0.0", " --first-release")]
-)
-def test_independent_bump_drops_first_release_once_the_project_is_tagged(
-    independent_run: Run, independent_repo: Path, tmp_path: Path, tag: str, first: str
+def test_independent_bump_stops_when_the_notes_are_missing(
+    independent_run: Run, tmp_path: Path
 ) -> None:
-    git(independent_repo, "tag", tag)
-    done = independent_run("version", "--", "minor", "a")
-    assert done.returncode == 0, done.stdout + done.stderr
-    assert _calls(tmp_path)[1] == INDEPENDENT_CHANGELOG + first
+    done = independent_run("version", "--", "minor", "a", devops="exit 1")
+    assert done.returncode != 0
+    calls = _calls(tmp_path)
+    assert len(calls) == 1 and calls[0].startswith("uvx "), calls
 
 
 def test_independent_bump_needs_a_project(independent_run: Run, tmp_path: Path) -> None:

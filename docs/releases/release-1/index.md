@@ -76,7 +76,7 @@ CI, docs and tasks end to end. It also carries kiln's architecture baseline
 | [F9.4 — The node CI helpers run from `kiln-devops`](../../specs/epics/E9-node-archetypes/F9.4-node-helpers-in-kiln-devops.md) | E9 | Closed |
 | [F9.5 — What ngkit's cutover found about node-lib releases](../../specs/epics/E9-node-archetypes/F9.5-node-lib-release-findings.md) | E9 | Closed |
 | [F9.6 — Nx Cloud agents can run `task`](../../specs/epics/E9-node-archetypes/F9.6-nx-cloud-agents-run-task.md) | E9 | Closed |
-| [F9.7 — `node-lib` changelogs come from written notes, not commits](../../specs/epics/E9-node-archetypes/F9.7-node-lib-changelog-from-written-notes.md) | E9 | Active |
+| [F9.7 — `node-lib` changelogs come from written notes, not commits](../../specs/epics/E9-node-archetypes/F9.7-node-lib-changelog-from-written-notes.md) | E9 | Closed |
 | [F9.8 — Frontend tests pass on Node 25 and later](../../specs/epics/E9-node-archetypes/F9.8-node-tests-on-newer-node.md) | E9 | Closed |
 | [F11.1 — The docs checks learn package sites](../../specs/epics/E11-package-docs/F11.1-checks-learn-package-sites.md) | E11 | Closed |
 | [F11.2 — `python-lib` repositories carry package docs sites](../../specs/epics/E11-package-docs/F11.2-python-lib-package-sites.md) | E11 | Closed |

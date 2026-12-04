@@ -379,6 +379,48 @@ def test_reconcile_node_writes_nvmrc_for_both(tmp_path: Path, lib: bool) -> None
     assert (root / ".nvmrc").read_text(encoding="utf-8") == "24\n"
 
 
+def test_a_fixed_node_lib_starts_a_changelog(tmp_path: Path) -> None:
+    root, _ = _reconciled(tmp_path, lib=True)
+
+    assert (root / "CHANGELOG.md").read_text(encoding="utf-8") == (
+        "# Changelog\n\n## [Unreleased]\n"
+    )
+
+
+def test_a_web_app_has_no_changelog(tmp_path: Path) -> None:
+    root, _ = _reconciled(tmp_path, lib=False)
+
+    assert not (root / "CHANGELOG.md").exists()
+
+
+def test_an_independent_node_lib_has_no_root_changelog(tmp_path: Path) -> None:
+    root = tmp_path / "root"
+    config_path = root / ".rn-forge" / "kiln" / "config.toml"
+    config_path.parent.mkdir(parents=True)
+    config_path.write_text(
+        LIB_CONFIG + '\n[archetype.node-lib]\nrelease_group = "independent"\n',
+        encoding="utf-8",
+    )
+    scaffold(root, KilnConfig.load(root))
+    workspace = _workspace(tmp_path)
+    shutil.rmtree(workspace / "apps")
+    reconcile_node(root, workspace, KilnConfig.load(root))
+
+    assert not (root / "CHANGELOG.md").exists()
+
+
+def test_an_existing_changelog_is_left_alone(tmp_path: Path) -> None:
+    root = _lib_root(tmp_path)
+    (root / "CHANGELOG.md").write_text("# Changelog\n\nmine\n", encoding="utf-8")
+    workspace = _workspace(tmp_path)
+    shutil.rmtree(workspace / "apps")
+    reconcile_node(root, workspace, KilnConfig.load(root))
+
+    assert (root / "CHANGELOG.md").read_text(encoding="utf-8") == (
+        "# Changelog\n\nmine\n"
+    )
+
+
 @pytest.mark.parametrize("lib", [True, False])
 def test_reconcile_node_pins_pnpm_in_package_json(tmp_path: Path, lib: bool) -> None:
     root, _ = _reconciled(tmp_path, lib=lib)

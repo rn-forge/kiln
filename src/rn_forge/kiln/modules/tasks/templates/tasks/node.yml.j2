@@ -77,7 +77,7 @@ tasks:
 {% else %}      - pnpm nx run-many -t build
 {% endif %}{% if node_lib and release_group == "independent" %}
   version:
-    desc: Print each publishable project's version, or bump one, write its CHANGELOG.md section and format it (pass -- patch|minor|major|x.y.z <project>); the root version task runs it.
+    desc: Print each publishable project's version, or bump one, stamp its CHANGELOG.md [Unreleased] section and format it (pass -- patch|minor|major|x.y.z <project>); the root version task runs it.
     internal: true
     silent: true
     cmds:
@@ -88,6 +88,7 @@ tasks:
           const path = require("node:path");
           const skip = new Set(["node_modules", "dist", ".git", ".nx"]);
           const projects = [];
+          const roots = process.argv[1] === "roots";
           const walk = (dir) => {
             for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
               const file = path.join(dir, entry.name);
@@ -97,15 +98,15 @@ tasks:
                 const project = JSON.parse(fs.readFileSync(file, "utf8"));
                 if ((project.tags ?? []).includes("publishable")) {
                   const version = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")).version;
-                  projects.push([project.name, version]);
+                  projects.push([project.name, roots ? dir : version]);
                 }
               }
             }
           };
           walk(".");
           projects.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
-          for (const [name, version] of projects) console.log(name + " " + version);
-          '
+          for (const [name, value] of projects) console.log(name + " " + value);
+          ' "$@"
         }
         if [ -n "{{.CLI_ARGS}}" ]; then
           set -- {{.CLI_ARGS}}
@@ -119,10 +120,11 @@ tasks:
             echo "::error::$project is not a publishable project" >&2
             exit 1
           fi
+          root="$(publishable roots | grep "^$project " | cut -d' ' -f2)"
+          {{.DEVOPS}} notes "$root/CHANGELOG.md" Unreleased > /dev/null || exit 1
           pnpm exec nx release version "$bump" --projects="$project" --git-commit=false --git-tag=false --stage-changes=false
           version="$(publishable | grep "^$project " | cut -d' ' -f2)"
-          first=""; [ -z "$(git tag --list "$project-v*")" ] && first=" --first-release"
-          pnpm exec nx release changelog "$version" --projects="$project" --git-commit=false --git-tag=false --stage-changes=false$first
+          {{.DEVOPS}} changelog "$root/CHANGELOG.md" "$version" || exit 1
         else
           publishable
         fi
@@ -130,7 +132,7 @@ tasks:
         if: '[ -n "{{.CLI_ARGS}}" ]'
 {% elif node_lib %}
   version:
-    desc: Print the publishable projects' version, or bump it, write its CHANGELOG.md section and format it (pass -- patch|minor|major|x.y.z); the root version task runs it.
+    desc: Print the publishable projects' version, or bump it, stamp its CHANGELOG.md [Unreleased] section and format it (pass -- patch|minor|major|x.y.z); the root version task runs it.
     internal: true
     silent: true
     cmds:
@@ -163,10 +165,10 @@ tasks:
           '
         }
         if [ -n "{{.CLI_ARGS}}" ]; then
+          {{.DEVOPS}} notes CHANGELOG.md Unreleased > /dev/null || exit 1
           pnpm exec nx release version {{.CLI_ARGS}} --git-commit=false --git-tag=false --stage-changes=false
           version="$(read_version)" || exit 1
-          first=""; [ -z "$(git tag --list 'v*')" ] && first=" --first-release"
-          pnpm exec nx release changelog "$version" --git-commit=false --git-tag=false --stage-changes=false$first
+          {{.DEVOPS}} changelog CHANGELOG.md "$version" || exit 1
         else
           read_version
         fi
