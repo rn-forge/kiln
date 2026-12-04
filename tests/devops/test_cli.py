@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -609,3 +610,59 @@ def test_plan_warns_on_an_unusable_base_and_selects_all(
         "selecting all packages\n"
     )
     assert '"name": "data"' in captured.out
+
+
+def test_cli_changelog_stamps_the_unreleased_section(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    changelog = tmp_path / "CHANGELOG.md"
+    changelog.write_text("## [Unreleased]\n\n- x\n", encoding="utf-8")
+    assert cli.main(["changelog", str(changelog), "0.2.0"]) == 0
+    today = datetime.now(UTC).date().isoformat()
+    assert changelog.read_text(encoding="utf-8") == (
+        f"## [Unreleased]\n\n## 0.2.0 ({today})\n\n- x\n"
+    )
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        None,
+        "## 0.1.0\n\n- x\n",
+        "## [Unreleased]\n\n",
+        "## [Unreleased]\n\n- x\n\n## 0.2.0\n\n- y\n",
+    ],
+)
+def test_cli_changelog_failure_leaves_the_file(
+    text: str | None,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    changelog = tmp_path / "CHANGELOG.md"
+    if text is not None:
+        changelog.write_bytes(text.encode("utf-8"))
+    assert cli.main(["changelog", str(changelog), "0.2.0"]) == 1
+    assert capsys.readouterr().err.startswith(f"{changelog.resolve()}: ")
+    if text is not None:
+        assert changelog.read_bytes() == text.encode("utf-8")
+
+
+def test_changelog_outside_the_working_directory_exits_2(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "work").mkdir()
+    monkeypatch.chdir(tmp_path / "work")
+    assert cli.main(["changelog", "../CHANGELOG.md", "0.2.0"]) == 2
+
+
+def test_changelog_invalid_version_exits_2(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(["changelog", "CHANGELOG.md", "v1.0"]) == 2
+    assert capsys.readouterr().err == "kiln-devops: invalid version 'v1.0'\n"

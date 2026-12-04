@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
 
-from rn_forge.kiln.devops.notes import changelog_section
+from rn_forge.kiln.devops.notes import changelog_section, stamp_unreleased
 
 FIXTURES = Path(__file__).parent / "fixtures"
 NX = """# Changelog
@@ -102,3 +103,48 @@ def test_nx_changelog_matches_release_notes_mjs() -> None:
     heading, body = printed.split("\n", 1)
     assert heading == "## 0.3.0 (2026-10-25)"
     assert changelog_section(changelog, "0.3.0") == body.strip()
+
+
+UNRELEASED = (
+    "# Changelog\n\nIntro.\n\n## [Unreleased]\n\n### Added\n\n- x\n\n"
+    "## 0.1.0 (2026-01-01)\n\n- old\n"
+)
+
+
+def test_stamp_moves_the_unreleased_body_under_the_version() -> None:
+    assert stamp_unreleased(UNRELEASED, "0.2.0", "2026-12-04") == (
+        "# Changelog\n\nIntro.\n\n## [Unreleased]\n\n## 0.2.0 (2026-12-04)\n\n"
+        "### Added\n\n- x\n\n## 0.1.0 (2026-01-01)\n\n- old\n"
+    )
+
+
+def test_stamp_last_section_ends_with_one_newline() -> None:
+    text = "# Changelog\n\n## [Unreleased]  \n\n- x\n\n\n"
+    assert stamp_unreleased(text, "0.2.0", "2026-12-04") == (
+        "# Changelog\n\n## [Unreleased]\n\n## 0.2.0 (2026-12-04)\n\n- x\n"
+    )
+
+
+def test_stamped_section_is_found_by_changelog_section() -> None:
+    stamped = stamp_unreleased(UNRELEASED, "0.2.0", "2026-12-04")
+    assert changelog_section(stamped, "0.2.0") == "### Added\n\n- x"
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        ("# Changelog\n\n## 0.1.0\n\n- old\n", "no [Unreleased] heading"),
+        ("## [Unreleased]\n\n  \n\n## 0.1.0\n", "the [Unreleased] section is empty"),
+        (
+            "## [Unreleased]\n\n- x\n\n## 0.2.0 (2026-01-01)\n\n- y\n",
+            "already has a heading for version 0.2.0",
+        ),
+        (
+            "## [Unreleased]\n\n- x\n\n## [0.2.0] - 2026-01-01\n\n- y\n",
+            "already has a heading for version 0.2.0",
+        ),
+    ],
+)
+def test_stamp_refuses(text: str, message: str) -> None:
+    with pytest.raises(ValueError, match=re.escape(message)):
+        stamp_unreleased(text, "0.2.0", "2026-12-04")

@@ -5,6 +5,14 @@ from __future__ import annotations
 import re
 
 
+def _version_heading(version: str) -> re.Pattern[str]:
+    return re.compile(
+        rf"^## (?:\[{re.escape(version)}\](?: - .*)?|{re.escape(version)}(?: \(.*\))?)"
+        r"[ \t]*$",
+        re.MULTILINE,
+    )
+
+
 def changelog_section(changelog: str, version: str) -> str:
     """Return the body under the version's heading up to the next `## ` heading.
 
@@ -22,11 +30,7 @@ def changelog_section(changelog: str, version: str) -> str:
     Raises:
         ValueError: The version has no heading, or its body is empty.
     """
-    heading = re.compile(
-        rf"^## (?:\[{re.escape(version)}\](?: - .*)?|{re.escape(version)}(?: \(.*\))?)"
-        r"[ \t]*$",
-        re.MULTILINE,
-    )
+    heading = _version_heading(version)
     match = heading.search(changelog)
     if match is None:
         raise ValueError(f"no heading for version {version} in the changelog")
@@ -36,3 +40,38 @@ def changelog_section(changelog: str, version: str) -> str:
     if not body:
         raise ValueError(f"the section for version {version} is empty")
     return body
+
+
+def stamp_unreleased(changelog: str, version: str, today: str) -> str:
+    """Move the `## [Unreleased]` body under a new heading for the version.
+
+    The new `## <version> (<today>)` section sits directly below an empty
+    `## [Unreleased]` heading; every other line is unchanged.
+
+    Args:
+        changelog: The text of a Keep a Changelog file.
+        version: The version to stamp.
+        today: The date for the heading, as `YYYY-MM-DD`.
+
+    Returns:
+        The changelog with the unreleased body under the version's heading.
+
+    Raises:
+        ValueError: There is no `[Unreleased]` heading, its body is empty, or
+            the version already has a heading.
+    """
+    unreleased = re.search(r"^## \[Unreleased\][ \t]*$", changelog, re.MULTILINE)
+    if unreleased is None:
+        raise ValueError("no [Unreleased] heading in the changelog")
+    rest = changelog[unreleased.end() :]
+    following = re.search(r"^## ", rest, re.MULTILINE)
+    body = (rest[: following.start()] if following else rest).strip()
+    if not body:
+        raise ValueError("the [Unreleased] section is empty")
+    if _version_heading(version).search(changelog):
+        raise ValueError(f"the changelog already has a heading for version {version}")
+    tail = f"\n\n{rest[following.start() :]}" if following else "\n"
+    return (
+        f"{changelog[: unreleased.start()]}## [Unreleased]\n\n"
+        f"## {version} ({today})\n\n{body}{tail}"
+    )

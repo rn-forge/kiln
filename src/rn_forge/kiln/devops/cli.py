@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 from collections.abc import Callable
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -118,6 +119,12 @@ def _parser() -> argparse.ArgumentParser:
     changelog.set_defaults(func=_notes, validate=_check_notes)
     changelog.add_argument("changelog", metavar="CHANGELOG")
     changelog.add_argument("version", metavar="VERSION")
+    stamp = commands.add_parser(
+        "changelog", help="move the [Unreleased] section under a version's heading"
+    )
+    stamp.set_defaults(func=_changelog, validate=_check_changelog)
+    stamp.add_argument("changelog", metavar="CHANGELOG")
+    stamp.add_argument("version", metavar="VERSION")
     resolve = commands.add_parser(
         "dist-resolve", help="rewrite `workspace:` ranges in a dist package.json"
     )
@@ -244,6 +251,13 @@ def _check_notes(args: argparse.Namespace) -> None:
     args.changelog = _inside(args.changelog, os.getcwd())
 
 
+def _check_changelog(args: argparse.Namespace) -> None:
+    args.changelog = _inside(args.changelog, os.getcwd())
+    args.version = _checked(
+        r"[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.+-]+)?", "version", args.version
+    )
+
+
 def _validate(args: argparse.Namespace) -> None:
     """Replace each argument that reaches a command or a file with its checked value.
 
@@ -306,6 +320,21 @@ def _notes(args: argparse.Namespace) -> int:
         print(notes.changelog_section(text, args.version))
     except (OSError, ValueError) as error:
         print(error, file=sys.stderr)
+        return 1
+    return 0
+
+
+def _changelog(args: argparse.Namespace) -> int:
+    path = Path(args.changelog)
+    try:
+        stamped = notes.stamp_unreleased(
+            path.read_text(encoding="utf-8"),
+            args.version,
+            datetime.now(UTC).date().isoformat(),
+        )
+        path.write_text(stamped, encoding="utf-8")
+    except (OSError, ValueError) as error:
+        print(f"{path}: {error}", file=sys.stderr)
         return 1
     return 0
 
