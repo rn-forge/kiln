@@ -15,6 +15,8 @@
 | [F9.4 — The node CI helpers run from `kiln-devops`](F9.4-node-helpers-in-kiln-devops.md) | Closed | release-1 | 6 Closed |
 | [F9.5 — What ngkit's cutover found about node-lib releases](F9.5-node-lib-release-findings.md) | Closed | release-1 | 6 Closed |
 | [F9.6 — Nx Cloud agents can run `task`](F9.6-nx-cloud-agents-run-task.md) | Closed | release-1 | 1 Closed |
+| [F9.7 — `node-lib` changelogs come from written notes, not commits](F9.7-node-lib-changelog-from-written-notes.md) | New | release-1 | 2 New |
+| [F9.8 — Frontend tests pass on Node 25 and later](F9.8-node-tests-on-newer-node.md) | New | release-1 | 1 New |
 
 <!-- END derived features -->
 
