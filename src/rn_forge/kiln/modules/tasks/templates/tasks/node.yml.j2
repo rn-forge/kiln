@@ -56,10 +56,12 @@ tasks:
   test:
     desc: Test the frontend workspace with Nx.
     internal: true
+    # From Node 25, Node's own Web Storage defines an undefined `localStorage`
+    # that hides jsdom's in Vitest. Remove once jsdom or Vitest handle it.
     cmds:
-{% if overrides.get("node:test") %}      - [[ override("node:test") ]]
-{% else %}      - pnpm nx run-many -t test
-{% endif %}
+      - |
+        export NODE_OPTIONS="--no-experimental-webstorage${NODE_OPTIONS:+ $NODE_OPTIONS}"
+        [[ (overrides.get("node:test") or "pnpm nx run-many -t test") | indent(8) ]]
   build:
     desc: Build the frontend workspace with Nx.
     internal: true

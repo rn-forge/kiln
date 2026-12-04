@@ -24,7 +24,7 @@ Jump to:
 | [E6 — Rebuild the repos, retire the old](E6-rebuild-the-repos/index.md) | Active | 10 Closed · 1 Removed | release-1, release-2 |
 | [E7 — pykit releases, and the pin flip](E7-pykit-release-pin-flip/index.md) | Active | 1 New · 10 Closed | release-1, release-2 |
 | [E8 — The Azure DevOps CI provider](E8-ado-provider/index.md) | New (deferred) | — | — |
-| [E9 — The node archetypes](E9-node-archetypes/index.md) | Active | 1 Active · 1 New · 6 Closed | release-1 |
+| [E9 — The node archetypes](E9-node-archetypes/index.md) | Active | 1 Active · 7 Closed | release-1 |
 | [E10 — kiln generators](E10-kiln-generators/index.md) | New (deferred) | — | — |
 
 ## E11–E20

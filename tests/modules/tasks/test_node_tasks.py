@@ -101,6 +101,60 @@ def test_python_web_app_overrides_take_the_merged_keys(
     assert _load(root, "tasks/node.yml")["tasks"][name]["cmds"] == ["echo hi"]
 
 
+WEBSTORAGE_EXPORT = (
+    'export NODE_OPTIONS="--no-experimental-webstorage${NODE_OPTIONS:+ $NODE_OPTIONS}"'
+)
+
+
+@pytest.mark.parametrize("cell", ["lib", "app"])
+@pytest.mark.parametrize("override", [None, "echo hi"])
+def test_node_test_turns_off_web_storage(
+    tmp_path: Path, cell: str, override: str | None
+) -> None:
+    extra = (
+        ""
+        if override is None
+        else f'\n[tasks]\n[tasks.command_overrides]\n"node:test" = "{override}"\n'
+    )
+    root = (
+        _root(tmp_path, "node-lib", extra=extra)
+        if cell == "lib"
+        else _node_root(tmp_path, extra=extra)
+    )
+    cycle.apply(root, home=tmp_path / "home")
+    task = _load(root, "tasks/node.yml")["tasks"]["test"]
+    command = override or "pnpm nx run-many -t test"
+    assert task["cmds"] == [f"{WEBSTORAGE_EXPORT}\n{command}\n"]
+
+
+@requires("task")
+def test_node_test_keeps_the_callers_node_options(tmp_path: Path) -> None:
+    command = "node -e 'console.log(process.env.NODE_OPTIONS)'"
+    root = _root(
+        tmp_path,
+        "node-lib",
+        extra=f'\n[tasks]\n[tasks.command_overrides]\n"node:test" = "{command}"\n',
+    )
+    cycle.apply(root, home=tmp_path / "home")
+    env = {k: v for k, v in os.environ.items() if k != "NODE_OPTIONS"}
+    for given, printed in (
+        (
+            "--max-old-space-size=100",
+            "--no-experimental-webstorage --max-old-space-size=100",
+        ),
+        (None, "--no-experimental-webstorage"),
+    ):
+        done = subprocess.run(
+            ["task", "test"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+            env={**env, **({"NODE_OPTIONS": given} if given else {})},
+        )
+        assert printed in done.stdout.splitlines(), done.stdout + done.stderr
+
+
 def test_a_python_tool_still_refuses_the_node_keys(tmp_path: Path) -> None:
     root = _root(
         tmp_path,

@@ -58,6 +58,6 @@ def test_every_overridable_task_is_used_by_a_template_and_no_other_is() -> None:
     used = {
         name
         for path in TEMPLATES.glob("*.j2")
-        for name in re.findall(r'override\("([^"]+)"\)', path.read_text())
+        for name in re.findall(r'override(?:s\.get)?\("([^"]+)"\)', path.read_text())
     }
     assert used == set(artifacts.OVERRIDABLE)

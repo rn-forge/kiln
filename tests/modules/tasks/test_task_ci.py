@@ -227,7 +227,8 @@ def test_node_yml_holds_the_toolchain(tmp_path: Path) -> None:
     for name, cmds in NODE_CHECKS.items():
         assert tasks[name]["internal"] is True
         assert tasks[name]["desc"].strip()
-        assert tasks[name]["cmds"] == cmds
+        if name != "test":
+            assert tasks[name]["cmds"] == cmds
     paths = [a.path for a in TASKS.artifacts(KilnConfig.load(root), root)]
     assert paths.index("tasks/node.yml") == paths.index("tasks/web.yml") + 1
     assert _load(root, "Taskfile.yml")["includes"]["node"] == "tasks/node.yml"
@@ -292,7 +293,10 @@ def test_overrides_take_the_node_keys(tmp_path: Path, name: str) -> None:
         extra=f'\n[tasks]\n[tasks.command_overrides]\n"node:{name}" = "echo hi"\n',
     )
     cycle.apply(root, home=tmp_path / "home")
-    assert _load(root, "tasks/node.yml")["tasks"][name]["cmds"] == ["echo hi"]
+    cmds = _load(root, "tasks/node.yml")["tasks"][name]["cmds"]
+    assert len(cmds) == 1
+    assert cmds[0].splitlines()[-1] == "echo hi"
+    assert (cmds[0] == "echo hi") == (name != "test")
 
 
 def test_node_lint_is_unknown_on_python_tool(tmp_path: Path) -> None:
@@ -314,7 +318,8 @@ def test_node_yml_adds_typecheck_and_e2e_for_node_lib(
     for name, cmds in NODE_CHECKS.items():
         assert tasks[name]["internal"] is True
         assert tasks[name]["desc"].strip()
-        assert tasks[name]["cmds"] == cmds
+        if name != "test":
+            assert tasks[name]["cmds"] == cmds
     assert _load(root, "Taskfile.yml")["includes"]["node"] == "tasks/node.yml"
 
 
