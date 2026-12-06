@@ -24,7 +24,7 @@ Features with no Iteration, by State and epic.
 
 | Epic | Features |
 | -- | -- |
-| [E22 — Bans from pykit's replacement map](epics/E22-pykit-replacement-bans/index.md) | [F22.1](epics/E22-pykit-replacement-bans/F22.1-read-and-filter-the-map.md), [F22.2](epics/E22-pykit-replacement-bans/F22.2-render-banned-api.md), [F22.3](epics/E22-pykit-replacement-bans/F22.3-deps-warning.md), [F22.4](epics/E22-pykit-replacement-bans/F22.4-kiln-adopts-the-bans.md) |
+| [E22 — Bans from pykit's replacement map](epics/E22-pykit-replacement-bans/index.md) | [F22.2](epics/E22-pykit-replacement-bans/F22.2-render-banned-api.md), [F22.3](epics/E22-pykit-replacement-bans/F22.3-deps-warning.md), [F22.4](epics/E22-pykit-replacement-bans/F22.4-kiln-adopts-the-bans.md) |
 | [E23 — Command surface](epics/E23-command-surface/index.md) | [F23.1](epics/E23-command-surface/F23.1-one-command-shape.md), [F23.2](epics/E23-command-surface/F23.2-new-asks.md), [F23.3](epics/E23-command-surface/F23.3-configure.md) |
 
 ### Deferred

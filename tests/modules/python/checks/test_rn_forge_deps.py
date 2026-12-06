@@ -559,3 +559,39 @@ def test_behind_does_not_fail_doctor(rendered_copy: Callable[..., Path]) -> None
     assert [(f.code, f.severity) for f in checks.run(root)] == [
         ("deps.behind", Severity.WARNING)
     ]
+
+
+def test_declared_floors_reads_every_dependency_list() -> None:
+    document: dict[str, object] = {
+        "project": {
+            "dependencies": ["rn-forge-commons>=0.11.0"],
+            "optional-dependencies": {"extra": ["rn-forge-cli>=0.3.0"]},
+        },
+        "dependency-groups": {"dev": ["rn-forge-tooling>=0.5.0"]},
+    }
+    assert rn_forge_deps.declared_floors(document) == {
+        "rn-forge-commons": "0.11.0",
+        "rn-forge-cli": "0.3.0",
+        "rn-forge-tooling": "0.5.0",
+    }
+
+
+def test_declared_floors_keeps_the_highest_floor() -> None:
+    document: dict[str, object] = {
+        "project": {
+            "dependencies": ["rn-forge-commons>=0.10.0"],
+            "optional-dependencies": {"extra": ["rn-forge-commons>=0.12.0"]},
+        },
+    }
+    assert rn_forge_deps.declared_floors(document) == {"rn-forge-commons": "0.12.0"}
+
+
+def test_declared_floors_reads_a_git_tag_and_extras() -> None:
+    url = (
+        "rn-forge-commons[pydantic] @ git+https://example.test/pykit"
+        "@rn-forge-commons-v0.11.0#subdirectory=x"
+    )
+    document: dict[str, object] = {
+        "project": {"dependencies": [url, "rn-forge-cli"]},
+    }
+    assert rn_forge_deps.declared_floors(document) == {"rn-forge-commons": "0.11.0"}

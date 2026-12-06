@@ -27,6 +27,7 @@ Six rules, all read from `pyproject.toml`:
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from pathlib import Path
 from typing import cast
 
@@ -39,7 +40,7 @@ from rn_forge.kiln import archetypes
 from rn_forge.kiln.archetypes import RN_FORGE_PREFIX
 from rn_forge.kiln.config import KilnConfig
 
-__all__ = ["CODE", "NAME", "check"]
+__all__ = ["CODE", "NAME", "check", "declared_floors"]
 
 NAME = "rn-forge-deps"
 CODE = "deps"
@@ -131,6 +132,22 @@ def every_dependency(document: dict[str, object]) -> list[str]:
     to develop with is still a coupling to that kit.
     """
     return [*published_dependencies(document), *group_dependencies(document)]
+
+
+def declared_floors(document: Mapping[str, object]) -> dict[str, str]:
+    """The highest declared lower bound of each rn-forge distribution."""
+    floors: dict[str, str] = {}
+    for requirement in every_dependency(dict(document)):
+        name = distribution(requirement)
+        floor = archetypes.floor(requirement)
+        if floor is None or not name.startswith(RN_FORGE_PREFIX):
+            continue
+        current = floors.get(name)
+        if current is None or archetypes.version_key(floor) > archetypes.version_key(
+            current
+        ):
+            floors[name] = floor
+    return floors
 
 
 def _check_kiln_not_in_lock(label: str, document: dict[str, object]) -> list[Finding]:
