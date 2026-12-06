@@ -1,0 +1,43 @@
+# E23 — Command surface
+
+|  |  |
+| -- | -- |
+| **State** | New |
+
+<!-- BEGIN derived features -->
+
+| Feature | State | Iteration | Stories |
+| -- | -- | -- | -- |
+| [F23.1 — One command shape](F23.1-one-command-shape.md) | New | — | 4 New |
+| [F23.2 — `kiln new` asks for what it needs](F23.2-new-asks.md) | New | — | 1 New |
+| [F23.3 — `kiln configure` walks the config schema](F23.3-configure.md) | New | — | 1 New |
+
+<!-- END derived features -->
+
+kiln's commands grew one at a time, and three things now overlap: three
+different upgrades (`config-upgrade`, `repo-upgrade`, `self upgrade`), two names
+for one job (`config-update` and `config-upgrade`), and hyphens standing in for
+groups (`docs-generate`, `repo-upgrade`). This epic gives the commands one shape
+([ADR-0022](../../../adr/ADR-0022.md)): the root commands act on the repository
+kiln runs in, `self` acts on the installed tool, and each question has one
+command. It also lets a person answer questions instead of typing flags:
+`kiln new` asks for what it needs on a terminal, and `kiln configure` walks the
+full config schema inside a repository.
+
+```text
+kiln new DIR [--archetype …]           # asks for a missing value on a terminal
+kiln apply [--dry-run] [--force F]     # renders config.toml; never rewrites it
+kiln diff [PATH…]                      # unified diff against a fresh render, as git diff
+kiln diff --old OLD                    # cutover inventory against another checkout; no paths
+kiln doctor [PATH…] [--full] [--all]   # is anything wrong
+kiln configure [PREFIX]                # walks the config schema, previews, applies
+kiln upgrade [REF] [--pin-only] [--show] [--force]
+kiln generate package NAME | docs [PATH]
+kiln prompt [NAME]
+kiln self install|upgrade|uninstall|cleanup|status|doctor
+```
+
+Removed, with no aliases: `config-update`, `config-upgrade`, `pin`,
+`repo-upgrade` (kept only as a hidden launcher entry), `docs-generate`,
+`version` (`self status` prints it) and `diff --artifact`. The repository's
+`task` verbs keep their names.

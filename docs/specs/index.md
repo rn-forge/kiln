@@ -20,6 +20,13 @@ Backlog sections below are derived from the epic, feature and release pages by
 
 Features with no Iteration, by State and epic.
 
+### New
+
+| Epic | Features |
+| -- | -- |
+| [E22 — Bans from pykit's replacement map](epics/E22-pykit-replacement-bans/index.md) | [F22.1](epics/E22-pykit-replacement-bans/F22.1-read-and-filter-the-map.md), [F22.2](epics/E22-pykit-replacement-bans/F22.2-render-banned-api.md), [F22.3](epics/E22-pykit-replacement-bans/F22.3-deps-warning.md), [F22.4](epics/E22-pykit-replacement-bans/F22.4-kiln-adopts-the-bans.md) |
+| [E23 — Command surface](epics/E23-command-surface/index.md) | [F23.1](epics/E23-command-surface/F23.1-one-command-shape.md), [F23.2](epics/E23-command-surface/F23.2-new-asks.md), [F23.3](epics/E23-command-surface/F23.3-configure.md) |
+
 ### Deferred
 
 | Epic | Features | Entry criteria |
@@ -56,6 +63,7 @@ theirs.
 | pykit's `install` takes `--ref` (a branch, tag or commit, no GitHub release), records `ref` and `commit` in `state.json`, and ships a Python-tool product whose build puts a runnable `bin/<tool>` in the version directory (pykit F23.2), released to pypi.org in `rn-forge-tooling` | [F7.7](epics/E7-pykit-release-pin-flip/F7.7-kiln-installs-as-a-tool.md): S7.7.1 | yes (2026-11-18): `rn-forge-tooling` 0.3.3 is pypi.org's current release, from pykit's Release 9 (PR #36, pykit `dc5336e`) |
 | pykit's `--help` shows `[...]` literally and no docstring `Args:`/`Raises:` sections, and a CLI starts with no logger notice and one millisecond field (pykit F23.1), released to pypi.org | [F7.7](epics/E7-pykit-release-pin-flip/F7.7-kiln-installs-as-a-tool.md): S7.7.4 | yes (2026-11-18): `rn-forge-cli` 0.2.0 (help text) and `rn-forge-commons` 0.10.0 (logger notice, millisecond field) are pypi.org's current releases, from pykit's Release 9 (PR #36, pykit `dc5336e`) |
 | pykit's `install` writes the rn-forge home's `env.sh`, and `PythonTool` links `completions/_<tool>` by default (pykit F28.1, [pykit ADR-0017](https://github.com/rn-forge/pykit/blob/main/docs/adr/ADR-0017.md)), released to pypi.org as `rn-forge-tooling` 0.4.0 | [F7.10](epics/E7-pykit-release-pin-flip/F7.10-shell-completion.md): S7.10.1 | yes (2026-11-20): `rn-forge-tooling` 0.4.0 is pypi.org's current release, from pykit's Release 11 (PR #41, pykit `7b63ef85`) |
+| pykit releases `rn-forge-commons`, `rn-forge-cli` and `rn-forge-tooling` carrying `replaces.toml`, the replacement map, and the re-exports of the types their wrappers return (pykit F40.1 and F40.2), to pypi.org | [F22.4](epics/E22-pykit-replacement-bans/F22.4-kiln-adopts-the-bans.md): S22.4.1 | no |
 
 ## Order
 
