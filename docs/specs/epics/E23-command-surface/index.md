@@ -8,9 +8,9 @@
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F23.1 — One command shape](F23.1-one-command-shape.md) | New | — | 4 New |
-| [F23.2 — `kiln new` asks for what it needs](F23.2-new-asks.md) | New | — | 1 New |
-| [F23.3 — `kiln configure` walks the config schema](F23.3-configure.md) | New | — | 1 New |
+| [F23.1 — One command shape](F23.1-one-command-shape.md) | New | release-1 | 4 New |
+| [F23.2 — `kiln new` asks for what it needs](F23.2-new-asks.md) | New | release-1 | 1 New |
+| [F23.3 — `kiln configure` walks the config schema](F23.3-configure.md) | New | release-1 | 1 New |
 
 <!-- END derived features -->
 

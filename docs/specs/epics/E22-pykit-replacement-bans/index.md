@@ -9,10 +9,10 @@
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F22.1 — Read and filter the map](F22.1-read-and-filter-the-map.md) | Closed | — | 2 Closed |
-| [F22.2 — Render the bans into pyproject.toml](F22.2-render-banned-api.md) | New | — | 4 New |
-| [F22.3 — rn-forge-deps warns on a replaced dependency](F22.3-deps-warning.md) | New | — | 1 New |
-| [F22.4 — kiln migrates its own code and turns the rule on](F22.4-kiln-adopts-the-bans.md) | New | — | 3 New |
+| [F22.1 — Read and filter the map](F22.1-read-and-filter-the-map.md) | Closed | release-1 | 2 Closed |
+| [F22.2 — Render the bans into pyproject.toml](F22.2-render-banned-api.md) | New | release-1 | 4 New |
+| [F22.3 — rn-forge-deps warns on a replaced dependency](F22.3-deps-warning.md) | New | release-1 | 1 New |
+| [F22.4 — kiln migrates its own code and turns the rule on](F22.4-kiln-adopts-the-bans.md) | New | release-1 | 3 New |
 
 <!-- END derived features -->
 

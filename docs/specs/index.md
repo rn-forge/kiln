@@ -13,19 +13,12 @@ Backlog sections below are derived from the epic, feature and release pages by
 | Release | Status | Features |
 | -- | -- | -- |
 | [Release 2 — repositories on kiln's `main`](../releases/release-2/index.md) | planned | 3 Closed · 1 Removed |
-| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/release-1/index.md) | in progress | 101 Closed |
+| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/release-1/index.md) | in progress | 6 New · 102 Closed |
 | [Release 0 — the canon and the hand-authored goldens](../releases/release-0/index.md) | shipped (2026-09-12) | — |
 
 ## Backlog
 
 Features with no Iteration, by State and epic.
-
-### New
-
-| Epic | Features |
-| -- | -- |
-| [E22 — Bans from pykit's replacement map](epics/E22-pykit-replacement-bans/index.md) | [F22.2](epics/E22-pykit-replacement-bans/F22.2-render-banned-api.md), [F22.3](epics/E22-pykit-replacement-bans/F22.3-deps-warning.md), [F22.4](epics/E22-pykit-replacement-bans/F22.4-kiln-adopts-the-bans.md) |
-| [E23 — Command surface](epics/E23-command-surface/index.md) | [F23.1](epics/E23-command-surface/F23.1-one-command-shape.md), [F23.2](epics/E23-command-surface/F23.2-new-asks.md), [F23.3](epics/E23-command-surface/F23.3-configure.md) |
 
 ### Deferred
 
