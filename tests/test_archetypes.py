@@ -197,7 +197,7 @@ def test_a_web_app_table_under_a_python_app_config_is_rejected(
 
 
 def test_requirement_is_a_range() -> None:
-    assert archetypes.requirement("rn-forge-cli") == "rn-forge-cli>=0.2.1,<0.3"
+    assert archetypes.requirement("rn-forge-cli") == "rn-forge-cli>=0.2.3,<0.3"
 
 
 def test_floor_reads_a_range_a_pin_and_a_url() -> None:
@@ -239,7 +239,7 @@ def test_every_tag_is_pinned() -> None:
 def test_floors_are_pykit_release_11() -> None:
     assert archetypes.RN_FORGE_TAGS == {
         "rn-forge-commons": "rn-forge-commons-v0.10.1",
-        "rn-forge-cli": "rn-forge-cli-v0.2.1",
+        "rn-forge-cli": "rn-forge-cli-v0.2.3",
         "rn-forge-tooling": "rn-forge-tooling-v0.4.0",
         "rn-forge-web": "rn-forge-web-v0.3.3",
         "rn-forge-auth": "rn-forge-auth-v0.2.1",

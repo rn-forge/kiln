@@ -45,7 +45,7 @@ PYKIT_GIT = "git+https://github.com/rn-forge/pykit"
 """pykit's git source, without a ref."""
 RN_FORGE_TAGS = {
     "rn-forge-commons": "rn-forge-commons-v0.10.1",
-    "rn-forge-cli": "rn-forge-cli-v0.2.1",
+    "rn-forge-cli": "rn-forge-cli-v0.2.3",
     "rn-forge-tooling": "rn-forge-tooling-v0.4.0",
     "rn-forge-web": "rn-forge-web-v0.3.3",
     "rn-forge-auth": "rn-forge-auth-v0.2.1",
