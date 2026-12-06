@@ -154,7 +154,7 @@ def test_load_warns_on_a_stale_but_still_valid_schema(
 
     commands.doctor([repo])
 
-    assert "kiln config-upgrade" in capsys.readouterr().err
+    assert "task kiln:upgrade" in capsys.readouterr().err
 
 
 def test_load_errors_on_a_stale_schema_that_no_longer_validates(
@@ -163,7 +163,7 @@ def test_load_errors_on_a_stale_schema_that_no_longer_validates(
     _set_schema_version(repo, 0)
     _corrupt_ci_provider(repo)
 
-    with pytest.raises(AppException, match="kiln config-upgrade"):
+    with pytest.raises(AppException, match="task kiln:upgrade"):
         commands.doctor([repo])
 
 

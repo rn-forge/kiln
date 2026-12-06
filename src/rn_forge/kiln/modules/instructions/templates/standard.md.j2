@@ -100,7 +100,7 @@ Every path kiln writes or reads has exactly one of these kinds:
 | **seeded** | repo, after the first write | `kiln apply`, once, when absent | creation only | nothing, including presence |
 | **scaffolded** | repo | `kiln new`'s scaffold step, once | its path, in `metadata.scaffolded`, by `kiln new` only | nothing |
 | **repo** | repo | never kiln | nothing | the repo's own tasks |
-| **input** | repo | the owner, or `kiln config-update` | the hash of its parsed content, as `config_hash` | nothing compares it; `kiln apply` re-renders from it |
+| **input** | repo | the owner, or `{% if kiln_own %}kiln upgrade{% else %}task kiln:upgrade{% endif %}` | the hash of its parsed content, as `config_hash` | nothing compares it; `kiln apply` re-renders from it |
 | **baseline** | kiln | `kiln apply` | — (it is the record; it never hashes itself) | `generated` reads it |
 | **derived data** | kiln | kiln, at run time | nothing | nothing; gitignored |
 
@@ -215,7 +215,7 @@ The dependency source is config: `git` + ref, which is CI-capable, or a local
 `path`, which is not. `kiln doctor`'s `rn-forge-deps` check enforces required,
 allowed and pinned-or-ranged, accepts a branch or path source with a warning,
 and refuses one in a publish job. A breaking pykit release is
-`kiln config upgrade --apply`, not a template change.
+`{% if kiln_own %}kiln upgrade{% else %}task kiln:upgrade{% endif %}`, not a template change.
 
 {% if not workspace %}Every root outside `python-lib` sets `[tool.uv] no-sources = true`. pykit's
 tags sit on different commits, and pykit's own workspace sources would
@@ -331,9 +331,8 @@ Configuration is resolved once: `kiln new --config <path|git-url[@ref]>`
 deep-merges kiln defaults, each source layer and flags — lists replace — and
 records a `git+` source in a `[source]` table; a local file is read and not
 recorded. `kiln apply` and `kiln doctor` read
-only the committed file. `kiln config update` re-resolves the source with the
-running kiln, `kiln config upgrade` with a newer one; each changes nothing
-without `--apply`, and keeps a key edited here as a repo override.{% if lifecycle %}
+only the committed file. `{% if kiln_own %}kiln upgrade{% else %}task kiln:upgrade{% endif %}` re-resolves the source with the
+kiln it moves to, and keeps a key edited here as a repo override.{% if lifecycle %}
 
 `lifecycle = true` — which is what the `python-tool` alias means — adds a
 `[lifecycle]` table beside `[cli]` and builds the app with

@@ -148,7 +148,7 @@ def plan(
             environment by default.
         provenance: `config_provenance` metadata to record on the next apply,
             in :meth:`~rn_forge.kiln.modules.core.config.manager.Resolution.provenance_metadata`'s
-            shape — `kiln new` and `kiln config-update`/`config-upgrade` pass their
+            shape — `kiln new` and `kiln upgrade` pass their
             fresh `Resolution`'s, overriding any value carried forward from a
             previous `state.json`.
 

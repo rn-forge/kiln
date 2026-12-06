@@ -72,7 +72,7 @@ class KilnPin(ConfigModel):
     `kiln apply` pins the dev dependency, the `uvx` commands and the CI install
     to it. A branch name is refused."""
     track: str | None = None
-    """The branch `ref`'s commit was taken from, for `kiln pin` to move on from.
+    """The branch `ref`'s commit was taken from, for `kiln upgrade --pin-only` to move on from.
     Only with a SHA `ref`. Default: none."""
 
     @model_validator(mode="after")
@@ -91,13 +91,13 @@ class SourceConfig(ConfigModel):
     """The layer the config was resolved from, as last resolved."""
 
     location: str
-    """A local path or a `git+` URL. `kiln config-update` re-reads the config
+    """A local path or a `git+` URL. `kiln upgrade` re-reads the config
     from here and keeps this repository's own overrides."""
     ref: str | None = None
     """The branch or tag fetched from `location`. Default: the remote's default
     branch."""
     commit: str | None = None
-    """The commit `ref` resolved to, recorded by `kiln config-update`. Default:
+    """The commit `ref` resolved to, recorded by `kiln upgrade`. Default:
     none until a source has been fetched."""
 
 
@@ -105,7 +105,7 @@ class RootConfig(ConfigModel):
     """The sections every kiln config has, whatever its modules."""
 
     schema_version: int
-    """The config schema this file was written for. `kiln config-upgrade`
+    """The config schema this file was written for. `kiln upgrade`
     raises it; do not edit it by hand."""
     source: SourceConfig | None = None
     """Where this config was resolved from: a `git+` source. Absent for a

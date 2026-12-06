@@ -32,8 +32,8 @@ tasks:
   pin:
     desc: Pin kiln to a branch's newest commit, a tag or a SHA and re-render with it. Pass it after `--`; with none, follow `track`.
     cmds:
-      - '{{.KILN}} pin{{if .CLI_ARGS}} --ref {{.CLI_ARGS}}{{end}}'
-      - 'uvx --from "rn-forge-kiln @ [[ kiln_git ]]@$({{.KILN}} pin --show)" kiln apply'
+      - '{{.KILN}} upgrade --pin-only{{if .CLI_ARGS}} {{.CLI_ARGS}}{{end}}'
+      - 'uvx --from "rn-forge-kiln @ [[ kiln_git ]]@$({{.KILN}} upgrade --show)" kiln apply'
 
   upgrade:
     desc: Pin kiln to a ref after `--` (or follow `track`), re-resolve config.toml against the new kiln's defaults, apply its standard, move the rn-forge ranges to its pin table and run `task validate`. A failure restores the previous pin, files and locks unless FORCE=1.

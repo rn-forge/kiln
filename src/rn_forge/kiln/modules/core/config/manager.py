@@ -97,9 +97,8 @@ class ConfigManager:
         `kiln upgrade`'s own contract (the config lifecycle) is that the
         *next* load only **warns**, so long as the document still validates.
         Only a document that no longer validates is refused. Either way the
-        message names `kiln config-upgrade`. `kiln config-update` keeps
-        refusing a stale schema outright (it calls :meth:`validate` directly,
-        by way of :meth:`reresolve`, with `allow_schema_upgrade` left `False`).
+        message names `task kiln:upgrade`, which re-resolves with
+        `allow_schema_upgrade=True`.
 
         Raises:
             AppException: The file is missing or unparseable, needs a newer
@@ -115,12 +114,10 @@ class ConfigManager:
                     document, source=label, allow_schema_upgrade=True
                 )
             except AppException as invalid:
-                raise AppException(
-                    "{} — run `kiln config-upgrade`", invalid
-                ) from invalid
+                raise AppException("{} — run `task kiln:upgrade`", invalid) from invalid
             console.warning(
                 "{}: schema_version is {}, and this kiln understands {} — "
-                "run `kiln config-upgrade`",
+                "run `task kiln:upgrade`",
                 label,
                 declared,
                 SCHEMA_VERSION,
@@ -140,7 +137,7 @@ class ConfigManager:
         Args:
             allow_schema_upgrade: Skip the refusal for a document written for
                 an older `schema_version` than this kiln's — `reresolve`
-                passes this for `kiln config-upgrade`. A newer schema is
+                passes this for `kiln upgrade`. A newer schema is
                 always refused: there is no downgrading.
 
         Raises:
@@ -164,7 +161,7 @@ class ConfigManager:
             if not allow_schema_upgrade:
                 raise AppException(
                     "{}: schema_version is {}, and this kiln understands {} — "
-                    "run `kiln config-upgrade`",
+                    "run `task kiln:upgrade`",
                     source,
                     declared,
                     SCHEMA_VERSION,
@@ -248,13 +245,12 @@ class ConfigManager:
         its values as repository overrides.
 
         Args:
-            allow_schema_upgrade: `kiln config-upgrade` passes this to re-merge
-                a config written for an older `schema_version`; `kiln config
-                update` leaves it `False`, so a stale schema is refused
-                (:meth:`validate`'s own message names `config-upgrade`). The
-                re-merged document always carries this kiln's current
-                `schema_version` (:meth:`_defaults`), so no migration step is
-                needed beyond re-resolving.
+            allow_schema_upgrade: `kiln upgrade` passes this to re-merge a config
+                written for an older `schema_version`; left `False`, a stale
+                schema is refused (:meth:`validate`'s own message names
+                `task kiln:upgrade`). The re-merged document always carries
+                this kiln's current `schema_version` (:meth:`_defaults`), so
+                no migration step is needed beyond re-resolving.
 
         Raises:
             AppException: The committed config is invalid, or its source cannot

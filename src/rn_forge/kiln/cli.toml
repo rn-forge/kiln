@@ -25,18 +25,6 @@ name = "generate"
 target = "rn_forge.kiln.commands.generate:generate_app"
 
 [[cli.commands]]
-name = "config-update"
-target = "rn_forge.kiln.commands.config:config_update"
-
-[[cli.commands]]
-name = "config-upgrade"
-target = "rn_forge.kiln.commands.config:config_upgrade"
-
-[[cli.commands]]
-name = "pin"
-target = "rn_forge.kiln.commands.config:pin"
-
-[[cli.commands]]
 name = "upgrade"
 target = "rn_forge.kiln.commands.upgrade:upgrade"
 

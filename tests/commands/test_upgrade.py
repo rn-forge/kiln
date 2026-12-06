@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -131,7 +132,7 @@ def repo(
 ) -> Iterator[Repo]:
     root = rendered_copy("python-tool")
     monkeypatch.chdir(root)
-    commands.pin("a" * 40)
+    commands.upgrade("a" * 40, pin_only=True)
     cycle.apply(root)
     _dependencies(root, OLD_RANGE)
     (root / LOCK).write_text("old lock", encoding="utf-8")
@@ -444,3 +445,80 @@ def test_target_restores_after_an_unreadable_source(
     with pytest.raises(AppException):
         commands.upgrade(target_ref=kiln_remote_sha)
     assert _files(sourced.root) == before
+
+
+def _last_json(capsys: pytest.CaptureFixture[str]) -> dict[str, Any]:
+    return json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+
+
+def _assert_apply_is_clean(capsys: pytest.CaptureFixture[str]) -> None:
+    commands.apply(dry_run=True, json=True)
+    payload = _last_json(capsys)
+    assert all(row["action"] in ("unchanged", "skip") for row in payload["artifacts"])
+
+
+def _delete_source(root: Path) -> None:
+    path = root / CONFIG_PATH
+    document = DocumentUtils.read_document(path)
+    del document["source"]
+    DocumentUtils.write_document(path, document)
+    _commit(root, "source deleted")
+
+
+def test_target_writes_the_remerged_config_then_apply_dry_run_is_clean(
+    sourced: Repo, kiln_remote_sha: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = sourced.root / CONFIG_PATH
+    path.write_text(
+        path.read_text(encoding="utf-8").replace("sonar = false", "sonar = true"),
+        encoding="utf-8",
+    )
+    _commit(sourced.root, "hand edit")
+    commands.upgrade(target_ref=kiln_remote_sha)
+    assert "sonar = true" in path.read_text(encoding="utf-8")
+    _assert_apply_is_clean(capsys)
+
+
+def test_target_keeps_the_values_of_a_deleted_source(
+    sourced: Repo, kiln_remote_sha: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _delete_source(sourced.root)
+    commands.upgrade(target_ref=kiln_remote_sha)
+    kept = DocumentUtils.read(sourced.root / CONFIG_PATH)
+    assert kept["docs"]["profile"] == "none"
+    assert kept["ci"]["sonar"] is False
+    _assert_apply_is_clean(capsys)
+
+
+def test_deleted_source_values_become_overrides(
+    sourced: Repo, kiln_remote_sha: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _delete_source(sourced.root)
+    commands.upgrade(target_ref=kiln_remote_sha)
+    captured = capsys.readouterr()
+    output = captured.out + captured.err
+    assert "override docs.profile" in output
+    assert "override ci.sonar" in output
+
+
+def test_an_applied_edit_is_still_an_override(
+    sourced: Repo, kiln_remote_sha: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = sourced.root / CONFIG_PATH
+    path.write_text(
+        path.read_text(encoding="utf-8").replace(
+            'owner = "rn-forge"', 'owner = "rn-apps"'
+        ),
+        encoding="utf-8",
+    )
+    cycle.apply(sourced.root)
+    _commit(sourced.root, "owner edited and applied")
+    commands.upgrade(target_ref=kiln_remote_sha)
+    captured = capsys.readouterr()
+    assert "override repository.owner" in captured.out + captured.err
+
+
+def test_target_writes_the_commented_form(sourced: Repo, kiln_remote_sha: str) -> None:
+    commands.upgrade(target_ref=kiln_remote_sha)
+    text = (sourced.root / CONFIG_PATH).read_text(encoding="utf-8")
+    assert '# One of: "default-branch", "every-run".' in text

@@ -135,19 +135,19 @@ def test_task_order(tmp_path: Path) -> None:
     assert "internal" not in pin
     assert pin["desc"].strip()
     assert pin["cmds"] == [
-        "{{.KILN}} pin{{if .CLI_ARGS}} --ref {{.CLI_ARGS}}{{end}}",
+        "{{.KILN}} upgrade --pin-only{{if .CLI_ARGS}} {{.CLI_ARGS}}{{end}}",
         'uvx --from "rn-forge-kiln @ git+https://github.com/rn-forge/kiln'
-        '@$({{.KILN}} pin --show)" kiln apply',
+        '@$({{.KILN}} upgrade --show)" kiln apply',
     ]
 
 
-def test_the_pin_task_passes_the_ref_as_an_option(tmp_path: Path) -> None:
+def test_the_pin_task_runs_upgrade_pin_only(tmp_path: Path) -> None:
     root = _root(tmp_path)
     cycle.apply(root, home=tmp_path / "home")
     sha = "0123456789abcdef0123456789abcdef01234567"
     run = _run_task(root, "--dry", "kiln:pin", "--", sha)
     assert run.returncode == 0, run.stderr
-    assert f"pin --ref {sha}" in run.stdout + run.stderr
+    assert f"kiln upgrade --pin-only {sha}" in run.stdout + run.stderr
 
 
 def test_namespace_tasks_inherit_the_pinned_kiln_from_the_root(
@@ -172,16 +172,15 @@ def test_only_the_root_names_the_kiln_commands(
         assert not declared & {"KILN", "DEVOPS"}, path.name
 
 
-def test_the_pin_task_with_no_ref_runs_bare_pin(tmp_path: Path) -> None:
+def test_the_pin_task_with_no_ref_runs_a_bare_pin_only(tmp_path: Path) -> None:
     root = _root(tmp_path)
     cycle.apply(root, home=tmp_path / "home")
     run = _run_task(root, "--dry", "kiln:pin")
     assert run.returncode == 0, run.stderr
     first = next(
-        line for line in (run.stdout + run.stderr).splitlines() if " pin" in line
+        line for line in (run.stdout + run.stderr).splitlines() if "--pin-only" in line
     )
-    assert first.rstrip().endswith(" pin")
-    assert "--ref" not in first
+    assert first.rstrip().endswith(" upgrade --pin-only")
 
 
 def test_the_pin_task_takes_no_argument(tmp_path: Path) -> None:
@@ -189,7 +188,7 @@ def test_the_pin_task_takes_no_argument(tmp_path: Path) -> None:
     cycle.apply(root, home=tmp_path / "home")
     pin = _load(root, "tasks/kiln.yml")["tasks"]["pin"]
     assert "preconditions" not in pin
-    assert pin["cmds"][-1].endswith('@$({{.KILN}} pin --show)" kiln apply')
+    assert pin["cmds"][-1].endswith('@$({{.KILN}} upgrade --show)" kiln apply')
 
 
 def test_not_in_kiln(tmp_path: Path) -> None:

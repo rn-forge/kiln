@@ -25,6 +25,8 @@ def upgrade(
     ref: Annotated[
         str, Argument(help="A branch, tag or SHA of kiln; none follows `track`.")
     ] = "",
+    pin_only: bool = False,
+    show: bool = False,
     force: bool = False,
     target_ref: str = "",
     target_track: str = "",
@@ -35,9 +37,31 @@ def upgrade(
     keys kept as overrides. With no ref, follow the current tracking branch. A
     failed gate restores the previous pin, files and locks unless `--force`
     keeps the applied upgrade.
-    The launcher sets the internal options `--target-ref` and `--target-track`.
+    `--pin-only` moves only the `[kiln]` pin and writes nothing else; it does
+    not apply, `task kiln:pin` does. A branch pins its newest commit and is
+    recorded as `track`; a tag or SHA pins itself and drops `track`. `--show`
+    prints the current pinned `ref` and writes nothing. The launcher sets the
+    internal options `--target-ref` and `--target-track`.
+
+    Raises:
+        AppException: `--show` comes with a ref, `--pin-only` or `--force`; or
+            the ref is not a branch or tag at kiln's remote.
     """
+    if show and (ref or pin_only or force):
+        raise AppException(
+            "upgrade.show-alone: --show takes no ref, --pin-only or --force"
+        )
     root = umbrella.find_root(Path.cwd())
+    if show or pin_only:
+        path = root / CONFIG_PATH
+        pinned: dict[str, Any] = DocumentUtils.read_document(path).get("kiln") or {}
+        if show:
+            console.print(pinned.get("ref", archetypes.KILN_REF))
+            return
+        new, track = kiln_ref.target(ref, pinned.get("track"))
+        old = kiln_ref.write_pin(path, new, track)
+        console.info("kiln ref {} \u2192 {}", old, new)
+        return
     if target_ref:
         _apply(root, target_ref, target_track or None, force)
         return

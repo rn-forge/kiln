@@ -106,7 +106,7 @@
     },
     ".rn-forge/kiln/standard.md": {
       "begin_marker": null,
-      "content_hash": "5a6c3ff27a182925f6a0866be099307fea50c0373e0bfb5845959c80f5c9545f",
+      "content_hash": "b529ec002b7d455df6519ad1896069bf2f593a13b7ec2f4048b04a964f4561aa",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -370,7 +370,7 @@
     },
     "src/rn_forge/kiln/cli.toml": {
       "begin_marker": null,
-      "content_hash": "216f0a23baf4ce602338bf97470ecfe1078826842ad4e21f61b77093f0957ba9",
+      "content_hash": "dc03609cd14051a3b59fe3f34a115b465b18307f1b9ced984f2e198caf8232fa",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -442,7 +442,7 @@
     }
   },
   "metadata": {
-    "config_hash": "290592df8e4d04a3509982309f30968032e1d6d8fc2ef34fbadbbb119441c679",
+    "config_hash": "cb7cb116e8aa5a9904898e94946e866ab7eb1ec565958fadd23c1baa0b591bbb",
     "config_provenance": {
       "archetype.python-app.module": {
         "layer": "repo",
@@ -517,18 +517,6 @@
           {
             "name": "generate",
             "target": "rn_forge.kiln.commands.generate:generate_app"
-          },
-          {
-            "name": "config-update",
-            "target": "rn_forge.kiln.commands.config:config_update"
-          },
-          {
-            "name": "config-upgrade",
-            "target": "rn_forge.kiln.commands.config:config_upgrade"
-          },
-          {
-            "name": "pin",
-            "target": "rn_forge.kiln.commands.config:pin"
           },
           {
             "name": "upgrade",

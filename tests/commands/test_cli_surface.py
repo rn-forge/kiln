@@ -146,3 +146,17 @@ def test_repo_upgrade_is_hidden(capsys: pytest.CaptureFixture[str]) -> None:
     out = capsys.readouterr().out
     assert "upgrade" in out
     assert "repo-upgrade" not in out
+
+
+@pytest.mark.parametrize("name", ["pin", "config-update", "config-upgrade"])
+def test_removed_commands_are_gone(name: str) -> None:
+    from rn_forge.kiln.main import app
+
+    assert app([name, "--help"]) == 2
+    names = [
+        command["name"]
+        for command in _table(ROOT / "src" / "rn_forge" / "kiln" / "cli.toml", "cli")[
+            "commands"
+        ]
+    ]
+    assert name not in names

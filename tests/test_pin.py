@@ -1,4 +1,4 @@
-"""`kiln pin`: move a repository's `[kiln] ref`, and nothing else."""
+"""`kiln upgrade --pin-only`: move a repository's `[kiln] ref`, and nothing else."""
 
 from __future__ import annotations
 
@@ -45,9 +45,9 @@ def _files(root: Path) -> dict[str, bytes]:
 def test_writes_only_the_ref(
     repo: Path, capsys: pytest.CaptureFixture[str], kiln_remote_sha: str
 ) -> None:
-    commands.pin("v0.0.1")  # a tag pin carries no `track`
+    commands.upgrade("v0.0.1", pin_only=True)  # a tag pin carries no `track`
     before = _files(repo)
-    commands.pin(kiln_remote_sha)
+    commands.upgrade(kiln_remote_sha, pin_only=True)
     after = _files(repo)
     assert {k for k in after if after[k] != before.get(k)} == {str(CONFIG)}
     assert set(after) == set(before)
@@ -57,25 +57,20 @@ def test_writes_only_the_ref(
     assert f"kiln ref v0.0.1 \u2192 {kiln_remote_sha}" in capsys.readouterr().out
 
 
-def test_the_cli_takes_the_ref_as_an_option(repo: Path, kiln_remote_sha: str) -> None:
-    assert app(["pin", "--ref", kiln_remote_sha]) == 0
+def test_the_cli_takes_the_ref_as_an_argument(repo: Path, kiln_remote_sha: str) -> None:
+    assert app(["upgrade", "--pin-only", kiln_remote_sha]) == 0
     assert (
         tomllib.loads((repo / CONFIG).read_text(encoding="utf-8"))["kiln"]["ref"]
         == kiln_remote_sha
     )
-    try:
-        code = app(["pin", kiln_remote_sha])
-    except SystemExit as exc:
-        code = exc.code
-    assert code != 0
 
 
 @pytest.mark.parametrize("ref", ["", "   "])
 def test_a_blank_ref_is_refused_and_writes_nothing(repo: Path, ref: str) -> None:
-    commands.pin("v0.0.1")
+    commands.upgrade("v0.0.1", pin_only=True)
     before = _files(repo)
     with pytest.raises(AppException):
-        commands.pin(ref)
+        commands.upgrade(ref, pin_only=True)
     assert _files(repo) == before
 
 
@@ -92,20 +87,20 @@ def _kiln(root: Path) -> dict:
 
 
 def test_a_branch_pins_its_newest_commit(root: Path, kiln_remote_sha: str) -> None:
-    commands.pin("feature/v1")
+    commands.upgrade("feature/v1", pin_only=True)
     assert _kiln(root) == {"ref": kiln_remote_sha, "track": "feature/v1"}
 
 
 def test_a_tag_or_sha_drops_track(root: Path, kiln_remote_sha: str) -> None:
-    commands.pin("feature/v1")
-    commands.pin("v0.0.1")
+    commands.upgrade("feature/v1", pin_only=True)
+    commands.upgrade("v0.0.1", pin_only=True)
     assert _kiln(root) == {"ref": "v0.0.1"}
-    commands.pin("feature/v1")
-    commands.pin("a" * 40)
+    commands.upgrade("feature/v1", pin_only=True)
+    commands.upgrade("a" * 40, pin_only=True)
     assert _kiln(root) == {"ref": "a" * 40}
 
 
-def test_no_argument_follows_track(
+def test_pin_only_without_a_ref_follows_track(
     root: Path,
     kiln_remote: tuple[str, str],
     tmp_path_factory: pytest.TempPathFactory,
@@ -118,12 +113,12 @@ def test_no_argument_follows_track(
     work = base / "work"
     git(base, "clone", "-q", str(bare), str(work))
     monkeypatch.setattr(kiln_ref, "REMOTE", bare.as_uri())
-    commands.pin("feature/v1")
+    commands.upgrade("feature/v1", pin_only=True)
     assert _kiln(root)["ref"] == kiln_remote[1]
     git(work, "commit", "-q", "--allow-empty", "-m", "next")
     git(work, "push", "-q", "origin", "feature/v1")
     new = git(work, "rev-parse", "HEAD")
-    commands.pin()
+    commands.upgrade(pin_only=True)
     assert _kiln(root) == {"ref": new, "track": "feature/v1"}
 
 
@@ -131,7 +126,7 @@ def test_no_argument_follows_track(
 def test_errors_write_nothing(root: Path, ref: str) -> None:
     before = (root / CONFIG).read_bytes()
     with pytest.raises(AppException):
-        commands.pin(ref)
+        commands.upgrade(ref, pin_only=True)
     assert (root / CONFIG).read_bytes() == before
 
 
@@ -140,7 +135,7 @@ def test_a_branch_ref_repository_migrates(root: Path, kiln_remote_sha: str) -> N
     path.write_text(path.read_text() + '\n[kiln]\nref = "feature/v1"\n')
     with pytest.raises(AppException):
         KilnConfig.load(root)
-    commands.pin("feature/v1")
+    commands.upgrade("feature/v1", pin_only=True)
     assert _kiln(root) == {"ref": kiln_remote_sha, "track": "feature/v1"}
     KilnConfig.load(root)
 
@@ -148,9 +143,19 @@ def test_a_branch_ref_repository_migrates(root: Path, kiln_remote_sha: str) -> N
 def test_show_prints_the_ref(
     root: Path, capsys: pytest.CaptureFixture[str], kiln_remote_sha: str
 ) -> None:
-    commands.pin("feature/v1")
+    commands.upgrade("feature/v1", pin_only=True)
     before = (root / CONFIG).read_bytes()
     capsys.readouterr()
-    commands.pin(show=True)
+    commands.upgrade(show=True)
     assert capsys.readouterr().out.strip() == kiln_remote_sha
+    assert (root / CONFIG).read_bytes() == before
+
+
+@pytest.mark.parametrize(
+    "options", [{"ref": "main"}, {"pin_only": True}, {"force": True}]
+)
+def test_show_stands_alone(root: Path, options: dict[str, object]) -> None:
+    before = (root / CONFIG).read_bytes()
+    with pytest.raises(AppException, match="upgrade.show-alone"):
+        commands.upgrade(show=True, **options)
     assert (root / CONFIG).read_bytes() == before

@@ -1,7 +1,7 @@
 # The one hand-authored input kiln reads (kiln ADR-0004). Edit this, then run
 # `kiln apply`. Everything else under .rn-forge/kiln/ is kiln's.
 
-# The config schema this file was written for. `kiln config-upgrade`
+# The config schema this file was written for. `kiln upgrade`
 # raises it; do not edit it by hand.
 schema_version = 1
 
@@ -57,18 +57,6 @@ target = "rn_forge.kiln.commands.apply:apply"
 [[cli.commands]]
 name = "generate"
 target = "rn_forge.kiln.commands.generate:generate_app"
-
-[[cli.commands]]
-name = "config-update"
-target = "rn_forge.kiln.commands.config:config_update"
-
-[[cli.commands]]
-name = "config-upgrade"
-target = "rn_forge.kiln.commands.config:config_upgrade"
-
-[[cli.commands]]
-name = "pin"
-target = "rn_forge.kiln.commands.config:pin"
 
 [[cli.commands]]
 name = "upgrade"
