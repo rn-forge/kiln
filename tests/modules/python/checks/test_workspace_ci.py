@@ -94,9 +94,9 @@ def test_parity_with_the_loader(tmp_path: Path, table: str) -> None:
     assert finding.message == str(raised.value).removeprefix("auth: ")
 
 
-def test_workspace_ci_follows_rn_forge_deps_in_the_registry() -> None:
+def test_workspace_ci_follows_banned_api_in_the_registry() -> None:
     names = checks.names()
-    assert names[names.index("rn-forge-deps") + 1] == "workspace-ci"
+    assert names[names.index("banned-api") + 1] == "workspace-ci"
 
 
 def test_other_archetypes_are_not_read(tmp_path: Path) -> None:

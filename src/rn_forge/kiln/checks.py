@@ -20,7 +20,11 @@ from rn_forge.kiln.modules.cicd.checks import entrypoint, hooks, pins
 from rn_forge.kiln.modules.core.checks import generated, pin
 from rn_forge.kiln.modules.docs.checks import derived, evidence, site, structure
 from rn_forge.kiln.modules.node.checks import nx_version
-from rn_forge.kiln.modules.python.checks import rn_forge_deps, workspace_ci
+from rn_forge.kiln.modules.python.checks import (
+    banned_api,
+    rn_forge_deps,
+    workspace_ci,
+)
 from rn_forge.kiln.modules.tasks.checks import layout
 
 __all__ = ["CHECKS", "Check", "names", "run"]
@@ -48,6 +52,7 @@ CHECKS: tuple[Check, ...] = (
     Check(generated.NAME, "core", generated.check),
     Check(pin.NAME, "core", pin.check, "quality"),
     Check(rn_forge_deps.NAME, "python", rn_forge_deps.check, "quality"),
+    Check(banned_api.NAME, "python", banned_api.check),
     Check(workspace_ci.NAME, "python", workspace_ci.check, "quality"),
     Check(nx_version.NAME, "node", nx_version.check, "quality"),
     Check(layout.NAME, "tasks", layout.check),

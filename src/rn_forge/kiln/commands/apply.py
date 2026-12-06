@@ -8,10 +8,10 @@ from rn_forge.commons import generation
 from rn_forge.commons.exceptions import AppException
 
 from rn_forge.kiln.commands import output
+from rn_forge.kiln.commands.finalize import finalizer
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core import cycle, umbrella
 from rn_forge.kiln.modules.core.checks import pin
-from rn_forge.kiln.modules.docs.generate import finalizer
 
 __all__ = ["apply"]
 

@@ -32,13 +32,14 @@ __all__ = [
     "join_workspace",
     "reconcile_pyproject",
     "reconcile_pyprojects",
+    "test_glob",
     "tidy",
 ]
 
 REQUIRES_PYTHON = f">={PYTHON_VERSION}"
 PYTEST_ADDOPTS = "-ra --import-mode=importlib -n auto"
 PYRIGHT_EXPECTED = {"typeCheckingMode": "strict", "reportMissingTypeStubs": False}
-RUFF_TEST_IGNORES = {"S101", "D", "ANN", "PLR2004"}
+RUFF_TEST_IGNORES = {"S101", "D", "ANN", "PLR2004", "TID251"}
 
 _DEV_GROUP = [
     "actionlint-py>=1.7",
@@ -232,15 +233,20 @@ def _project_table(target: _Target) -> dict[str, object]:
     return project
 
 
+def test_glob(*, workspace_root: bool) -> str:
+    """The `per-file-ignores` glob that names a repository's tests."""
+    return "**/tests/*" if workspace_root else "tests/*"
+
+
 def _tool_table(target: _Target) -> dict[str, object]:
-    test_glob = "**/tests/*" if target.is_workspace_root else "tests/*"
+    tests = test_glob(workspace_root=target.is_workspace_root)
     tool: dict[str, object] = {
         "pyright": {**PYRIGHT_EXPECTED, "venv": ".venv", "venvPath": target.venv_path},
         "pytest": {"ini_options": {"addopts": PYTEST_ADDOPTS}},
     }
     if not (target.lib and not target.is_root):
         tool["ruff"] = {
-            "lint": {"per-file-ignores": {test_glob: sorted(RUFF_TEST_IGNORES)}}
+            "lint": {"per-file-ignores": {tests: sorted(RUFF_TEST_IGNORES)}}
         }
     if not target.is_workspace_root:
         tool["uv"] = {

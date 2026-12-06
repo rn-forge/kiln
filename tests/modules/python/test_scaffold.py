@@ -724,13 +724,13 @@ def test_lib_members_have_no_ruff_table(tmp_path: Path) -> None:
         document = _toml(root / "packages" / member / "pyproject.toml")
         assert "ruff" not in document["tool"]
     ignores = _toml(root / "pyproject.toml")["tool"]["ruff"]["lint"]["per-file-ignores"]
-    assert sorted(ignores["**/tests/*"]) == ["ANN", "D", "PLR2004", "S101"]
+    assert sorted(ignores["**/tests/*"]) == ["ANN", "D", "PLR2004", "S101", "TID251"]
 
 
 def test_other_archetypes_keep_theirs(tmp_path: Path) -> None:
     root, _ = _scaffolded(tmp_path, "python-app")
     ignores = _toml(root / "pyproject.toml")["tool"]["ruff"]["lint"]["per-file-ignores"]
-    assert sorted(ignores["tests/*"]) == ["ANN", "D", "PLR2004", "S101"]
+    assert sorted(ignores["tests/*"]) == ["ANN", "D", "PLR2004", "S101", "TID251"]
 
 
 def test_kiln_new_packages_keep_their_starter(tmp_path: Path) -> None:

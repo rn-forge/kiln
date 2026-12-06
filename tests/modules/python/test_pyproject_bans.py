@@ -1,0 +1,241 @@
+"""`kiln apply` renders ruff's TID251 ban table into each `pyproject.toml`."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Callable
+from pathlib import Path
+
+import pytest
+from rn_forge.commons.fs.documents import DocumentUtils
+from rn_forge.commons.lang.collections import DictUtils
+
+from rn_forge.kiln import commands
+from rn_forge.kiln.config import CONFIG_PATH, KilnConfig
+from rn_forge.kiln.modules.python import bans, replacements
+from rn_forge.kiln.modules.python.replacements import Replacement
+
+RMTREE = Replacement(
+    "shutil.rmtree",
+    "rn_forge.commons.fs.paths.PathUtils.delete",
+    "0.11.0",
+    None,
+    "rn-forge-commons",
+)
+MESSAGE = "use rn_forge.commons.fs.paths.PathUtils.delete (rn-forge-commons >= 0.11.0)"
+FLOOR = re.compile(r"rn-forge-commons>=[0-9.]+")
+
+
+@pytest.fixture
+def repo(monkeypatch: pytest.MonkeyPatch, rendered_copy: Callable[..., Path]) -> Path:
+    """A writable copy of the rendered `python-tool` repo, as the working directory."""
+    root = rendered_copy("python-tool")
+    monkeypatch.chdir(root)
+    return root
+
+
+def _map(monkeypatch: pytest.MonkeyPatch, *entries: Replacement) -> None:
+    monkeypatch.setattr(replacements, "load_map", lambda: tuple(entries))
+
+
+def _floor(path: Path, version: str) -> None:
+    text = path.read_text(encoding="utf-8")
+    path.write_text(FLOOR.sub(f"rn-forge-commons>={version}", text), encoding="utf-8")
+
+
+def _lint(path: Path) -> dict[str, object]:
+    return DictUtils.get_mapping(DocumentUtils.read(path), "tool.ruff.lint")
+
+
+def _bans(path: Path) -> dict[str, object]:
+    return DictUtils.get_mapping(_lint(path), "flake8-tidy-imports.banned-api")
+
+
+def _ignores(path: Path) -> dict[str, object]:
+    return DictUtils.get_mapping(_lint(path), "per-file-ignores")
+
+
+def test_a_ban_is_rendered_with_its_message(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _map(monkeypatch, RMTREE)
+    _floor(repo / "pyproject.toml", "0.11.0")
+    commands.apply()
+    lint = _lint(repo / "pyproject.toml")
+    assert "TID251" in lint["extend-select"]
+    assert DictUtils.as_mapping(_bans(repo / "pyproject.toml")["shutil.rmtree"]) == {
+        "msg": MESSAGE
+    }
+
+
+def test_a_ban_above_the_declared_floor_is_not_rendered(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _map(monkeypatch, RMTREE)
+    _floor(repo / "pyproject.toml", "0.10.0")
+    commands.apply()
+    lint = _lint(repo / "pyproject.toml")
+    assert _bans(repo / "pyproject.toml") == {}
+    assert "TID251" not in lint.get("extend-select", [])
+
+
+def test_other_extend_select_codes_are_kept(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _map(monkeypatch, RMTREE)
+    pyproject = repo / "pyproject.toml"
+    _floor(pyproject, "0.11.0")
+    text = pyproject.read_text(encoding="utf-8")
+    pyproject.write_text(
+        text.replace(
+            "[tool.ruff.lint.per-file-ignores]",
+            '[tool.ruff.lint]\nextend-select = ["I"]\n\n[tool.ruff.lint.per-file-ignores]',
+            1,
+        ),
+        encoding="utf-8",
+    )
+    commands.apply()
+    assert _lint(pyproject)["extend-select"] == ["I", "TID251"]
+
+
+def test_a_ban_that_leaves_the_map_is_removed(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pyproject = repo / "pyproject.toml"
+    _floor(pyproject, "0.11.0")
+    _map(monkeypatch, RMTREE)
+    commands.apply()
+    assert _bans(pyproject)
+    _map(monkeypatch)
+    commands.apply()
+    lint = _lint(pyproject)
+    assert "flake8-tidy-imports" not in lint
+    assert "extend-select" not in lint
+
+
+def test_a_second_apply_changes_nothing(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _map(monkeypatch, RMTREE)
+    pyproject = repo / "pyproject.toml"
+    _floor(pyproject, "0.11.0")
+    commands.apply()
+    first = pyproject.read_bytes()
+    commands.apply()
+    assert pyproject.read_bytes() == first
+
+
+def test_a_dry_run_writes_no_bans(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _map(monkeypatch, RMTREE)
+    pyproject = repo / "pyproject.toml"
+    _floor(pyproject, "0.11.0")
+    before = pyproject.read_bytes()
+    commands.apply(dry_run=True)
+    assert pyproject.read_bytes() == before
+
+
+def test_the_test_glob_ignores_tid251(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pyproject = repo / "pyproject.toml"
+    for entries in ((), (RMTREE,)):
+        _map(monkeypatch, *entries)
+        _floor(pyproject, "0.11.0")
+        commands.apply()
+        assert _ignores(pyproject)["tests/*"] == [
+            "ANN",
+            "D",
+            "PLR2004",
+            "S101",
+            "TID251",
+        ]
+
+
+def _workspace(root: Path, members: dict[str, str]) -> KilnConfig:
+    """Point the rendered `python-lib` at *members*, a path to its project name."""
+    config = root / CONFIG_PATH
+    paths = ", ".join(f'"{path}"' for path in members)
+    config.write_text(
+        re.sub(
+            r"packages = \[[^\]]*\]",
+            f"packages = [{paths}]",
+            config.read_text(encoding="utf-8"),
+        ),
+        encoding="utf-8",
+    )
+    for path, name in members.items():
+        (root / path).mkdir(parents=True, exist_ok=True)
+        (root / path / "pyproject.toml").write_text(
+            f'[project]\nname = "{name}"\nversion = "0.1.0"\n'
+            'dependencies = ["rn-forge-commons>=0.11.0"]\n',
+            encoding="utf-8",
+        )
+    return KilnConfig.load(root)
+
+
+@pytest.fixture
+def lib(monkeypatch: pytest.MonkeyPatch, rendered_copy: Callable[..., Path]) -> Path:
+    root = rendered_copy("python-lib")
+    monkeypatch.chdir(root)
+    return root
+
+
+def test_a_workspace_root_uses_its_members_floors(
+    lib: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _map(monkeypatch, RMTREE)
+    config = _workspace(lib, {"packages/alpha": "alpha"})
+    assert Path("pyproject.toml") in bans.reconcile(lib, config)
+    root = lib / "pyproject.toml"
+    assert "shutil.rmtree" in _bans(root)
+    assert "TID251" in _lint(root)["extend-select"]
+    assert _ignores(root)["**/tests/*"] == ["ANN", "D", "PLR2004", "S101", "TID251"]
+
+
+def test_a_library_member_has_no_ruff_table(
+    lib: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _map(monkeypatch, RMTREE)
+    config = _workspace(lib, {"packages/alpha": "alpha"})
+    bans.reconcile(lib, config)
+    document = DocumentUtils.read(lib / "packages/alpha/pyproject.toml")
+    assert "ruff" not in DictUtils.get_mapping(document, "tool")
+
+
+def test_a_provider_member_is_exempt_in_its_source_directory(
+    lib: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _map(monkeypatch, RMTREE)
+    config = _workspace(
+        lib,
+        {"packages/rn-forge-commons": "rn-forge-commons", "packages/other": "other"},
+    )
+    bans.reconcile(lib, config)
+    ignores = _ignores(lib / "pyproject.toml")
+    assert ignores["packages/rn-forge-commons/src/**"] == ["TID251"]
+    assert "packages/other/src/**" not in ignores
+
+
+def test_each_provider_distribution_is_exempt(
+    lib: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _map(monkeypatch)
+    config = _workspace(
+        lib,
+        {"packages/cli": "rn_forge-cli", "packages/tooling": "rn-forge-tooling"},
+    )
+    bans.reconcile(lib, config)
+    ignores = _ignores(lib / "pyproject.toml")
+    assert ignores["packages/cli/src/**"] == ["TID251"]
+    assert ignores["packages/tooling/src/**"] == ["TID251"]
+
+
+def test_a_stale_tid251_only_key_is_removed(
+    lib: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _map(monkeypatch)
+    config = _workspace(lib, {"packages/rn-forge-commons": "rn-forge-commons"})
+    bans.reconcile(lib, config)
+    config = _workspace(lib, {"packages/other": "other"})
+    bans.reconcile(lib, config)
+    assert "packages/rn-forge-commons/src/**" not in _ignores(lib / "pyproject.toml")

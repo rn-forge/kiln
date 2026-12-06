@@ -19,6 +19,7 @@ def test_every_check_is_named_by_its_module() -> None:
         "generated",
         "kiln-pin",
         "rn-forge-deps",
+        "banned-api",
         "workspace-ci",
         "nx-version",
         "task-layout",

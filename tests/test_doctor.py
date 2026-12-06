@@ -71,7 +71,15 @@ def _break_generated(root: Path) -> None:
 
 
 def _break_deps(root: Path) -> None:
-    (root / "pyproject.toml").write_text(MISSING_REQUIRED, encoding="utf-8")
+    (root / "pyproject.toml").write_text(
+        MISSING_REQUIRED
+        + '\n[tool.ruff.lint.per-file-ignores]\n"tests/*" = ["TID251"]\n',
+        encoding="utf-8",
+    )
+
+
+def _break_bans(root: Path) -> None:
+    _edit(root, "pyproject.toml", lambda text: re.sub(r',?\s*"TID251"', "", text))
 
 
 def _break_layout(root: Path) -> None:
@@ -151,6 +159,7 @@ BREAKS: dict[str, tuple[Callable[[Path], None], str]] = {
     "generated": (_break_generated, "artifact."),
     "kiln-pin": (_break_pin, "kiln.pin"),
     "rn-forge-deps": (_break_deps, "deps."),
+    "banned-api": (_break_bans, "banned-api."),
     "task-layout": (_break_layout, "taskgraph."),
     "ci-entrypoint": (_break_entrypoint, "ci.entrypoint"),
     "ci-pins": (_break_pins, "ci.unpinned"),

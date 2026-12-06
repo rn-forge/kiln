@@ -12,10 +12,10 @@ from rn_forge.commons.runtime.console import console
 
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.commands import output
+from rn_forge.kiln.commands.finalize import finalizer
 from rn_forge.kiln.config import CONFIG_PATH
 from rn_forge.kiln.modules.core import cycle, kiln_ref, process, umbrella
 from rn_forge.kiln.modules.core.config.manager import ConfigManager
-from rn_forge.kiln.modules.docs.generate import finalizer
 from rn_forge.kiln.modules.python import ranges
 
 __all__ = ["upgrade"]

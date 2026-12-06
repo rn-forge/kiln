@@ -40,7 +40,7 @@ def test_command_modules_import_no_other_command_module() -> None:
     for path in sorted((KILN / "commands").glob("*.py")):
         if path.name == "__init__.py":
             continue
-        allowed = {f"{PACKAGE}.output"}
+        allowed = {f"{PACKAGE}.output", f"{PACKAGE}.finalize"}
         if path.name == "new.py":
             allowed.add(f"{PACKAGE}.generate")
         assert _command_imports(path) - allowed == set(), path.name
