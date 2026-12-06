@@ -37,7 +37,7 @@ name = "pin"
 target = "rn_forge.kiln.commands.config:pin"
 
 [[cli.commands]]
-name = "repo-upgrade"
+name = "upgrade"
 target = "rn_forge.kiln.commands.upgrade:upgrade"
 
 [[cli.commands]]

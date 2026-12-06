@@ -208,7 +208,7 @@ def test_the_upgrade_task_runs_the_upgrade_command(tmp_path: Path) -> None:
     assert upgrade["desc"].strip()
     assert "preconditions" not in upgrade
     assert upgrade["cmds"] == [
-        "{{.KILN}} repo-upgrade{{if .CLI_ARGS}} --ref {{.CLI_ARGS}}{{end}}"
+        "{{.KILN}} upgrade{{if .CLI_ARGS}} {{.CLI_ARGS}}{{end}}"
         "{{if .FORCE}} --force{{end}}"
     ]
 
@@ -220,7 +220,7 @@ def test_the_upgrade_task_passes_the_ref_and_force(tmp_path: Path) -> None:
     sha = "0123456789abcdef0123456789abcdef01234567"
     run = _run_task(root, "--dry", "kiln:upgrade", "FORCE=1", "--", sha)
     assert run.returncode == 0, run.stderr
-    assert f"repo-upgrade --ref {sha} --force" in run.stdout + run.stderr
+    assert f"kiln upgrade {sha} --force" in run.stdout + run.stderr
 
 
 def test_kiln_itself_has_no_upgrade_task(tmp_path: Path) -> None:

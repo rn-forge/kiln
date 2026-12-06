@@ -94,7 +94,7 @@ def test_self_help_lists_every_verb(
 
 
 def test_bare_verbs_are_not_root_commands(kiln_cli: CliApp) -> None:
-    for verb in ("install", "upgrade", "uninstall", "cleanup", "status"):
+    for verb in ("install", "uninstall", "cleanup", "status"):
         assert kiln_cli.run([verb]) == ExitCode.USAGE
 
 

@@ -137,3 +137,12 @@ def test_apply_prints_no_verbose_lines(
     output = captured.out + captured.err
     assert code == 0
     assert "read_file" not in output
+
+
+def test_repo_upgrade_is_hidden(capsys: pytest.CaptureFixture[str]) -> None:
+    from rn_forge.kiln.main import app
+
+    app(["--help"])
+    out = capsys.readouterr().out
+    assert "upgrade" in out
+    assert "repo-upgrade" not in out

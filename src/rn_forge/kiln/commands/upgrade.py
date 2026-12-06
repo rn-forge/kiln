@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
+from rn_forge.cli import Argument
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.runtime.console import console
@@ -13,6 +14,7 @@ from rn_forge.kiln import archetypes
 from rn_forge.kiln.commands import output
 from rn_forge.kiln.config import CONFIG_PATH
 from rn_forge.kiln.modules.core import cycle, kiln_ref, process, umbrella
+from rn_forge.kiln.modules.core.config.manager import ConfigManager
 from rn_forge.kiln.modules.docs.generate import finalizer
 from rn_forge.kiln.modules.python import ranges
 
@@ -20,12 +22,19 @@ __all__ = ["upgrade"]
 
 
 def upgrade(
-    ref: str = "", force: bool = False, target_ref: str = "", target_track: str = ""
+    ref: Annotated[
+        str, Argument(help="A branch, tag or SHA of kiln; none follows `track`.")
+    ] = "",
+    force: bool = False,
+    target_ref: str = "",
+    target_track: str = "",
 ) -> None:
-    """`kiln repo-upgrade`: pin kiln to a ref, apply its standard and range changes, and validate.
+    """`kiln upgrade`: pin kiln to a ref, re-resolve the config, apply, and validate.
 
-    With no ref, follow the current tracking branch. A failed gate restores
-    the previous pin, files and locks unless `--force` keeps the applied upgrade.
+    The config is re-resolved against the new kiln's defaults, with hand-edited
+    keys kept as overrides. With no ref, follow the current tracking branch. A
+    failed gate restores the previous pin, files and locks unless `--force`
+    keeps the applied upgrade.
     The launcher sets the internal options `--target-ref` and `--target-track`.
     """
     root = umbrella.find_root(Path.cwd())
@@ -79,7 +88,14 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
     old = kiln_ref.write_pin(root / CONFIG_PATH, target_ref, target_track)
     footprint = None
     try:
-        prepared = cycle.prepare(root)
+        resolution = ConfigManager().reresolve(root, allow_schema_upgrade=True)
+        for path in resolution.overrides:
+            console.info("override {}", path)
+        prepared = cycle.prepare(
+            root,
+            config=resolution.config,
+            provenance=resolution.provenance_metadata(),
+        )
         prepared.plan.check()
         moves = ranges.plan(prepared.config, root)
         footprint = cycle.Footprint(

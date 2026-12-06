@@ -20,6 +20,8 @@ from rn_forge.kiln.commands import output
 from rn_forge.kiln.config import CONFIG_PATH
 from rn_forge.kiln.main import app
 from rn_forge.kiln.modules.core import cycle, process, umbrella
+from rn_forge.kiln.modules.core.config.manager import ConfigManager
+from rn_forge.kiln.modules.core.config.sources import Source
 from rn_forge.kiln.modules.python import ranges
 
 from tests.conftest import git
@@ -28,6 +30,13 @@ STATE = umbrella.STATE_PATH
 OLD_RANGE = "rn-forge-commons>=0.9.0,<0.10"
 NEW_RANGE = "rn-forge-commons>=0.10.1,<0.11"
 LOCK = Path("uv.lock")
+FLAGS = {"repository": {"name": "demo", "owner": "rn-forge", "archetype": "python-app"}}
+
+
+def _write_layer(path: Path, document: dict[str, object]) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(DocumentUtils.dumps(document, ConfigFormat.TOML), encoding="utf-8")
+    return path
 
 
 def _dependencies(root: Path, requirement: str) -> None:
@@ -82,20 +91,7 @@ class Repo:
         ]
 
 
-@pytest.fixture
-def repo(
-    monkeypatch: pytest.MonkeyPatch,
-    rendered_copy: Callable[..., Path],
-) -> Iterator[Repo]:
-    root = rendered_copy("python-tool")
-    monkeypatch.chdir(root)
-    commands.pin("a" * 40)
-    cycle.apply(root)
-    _dependencies(root, OLD_RANGE)
-    (root / LOCK).write_text("old lock", encoding="utf-8")
-    git(root, "init", "-q")
-    _commit(root, "base")
-
+def _install_fakes(root: Path, monkeypatch: pytest.MonkeyPatch) -> Repo:
     repo = Repo(root)
     run = process.run
 
@@ -125,7 +121,56 @@ def repo(
 
     monkeypatch.setattr(process, "run", fake_run)
     monkeypatch.setattr(ranges, "_fetch", lambda _: None)
-    yield repo
+    return repo
+
+
+@pytest.fixture
+def repo(
+    monkeypatch: pytest.MonkeyPatch,
+    rendered_copy: Callable[..., Path],
+) -> Iterator[Repo]:
+    root = rendered_copy("python-tool")
+    monkeypatch.chdir(root)
+    commands.pin("a" * 40)
+    cycle.apply(root)
+    _dependencies(root, OLD_RANGE)
+    (root / LOCK).write_text("old lock", encoding="utf-8")
+    git(root, "init", "-q")
+    _commit(root, "base")
+
+    yield _install_fakes(root, monkeypatch)
+    console.set_mode(OutputMode.PLAIN)
+
+
+@pytest.fixture
+def layer(tmp_path: Path) -> Path:
+    return _write_layer(
+        tmp_path / "profile" / "config.toml",
+        {"docs": {"profile": "none"}, "ci": {"sonar": False}},
+    )
+
+
+@pytest.fixture
+def sourced(
+    tmp_path: Path, layer: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[Repo]:
+    root = tmp_path / "repo"
+    root.mkdir()
+    resolution = ConfigManager().resolve(
+        flags=FLAGS, source=Source(str(layer)), base=root
+    )
+    document = resolution.config.to_document()
+    document["source"] = {"location": str(layer)}
+    (root / CONFIG_PATH).parent.mkdir(parents=True, exist_ok=True)
+    (root / CONFIG_PATH).write_text(
+        DocumentUtils.dumps(document, ConfigFormat.TOML), encoding="utf-8"
+    )
+    cycle.apply(root, provenance=resolution.provenance_metadata())
+    monkeypatch.chdir(root)
+    git(root, "init", "-q")
+    _commit(root, "base")
+
+    yield _install_fakes(root, monkeypatch)
     console.set_mode(OutputMode.PLAIN)
 
 
@@ -310,5 +355,92 @@ def test_force_does_not_keep_a_failed_apply(
 
 
 def test_cli_runs_upgrade(repo: Repo, kiln_remote_sha: str) -> None:
-    assert app(["repo-upgrade", "--ref", kiln_remote_sha]) == 0
+    assert app(["upgrade", kiln_remote_sha]) == 0
     assert repo.calls == [_dispatch(kiln_remote_sha)]
+
+
+def test_upgrade_takes_the_ref_as_an_argument(repo: Repo, kiln_remote_sha: str) -> None:
+    assert app(["upgrade", kiln_remote_sha]) == 0
+    assert repo.calls == [_dispatch(kiln_remote_sha)]
+
+
+def test_the_launcher_runs_repo_upgrade(repo: Repo, kiln_remote_sha: str) -> None:
+    _set_track(repo.root)
+    commands.upgrade(force=True)
+    (command,) = repo.calls
+    assert command[3:] == (
+        "kiln",
+        "repo-upgrade",
+        "--target-ref",
+        kiln_remote_sha,
+        "--target-track",
+        "feature/v1",
+        "--force",
+    )
+
+
+def test_the_hidden_repo_upgrade_runs_the_target_path(
+    repo: Repo, kiln_remote_sha: str
+) -> None:
+    assert app(["repo-upgrade", "--target-ref", kiln_remote_sha]) == 0
+    assert repo.ref == kiln_remote_sha
+    assert repo.task_calls == [("task", "setup"), ("task", "validate")]
+
+
+def _sonar(root: Path) -> Any:
+    return DocumentUtils.read(root / CONFIG_PATH)["ci"]["sonar"]
+
+
+def _recorded(root: Path) -> dict[str, Any]:
+    return DocumentUtils.read(root / STATE)["metadata"]["config_provenance"]
+
+
+def test_target_takes_the_new_defaults(
+    sourced: Repo, layer: Path, kiln_remote_sha: str
+) -> None:
+    assert _sonar(sourced.root) is False
+    _write_layer(layer, {"docs": {"profile": "none"}, "ci": {"sonar": True}})
+    expected = ConfigManager().reresolve(sourced.root).provenance_metadata()
+    commands.upgrade(target_ref=kiln_remote_sha)
+    assert _sonar(sourced.root) is True
+    pin = {"kiln.ref": {"layer": "repo", "value": kiln_remote_sha}}
+    assert _recorded(sourced.root) == expected | pin
+
+
+def test_target_keeps_a_repository_override(
+    sourced: Repo,
+    layer: Path,
+    kiln_remote_sha: str,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    path = sourced.root / CONFIG_PATH
+    text = path.read_text(encoding="utf-8")
+    assert "sonar = false" in text
+    path.write_text(text.replace("sonar = false", "sonar = true"), encoding="utf-8")
+    _commit(sourced.root, "hand edit")
+    commands.upgrade(target_ref=kiln_remote_sha)
+    assert _sonar(sourced.root) is True
+    captured = capsys.readouterr()
+    assert "override ci.sonar" in captured.out + captured.err
+
+
+def test_target_migrates_an_older_schema(sourced: Repo, kiln_remote_sha: str) -> None:
+    path = sourced.root / CONFIG_PATH
+    text = path.read_text(encoding="utf-8")
+    assert "schema_version = 1" in text
+    path.write_text(
+        text.replace("schema_version = 1", "schema_version = 0"), encoding="utf-8"
+    )
+    _commit(sourced.root, "older schema")
+    commands.upgrade(target_ref=kiln_remote_sha)
+    assert "schema_version = 1" in path.read_text(encoding="utf-8")
+
+
+def test_target_restores_after_an_unreadable_source(
+    sourced: Repo, layer: Path, kiln_remote_sha: str
+) -> None:
+    layer.unlink()
+    before = _files(sourced.root)
+    with pytest.raises(AppException):
+        commands.upgrade(target_ref=kiln_remote_sha)
+    assert _files(sourced.root) == before
