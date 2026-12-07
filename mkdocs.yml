@@ -248,6 +248,7 @@ nav:
               - F22.2 — Render the bans into pyproject.toml: specs/epics/E22-pykit-replacement-bans/F22.2-render-banned-api.md
               - F22.3 — rn-forge-deps warns on a replaced dependency: specs/epics/E22-pykit-replacement-bans/F22.3-deps-warning.md
               - F22.4 — kiln migrates its own code and turns the rule on: specs/epics/E22-pykit-replacement-bans/F22.4-kiln-adopts-the-bans.md
+              - F22.5 — The document parsers are banned outright, and their contract retires: specs/epics/E22-pykit-replacement-bans/F22.5-document-parser-bans.md
           - E23 — Command surface:
               - specs/epics/E23-command-surface/index.md
               - F23.1 — One command shape: specs/epics/E23-command-surface/F23.1-one-command-shape.md

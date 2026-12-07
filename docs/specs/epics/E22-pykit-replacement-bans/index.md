@@ -2,9 +2,8 @@
 
 |  |  |
 | -- | -- |
-| **State** | Closed |
+| **State** | Active |
 | **Start Date** | 2026-12-06 |
-| **Closed Date** | 2026-12-07 |
 
 <!-- BEGIN derived features -->
 
@@ -14,6 +13,7 @@
 | [F22.2 — Render the bans into pyproject.toml](F22.2-render-banned-api.md) | Closed | release-1 | 5 Closed |
 | [F22.3 — rn-forge-deps warns on a replaced dependency](F22.3-deps-warning.md) | Closed | release-1 | 1 Closed |
 | [F22.4 — kiln migrates its own code and turns the rule on](F22.4-kiln-adopts-the-bans.md) | Closed | release-1 | 3 Closed |
+| [F22.5 — The document parsers are banned outright, and their contract retires](F22.5-document-parser-bans.md) | New | release-1 | 2 New |
 
 <!-- END derived features -->
 
@@ -29,7 +29,9 @@ the rule on here.
 
 F22.1 to F22.3 build against fixture maps and need no pykit release; F22.4 needs
 pykit's map and type re-exports released to pypi.org
-([the pin](../../index.md#upstream-pins)).
+([the pin](../../index.md#upstream-pins)). F22.5 bans the document parsers as
+whole modules, once pykit releases that, and retires kiln's import-linter
+contract for them.
 
 ## Context
 
