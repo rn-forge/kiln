@@ -23,6 +23,8 @@ from rn_forge.kiln.main import app
 from rn_forge.kiln.modules.core import cycle, process, umbrella
 from rn_forge.kiln.modules.core.config.manager import ConfigManager
 from rn_forge.kiln.modules.core.config.sources import Source
+from rn_forge.kiln.modules.node import ranges as node_ranges
+from rn_forge.kiln.modules.node.angular import NGKIT_URL
 from rn_forge.kiln.modules.python import ranges
 
 from tests.conftest import git
@@ -31,6 +33,10 @@ STATE = umbrella.STATE_PATH
 OLD_RANGE = "rn-forge-commons>=0.9.0,<0.10"
 NEW_RANGE = "rn-forge-commons>=0.10.6,<0.11"
 LOCK = Path("uv.lock")
+OLD_NGKIT = (
+    "https://github.com/rn-forge/ngkit/releases/download/v0.4.0/rn-forge-ng-0.4.0.tgz"
+)
+RELOCK = ("pnpm", "install", "--lockfile-only")
 FLAGS = {"repository": {"name": "demo", "owner": "rn-forge", "archetype": "python-app"}}
 
 
@@ -99,7 +105,7 @@ def _install_fakes(root: Path, monkeypatch: pytest.MonkeyPatch) -> Repo:
     def fake_run(
         label: str, *args: str | Path, **kwargs: Any
     ) -> Process | SimpleNamespace:
-        if args[0] not in {"task", "uvx"}:
+        if args[0] not in {"task", "uvx", "pnpm"}:
             return run(label, *args, **kwargs)
         repo.calls.append(args)
         assert kwargs == {
@@ -107,7 +113,7 @@ def _install_fakes(root: Path, monkeypatch: pytest.MonkeyPatch) -> Repo:
             "check": False,
             "capture_output": False,
         }
-        codes = repo.exit_codes.get(args if args[0] == "task" else ("uvx",))
+        codes = repo.exit_codes.get(args if args[0] != "uvx" else ("uvx",))
         if (
             args == ("task", "setup")
             and repo.update_lock
@@ -122,6 +128,7 @@ def _install_fakes(root: Path, monkeypatch: pytest.MonkeyPatch) -> Repo:
 
     monkeypatch.setattr(process, "run", fake_run)
     monkeypatch.setattr(ranges, "_fetch", lambda _: None)
+    monkeypatch.setattr(node_ranges, "_fetch", lambda _: None)
     return repo
 
 
@@ -244,6 +251,39 @@ def test_target_with_no_moves_still_validates(repo: Repo, kiln_remote_sha: str) 
     _commit(repo.root, "current dependencies")
     commands.upgrade(target_ref=kiln_remote_sha)
     assert repo.task_calls == [("task", "setup"), ("task", "validate")]
+
+
+def _old_ngkit(root: Path) -> None:
+    (root / "package.json").write_text(
+        json.dumps({"dependencies": {"@rn-forge/ng": OLD_NGKIT}}), encoding="utf-8"
+    )
+    _commit(root, "old ngkit")
+
+
+def test_target_moves_ngkit_and_relocks_before_setup(
+    repo: Repo, kiln_remote_sha: str
+) -> None:
+    _old_ngkit(repo.root)
+    commands.upgrade(target_ref=kiln_remote_sha)
+    package = json.loads((repo.root / "package.json").read_text(encoding="utf-8"))
+    assert package["dependencies"]["@rn-forge/ng"] == NGKIT_URL
+    assert repo.calls == [
+        RELOCK,
+        ("task", "setup"),
+        ("task", "validate"),
+    ]
+
+
+def test_target_restores_after_a_failed_relock(
+    repo: Repo, kiln_remote_sha: str
+) -> None:
+    _old_ngkit(repo.root)
+    before = _files(repo.root)
+    repo.exit_codes[RELOCK] = [1]
+    with pytest.raises(AppException, match="upgrade.node-lock"):
+        commands.upgrade(target_ref=kiln_remote_sha)
+    assert _files(repo.root) == before
+    assert repo.task_calls == []
 
 
 def test_target_refuses_an_untracked_tree_unchanged(

@@ -16,6 +16,7 @@ from rn_forge.kiln.commands.finalize import finalizer
 from rn_forge.kiln.config import CONFIG_PATH
 from rn_forge.kiln.modules.core import cycle, kiln_ref, process, umbrella
 from rn_forge.kiln.modules.core.config.manager import ConfigManager
+from rn_forge.kiln.modules.node import ranges as node_ranges
 from rn_forge.kiln.modules.python import ranges
 
 __all__ = ["upgrade"]
@@ -101,6 +102,24 @@ def _task(root: Path, verb: str) -> int:
     ).return_code
 
 
+def _lock_node(root: Path) -> None:
+    # `task setup` installs with a frozen lockfile, so the moved ranges are
+    # locked here first.
+    rc = process.run(
+        "pnpm-lock",
+        "pnpm",
+        "install",
+        "--lockfile-only",
+        cwd=root,
+        check=False,
+        capture_output=False,
+    ).return_code
+    if rc:
+        raise AppException(
+            "upgrade.node-lock: pnpm install --lockfile-only exited {}", rc
+        )
+
+
 def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -> None:
     if _status(root):
         raise AppException(
@@ -122,10 +141,11 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
         )
         prepared.plan.check()
         moves = ranges.plan(prepared.config, root)
+        node_moves = node_ranges.plan(root)
         footprint = cycle.Footprint(
             root,
             prepared.write_paths()
-            | {Path(move.path) for move in moves}
+            | {Path(move.path) for move in [*moves, *node_moves]}
             | {Path("uv.lock"), Path("pnpm-lock.yaml")},
         )
         console.info("kiln ref {} → {}", old, target_ref)
@@ -134,6 +154,12 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
         for move in moves:
             breaking = " (breaking range)" if move.breaking else ""
             console.info("{}: {} → {}{}", move.path, move.old, move.new, breaking)
+        for move in node_moves:
+            breaking = " (breaking range)" if move.breaking else ""
+            old = move.old or "(added)"
+            console.info(
+                "{} {}: {} → {}{}", move.path, move.package, old, move.new, breaking
+            )
 
         cycle.execute(
             root,
@@ -142,6 +168,9 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
             post=lambda: output.fail_on_errors(root),
         )
         ranges.write(root, moves)
+        node_ranges.write(root, node_moves)
+        if node_moves:
+            _lock_node(root)
     except BaseException:
         if footprint is not None:
             footprint.restore()
@@ -151,6 +180,9 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
     for move in moves:
         console.info("{}:", move.distribution)
         console.print(ranges.release_notes(move), markup=False)
+    if notes := node_ranges.release_notes(node_moves):
+        console.info("ngkit:")
+        console.print(notes, markup=False)
 
     for verb in ("setup", "validate"):
         if _task(root, verb):

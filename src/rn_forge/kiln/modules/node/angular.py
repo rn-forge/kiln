@@ -16,7 +16,10 @@ from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.kiln.modules.core.process import run
 
 __all__ = [
+    "NGKIT_PACKAGES",
+    "NGKIT_PEER_FLOORS",
     "NGKIT_URL",
+    "NGKIT_VERSION",
     "NX_VERSION",
     "OPENAPI_TS",
     "OPENAPI_TS_VERSION",
@@ -26,6 +29,7 @@ __all__ = [
     "VITEST_COVERAGE",
     "WEB_PROJECT",
     "add_ngkit",
+    "ngkit_url",
     "remove_scaffold_app",
     "scaffold_angular",
     "scaffold_env",
@@ -35,10 +39,30 @@ NX_VERSION = "24.0.4"
 """`create-nx-workspace`/`@nx/angular`'s pinned release (recorded 2026-11-06,
 `tests/fixtures/scaffold/nx-angular/COMMAND.md`)."""
 
-NGKIT_URL = (
-    "https://github.com/rn-forge/ngkit/releases/download/v0.5.0/rn-forge-ng-0.5.0.tgz"
-)
-"""`@rn-forge/ng`'s release tarball (npm publishing is disabled)."""
+NGKIT_VERSION = "0.7.0"
+"""ngkit's release kiln seeds and `kiln upgrade` moves repositories to."""
+
+NGKIT_PACKAGES = ("@rn-forge/ng", "@rn-forge/ng-tailwind", "@rn-forge/ng-bootstrap")
+"""The ngkit packages an application takes from release tarballs."""
+
+NGKIT_PEER_FLOORS = {
+    "@rn-forge/ng-tailwind": {"@angular/aria": "22.2.6", "@angular/cdk": "22.2.6"},
+}
+"""The peers an ngkit package needs above what the scaffold already holds, read
+from ngkit `v0.7.0`'s `libs/*/package.json` `peerDependencies`."""
+
+
+def ngkit_url(package: str) -> str:
+    """*package*'s release tarball at `NGKIT_VERSION` (npm publishing is disabled)."""
+    tarball = package.removeprefix("@").replace("/", "-")
+    return (
+        f"https://github.com/rn-forge/ngkit/releases/download/v{NGKIT_VERSION}/"
+        f"{tarball}-{NGKIT_VERSION}.tgz"
+    )
+
+
+NGKIT_URL = ngkit_url("@rn-forge/ng")
+"""`@rn-forge/ng`'s release tarball."""
 
 WEB_PROJECT = "web"
 """The Nx project the scaffold creates, wherever its directory ends up."""
