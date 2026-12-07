@@ -35,6 +35,8 @@ SEEDS = (
     "docs/runbooks/index.md",
     "docs/runbooks/adding-a-package.md",
     "docs/runbooks/recovering-from-drift.md",
+    "docs/runbooks/releasing.md",
+    "docs/runbooks/releasing-repo.md",
     "docs/releases/_structure.md",
     "docs/releases/index.md",
     "docs/specs/_structure.md",
@@ -54,6 +56,8 @@ ADR_INDEX = "docs/adr/index.md"
 
 _ADD_PACKAGE = "docs/runbooks/adding-a-package.md"
 _PYTHON_API = "docs/reference/python-api.md"
+_RELEASING = "docs/runbooks/releasing.md"
+_RELEASING_REPO = "docs/runbooks/releasing-repo.md"
 
 _EXCLUDED = {
     "python-lib": ("docs/reference/",),
@@ -79,7 +83,12 @@ def render(config: KilnConfig, root: Path) -> list[Artifact]:
             TemplateArtifact(
                 path,
                 _kind(path),
-                enabled=not path.startswith(skipped) and path != scaffolded,
+                enabled=not path.startswith(skipped)
+                and path != scaffolded
+                and (
+                    path not in (_RELEASING, _RELEASING_REPO)
+                    or config.release != "none"
+                ),
             )
             for path in SEEDS
         ],
@@ -93,12 +102,26 @@ def render(config: KilnConfig, root: Path) -> list[Artifact]:
 
 def seed_context(config: KilnConfig) -> dict[str, object]:
     """The template context every seeded docs page renders with."""
+    release_group = config.release_group
+    workspace = config.is_workspace
+    node_lib = config.is_node_lib
+    independent = node_lib and release_group == "independent"
     return {
         "name": config.name,
         "archetype": config.archetype,
         "module": config.module,
         "kiln_version": __version__,
         "release_evidence": "release-evidence" in config.ci_checks,
+        "release": config.release,
+        "release_group": release_group,
+        "workspace": workspace,
+        "node_lib": node_lib,
+        "umbrella_release": "umbrella-release" in config.ci_checks,
+        "release_tag": "<package>-v<version>"
+        if workspace or independent
+        else "v<version>",
+        "bump_command": "task version -- <patch|minor|major|x.y.z>"
+        + (" <package>" if workspace else " <project>" if independent else ""),
     }
 
 
@@ -163,5 +186,5 @@ def _indent(text: str) -> str:
 
 
 def _kind(path: str) -> ArtifactKind:
-    managed = path.endswith("/_structure.md")
+    managed = path.endswith("/_structure.md") or path == _RELEASING
     return ArtifactKind.MANAGED if managed else ArtifactKind.SEEDED

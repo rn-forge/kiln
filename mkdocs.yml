@@ -74,6 +74,8 @@ nav:
       - runbooks/index.md
       - Creating a repository: runbooks/creating-a-repo.md
       - Cutting a repository over to kiln: runbooks/cutover.md
+      - Releasing: runbooks/releasing.md
+      - Releasing — this repository's steps: runbooks/releasing-repo.md
       - Recovering from drift: runbooks/recovering-from-drift.md
   - Reference:
       - reference/index.md

@@ -312,6 +312,22 @@
       "kind": "seeded",
       "path": "docs/runbooks/recovering-from-drift.md"
     },
+    "docs/runbooks/releasing-repo.md": {
+      "begin_marker": null,
+      "content_hash": null,
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "seeded",
+      "path": "docs/runbooks/releasing-repo.md"
+    },
+    "docs/runbooks/releasing.md": {
+      "begin_marker": null,
+      "content_hash": "cf27a40bafad1efe9ad67c0854e183d0fadd32f34a6a21bff8fb3ff0d491f62d",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "docs/runbooks/releasing.md"
+    },
     "docs/specs/_structure.md": {
       "begin_marker": null,
       "content_hash": "563d7f53ba0028f002bcdd7f46bbaaea959827ac8fcc074f852f978bf3f42036",
