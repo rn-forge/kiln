@@ -42,7 +42,7 @@ def test_command_modules_import_no_other_command_module() -> None:
             continue
         allowed = {f"{PACKAGE}.output", f"{PACKAGE}.finalize"}
         if path.name == "new.py":
-            allowed.add(f"{PACKAGE}.generate")
+            allowed |= {f"{PACKAGE}.generate", f"{PACKAGE}.ask"}
         assert _command_imports(path) - allowed == set(), path.name
 
 

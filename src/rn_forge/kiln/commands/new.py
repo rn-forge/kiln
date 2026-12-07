@@ -11,7 +11,7 @@ from rn_forge.commons.lang.collections import DictUtils
 from rn_forge.commons.runtime.console import console
 
 from rn_forge.kiln import archetypes
-from rn_forge.kiln.commands import output
+from rn_forge.kiln.commands import ask, output
 from rn_forge.kiln.commands.generate import add_package
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core import cycle, kiln_ref
@@ -34,7 +34,7 @@ __all__ = ["FLAG_NAMES", "STAGING", "flag_layer", "new"]
 def new(
     directory: Path,
     archetype: str = "",
-    docs: str = "mkdocs",
+    docs: str | None = None,
     backend: str | None = None,
     frontend: str | None = None,
     module: str | None = None,
@@ -50,6 +50,12 @@ def new(
     The repository's name is `--config`'s `[repository] name`, else the
     directory's. Its GitHub owner is `--owner`, else `--config`'s
     `[repository] owner`; there is no default (`new.owner-required`).
+
+    On a terminal, without `--yes` or `--json`, each value no flag and no
+    `--config` gave is asked for: the archetype, the owner, the docs profile,
+    the backend and frontend and the import module where the archetype has
+    them. After the preview it asks to create the repository; `--dry-run`
+    never asks that.
 
     Without `--yes`, prints the resolved config and the artifacts it would
     produce, and writes nothing. With `--yes`, writes `config.toml`, scaffolds
@@ -72,8 +78,24 @@ def new(
             `generate.*` error from one of a `python-lib` config's packages.
     """
     output.use_json(json)
+    asking = ask.interactive(yes=yes, json=json)
+    if asking:
+        filled = ask.fill(
+            directory,
+            archetype=archetype,
+            owner=owner,
+            docs=docs,
+            backend=backend,
+            frontend=frontend,
+            module=module,
+            config=config,
+            allow_untested=allow_untested,
+        )
+        archetype, owner, docs = filled.archetype, filled.owner, filled.docs
+        backend, frontend, module = filled.backend, filled.frontend, filled.module
     if not archetype:
         raise AppException("--archetype is required")
+    docs = docs or "mkdocs"
 
     resolution = _resolve_config(
         directory.name,
@@ -95,7 +117,12 @@ def new(
         prepared = cycle.prepare(directory, config=resolved, starters="")
         rows = output.change_rows(prepared.plan.changes)
         _report(directory, resolved, rows)
-        return
+        if (
+            dry_run
+            or not asking
+            or not console.confirm(f"Create {directory}?", default=False)
+        ):
+            return
 
     if directory.exists() and any(directory.iterdir()):
         raise AppException("{} is not empty", directory)
