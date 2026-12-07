@@ -44,7 +44,7 @@ task self:golden:render && task self:golden:validate
 - **A standard change is a template change**, reviewed as the rendered cells
   (`task self:golden:compare BASE=<ref>`), per the
   [render-matrix policy](docs/reference/standard-repo.md#the-render-matrix).
-- The policy and docs checks are `kiln doctor`, and `kiln docs-generate` writes
+- The policy and docs checks are `kiln doctor`, and `task docs:generate` writes
   the derived regions; no repo carries `scripts/**` for them
   ([ADR-0006](docs/adr/ADR-0006.md)).
 - This repo generates its own skeleton: it is the `python-app` archetype with

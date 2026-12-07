@@ -66,7 +66,7 @@ never again.
 | `setup`, `validate`, `lint`, `format`, `typecheck`, `test`, `test:coverage`, `build`, `clean`, `version` | The ten root verbs | all |
 | `docs:build`, `docs:serve`, `docs:generate` | Build, serve and regenerate the MkDocs site | all with the `mkdocs` profile |
 | `kiln:diff`, `kiln:apply` | Show or apply the difference from a fresh render | all |
-| `kiln:pin -- <ref>` | Move `[kiln] ref` to another ref (tag, branch or SHA) and re-render with the kiln at that ref: `kiln version` at the ref, `kiln pin`, then `kiln apply` at the ref. Not rendered in kiln's own repository | all but kiln |
+| `kiln:pin -- <ref>` | Move `[kiln] ref` to another ref (tag, branch or SHA) and re-render with the kiln at that ref: `kiln upgrade --pin-only <ref>`, then `kiln apply` with the kiln at `kiln upgrade --show`. Not rendered in kiln's own repository | all but kiln |
 | `sonar:local` | Run the coverage tests and scan the checked-out branch on SonarCloud, awaiting the quality gate | all with `[ci] sonar` on |
 | `api:dev` (`api:migrate` for Django) | Run the API service | `python-web-api`, `python-web-app` |
 | `web:dev` | Run the frontend dev server | `python-web-app` |

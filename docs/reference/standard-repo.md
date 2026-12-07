@@ -104,11 +104,11 @@ Every path kiln writes or reads has exactly one of these kinds:
 | -- | -- | -- | -- | -- |
 | **managed** | kiln | `kiln apply` | the file's SHA-256 | `generated`: drift if the file differs |
 | **block** | kiln (the fence); repo (the rest of the file) | `kiln apply` | the body's SHA-256 and the markers | `generated`: drift if the body differs |
-| **derived region** | kiln (the fence); repo (the rest of the file) | `kiln docs-generate`, and `kiln new` | nothing | `docs-generate`: stale if regenerating it from the repo's inputs differs |
+| **derived region** | kiln (the fence); repo (the rest of the file) | `task docs:generate`, and `kiln new` | nothing | `docs-generate`: stale if regenerating it from the repo's inputs differs |
 | **seeded** | repo, after the first write | `kiln apply`, once, when absent | creation only | nothing, including presence (see below) |
 | **scaffolded** | repo | `kiln new`'s scaffold step, once | its path, in `metadata.scaffolded`, by `kiln new` only | nothing |
 | **repo** | repo | never kiln | nothing | the repo's own tasks |
-| **input** | repo | the owner, or `kiln config-update` | the hash of its parsed content, as `config_hash` | nothing compares it; `kiln apply` re-renders from it |
+| **input** | repo | the owner, or `task kiln:upgrade` | the hash of its parsed content, as `config_hash` | nothing compares it; `kiln apply` re-renders from it |
 | **baseline** | kiln | `kiln apply` | — (it is the record; it never hashes itself) | `generated` reads it |
 | **derived data** | kiln | kiln, at run time | nothing | nothing; gitignored |
 
@@ -400,13 +400,13 @@ section, its `kiln new` options, its `artifacts()` and its `checks()`.
 `kiln doctor` collects every module's `Finding` rows into one report; a module's
 render-free checks are the ones `kiln doctor` runs by default. Six of the ten
 are **ownership** checks: they read only kiln-owned files and blocks, and
-`kiln new`, `kiln apply` and `kiln config` fail on them alone. Four read
+`kiln new`, `kiln apply` and `kiln upgrade` fail on them alone. Four read
 repository-owned content against a rule this standard defines and kiln supplies
-the means to meet: `rn-forge-deps` (the dependency set, §3;
-`kiln config upgrade` and the scaffold), `workspace-ci` (the service tables
-`task ci:plan` reads), and `docs-structure` and `docs-site` (the area model and
-the links; `task docs:generate`). `kiln doctor` runs all ten, so a broken link
-or a dependency edit fails `task validate` and never a regeneration.
+the means to meet: `rn-forge-deps` (the dependency set, §3; `task kiln:upgrade`
+and the scaffold), `workspace-ci` (the service tables `task ci:plan` reads), and
+`docs-structure` and `docs-site` (the area model and the links;
+`task docs:generate`). `kiln doctor` runs all ten, so a broken link or a
+dependency edit fails `task validate` and never a regeneration.
 
 | Code prefix | Check |
 | -- | -- |
@@ -691,8 +691,7 @@ whole list, so removing an inherited entry needs no second syntax.
 | Command | Reads | Writes |
 | -- | -- | -- |
 | `kiln apply`, `kiln doctor`, `kiln diff` | only the committed `config.toml`; never the source | — |
-| `kiln config update [--dry-run] [--apply]` | the recorded source, with the running kiln's defaults | re-merged `config.toml`; prints the artifacts that would change, and `--apply` runs `kiln apply` |
-| `kiln config upgrade [--dry-run] [--apply]` | the recorded source, with a newer kiln's defaults and schema | migrated and re-merged `config.toml`; as `update` |
+| `kiln upgrade [REF]` (`task kiln:upgrade`) | the recorded source, with the target kiln's defaults and schema | migrated and re-merged `config.toml`, then applies and validates; a failure restores the previous pin, files and locks |
 
 Every load validates against the running kiln's schema; a config written by a
 newer kiln is refused with the version it needs. Local edits survive

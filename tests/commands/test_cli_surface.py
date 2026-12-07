@@ -201,3 +201,26 @@ def test_generate_docs_writes_the_derived_pages(
     assert app(["generate", "docs", str(root)]) == 0
     assert mkdocs.read_text(encoding="utf-8") == fresh
     assert app(["docs-generate", str(root)]) == 2
+
+
+def test_root_commands_are_the_shape() -> None:
+    import typer
+    from rn_forge.kiln.main import app
+
+    group = typer.main.get_command(app)
+    context = typer.Context(group)
+    visible = {
+        name
+        for name in group.list_commands(context)
+        if not group.get_command(context, name).hidden
+    }
+    assert visible == {
+        "new",
+        "apply",
+        "diff",
+        "doctor",
+        "upgrade",
+        "generate",
+        "prompt",
+        "self",
+    }

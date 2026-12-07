@@ -136,7 +136,7 @@ CI, docs and tasks end to end. It also carries kiln's architecture baseline
 | [F22.2 — Render the bans into pyproject.toml](../../specs/epics/E22-pykit-replacement-bans/F22.2-render-banned-api.md) | E22 | Active |
 | [F22.3 — rn-forge-deps warns on a replaced dependency](../../specs/epics/E22-pykit-replacement-bans/F22.3-deps-warning.md) | E22 | New |
 | [F22.4 — kiln migrates its own code and turns the rule on](../../specs/epics/E22-pykit-replacement-bans/F22.4-kiln-adopts-the-bans.md) | E22 | New |
-| [F23.1 — One command shape](../../specs/epics/E23-command-surface/F23.1-one-command-shape.md) | E23 | Active |
+| [F23.1 — One command shape](../../specs/epics/E23-command-surface/F23.1-one-command-shape.md) | E23 | Closed |
 | [F23.2 — `kiln new` asks for what it needs](../../specs/epics/E23-command-surface/F23.2-new-asks.md) | E23 | Closed |
 | [F23.3 — `kiln configure` walks the config schema](../../specs/epics/E23-command-surface/F23.3-configure.md) | E23 | New |
 
