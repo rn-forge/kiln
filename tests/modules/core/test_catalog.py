@@ -36,6 +36,19 @@ def test_every_field_described(name: str) -> None:
     assert [spec.path for spec in specs if not spec.description.strip()] == []
 
 
+@pytest.mark.parametrize("name", archetypes.shipped())
+def test_every_option_has_a_kind(name: str) -> None:
+    kinds = {"choice", "bool", "int", "str", "list", "other"}
+    specs = catalog.for_archetype(name)
+
+    assert {spec.kind for spec in specs} <= kinds
+    assert [spec.path for spec in specs if spec.choices and spec.kind == "other"] == []
+    index = {spec.path: spec for spec in specs}
+    assert index["ci.doctor_full"].kind == "choice"
+    assert index["repository.owner"].kind == "str"
+    assert index["cli"].kind == "other"
+
+
 def test_choices_and_defaults() -> None:
     index = {spec.path: spec for spec in catalog.for_archetype("python-tool")}
 

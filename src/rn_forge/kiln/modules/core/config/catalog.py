@@ -53,6 +53,8 @@ class OptionSpec:
     """The default as a JSON value; None when absent or resolved elsewhere."""
     default_note: str | None = None
     """For a `None` default, how it is resolved elsewhere."""
+    kind: str = "other"
+    """How `kiln configure` asks it: choice, bool, int, str, list or other."""
 
 
 def for_archetype(name: str) -> tuple[OptionSpec, ...]:
@@ -140,7 +142,23 @@ def _spec(
         choices=_choices(field.annotation),
         default=_default(field) if table is None else None,
         default_note=note,
+        kind=_kind(field.annotation),
     )
+
+
+def _kind(annotation: Any) -> str:
+    inner = _unwrap(annotation)
+    if get_origin(inner) is Literal:
+        return "choice"
+    if get_origin(inner) is list:
+        items = get_args(inner)
+        item = _unwrap(items[0]) if items else None
+        scalar = get_origin(item) is Literal or item in (str, int)
+        return "list" if scalar else "other"
+    for scalar, name in ((bool, "bool"), (int, "int"), (str, "str")):
+        if inner is scalar:
+            return name
+    return "other"
 
 
 def _unwrap(annotation: Any) -> Any:

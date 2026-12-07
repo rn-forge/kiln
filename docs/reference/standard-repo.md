@@ -693,6 +693,9 @@ whole list, so removing an inherited entry needs no second syntax.
 | `kiln apply`, `kiln doctor`, `kiln diff` | only the committed `config.toml`; never the source | — |
 | `kiln upgrade [REF]` (`task kiln:upgrade`) | the recorded source, with the target kiln's defaults and schema | migrated and re-merged `config.toml`, then applies and validates; a failure restores the previous pin, files and locks |
 
+`kiln configure [PREFIX]` asks for each key on a terminal, previews the change
+and applies it; it writes nothing a hand edit and `kiln apply` could not.
+
 Every load validates against the running kiln's schema; a config written by a
 newer kiln is refused with the version it needs. Local edits survive
 re-resolution: `state.json` records per-key provenance, and a key whose

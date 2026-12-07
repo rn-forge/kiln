@@ -370,7 +370,7 @@
     },
     "src/rn_forge/kiln/cli.toml": {
       "begin_marker": null,
-      "content_hash": "be8a882139642043aa0acb10e419edbaac6cbd6e1a57903856377f2e3ef182cd",
+      "content_hash": "b4c506cbb8aea9756b619a38d8d17a6aa7f2a4db7693ee1501215109ae6c5108",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -442,7 +442,7 @@
     }
   },
   "metadata": {
-    "config_hash": "bb2680158ab2e29ed1576c0f887a97d9da74e6f80e74bbe1f165e2df9c1f0ab2",
+    "config_hash": "47de1f51f6bbc6de3be2d75dadebbfff886994a3159f3abcf032386229224a02",
     "config_provenance": {
       "archetype.python-app.module": {
         "layer": "repo",
@@ -517,6 +517,10 @@
           {
             "name": "upgrade",
             "target": "rn_forge.kiln.commands.upgrade:upgrade"
+          },
+          {
+            "name": "configure",
+            "target": "rn_forge.kiln.commands.configure:configure"
           },
           {
             "name": "diff",

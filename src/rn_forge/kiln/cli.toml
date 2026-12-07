@@ -25,6 +25,10 @@ name = "upgrade"
 target = "rn_forge.kiln.commands.upgrade:upgrade"
 
 [[cli.commands]]
+name = "configure"
+target = "rn_forge.kiln.commands.configure:configure"
+
+[[cli.commands]]
 name = "diff"
 target = "rn_forge.kiln.commands.diff:diff"
 

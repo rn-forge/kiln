@@ -220,6 +220,7 @@ def test_root_commands_are_the_shape() -> None:
         "diff",
         "doctor",
         "upgrade",
+        "configure",
         "generate",
         "prompt",
         "self",
