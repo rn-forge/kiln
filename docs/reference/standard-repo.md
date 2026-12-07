@@ -164,6 +164,8 @@ The assignment is normative:
 | `src/**`, `tests/**` | **repo** — scaffolded once; no doctor structure policing | scaffolded |
 | `README.md` | written once by `kiln new`, then repo | scaffolded — for people and developers, with no agent directive; never rewritten |
 | `docs/_structure.md`, `docs/<area>/_structure.md` for each area kiln seeds | kiln | managed — one rule set in every repo; an area a repo adds keeps its rules in its own, repo-owned `_structure.md` |
+| `docs/runbooks/releasing.md` | kiln | managed — rendered per archetype and `[ci] release`, only when a release exists ([ADR-0023](../adr/ADR-0023.md)) |
+| `docs/runbooks/releasing-repo.md` | repo after scaffolding | **seeded** — the repository's own release steps, linked from `releasing.md` |
 | `docs/adr/kiln/`, and kiln's block in `docs/adr/index.md` | kiln | managed — kiln's architecture baseline, with the `mkdocs` profile ([ADR-0010](../adr/ADR-0010.md)) |
 | `docs/_areas.yml` | repo after scaffolding | **seeded** — repos may extend areas |
 | `docs/index.md`, `docs/<area>/index.md` | repo after scaffolding | **seeded** — written once |
@@ -219,6 +221,9 @@ select independent capabilities or implementations within that shape.
 | `python-web-app` | API service and pnpm/Nx frontend workspace | `v<version>` |
 | `node-lib` | pnpm/Nx workspace of published libraries, one release group (shipped by `kiln new`; [ADR-0015](../adr/ADR-0015.md)) | `v<version>` |
 | `node-web-app` | pnpm/Nx frontend consuming remote APIs; deferred | `v<version>` |
+
+The release tag above is the one the releasing runbook names; the rendered
+`docs/runbooks/releasing.md` is the procedure.
 
 `lifecycle` is available to any Python archetype; it adds tooling's lifecycle
 surface. Docs profiles are independent: `mkdocs` seeds a docs site, `external`
