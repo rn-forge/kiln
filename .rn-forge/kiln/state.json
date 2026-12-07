@@ -370,7 +370,7 @@
     },
     "src/rn_forge/kiln/cli.toml": {
       "begin_marker": null,
-      "content_hash": "b4c506cbb8aea9756b619a38d8d17a6aa7f2a4db7693ee1501215109ae6c5108",
+      "content_hash": "1fe26b097bc324ad46350e9b67e6400cd3a380523f916407e2cf9ce4162b5e7e",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -442,7 +442,7 @@
     }
   },
   "metadata": {
-    "config_hash": "47de1f51f6bbc6de3be2d75dadebbfff886994a3159f3abcf032386229224a02",
+    "config_hash": "251caa27ed9e3ce8f633104a79d7263678031c6126a261a92301ec9d33990ec0",
     "config_provenance": {
       "archetype.python-app.module": {
         "layer": "repo",

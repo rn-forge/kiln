@@ -37,6 +37,7 @@ lifecycle = true
 name = "kiln"
 help = "The rn-forge repository generator, and the canon it generates against."
 default_log_level = "info"
+distribution = "rn-forge-kiln"
 
 [[cli.commands]]
 name = "doctor"

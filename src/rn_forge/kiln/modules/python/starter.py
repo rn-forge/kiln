@@ -130,6 +130,7 @@ def starter_flags(archetype: str, name: str, package: str) -> dict[str, object]:
         flags["cli"] = {
             "name": name,
             "help": f"The {name} command line.",
+            "distribution": name,
             "commands": [{"name": "hello", "target": f"{package}.commands:hello"}],
         }
     if archetype == "python-tool":

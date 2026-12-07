@@ -2,8 +2,9 @@
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-12-06 |
+| **Closed Date** | 2026-12-07 |
 
 <!-- BEGIN derived features -->
 
@@ -12,7 +13,7 @@
 | [F23.1 — One command shape](F23.1-one-command-shape.md) | Closed | release-1 | 4 Closed |
 | [F23.2 — `kiln new` asks for what it needs](F23.2-new-asks.md) | Closed | release-1 | 1 Closed |
 | [F23.3 — `kiln configure` walks the config schema](F23.3-configure.md) | Closed | release-1 | 1 Closed |
-| [F23.4 — `--version` on kiln and the CLIs it generates](F23.4-version-flag.md) | New | release-1 | 1 New |
+| [F23.4 — `--version` on kiln and the CLIs it generates](F23.4-version-flag.md) | Closed | release-1 | 1 Closed |
 
 <!-- END derived features -->
 

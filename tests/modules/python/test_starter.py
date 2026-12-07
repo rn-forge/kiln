@@ -327,6 +327,7 @@ def test_starter_flags_seed_cli_and_lifecycle() -> None:
     cli = {
         "name": "demo",
         "help": "The demo command line.",
+        "distribution": "demo",
         "commands": [{"name": "hello", "target": "demo.commands:hello"}],
     }
     assert starter.starter_flags("python-tool", "demo", "demo") == {

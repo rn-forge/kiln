@@ -115,6 +115,15 @@ def test_self_status_version_matches_the_installed_distribution(
     assert payload["version"] == metadata.version("rn-forge-kiln")
 
 
+def test_version_flag_prints_the_distribution_version(
+    kiln_cli: CliApp, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert kiln_cli.run(["--version"]) == 0
+    assert (
+        capsys.readouterr().out.strip() == f"kiln {metadata.version('rn-forge-kiln')}"
+    )
+
+
 def test_self_status_names_the_installed_ref_and_commit(
     kiln_cli: CliApp,
     fake_install: Callable[..., Path],
