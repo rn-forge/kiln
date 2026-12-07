@@ -126,9 +126,9 @@ An entry exists only for a shipped replacement; pykit tests that every `use` and
   the rest directly. A workspace member that is one of the three gets a
   `TID251` per-file ignore on its source directory; its sibling members do
   not.
-- **Escape hatch**: `[python] raw_imports`, a list of repository-relative file
-  globs that may import raw modules, such as a single process adapter. kiln
-  renders each into ruff per-file ignores for `TID251`.
+- **Escape hatch**: `raw_imports` in the archetype's table, a list of
+  repository-relative file globs that may import raw modules, such as a single
+  process adapter. kiln renders each into ruff per-file ignores for `TID251`.
 - **`rn-forge-deps` warns** on a direct `pyproject.toml` dependency on a
   third-party distribution the filtered map replaces. A warning, not an error:
   a repository may declare one only to pin its version.
