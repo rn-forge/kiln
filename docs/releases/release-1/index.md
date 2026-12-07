@@ -139,6 +139,7 @@ CI, docs and tasks end to end. It also carries kiln's architecture baseline
 | [F23.1 — One command shape](../../specs/epics/E23-command-surface/F23.1-one-command-shape.md) | E23 | Closed |
 | [F23.2 — `kiln new` asks for what it needs](../../specs/epics/E23-command-surface/F23.2-new-asks.md) | E23 | Closed |
 | [F23.3 — `kiln configure` walks the config schema](../../specs/epics/E23-command-surface/F23.3-configure.md) | E23 | Closed |
+| [F23.4 — `--version` on kiln and the CLIs it generates](../../specs/epics/E23-command-surface/F23.4-version-flag.md) | E23 | New |
 
 <!-- END derived scope -->
 

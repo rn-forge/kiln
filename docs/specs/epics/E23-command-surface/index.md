@@ -2,9 +2,8 @@
 
 |  |  |
 | -- | -- |
-| **State** | Closed |
+| **State** | Active |
 | **Start Date** | 2026-12-06 |
-| **Closed Date** | 2026-12-06 |
 
 <!-- BEGIN derived features -->
 
@@ -13,6 +12,7 @@
 | [F23.1 — One command shape](F23.1-one-command-shape.md) | Closed | release-1 | 4 Closed |
 | [F23.2 — `kiln new` asks for what it needs](F23.2-new-asks.md) | Closed | release-1 | 1 Closed |
 | [F23.3 — `kiln configure` walks the config schema](F23.3-configure.md) | Closed | release-1 | 1 Closed |
+| [F23.4 — `--version` on kiln and the CLIs it generates](F23.4-version-flag.md) | New | release-1 | 1 New |
 
 <!-- END derived features -->
 
@@ -27,6 +27,7 @@ command. It also lets a person answer questions instead of typing flags:
 full config schema inside a repository.
 
 ```text
+kiln --version                         # prints kiln <version>
 kiln new DIR [--archetype …]           # asks for a missing value on a terminal
 kiln apply [--dry-run] [--force F]     # renders config.toml; never rewrites it
 kiln diff [PATH…]                      # unified diff against a fresh render, as git diff
@@ -41,5 +42,5 @@ kiln self install|upgrade|uninstall|cleanup|status|doctor
 
 Removed, with no aliases: `config-update`, `config-upgrade`, `pin`,
 `repo-upgrade` (kept only as a hidden launcher entry), `docs-generate`,
-`version` (`self status` prints it) and `diff --artifact`. The repository's
-`task` verbs keep their names.
+`version` (the root `--version` flag and `self status` print it) and
+`diff --artifact`. The repository's `task` verbs keep their names.

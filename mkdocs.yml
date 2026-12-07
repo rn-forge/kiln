@@ -253,6 +253,7 @@ nav:
               - F23.1 — One command shape: specs/epics/E23-command-surface/F23.1-one-command-shape.md
               - F23.2 — `kiln new` asks for what it needs: specs/epics/E23-command-surface/F23.2-new-asks.md
               - F23.3 — `kiln configure` walks the config schema: specs/epics/E23-command-surface/F23.3-configure.md
+              - F23.4 — `--version` on kiln and the CLIs it generates: specs/epics/E23-command-surface/F23.4-version-flag.md
       - Ideas:
           - specs/ideas/index.md
           - kiln simplification: specs/ideas/kiln-simplification.md
