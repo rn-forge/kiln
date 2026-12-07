@@ -11,7 +11,7 @@ from rn_forge.commons.generation import Artifact, ArtifactKind
 from rn_forge.commons.generation.templated import TemplateArtifact, render_artifacts
 from rn_forge.commons.text.templates import TemplateEngine
 
-from rn_forge.kiln import __version__
+from rn_forge.kiln import __version__, archetypes
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core.architecture import records_for
 
@@ -232,6 +232,9 @@ def context(config: KilnConfig) -> dict[str, object]:
         "ci_matrix": config.ci_matrix(),
         "security_controls": config.security_controls(),
         "kiln_version": __version__,
+        "pins": {
+            name: archetypes.requirement(name) for name in archetypes.RN_FORGE_TAGS
+        },
         "name": config.name,
         "display_archetype": _display_archetype(config),
         "lifecycle": config.lifecycle,

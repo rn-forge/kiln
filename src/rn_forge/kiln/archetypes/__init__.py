@@ -55,7 +55,7 @@ RN_FORGE_TAGS = {
     "rn-forge-data": "rn-forge-data-v0.1.7",
 }
 """pykit's release tags, read from pykit on 2026-12-07
-(`release-16`). A requirement's floor is its tag's version
+(`release-15`). A requirement's floor is its tag's version
 ([ADR-0018](https://github.com/rn-forge/kiln/blob/main/docs/adr/ADR-0018.md))."""
 KILN_GIT = "git+https://github.com/rn-forge/kiln"
 KILN_REF = "feature/v1"
