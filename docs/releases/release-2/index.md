@@ -25,6 +25,9 @@ Package-site deploys (F11.5) moved to [release-1](../release-1/index.md) on
 | [F7.10 — An installed kiln, and every `python-tool`, completes on `<TAB>`](../../specs/epics/E7-pykit-release-pin-flip/F7.10-shell-completion.md) | E7 | Closed |
 | [F18.10 — The defects the reviews confirmed](../../specs/epics/E18-kiln-simplification/F18.10-review-defects.md) | E18 | Closed |
 | [F18.11 — Checks police the repository, not kiln's output](../../specs/epics/E18-kiln-simplification/F18.11-checks-police-repository-content.md) | E18 | Closed |
+| [F24.1 — `task version` bumps a Python package](../../specs/epics/E24-releasing-runbook/F24.1-version-bumps-in-python.md) | E24 | New |
+| [F24.2 — The managed releasing runbook and its seeded companion](../../specs/epics/E24-releasing-runbook/F24.2-the-releasing-runbook.md) | E24 | New |
+| [F24.3 — pykit and ngkit adopt the runbook](../../specs/epics/E24-releasing-runbook/F24.3-pykit-and-ngkit-adopt.md) | E24 | New |
 
 <!-- END derived scope -->
 

@@ -255,6 +255,11 @@ nav:
               - F23.2 — `kiln new` asks for what it needs: specs/epics/E23-command-surface/F23.2-new-asks.md
               - F23.3 — `kiln configure` walks the config schema: specs/epics/E23-command-surface/F23.3-configure.md
               - F23.4 — `--version` on kiln and the CLIs it generates: specs/epics/E23-command-surface/F23.4-version-flag.md
+          - E24 — The releasing runbook:
+              - specs/epics/E24-releasing-runbook/index.md
+              - F24.1 — `task version` bumps a Python package: specs/epics/E24-releasing-runbook/F24.1-version-bumps-in-python.md
+              - F24.2 — The managed releasing runbook and its seeded companion: specs/epics/E24-releasing-runbook/F24.2-the-releasing-runbook.md
+              - F24.3 — pykit and ngkit adopt the runbook: specs/epics/E24-releasing-runbook/F24.3-pykit-and-ngkit-adopt.md
       - Ideas:
           - specs/ideas/index.md
           - kiln simplification: specs/ideas/kiln-simplification.md

@@ -35,6 +35,7 @@ it generates.
 | [0020](ADR-0020.md) | Agent instructions live in AGENTS.md | the instruction files of every generated repository, and kiln's |
 | [0021](ADR-0021.md) | Each file type has one formatter, run through quality tasks | the formatting of every generated repository, and kiln's |
 | [0022](ADR-0022.md) | The root commands act on the repository; `self` acts on the tool | kiln's command set |
+| [0023](ADR-0023.md) | kiln owns the releasing runbook; a repository's own release steps live beside it | the releasing runbook of every `mkdocs` repository that releases |
 
 <!-- BEGIN rn-forge kiln -->
 
