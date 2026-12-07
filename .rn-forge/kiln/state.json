@@ -18,7 +18,7 @@
     },
     ".github/dependabot.yml": {
       "begin_marker": null,
-      "content_hash": "cdc0276ad6d6adf35a41c2f543ed8cdbbd6c693469c34c1831f9436d4a3a99de",
+      "content_hash": "c929eedcd7c8f04e7d850c00e2695fd934815d7294c0a938a2b62f48d9c06e04",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",

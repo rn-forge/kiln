@@ -98,9 +98,7 @@ def _actions_entry(root: Path) -> dict[str, object]:
 
 
 def _unique_uses(pins: dict[str, dict[str, str]]) -> list[str]:
-    return sorted(
-        {"/".join(t["uses"].split("/")[:2]) for t in pins.values() if "uses" in t}
-    )
+    return sorted({t["uses"] for t in pins.values() if "uses" in t})
 
 
 @pytest.mark.parametrize("archetype", ARCHETYPES + ("node-lib",))
@@ -124,8 +122,8 @@ def test_ignore_covers_every_pin(tmp_path: Path, archetype: str) -> None:
     assert names == sorted(set(names))
     assert names == _unique_uses(load_pins())
     assert "actions/checkout" in names
-    assert "github/codeql-action" in names
-    assert not any(n.count("/") != 1 for n in names)
+    assert "github/codeql-action/upload-sarif" in names
+    assert "github/codeql-action" not in names
 
 
 def test_new_pin_is_ignored(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -47,16 +47,9 @@ _PLAN_KEYS = (
 
 
 def pinned_actions() -> list[str]:
-    """The `owner/repo` of every pinned action, sorted: Dependabot's
-    `dependency-name` for a sub-path action (`github/codeql-action/upload-sarif`)
-    is its repository."""
-    return sorted(
-        {
-            "/".join(table["uses"].split("/")[:2])
-            for table in load_pins().values()
-            if "uses" in table
-        }
-    )
+    """The `uses` of every pinned action, sorted, which is Dependabot's
+    `dependency-name` for it, sub-path actions included."""
+    return sorted({table["uses"] for table in load_pins().values() if "uses" in table})
 
 
 def render(config: KilnConfig) -> list[Artifact]:
