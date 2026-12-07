@@ -96,8 +96,33 @@ tasks:
       - uv export --format cyclonedx1.5 --frozen --no-default-groups -q -o dist/kiln.cdx.json
 
   version:
-    desc: Print the package version from pyproject.toml.
+    desc: Print the package version, or bump it, stamp its CHANGELOG.md [Unreleased] section and format it (pass -- patch|minor|major|x.y.z).
     internal: true
     silent: true
     cmds:
-      - uv version --short
+      - |
+        if [ -n "{{.CLI_ARGS}}" ]; then
+          bump="{{.CLI_ARGS}}"
+          case "$bump" in
+            patch|minor|major) bumpargs="--bump $bump" ;;
+            *) if printf '%s' "$bump" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then bumpargs="$bump"; else
+              echo "::error::pass patch, minor, major or x.y.z" >&2
+              exit 1
+            fi ;;
+          esac
+          changelog="CHANGELOG.md"
+          if [ -f "$changelog" ]; then
+            {{.DEVOPS}} notes "$changelog" Unreleased > /dev/null || exit 1
+          fi
+          uv version $bumpargs || exit 1
+
+          version="$(uv version --short)"
+          if [ -f "$changelog" ]; then
+            {{.DEVOPS}} changelog "$changelog" "$version" || exit 1
+          fi
+        else
+          uv version --short
+
+        fi
+      - task: :quality:format:markdown
+        if: '[ -n "{{.CLI_ARGS}}" ]'

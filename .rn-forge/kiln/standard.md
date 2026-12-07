@@ -39,7 +39,7 @@ The developer surface for this repo is exactly:
 | `task test:coverage` | Run the pytest suite with an XML coverage report (used by CI/Sonar). |
 | `task typecheck` | Static type-check the package in pyright strict mode. |
 | `task validate` | The aggregate gate — lint, typecheck, test, docs build. Any failure fails. |
-| `task version` | Print the package version from pyproject.toml. |
+| `task version` | Print the package version, or bump it, stamp its CHANGELOG.md [Unreleased] section and format it (pass -- patch\|minor\|major\|x.y.z). |
 
 The CI surface, `ci:*`, is public only because a workflow step runs it from the
 command line, which go-task refuses for an internal task. It is CI's; a

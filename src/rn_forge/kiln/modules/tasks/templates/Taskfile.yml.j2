@@ -103,10 +103,10 @@ tasks:
 {% endif %}{% for ref in extra_refs.get("build", []) %}      - task: [[ ref ]]
 {% endfor %}
   version:
-{% if workspace %}    desc: Print one package's version (pass -- <package>), or every package's.
+{% if workspace %}    desc: Print one package's version (pass -- <package>), or every package's; or bump a package, stamp its CHANGELOG.md [Unreleased] section and format it (pass -- patch|minor|major|x.y.z <package>).
 {% elif node_lib and release_group == "independent" %}    desc: Print each publishable project's version, or bump one, stamp its CHANGELOG.md [Unreleased] section and format it (pass -- patch|minor|major|x.y.z <project>).
 {% elif node_lib %}    desc: Print the publishable projects' version, or bump it, stamp its CHANGELOG.md [Unreleased] section and format it (pass -- patch|minor|major|x.y.z).
-{% else %}    desc: Print the package version from pyproject.toml.
+{% else %}    desc: Print the package version, or bump it, stamp its CHANGELOG.md [Unreleased] section and format it (pass -- patch|minor|major|x.y.z).
 {% endif %}    cmds:
 {% if node_lib %}      - task: node:version
 {% else %}      - task: python:version

@@ -117,7 +117,7 @@ tasks:
       - task: python:build
 
   version:
-    desc: Print the package version from pyproject.toml.
+    desc: Print the package version, or bump it, stamp its CHANGELOG.md [Unreleased] section and format it (pass -- patch|minor|major|x.y.z).
     cmds:
       - task: python:version
 

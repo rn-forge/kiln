@@ -27,7 +27,10 @@ PYTHON_DESCS = {
         "Run the pytest suite with an XML coverage report (used by CI/Sonar)."
     ),
     "build": "Build the wheel and sdist into dist/.",
-    "version": "Print the package version from pyproject.toml.",
+    "version": (
+        "Print the package version, or bump it, stamp its CHANGELOG.md "
+        "[Unreleased] section and format it (pass -- patch|minor|major|x.y.z)."
+    ),
 }
 
 
@@ -112,7 +115,11 @@ def test_python_lib_keeps_its_descs(tmp_path: Path) -> None:
             "Build one package's wheel and sdist into dist/ (pass -- <package>), "
             "or every package's."
         ),
-        "version": "Print one package's version (pass -- <package>), or every package's.",
+        "version": (
+            "Print one package's version (pass -- <package>), or every package's; "
+            "or bump a package, stamp its CHANGELOG.md [Unreleased] section and "
+            "format it (pass -- patch|minor|major|x.y.z <package>)."
+        ),
         "typecheck": "Type-check each package in pyright strict mode.",
         "test": (
             "Run each package's pytest suite, or one package's with pytest "
