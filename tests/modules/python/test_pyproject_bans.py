@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import configparser
 import re
 import shutil
 from collections.abc import Callable
@@ -310,13 +309,5 @@ def test_kiln_renders_its_own_bans(tmp_path: Path) -> None:
 def test_kiln_bans_every_document_parser() -> None:
     source = Path(__file__).resolve().parents[3]
     banned = set(_bans(source / "pyproject.toml"))
-    config = configparser.ConfigParser(interpolation=None)
-    config.read(source / ".importlinter", encoding="utf-8")
-    section = "importlinter:contract:documents-come-from-rn-forge"
-    forbidden = (
-        {line.strip() for line in config[section]["forbidden_modules"].splitlines()}
-        if config.has_section(section)
-        else set()
-    )
     for name in ("yaml", "ruamel", "tomlkit", "markdown", "markdown_it"):
-        assert name in banned or name in forbidden, name
+        assert name in banned, name

@@ -285,7 +285,7 @@ Every rn-forge requirement is a **version range** resolved from PyPI
 
 ```toml
 [project]
-dependencies = ["rn-forge-commons>=0.10.5,<0.11"]
+dependencies = ["rn-forge-commons>=0.10.6,<0.11"]
 ```
 
 The floor is the version in kiln's pin table, and the ceiling is the next

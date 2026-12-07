@@ -13,7 +13,7 @@ Backlog sections below are derived from the epic, feature and release pages by
 | Release | Status | Features |
 | -- | -- | -- |
 | [Release 2 — repositories on kiln's `main`](../releases/release-2/index.md) | planned | 1 New · 5 Closed · 1 Removed |
-| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/release-1/index.md) | in progress | 1 New · 109 Closed |
+| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/release-1/index.md) | in progress | 110 Closed |
 | [Release 0 — the canon and the hand-authored goldens](../releases/release-0/index.md) | shipped (2026-09-12) | — |
 
 ## Backlog
@@ -57,7 +57,7 @@ theirs.
 | pykit's `--help` shows `[...]` literally and no docstring `Args:`/`Raises:` sections, and a CLI starts with no logger notice and one millisecond field (pykit F23.1), released to pypi.org | [F7.7](epics/E7-pykit-release-pin-flip/F7.7-kiln-installs-as-a-tool.md): S7.7.4 | yes (2026-11-18): `rn-forge-cli` 0.2.0 (help text) and `rn-forge-commons` 0.10.0 (logger notice, millisecond field) are pypi.org's current releases, from pykit's Release 9 (PR #36, pykit `dc5336e`) |
 | pykit's `install` writes the rn-forge home's `env.sh`, and `PythonTool` links `completions/_<tool>` by default (pykit F28.1, [pykit ADR-0017](https://github.com/rn-forge/pykit/blob/main/docs/adr/ADR-0017.md)), released to pypi.org as `rn-forge-tooling` 0.4.0 | [F7.10](epics/E7-pykit-release-pin-flip/F7.10-shell-completion.md): S7.10.1 | yes (2026-11-20): `rn-forge-tooling` 0.4.0 is pypi.org's current release, from pykit's Release 11 (PR #41, pykit `7b63ef85`) |
 | pykit releases `rn-forge-commons`, `rn-forge-cli` and `rn-forge-tooling` carrying `replaces.toml`, the replacement map, and the re-exports of the types their wrappers return (pykit F40.1 and F40.2), to pypi.org | [F22.4](epics/E22-pykit-replacement-bans/F22.4-kiln-adopts-the-bans.md): S22.4.1 | yes (2026-12-07): pykit's Release 15 (pykit `aec8476f`); `rn-forge-commons` 0.10.5, `rn-forge-cli` 0.2.4 and `rn-forge-tooling` 0.5.1 ship `replaces.toml` and are pypi.org's current releases |
-| pykit's `rn-forge-commons` `replaces.toml` bans `yaml`, `ruamel`, `tomlkit`, `markdown` and `markdown_it` as whole modules, re-exports the types consumers take from them, and is released to pypi.org | [F22.5](epics/E22-pykit-replacement-bans/F22.5-document-parser-bans.md): S22.5.1 | no (2026-12-07): Release 15 bans only `ruamel.yaml.YAML`, `tomlkit.load`, `tomlkit.dump` and `tomlkit.dumps` |
+| pykit's `rn-forge-commons` `replaces.toml` bans `yaml`, `ruamel`, `tomlkit`, `markdown` and `markdown_it` as whole modules, re-exports the types consumers take from them, and is released to pypi.org (pykit F40.4: `rn-forge-commons` 0.10.6 in pykit's Release 16) | [F22.5](epics/E22-pykit-replacement-bans/F22.5-document-parser-bans.md): S22.5.1 | yes (2026-12-07): pykit's Release 16 (pykit `e0596ef9`); `rn-forge-commons` 0.10.6 bans the five as whole modules and is pypi.org's current release |
 
 ## Order
 
