@@ -240,9 +240,9 @@ take, because `pyproject.toml` is this repository's own. Run
 `task kiln:upgrade -- <ref>` instead. The kiln at that ref pins itself,
 re-resolves `config.toml` against its own defaults (a key edited here is kept
 as an override, and a config from an older `schema_version` is migrated),
-applies its standard, rewrites every rn-forge range to its pin table (and,
-in a web app, every ngkit tarball to its ngkit release, with the Angular peer
-floors that release needs, relocking `pnpm-lock.yaml`), prints the release
+applies its standard, rewrites every rn-forge range to its pin table{% if web_app %} (and
+every ngkit tarball to its ngkit release, with the Angular peer floors that
+release needs, relocking `pnpm-lock.yaml`){% endif %}, prints the release
 notes in between, and runs `task setup` and `task validate`. It
 needs a clean working tree. A failure restores the previous pin, files and
 locks; `task kiln:upgrade FORCE=1 -- <ref>` keeps an applied upgrade so you
