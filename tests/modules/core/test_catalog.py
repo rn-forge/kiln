@@ -65,6 +65,14 @@ def test_choices_and_defaults() -> None:
     assert "lifecycle" in index
 
 
+def test_raw_imports_is_described() -> None:
+    index = {spec.path: spec for spec in catalog.for_archetype("python-tool")}
+
+    spec = index["archetype.python-tool.raw_imports"]
+    assert spec.description.strip()
+    assert spec.default == []
+
+
 def test_commented_render(tmp_path: Path) -> None:
     text = _written(tmp_path, _config())
 

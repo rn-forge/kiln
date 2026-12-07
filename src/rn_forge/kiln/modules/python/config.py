@@ -37,6 +37,10 @@ class PackagesConfig(ConfigModel):
     """The import module of a member whose name differs from its directory,
     keyed by the member's path in `packages`. Changing it rewrites the member's
     build and import-contract settings on `kiln apply`."""
+    raw_imports: list[str] = Field(default_factory=list)
+    """Repository-relative file globs allowed to import a module that pykit
+    replaces, such as one process adapter. `kiln apply` renders each into ruff's
+    per-file ignores for TID251. Default: none."""
 
     @model_validator(mode="after")
     def _modules_name_packages(self) -> PackagesConfig:
@@ -88,6 +92,10 @@ class WebApiConfig(ConfigModel):
     admin_ui: bool = False
     """Whether the API serves an admin UI. Reserved: `kiln apply` renders
     nothing from it yet."""
+    raw_imports: list[str] = Field(default_factory=list)
+    """Repository-relative file globs allowed to import a module that pykit
+    replaces, such as one process adapter. `kiln apply` renders each into ruff's
+    per-file ignores for TID251. Default: none."""
 
 
 class WebAppConfig(ConfigModel):
@@ -105,6 +113,10 @@ class WebAppConfig(ConfigModel):
     web_dir: str = "apps/web"
     """The frontend member's directory. Changing it moves where `kiln apply`
     renders the member's files; it does not move existing code."""
+    raw_imports: list[str] = Field(default_factory=list)
+    """Repository-relative file globs allowed to import a module that pykit
+    replaces, such as one process adapter. `kiln apply` renders each into ruff's
+    per-file ignores for TID251. Default: none."""
 
 
 class NodeLibConfig(ConfigModel):
@@ -152,6 +164,11 @@ class ArchetypeConfig(ConfigModel):
         if isinstance(section, PackagesConfig) and package in section.modules:
             return section.modules[package]
         return module_name(Path(package).name)
+
+    def raw_imports_for(self, archetype: str) -> list[str]:
+        """The `raw_imports` of *archetype*'s table, or empty without one."""
+        section = self._section(archetype)
+        return list(getattr(section, "raw_imports", []))
 
     def module_of(self, archetype: str) -> str | None:
         """The declared import module of a single-package *archetype*, or None."""

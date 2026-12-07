@@ -44,7 +44,7 @@ def reconcile(root: Path, config: KilnConfig, *, write: bool = True) -> list[Pat
             document,
             _messages(replacements.applicable(entries, floors)),
             test_glob(workspace_root=workspace_root),
-            _exempt_globs(root, config, workspace_root),
+            _exempt_globs(root, config, relative, workspace_root),
         ):
             continue
         changed.append(relative)
@@ -84,12 +84,16 @@ def _messages(entries: tuple[replacements.Replacement, ...]) -> dict[str, str]:
     }
 
 
-def _exempt_globs(root: Path, config: KilnConfig, workspace_root: bool) -> set[str]:
+def _exempt_globs(
+    root: Path, config: KilnConfig, relative: Path, workspace_root: bool
+) -> set[str]:
     """The `per-file-ignores` keys, beyond the test glob, that exempt files from TID251."""
-    if not workspace_root:
-        return set()
-    providers = {name for name, _ in replacements.PACKAGES}
     found: set[str] = set()
+    if relative == Path("pyproject.toml"):
+        found.update(config.raw_imports)
+    if not workspace_root:
+        return found
+    providers = {name for name, _ in replacements.PACKAGES}
     for member in config.packages:
         path = root / member / "pyproject.toml"
         if not path.exists():

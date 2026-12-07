@@ -196,6 +196,14 @@ class KilnConfig:
         return section.module_for(self.archetype, package)
 
     @property
+    def raw_imports(self) -> tuple[str, ...]:
+        """File globs the archetype's table lets import a replaced module."""
+        section = self.archetype_section
+        if section is None:
+            return ()
+        return tuple(section.raw_imports_for(self.archetype))
+
+    @property
     def module(self) -> str:
         """The import module of a single-package repository: the declared one,
         else the repository name with `-` as `_`."""

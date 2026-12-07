@@ -18,7 +18,9 @@ from rn_forge.commons.findings import Severity
 
 from rn_forge.kiln import archetypes, checks, commands
 from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.modules.python import replacements
 from rn_forge.kiln.modules.python.checks import rn_forge_deps
+from rn_forge.kiln.modules.python.replacements import Replacement
 
 
 def pinned(distribution: str) -> str:
@@ -595,3 +597,81 @@ def test_declared_floors_reads_a_git_tag_and_extras() -> None:
         "project": {"dependencies": [url, "rn-forge-cli"]},
     }
     assert rn_forge_deps.declared_floors(document) == {"rn-forge-commons": "0.11.0"}
+
+
+TOMLKIT = Replacement(
+    "tomlkit",
+    "rn_forge.commons.fs.documents.DocumentUtils",
+    "0.11.0",
+    "tomlkit",
+    "rn-forge-commons",
+)
+STDLIB = Replacement(
+    "shutil.rmtree",
+    "rn_forge.commons.fs.paths.PathUtils.delete",
+    "0.11.0",
+    None,
+    "rn-forge-commons",
+)
+
+
+def _replaced(
+    repo,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    floor: str = "0.11.0",
+    extra: str = "",
+    entry: Replacement = TOMLKIT,
+    group: str = "",
+):
+    monkeypatch.setattr(replacements, "load_map", lambda: (entry,))
+    requirement = f"rn-forge-commons>={floor},<0.12"
+    if extra:
+        requirement += f'", "{extra}'
+    pyproject = COMPLIANT.replace(PINNED_URL, requirement)
+    root = repo(lifecycle=True, **{"pyproject.toml": pyproject + group})
+    return [f for f in run_check(rn_forge_deps.NAME, root) if f.code == "deps.replaced"]
+
+
+def test_a_replaced_distribution_warns(repo, monkeypatch: pytest.MonkeyPatch) -> None:
+    (finding,) = _replaced(repo, monkeypatch, extra="tomlkit>=0.13")
+    assert finding.severity == Severity.WARNING
+    for text in (
+        "tomlkit",
+        "rn-forge-commons",
+        "rn_forge.commons.fs.documents.DocumentUtils",
+    ):
+        assert text in finding.message
+
+
+def test_a_replaced_distribution_in_a_group_warns(
+    repo, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    found = _replaced(
+        repo, monkeypatch, group='\n[dependency-groups]\ndev = ["tomlkit>=0.13"]\n'
+    )
+    assert [f.code for f in found] == ["deps.replaced"]
+
+
+def test_a_replaced_distribution_below_the_floor_is_quiet(
+    repo, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert _replaced(repo, monkeypatch, floor="0.10.0", extra="tomlkit>=0.13") == []
+
+
+def test_a_stdlib_entry_never_warns(repo, monkeypatch: pytest.MonkeyPatch) -> None:
+    assert _replaced(repo, monkeypatch, extra="tomlkit>=0.13", entry=STDLIB) == []
+
+
+@pytest.mark.parametrize("requirement", ["Tomlkit>=0.13", "tomlkit[extra]>=0.13"])
+def test_the_distribution_is_matched_normalized(
+    repo, monkeypatch: pytest.MonkeyPatch, requirement: str
+) -> None:
+    assert len(_replaced(repo, monkeypatch, extra=requirement)) == 1
+
+
+def test_an_error_free_run_stays_exit_zero(
+    repo, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (finding,) = _replaced(repo, monkeypatch, extra="tomlkit>=0.13")
+    assert not finding.is_error

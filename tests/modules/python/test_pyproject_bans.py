@@ -239,3 +239,41 @@ def test_a_stale_tid251_only_key_is_removed(
     config = _workspace(lib, {"packages/other": "other"})
     bans.reconcile(lib, config)
     assert "packages/rn-forge-commons/src/**" not in _ignores(lib / "pyproject.toml")
+
+
+RAW = "src/python_tool/adapters/process.py"
+
+
+def _raw_imports(root: Path, *globs: str) -> None:
+    DocumentUtils.update(
+        root / CONFIG_PATH,
+        {"archetype": {"python-tool": {"raw_imports": list(globs)}}},
+    )
+
+
+def test_raw_imports_become_per_file_ignores(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _map(monkeypatch, RMTREE)
+    _raw_imports(repo, RAW)
+    commands.apply()
+    assert _ignores(repo / "pyproject.toml")[RAW] == ["TID251"]
+
+
+def test_a_dropped_raw_import_is_removed(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _map(monkeypatch, RMTREE)
+    pyproject = repo / "pyproject.toml"
+    DocumentUtils.update(
+        pyproject,
+        {"tool": {"ruff": {"lint": {"per-file-ignores": {"scripts/*": ["T201"]}}}}},
+    )
+    _raw_imports(repo, RAW)
+    commands.apply()
+    _raw_imports(repo)
+    commands.apply()
+    ignores = _ignores(pyproject)
+    assert RAW not in ignores
+    assert ignores["scripts/*"] == ["T201"]
+    assert "TID251" in ignores["tests/*"]

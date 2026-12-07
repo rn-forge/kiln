@@ -364,3 +364,23 @@ release = "pypi"
     with pytest.raises(AppException, match=r"ci\.release") as error:
         ConfigManager().load(root)
     assert not isinstance(error.value, ValueError)
+
+
+def test_raw_imports_rejects_a_non_list(tmp_path: Path) -> None:
+    root = write_config(
+        tmp_path,
+        """
+schema_version = 1
+
+[repository]
+name = "demo"
+owner = "rn-forge"
+archetype = "python-tool"
+
+[archetype.python-tool]
+raw_imports = "src/demo/process.py"
+""",
+    )
+    with pytest.raises(ModelValidationError) as caught:
+        ConfigManager().load(root)
+    assert "raw_imports" in caught.value.message

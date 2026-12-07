@@ -133,8 +133,8 @@ CI, docs and tasks end to end. It also carries kiln's architecture baseline
 | [F21.1 — The evidence record](../../specs/epics/E21-release-security-evidence/F21.1-evidence-record.md) | E21 | Closed |
 | [F21.2 — The evidence page and the umbrella release](../../specs/epics/E21-release-security-evidence/F21.2-evidence-page.md) | E21 | Closed |
 | [F22.1 — Read and filter the map](../../specs/epics/E22-pykit-replacement-bans/F22.1-read-and-filter-the-map.md) | E22 | Closed |
-| [F22.2 — Render the bans into pyproject.toml](../../specs/epics/E22-pykit-replacement-bans/F22.2-render-banned-api.md) | E22 | Active |
-| [F22.3 — rn-forge-deps warns on a replaced dependency](../../specs/epics/E22-pykit-replacement-bans/F22.3-deps-warning.md) | E22 | New |
+| [F22.2 — Render the bans into pyproject.toml](../../specs/epics/E22-pykit-replacement-bans/F22.2-render-banned-api.md) | E22 | Closed |
+| [F22.3 — rn-forge-deps warns on a replaced dependency](../../specs/epics/E22-pykit-replacement-bans/F22.3-deps-warning.md) | E22 | Closed |
 | [F22.4 — kiln migrates its own code and turns the rule on](../../specs/epics/E22-pykit-replacement-bans/F22.4-kiln-adopts-the-bans.md) | E22 | New |
 | [F23.1 — One command shape](../../specs/epics/E23-command-surface/F23.1-one-command-shape.md) | E23 | Closed |
 | [F23.2 — `kiln new` asks for what it needs](../../specs/epics/E23-command-surface/F23.2-new-asks.md) | E23 | Closed |

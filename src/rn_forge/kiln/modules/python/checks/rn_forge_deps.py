@@ -1,6 +1,6 @@
 """`rn-forge-deps` — the archetype's rn-forge dependency contract.
 
-Six rules, all read from `pyproject.toml`:
+Seven rules, all read from `pyproject.toml`:
 
 1. **Required.** Every distribution in the archetype's required set is a
    runtime dependency of at least one distributable in this repo.
@@ -22,6 +22,10 @@ Six rules, all read from `pyproject.toml`:
    optional dependency or dependency group is an error, because kiln runs from
    `[kiln] ref` in its own environment. The root project's own
    `[project] name` is not a dependency, so kiln's own repository passes.
+7. **A replaced dependency warns.** A direct dependency on a third-party
+   distribution that an rn-forge package the repository declares (at a floor
+   that ships the replacement) replaces is a warning, not an error: a
+   repository may declare one only to pin its version.
 """
 
 from __future__ import annotations
@@ -39,6 +43,7 @@ from rn_forge.commons.lang.collections import DictUtils, ListUtils
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.archetypes import RN_FORGE_PREFIX
 from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.modules.python import replacements
 
 __all__ = ["CODE", "NAME", "check", "declared_floors"]
 
@@ -382,6 +387,29 @@ def _check_behind(
     return findings
 
 
+def _check_replaced(label: str, document: dict[str, object]) -> list[Finding]:
+    """Warn on a direct dependency that a declared rn-forge package replaces."""
+    entries = replacements.applicable(
+        replacements.load_map(), declared_floors(document)
+    )
+    replaced = {
+        canonicalize_name(entry.distribution): entry
+        for entry in entries
+        if entry.distribution
+    }
+    return [
+        Finding(
+            f"{CODE}.replaced",
+            Severity.WARNING,
+            f"declares `{distribution(requirement)}` directly; use `{entry.use}` from "
+            f"`{entry.package}` >= {entry.since}",
+            path=label,
+        )
+        for requirement in every_dependency(document)
+        if (entry := replaced.get(canonicalize_name(distribution(requirement))))
+    ]
+
+
 def _check_document(
     label: str,
     document: dict[str, object],
@@ -396,6 +424,7 @@ def _check_document(
         *_check_no_shadowing_source(label, document, members),
         *_check_no_codegen_in_runtime(label, document),
         *_check_behind(label, document, members),
+        *_check_replaced(label, document),
     ]
 
 

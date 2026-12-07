@@ -120,7 +120,9 @@ Seeded here: `README.md`, `docs/_areas.yml`, `docs/_structure.md`, each area's
 Repo-owned: `pyproject.toml`, `src/`, `tests/` and `scripts/**`. After
 scaffolding, doctor ignores their content and the content and presence of seeded
 files. Repository validation tasks may check these independently. Only managed
-files and fenced blocks remain kiln's responsibility.
+files and fenced blocks remain kiln's responsibility. The one exception is
+`pyproject.toml`'s ruff `TID251` keys (§4), which `kiln apply` rewrites and
+`kiln doctor`'s `banned-api` checks.
 
 To change a managed file, change `.rn-forge/kiln/config.toml` and run
 `kiln apply`. To change what kiln renders, change kiln's templates: every
@@ -190,6 +192,16 @@ that owns them.
 `rn-forge-commons`, `rn-forge-cli` and `rn-forge-tooling` remain the only
 rn-forge packages this repo may import. Every other rn-forge component — kiln
 included — is a subprocess or nothing.
+
+The second half of the boundary is ruff's `TID251`. `kiln apply` renders a
+`banned-api` table from the replacement maps that `rn-forge-commons`,
+`rn-forge-cli` and `rn-forge-tooling` ship, keeping only the entries whose
+replacement the repository's declared floors already include, so a ban never
+gets ahead of the pykit the repository is guaranteed to have. Each message names
+the replacement. Tests are exempt; in pykit's own workspace, each provider
+member is exempt in its own source directory. A file that must import a replaced
+module directly, such as one process adapter, is listed in the archetype table's
+`raw_imports`.
 
 ## 5. What CI checks, and what it does not
 

@@ -155,7 +155,7 @@ The assignment is normative:
 | `.rn-forge/kiln/backups/`, `rendered/`, `state.lock` | kiln | derived data — gitignored |
 | `.gitignore` | repo body, seeded once by `kiln new` from uv's and (for a frontend) Nx's own ignore bodies, in that order; `# BEGIN rn-forge kiln` block → kiln | block |
 | `<repo-name>.code-workspace` | repo after scaffolding — one relative folder, `{ "path": "." }` | **seeded** |
-| `pyproject.toml` | **repo** — scaffolded once; tool settings are not kiln-owned | scaffolded |
+| `pyproject.toml` | **repo** — scaffolded once; inside `tool.ruff.lint`, kiln owns `TID251` in the test glob's and in `raw_imports`' per-file ignores, `TID251` in `extend-select` and the `flake8-tidy-imports.banned-api` table, rewritten by `kiln apply` and checked by `banned-api`; the repository owns the rest | scaffolded |
 | `.editorconfig` | kiln | managed |
 | `.importlinter` | kiln | managed import-boundary contracts |
 | `Taskfile.yml`, `tasks/workspace.yml`, `tasks/quality.yml`, `tasks/python.yml`, `tasks/kiln.yml`, `tasks/docs.yml`, `tasks/ci.yml`, archetype namespace files (`tasks/api.yml`; `tasks/web.yml` and `tasks/node.yml` for `python-web-app`) | kiln | managed |
@@ -339,23 +339,33 @@ independent of each other, and — inside pykit — the library layering itself:
 A `python-lib` repository may set `import_contracts = "own"`; kiln then renders
 only the root packages, and the repository's own contracts are its boundary.
 
+The second half of the boundary is ruff's `TID251`. `kiln apply` renders a
+`banned-api` table from the replacement maps that `rn-forge-commons`,
+`rn-forge-cli` and `rn-forge-tooling` ship, keeping only the entries whose
+replacement the repository's declared floors already include, so a ban never
+gets ahead of the pykit the repository is guaranteed to have. Each message names
+the replacement. Tests are exempt; in pykit's own workspace, each provider
+member is exempt in its own source directory. A file that must import a replaced
+module directly, such as one process adapter, is listed in the archetype table's
+`raw_imports`.
+
 ## 5. What `task validate` proves
 
 CI runs the pinned kiln read-only ([ADR-0006](../adr/ADR-0006.md)): it never
 runs `kiln apply` and never writes a generated file. `task validate` runs every
-render-free `kiln doctor` check: the six ownership checks — `generated`,
-`task-layout`, `ci-entrypoint`, `ci-pins`, `ci-hooks` and `docs-generate` — and
-the four that read repository-owned content, `rn-forge-deps`, `workspace-ci` (a
-`python-lib` member's `[tool.workspace-ci]` tables), `docs-structure` and
-`docs-site` ([ADR-0003](../adr/ADR-0003.md)). The root `lint` runs them once,
-through the internal task `kiln:doctor`. It also runs the workflow linters
-`zizmor` and `actionlint` (`lint:workflows`) and the dependency audit
-(`lint:audit`, which runs `pip-audit` against the lock and needs the network).
-`kiln doctor --full`, which adds a full render and diff, runs where the workflow
-asks for it: `kiln:doctor` runs it when the `KILN_DOCTOR_FULL` task variable is
-set, by default on pushes to the default branch and on manual dispatch.
-`[ci] doctor_full` chooses where: pushes to the default branch and dispatch by
-default, or every run.
+render-free `kiln doctor` check: the seven ownership checks — `generated`,
+`banned-api`, `task-layout`, `ci-entrypoint`, `ci-pins`, `ci-hooks` and
+`docs-generate` — and the four that read repository-owned content,
+`rn-forge-deps`, `workspace-ci` (a `python-lib` member's `[tool.workspace-ci]`
+tables), `docs-structure` and `docs-site` ([ADR-0003](../adr/ADR-0003.md)). The
+root `lint` runs them once, through the internal task `kiln:doctor`. It also
+runs the workflow linters `zizmor` and `actionlint` (`lint:workflows`) and the
+dependency audit (`lint:audit`, which runs `pip-audit` against the lock and
+needs the network). `kiln doctor --full`, which adds a full render and diff,
+runs where the workflow asks for it: `kiln:doctor` runs it when the
+`KILN_DOCTOR_FULL` task variable is set, by default on pushes to the default
+branch and on manual dispatch. `[ci] doctor_full` chooses where: pushes to the
+default branch and dispatch by default, or every run.
 
 A cold clone with go-task and the pinned language toolchain — `uv sync`, but no
 installed kiln, no `$RNF_HOME`, no bootstrap script — proves all of this:
@@ -398,14 +408,14 @@ kiln is modules under one contract ([ADR-0001](../adr/ADR-0001.md)): `core`,
 `python`, `docs`, `tasks`, `cicd` and `instructions`, each owning its config
 section, its `kiln new` options, its `artifacts()` and its `checks()`.
 `kiln doctor` collects every module's `Finding` rows into one report; a module's
-render-free checks are the ones `kiln doctor` runs by default. Six of the ten
-are **ownership** checks: they read only kiln-owned files and blocks, and
+render-free checks are the ones `kiln doctor` runs by default. Seven of the
+eleven are **ownership** checks: they read only kiln-owned files and blocks, and
 `kiln new`, `kiln apply` and `kiln upgrade` fail on them alone. Four read
 repository-owned content against a rule this standard defines and kiln supplies
 the means to meet: `rn-forge-deps` (the dependency set, §3; `task kiln:upgrade`
 and the scaffold), `workspace-ci` (the service tables `task ci:plan` reads), and
 `docs-structure` and `docs-site` (the area model and the links;
-`task docs:generate`). `kiln doctor` runs all ten, so a broken link or a
+`task docs:generate`). `kiln doctor` runs all eleven, so a broken link or a
 dependency edit fails `task validate` and never a regeneration.
 
 | Code prefix | Check |
@@ -419,6 +429,8 @@ dependency edit fails `task validate` and never a regeneration.
 | `deps.no-ceiling` | an rn-forge version range has a ceiling (`<…` or `==…`) |
 | `deps.no-index` | a range on a package outside the workspace has pykit's `[[tool.uv.index]]` declared at the root |
 | `deps.behind` | warning: an rn-forge floor is below kiln's pin table; `task kiln:upgrade` moves it |
+| `deps.replaced` | warning: a direct dependency on a third-party distribution an rn-forge package the repository declares already replaces |
+| `banned-api.stale` | a `pyproject.toml`'s TID251 keys differ from the replacement map; `task kiln:apply` rewrites them |
 | `ci.unpinned` / `ci.permissions` | every `uses:` SHA-pinned with a version comment; every job has `permissions:` |
 | `ci.hook-missing` / `ci.hook-not-callable` / `ci.hook-reserved` | every `[ci.hooks]` action and declared job's workflow exists; a declared job's workflow has `workflow_call` in its `on:`; no declared job calls a `_<stage>.yml` workflow kiln renders |
 | `docs.nav-stale` | the derived nav (`docs-generate`) differs from what regenerating it from the docs tree would write |
@@ -645,6 +657,7 @@ modules = { "packages/rn-forge-commons" = "rn_forge.commons" }  # optional: dott
 
 [archetype.python-app]           # or [archetype.python-tool]
 packages = []                    # internal-only; never published
+raw_imports = []                 # optional: file globs allowed to import a module pykit replaces (TID251)
 module = "rn_forge.agentkit"  # optional: dotted import module; default is the repository name with '-' as '_'
 
 [archetype.python-web-api]
