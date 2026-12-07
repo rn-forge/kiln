@@ -5,7 +5,9 @@ from __future__ import annotations
 import dataclasses
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Annotated
 
+from rn_forge.cli import Argument
 from rn_forge.commons import generation
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import console
@@ -18,32 +20,35 @@ __all__ = ["diff"]
 
 
 def diff(
-    artifact: str | None = None, old: str | None = None, json: bool = False
+    paths: Annotated[
+        list[Path] | None,
+        Argument(help="Generated files to show; none shows every one."),
+    ] = None,
+    old: str | None = None,
+    json: bool = False,
 ) -> None:
     """Unified diff of on-disk content against a fresh render, writing nothing.
 
-    With no `--artifact`, every managed and block artifact whose disk content
-    differs from its fresh render is diffed; `--artifact` (a key or a path)
-    limits it to one.
+    With no PATHS, every managed and block artifact whose disk content differs
+    from its fresh render is diffed; PATHS (generated files, relative to the
+    current directory) limit it to those files.
 
     `--old` is another repository's checkout: instead of diffing the artifacts,
     list every file of this (reference) repository and of that one with its
-    class and whether the bytes match; exits 0.
+    class and whether the bytes match; exits 0. It excludes PATHS.
 
     Raises:
-        AppException: ARTIFACT names no known artifact, a difference was
-            found — `diff(1)`'s own exit-1 convention — or `--old` is not a git
-            repository or is given with `--artifact`.
+        AppException: A path is not a generated file, a difference was found —
+            `diff(1)`'s own exit-1 convention — or `--old` is not a git
+            repository or is given with PATHS.
     """
     output.use_json(json)
     if old is not None:
-        if artifact is not None:
-            raise AppException(
-                "inventory.artifact-with-old: --artifact and --old exclude each other"
-            )
+        if paths:
+            raise AppException("inventory.paths-with-old: --old takes no paths")
         _diff_inventory(old)
         return
-    _diff_artifacts(artifact)
+    _diff_artifacts(paths or [])
 
 
 def _diff_inventory(old: str) -> None:
@@ -62,14 +67,18 @@ def _diff_inventory(old: str) -> None:
     )
 
 
-def _diff_artifacts(artifact: str | None) -> None:
+def _diff_artifacts(paths: list[Path]) -> None:
     root = umbrella.find_root(Path.cwd())
     changes = cycle.prepare(root).plan.changes
 
-    if artifact is not None:
-        changes = [c for c in changes if artifact in (c.key, c.path)]
-        if not changes:
-            raise AppException("{} is not a known artifact", artifact)
+    if paths:
+        wanted = {_relative(root, path): path for path in paths}
+        for relative, given in wanted.items():
+            if not any(c.path == relative for c in changes):
+                raise AppException(
+                    "diff.unknown-path: {} is not a generated file", given
+                )
+        changes = [c for c in changes if c.path in wanted]
 
     diffs = _diffs(root, changes)
 
@@ -83,6 +92,14 @@ def _diff_artifacts(artifact: str | None) -> None:
 
     if diffs:
         raise AppException("{} artifact(s) differ from disk", len(diffs))
+
+
+def _relative(root: Path, path: Path) -> str:
+    resolved = (Path.cwd() / path).resolve()
+    try:
+        return resolved.relative_to(root.resolve()).as_posix()
+    except ValueError:
+        return path.as_posix()
 
 
 def _diffs(root: Path, changes: Sequence[generation.Change]) -> list[tuple[str, str]]:

@@ -20,14 +20,14 @@ def _table(path: Path, key: str) -> dict[str, object]:
     return tomllib.loads(path.read_text(encoding="utf-8"))[key]
 
 
-def test_the_cli_has_docs_generate_and_no_other_docs_command() -> None:
+def test_the_cli_has_no_docs_command() -> None:
     names = [
         command["name"]
         for command in _table(ROOT / ".rn-forge" / "kiln" / "config.toml", "cli")[
             "commands"
         ]
     ]
-    assert [name for name in names if name.startswith("docs-")] == ["docs-generate"]
+    assert [name for name in names if name.startswith("docs-")] == []
 
 
 @pytest.mark.parametrize(
@@ -160,3 +160,44 @@ def test_removed_commands_are_gone(name: str) -> None:
         ]
     ]
     assert name not in names
+
+
+def test_version_is_gone() -> None:
+    from rn_forge.kiln.main import app
+
+    assert app(["version"]) == 2
+    names = [
+        command["name"]
+        for command in _table(ROOT / "src" / "rn_forge" / "kiln" / "cli.toml", "cli")[
+            "commands"
+        ]
+    ]
+    assert "version" not in names
+
+
+def test_generate_docs_writes_the_derived_pages(
+    tmp_path: Path,
+    rendered: Callable[[str], Path],
+) -> None:
+    from rn_forge.kiln.main import app
+
+    root = tmp_path / "repo"
+    shutil.copytree(
+        rendered("python-tool"),
+        root,
+        ignore=shutil.ignore_patterns(".venv", ".uv-cache", ".git", "__pycache__"),
+    )
+    mkdocs = root / "mkdocs.yml"
+    fresh = mkdocs.read_text(encoding="utf-8")
+    stale = re.sub(
+        r"(# BEGIN derived nav\n).*?(\s*# END derived nav)",
+        r"\1  - Stale: stale.md\2",
+        fresh,
+        flags=re.DOTALL,
+    )
+    assert stale != fresh
+    mkdocs.write_text(stale, encoding="utf-8")
+
+    assert app(["generate", "docs", str(root)]) == 0
+    assert mkdocs.read_text(encoding="utf-8") == fresh
+    assert app(["docs-generate", str(root)]) == 2

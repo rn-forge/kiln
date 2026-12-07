@@ -245,7 +245,7 @@ def test_docs_generate_runs_the_pinned_kiln(tmp_path: Path) -> None:
     cycle.apply(root, home=tmp_path / "home")
     docs = _load(root, "tasks/docs.yml")
     assert "vars" not in docs
-    assert docs["tasks"]["generate"]["cmds"] == ["{{.KILN}} docs-generate ."]
+    assert docs["tasks"]["generate"]["cmds"] == ["{{.KILN}} generate docs ."]
 
 
 def test_docs_yml_holds_the_three_verbs(tmp_path: Path) -> None:

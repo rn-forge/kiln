@@ -1,6 +1,6 @@
 """`docs-generate` — the docs' derived regions are current.
 
-The check half of `kiln docs-generate`, which rewrites them.
+The check half of `task docs:generate`, which rewrites them.
 """
 
 from __future__ import annotations

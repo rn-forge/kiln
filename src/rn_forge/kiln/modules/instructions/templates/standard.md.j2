@@ -96,7 +96,7 @@ Every path kiln writes or reads has exactly one of these kinds:
 | -- | -- | -- | -- | -- |
 | **managed** | kiln | `kiln apply` | the file's SHA-256 | `generated`: drift if the file differs |
 | **block** | kiln (the fence); repo (the rest of the file) | `kiln apply` | the body's SHA-256 and the markers | `generated`: drift if the body differs |
-| **derived region** | kiln (the fence); repo (the rest of the file) | `kiln docs-generate`, and `kiln new` | nothing | `docs-generate`: stale if regenerating it from the repo's inputs differs |
+| **derived region** | kiln (the fence); repo (the rest of the file) | `task docs:generate`, and `kiln new` | nothing | `docs-generate`: stale if regenerating it from the repo's inputs differs |
 | **seeded** | repo, after the first write | `kiln apply`, once, when absent | creation only | nothing, including presence |
 | **scaffolded** | repo | `kiln new`'s scaffold step, once | its path, in `metadata.scaffolded`, by `kiln new` only | nothing |
 | **repo** | repo | never kiln | nothing | the repo's own tasks |

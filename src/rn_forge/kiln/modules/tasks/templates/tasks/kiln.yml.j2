@@ -4,7 +4,7 @@ version: "3"
 # kiln's own checks on this repository — the files it generates and the
 # standard's rules on the rest — run once, by `lint`. `doctor` is internal;
 # `diff` and `apply` are public, reached as `kiln:diff` and `kiln:apply`, and
-# pass their arguments through (`task kiln:diff -- --artifact Taskfile.yml`).
+# pass their arguments through (`task kiln:diff -- Taskfile.yml`).
 {% if not kiln_own %}# `pin` pins a branch's newest commit, a tag or a SHA (`task kiln:pin -- <ref>`); with no argument it follows `track`.
 # `upgrade` pins, re-resolves the config, applies the new kiln's standard and pykit floors, and validates
 # (`task kiln:upgrade -- <ref>`, `FORCE=1` to keep a failing upgrade).
@@ -20,7 +20,7 @@ tasks:
         if: '[ -n "{{.KILN_DOCTOR_FULL}}" ]'
 
   diff:
-    desc: Show every generated file that differs from a fresh render, writing nothing. Pass --artifact <key or path> after `--` to limit it to one.
+    desc: Show every generated file that differs from a fresh render, writing nothing. Pass paths after `--` to limit it to those files.
     cmds:
       - '{{.KILN}} diff {{.CLI_ARGS}}'
 

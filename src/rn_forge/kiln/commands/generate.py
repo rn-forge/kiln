@@ -1,10 +1,11 @@
-"""`kiln generate` and `kiln docs-generate`."""
+"""`kiln generate`: its `package` and `docs` generators."""
 
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Annotated
 
-from rn_forge.cli import CliApp
+from rn_forge.cli import Argument, CliApp
 from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.generation import ApplyResult
 from rn_forge.commons.runtime.console import console
@@ -89,7 +90,9 @@ def add_package(root: Path, name: str, module: str | None) -> ApplyResult:
     return result
 
 
-def docs_generate(path: Path) -> None:
+def docs_generate(
+    path: Annotated[Path, Argument(help="The repository root.")] = Path(),
+) -> None:
     """Regenerate the derived regions of PATH's docs, such as `mkdocs.yml`'s nav.
 
     `kiln doctor` checks that they are current.
@@ -109,3 +112,4 @@ def docs_generate(path: Path) -> None:
 generate_app = CliApp("kiln", "Generate parts of a repository.")
 """The `generate` namespace; each generator is a command on it."""
 generate_app.command(name="package")(generate_package)
+generate_app.command(name="docs")(docs_generate)

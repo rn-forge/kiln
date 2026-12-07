@@ -25,5 +25,5 @@ tasks:
     desc: Regenerate the docs' derived regions.
     cmds:
 {% if overrides.get("docs:generate") %}      - [[ override("docs:generate") ]]
-{% else %}      - '{{.KILN}} docs-generate .'
+{% else %}      - '{{.KILN}} generate docs .'
 {% endif -%}

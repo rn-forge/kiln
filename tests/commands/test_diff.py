@@ -1,4 +1,4 @@
-"""`kiln diff` and `kiln version`: inspection.
+"""`kiln diff`: inspection.
 
 Built over the same rendered-repo fixture as `test_apply.py` — already scaffolded and passing, so no `uv init` is
 needed.
@@ -11,12 +11,11 @@ import json
 import subprocess
 from collections.abc import Callable
 import shutil
-from importlib import metadata
 from pathlib import Path
 from typing import Any
 
 import pytest
-from tests.conftest import INSTALLED_COMMIT, snapshot
+from tests.conftest import snapshot
 
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import OutputMode, console
@@ -67,7 +66,7 @@ def test_edited_artifact_diff_names_the_path_and_raises(
     assert "# edit" in out
 
 
-def test_diff_limits_to_the_named_artifact(
+def test_diff_limits_to_the_named_paths(
     repo: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     _edit_taskfile(repo)
@@ -75,51 +74,23 @@ def test_diff_limits_to_the_named_artifact(
     editorconfig.write_text(
         editorconfig.read_text(encoding="utf-8") + "\n# edit\n", encoding="utf-8"
     )
-
-    with pytest.raises(AppException):
-        commands.diff("Taskfile.yml")
-    out = capsys.readouterr().out
-    assert "Taskfile.yml" in out
-    assert ".editorconfig" not in out
-
-
-def test_unknown_artifact_is_refused_by_name(repo: Path) -> None:
-    with pytest.raises(AppException, match="nope"):
-        commands.diff("nope")
-
-
-def test_version_json_matches_the_installed_distribution(
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    commands.version(json=True)
-    payload = _last_json(capsys)
-    assert payload["version"] == metadata.version("rn-forge-kiln")
-
-
-def test_version_names_the_installed_ref_and_commit(
-    fake_install: Callable[..., Path], capsys: pytest.CaptureFixture[str]
-) -> None:
-    fake_install()
-    console.set_mode(OutputMode.PLAIN)
-    commands.version()
-    assert capsys.readouterr().out.strip() == (
-        f"0.1.0 (feature/v1 @ {INSTALLED_COMMIT[:12]})"
+    gitignore = repo / ".gitignore"
+    gitignore.write_text(
+        gitignore.read_text(encoding="utf-8") + "\n# edit\n", encoding="utf-8"
     )
-    commands.version(json=True)
-    payload = _last_json(capsys)
-    assert payload["ref"] == "feature/v1"
-    assert payload["commit"] == INSTALLED_COMMIT
+
+    with pytest.raises(AppException, match="differ"):
+        commands.diff([Path("Taskfile.yml"), Path(".editorconfig")], json=True)
+    paths = [row["path"] for row in _last_json(capsys)["diffs"]]
+    assert sorted(paths) == [".editorconfig", "Taskfile.yml"]
 
 
-def test_version_outside_an_install_is_the_version_alone(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    monkeypatch.setenv("RNF_HOME", str(tmp_path / "home"))
-    console.set_mode(OutputMode.PLAIN)
-    commands.version()
-    assert capsys.readouterr().out.strip() == metadata.version("rn-forge-kiln")
+def test_an_unknown_path_is_refused_by_name(repo: Path) -> None:
+    with pytest.raises(AppException, match=r"diff\.unknown-path.*nope\.txt"):
+        commands.diff([Path("nope.txt")])
+    key = next(c.key for c in cycle.prepare(repo).plan.changes if c.key != c.path)
+    with pytest.raises(AppException, match="diff.unknown-path"):
+        commands.diff([Path(key)])
 
 
 @pytest.fixture
@@ -209,14 +180,14 @@ def test_a_directory_that_is_not_a_git_repository_is_refused(
         commands.diff(old=str(plain))
 
 
-def test_old_with_artifact_is_refused(reference: Path, old: Path) -> None:
-    with pytest.raises(AppException, match="inventory.artifact-with-old"):
-        commands.diff("Taskfile.yml", old=str(old))
+def test_old_with_paths_is_refused(reference: Path, old: Path) -> None:
+    with pytest.raises(AppException, match="inventory.paths-with-old"):
+        commands.diff([Path("README.md")], old=str(old))
 
 
 def test_old_is_an_option() -> None:
     assert list(inspect.signature(commands.diff).parameters) == [
-        "artifact",
+        "paths",
         "old",
         "json",
     ]

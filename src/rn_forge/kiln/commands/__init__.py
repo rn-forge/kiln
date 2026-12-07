@@ -10,7 +10,7 @@ from rn_forge.kiln.commands.generate import (
     generate_app,
     generate_package,
 )
-from rn_forge.kiln.commands.info import prompt, version
+from rn_forge.kiln.commands.info import prompt
 from rn_forge.kiln.commands.new import new
 from rn_forge.kiln.commands.upgrade import upgrade
 
@@ -24,5 +24,4 @@ __all__ = [
     "new",
     "prompt",
     "upgrade",
-    "version",
 ]

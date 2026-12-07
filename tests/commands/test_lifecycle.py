@@ -14,6 +14,7 @@ import os
 import subprocess
 from collections.abc import Callable
 import shutil
+from importlib import metadata
 from pathlib import Path
 
 import pytest
@@ -27,7 +28,7 @@ from rn_forge.kiln import commands
 from rn_forge.kiln.modules.core import cycle
 from rn_forge.kiln.modules.core.config.schema import RootConfig
 
-from tests.conftest import requires
+from tests.conftest import INSTALLED_COMMIT, requires
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -104,6 +105,36 @@ def test_self_status_json_has_a_version(
     assert kiln_cli.run(["--json", "self", "status"]) == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["version"]
+
+
+def test_self_status_version_matches_the_installed_distribution(
+    kiln_cli: CliApp, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert kiln_cli.run(["--json", "self", "status"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["version"] == metadata.version("rn-forge-kiln")
+
+
+def test_self_status_names_the_installed_ref_and_commit(
+    kiln_cli: CliApp,
+    fake_install: Callable[..., Path],
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    fake_install()
+    assert kiln_cli.run(["--json", "self", "status"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["ref"] == "feature/v1"
+    assert payload["commit"] == INSTALLED_COMMIT
+
+
+def test_self_status_outside_an_install_is_the_version_alone(
+    kiln_cli: CliApp, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert kiln_cli.run(["--json", "self", "status"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["version"] == metadata.version("rn-forge-kiln")
+    assert payload.get("ref") is None
+    assert payload.get("commit") is None
 
 
 def test_self_doctor_checks_the_install(
@@ -193,7 +224,10 @@ def test_self_install_from_an_archive_puts_kiln_on_path(installed: Path) -> None
     assert link.is_symlink()
     assert "kiln/current/" in os.readlink(link)
     result = subprocess.run(
-        [str(link), "version"], capture_output=True, text=True, check=False
+        [str(link), "--json", "self", "status"],
+        capture_output=True,
+        text=True,
+        check=False,
     )
     assert result.returncode == 0
     assert "0.1.0" in result.stdout

@@ -1,20 +1,15 @@
-"""`kiln version` and `kiln prompt`."""
+"""`kiln prompt`."""
 
 from __future__ import annotations
 
-from importlib import metadata
 from importlib.resources import files
 
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import console
 
 from rn_forge.kiln.commands import output
-from rn_forge.kiln.product import running_install
 
-__all__ = ["prompt", "version"]
-
-
-_DISTRIBUTION = "rn-forge-kiln"
+__all__ = ["prompt"]
 
 
 def prompt(name: str = "", json: bool = False) -> None:
@@ -59,18 +54,3 @@ def _prompt_summary(text: str) -> str:
     """The first paragraph after the title, on one line."""
     paragraphs = [part for part in text.split("\n\n") if part.strip()]
     return " ".join(paragraphs[1].split())
-
-
-def version(json: bool = False) -> None:
-    """Print kiln's installed distribution version, and the ref and commit of its install."""
-    number = metadata.version(_DISTRIBUTION)
-    installed = running_install()
-    output.use_json(json)
-    if installed is None or installed.commit is None:
-        output.emit({"version": number}, lambda: console.print(number))
-        return
-    text = f"{number} ({installed.ref} @ {installed.commit[:12]})"
-    output.emit(
-        {"version": number, "ref": installed.ref, "commit": installed.commit},
-        lambda: console.print(text, markup=False),
-    )

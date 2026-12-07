@@ -106,7 +106,7 @@
     },
     ".rn-forge/kiln/standard.md": {
       "begin_marker": null,
-      "content_hash": "b529ec002b7d455df6519ad1896069bf2f593a13b7ec2f4048b04a964f4561aa",
+      "content_hash": "7c721714eb01711f299b30641619ae83dd29d84effdfb087e5c0024c4984f222",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -354,7 +354,7 @@
     },
     "mkdocs.yml": {
       "begin_marker": null,
-      "content_hash": "d449335ca56bff863436002b0627d16a1a25cc2a3aed99afd7d9e42f3a4387c2",
+      "content_hash": "648939ecdec74ac354daf4dafa5ab0c7c1d3af5cdf85f38dcacd60d1e5b1bb4a",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -370,7 +370,7 @@
     },
     "src/rn_forge/kiln/cli.toml": {
       "begin_marker": null,
-      "content_hash": "dc03609cd14051a3b59fe3f34a115b465b18307f1b9ced984f2e198caf8232fa",
+      "content_hash": "be8a882139642043aa0acb10e419edbaac6cbd6e1a57903856377f2e3ef182cd",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -386,7 +386,7 @@
     },
     "tasks/docs.yml": {
       "begin_marker": null,
-      "content_hash": "8668f40c58447f7ab284329dac19d0c76f1f1d365b5c06215a52b45cc318035c",
+      "content_hash": "b58ead87d4269591136818b25e4af82933dba80f3301a07c3d38b1753b59b063",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -394,7 +394,7 @@
     },
     "tasks/kiln.yml": {
       "begin_marker": null,
-      "content_hash": "b4fb01f46067d24bfde0f85fa82b8a421f27154e1fe00fdd508be7dd43f86f3f",
+      "content_hash": "610231c7b3ab57972eef7dbf597944fb482835f0b87e2afacb006d48482b8a45",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -442,7 +442,7 @@
     }
   },
   "metadata": {
-    "config_hash": "cb7cb116e8aa5a9904898e94946e866ab7eb1ec565958fadd23c1baa0b591bbb",
+    "config_hash": "bb2680158ab2e29ed1576c0f887a97d9da74e6f80e74bbe1f165e2df9c1f0ab2",
     "config_provenance": {
       "archetype.python-app.module": {
         "layer": "repo",
@@ -503,10 +503,6 @@
             "target": "rn_forge.kiln.commands.doctor:doctor"
           },
           {
-            "name": "docs-generate",
-            "target": "rn_forge.kiln.commands.generate:docs_generate"
-          },
-          {
             "name": "new",
             "target": "rn_forge.kiln.commands.new:new"
           },
@@ -525,10 +521,6 @@
           {
             "name": "diff",
             "target": "rn_forge.kiln.commands.diff:diff"
-          },
-          {
-            "name": "version",
-            "target": "rn_forge.kiln.commands.info:version"
           },
           {
             "name": "prompt",

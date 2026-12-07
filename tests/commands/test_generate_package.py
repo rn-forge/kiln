@@ -112,7 +112,10 @@ def test_the_command_is_declared_as_generate_package() -> None:
     assert (
         commands_declared["generate"] == "rn_forge.kiln.commands.generate:generate_app"
     )
-    assert [c.name for c in commands.generate_app.registered_commands] == ["package"]
+    assert [c.name for c in commands.generate_app.registered_commands] == [
+        "package",
+        "docs",
+    ]
 
 
 def test_config_keeps_its_comments(generated: Path) -> None:
