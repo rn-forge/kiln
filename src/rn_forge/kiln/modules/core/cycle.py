@@ -6,7 +6,6 @@ engine then stages, backs up and swaps them in, and writes `state.json` last.
 
 from __future__ import annotations
 
-import json
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -15,7 +14,7 @@ from typing import Any
 from rn_forge.commons import generation
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.findings import Finding, Severity
-from rn_forge.commons.fs.documents import ConfigFormat, DocumentUtils
+from rn_forge.commons.fs.documents import ConfigFormat, DocumentUtils, JsonUtils
 from rn_forge.commons.fs.hashing import ContentHash
 from rn_forge.commons.fs.state import StateStore
 from rn_forge.commons.generation import (
@@ -288,7 +287,7 @@ def prepare(
     metadata: dict[str, JsonValue] = {
         "kiln_version": __version__,
         "config_hash": ContentHash.of(
-            json.dumps(
+            JsonUtils.serialize(
                 document,
                 sort_keys=True,
                 separators=(",", ":"),

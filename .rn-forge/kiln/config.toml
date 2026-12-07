@@ -98,6 +98,10 @@ packages = []
 # Default: the repository name with `-` as `_`.
 module = "rn_forge.kiln"
 
+# File globs allowed to import a module the replacement map bans. The kiln-devops
+# planner stays on the standard library (ADR-0017).
+raw_imports = ["src/rn_forge/kiln/devops/**"]
+
 # The import module of a member whose name differs from its directory,
 # keyed by the member's path in `packages`. Changing it rewrites the member's
 # build and import-contract settings on `kiln apply`.

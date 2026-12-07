@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 from rn_forge.commons.exceptions import AppException
+from rn_forge.commons.fs.documents import JsonUtils
 from rn_forge.commons.generation import Artifact, ArtifactKind
 from rn_forge.commons.generation.templated import TemplateArtifact, render_artifacts
 from rn_forge.commons.text.templates import TemplateEngine
@@ -179,7 +179,7 @@ def render(config: KilnConfig) -> list[Artifact]:
         ],
     )
     if "release-evidence" in checks:
-        text = json.dumps(
+        text = JsonUtils.serialize(
             controls.manifest(checks, release), indent=2, ensure_ascii=False
         )
         artifacts.append(

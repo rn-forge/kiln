@@ -47,7 +47,7 @@ def test_a_generated_tool_installs_itself_from_an_archive(
 
     tool = root / ".venv" / "bin" / "python-tool"
     install = _run(
-        [str(tool), "install", "--archive", str(tarball), "--version", "0.1.0"],
+        [str(tool), "self", "install", "--archive", str(tarball), "--version", "0.1.0"],
         root,
         env,
     )
@@ -57,6 +57,6 @@ def test_a_generated_tool_installs_itself_from_an_archive(
     helped = _run([str(link), "--help"], root, env)
     assert helped.returncode == 0, helped.stdout + helped.stderr
 
-    doctor = _run([str(tool), "doctor"], root, env)
+    doctor = _run([str(tool), "self", "doctor"], root, env)
     assert doctor.returncode == 0, doctor.stdout + doctor.stderr
     assert "install.ok" in doctor.stdout

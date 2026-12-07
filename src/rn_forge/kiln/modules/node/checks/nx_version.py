@@ -6,11 +6,11 @@ says when the migrate is due.
 
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path
 
 from rn_forge.commons.findings import Finding, Severity
+from rn_forge.commons.fs.documents import JsonUtils
 
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.node.angular import NX_VERSION
@@ -33,7 +33,7 @@ def check(config: KilnConfig, root: Path) -> list[Finding]:
     path = root / "package.json"
     if config.archetype != "node-lib" or not path.is_file():
         return []
-    manifest = json.loads(path.read_text(encoding="utf-8"))
+    manifest = JsonUtils.load(path.read_text(encoding="utf-8"))
     found = next(
         (
             nx

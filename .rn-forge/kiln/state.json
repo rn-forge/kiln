@@ -106,7 +106,7 @@
     },
     ".rn-forge/kiln/standard.md": {
       "begin_marker": null,
-      "content_hash": "38d6948b03b3c3b17cc95f82218fec117d03c9d8d83d597c4ce03ac8e59c2481",
+      "content_hash": "b652fdcc421f7ba6b1046d4bf1fb78d94cb33cb96584bb9060b142e0af00597e",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -442,7 +442,7 @@
     }
   },
   "metadata": {
-    "config_hash": "251caa27ed9e3ce8f633104a79d7263678031c6126a261a92301ec9d33990ec0",
+    "config_hash": "f460edd5de91828e6e40c7e839159430ac812c027ecfef6d9418d8ded4ff7f23",
     "config_provenance": {
       "archetype.python-app.module": {
         "layer": "repo",

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import shutil
 from collections.abc import Callable
 from pathlib import Path
 
@@ -86,12 +87,16 @@ def test_other_extend_select_codes_are_kept(
     pyproject = repo / "pyproject.toml"
     _floor(pyproject, "0.11.0")
     text = pyproject.read_text(encoding="utf-8")
-    pyproject.write_text(
-        text.replace(
+    header = "[tool.ruff.lint]\n"
+    if header not in text:
+        text = text.replace(
             "[tool.ruff.lint.per-file-ignores]",
-            '[tool.ruff.lint]\nextend-select = ["I"]\n\n[tool.ruff.lint.per-file-ignores]',
+            f"{header}\n[tool.ruff.lint.per-file-ignores]",
             1,
-        ),
+        )
+    text = re.sub(r"(?m)^extend-select = .*\n", "", text)
+    pyproject.write_text(
+        text.replace(header, f'{header}extend-select = ["I"]\n', 1),
         encoding="utf-8",
     )
     commands.apply()
@@ -277,3 +282,25 @@ def test_a_dropped_raw_import_is_removed(
     assert RAW not in ignores
     assert ignores["scripts/*"] == ["T201"]
     assert "TID251" in ignores["tests/*"]
+
+
+def test_kiln_renders_its_own_bans(tmp_path: Path) -> None:
+    source = Path(__file__).resolve().parents[3]
+    committed = DocumentUtils.read(source / "pyproject.toml")
+    (tmp_path / ".rn-forge/kiln").mkdir(parents=True)
+    shutil.copy(source / CONFIG_PATH, tmp_path / CONFIG_PATH)
+    document = DocumentUtils.read_document(source / "pyproject.toml")
+    lint = document["tool"]["ruff"]["lint"]
+    del lint["extend-select"]
+    del lint["flake8-tidy-imports"]
+    ignores = lint["per-file-ignores"]
+    for glob in list(ignores):
+        if list(ignores[glob]) == ["TID251"]:
+            del ignores[glob]
+    DocumentUtils.write_document(tmp_path / "pyproject.toml", document)
+
+    config = KilnConfig.load(tmp_path)
+    assert bans.reconcile(tmp_path, config)
+
+    rendered = DocumentUtils.read(tmp_path / "pyproject.toml")
+    assert rendered["tool"]["ruff"] == committed["tool"]["ruff"]

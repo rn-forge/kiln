@@ -18,6 +18,7 @@ from rn_forge.kiln.modules.core.config.manager import ConfigManager
 from rn_forge.kiln.modules.core.names import module_name
 from rn_forge.kiln.modules.docs import generate as docs_generator
 from rn_forge.kiln.modules.docs import scaffold as docs_scaffold
+from rn_forge.kiln.modules.python import bans
 from rn_forge.kiln.modules.python import scaffold as python_scaffold
 
 __all__ = ["add_package", "docs_generate", "generate_app", "generate_package"]
@@ -84,6 +85,7 @@ def add_package(root: Path, name: str, module: str | None) -> ApplyResult:
     python_scaffold.add_package(root, config, name, config.owner, config.name)
     docs_scaffold.add_package(root, config, name)
     result = cycle.apply(root)
+    bans.reconcile(root, config)
     docs_generator.generate(
         root, config.packages, ci_matrix=config.ci_matrix(every_archetype=True)
     )

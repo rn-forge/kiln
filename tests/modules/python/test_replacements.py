@@ -122,3 +122,13 @@ def test_applicable_compares_versions_numerically() -> None:
     assert not replacements.applicable(
         [_replacement("0.10.0")], {"rn-forge-commons": "0.9.0"}
     )
+
+
+def test_the_installed_map_loads() -> None:
+    entries = replacements.load_map()
+    assert entries
+    assert {entry.package for entry in entries} <= {
+        "rn-forge-commons",
+        "rn-forge-cli",
+        "rn-forge-tooling",
+    }

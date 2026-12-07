@@ -23,6 +23,7 @@ from rn_forge.kiln.commands.doctor import full as doctor_full
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core import cycle
 from rn_forge.kiln.modules.core.checks.generated import digest
+from rn_forge.kiln.modules.python import bans
 
 
 @pytest.fixture
@@ -140,6 +141,8 @@ def _break_quality(root: Path) -> None:
         "pyproject.toml",
         lambda text: re.sub(r'\s*"rn-forge-commons[^"]*",?', "", text),
     )
+    # The bans follow the declared floors; keep the ownership scope clean.
+    bans.reconcile(root, KilnConfig.load(root))
 
 
 def _break_pin(root: Path) -> None:

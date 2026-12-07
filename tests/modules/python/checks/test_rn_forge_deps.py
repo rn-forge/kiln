@@ -18,7 +18,7 @@ from rn_forge.commons.findings import Severity
 
 from rn_forge.kiln import archetypes, checks, commands
 from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.python import replacements
+from rn_forge.kiln.modules.python import bans, replacements
 from rn_forge.kiln.modules.python.checks import rn_forge_deps
 from rn_forge.kiln.modules.python.replacements import Replacement
 
@@ -556,6 +556,7 @@ def test_behind_does_not_fail_doctor(rendered_copy: Callable[..., Path]) -> None
         ),
         encoding="utf-8",
     )
+    bans.reconcile(root, KilnConfig.load(root))
 
     commands.doctor([root])
     assert [(f.code, f.severity) for f in checks.run(root)] == [

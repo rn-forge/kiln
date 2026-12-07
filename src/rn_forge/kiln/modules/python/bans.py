@@ -15,7 +15,7 @@ from rn_forge.kiln.modules.python.checks.rn_forge_deps import (
     declared_floors,
     distribution,
 )
-from rn_forge.kiln.modules.python.pyproject import test_glob
+from rn_forge.kiln.modules.python.pyproject import blank_before_tables, test_glob
 
 __all__ = ["reconcile"]
 
@@ -50,6 +50,7 @@ def reconcile(root: Path, config: KilnConfig, *, write: bool = True) -> list[Pat
         changed.append(relative)
         if write:
             DocumentUtils.write_document(path, document)
+            blank_before_tables(path)
     return changed
 
 

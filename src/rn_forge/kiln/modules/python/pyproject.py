@@ -341,6 +341,11 @@ def tidy(path: Path) -> None:
     for key in sorted(pyright):
         pyright[key] = pyright.pop(key)
     DocumentUtils.write_document(path, document)
+    blank_before_tables(path)
+
+
+def blank_before_tables(path: Path) -> None:
+    """Put a blank line before every table header of *path*."""
     lines: list[str] = []
     for line in path.read_text(encoding="utf-8").splitlines():
         if lines and lines[-1] and _TABLE_HEADER.match(line):

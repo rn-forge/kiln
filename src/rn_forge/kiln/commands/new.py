@@ -24,6 +24,7 @@ from rn_forge.kiln.modules.docs import generate as docs_generator
 from rn_forge.kiln.modules.docs.scaffold import scaffold_adr_index
 from rn_forge.kiln.modules.instructions import scaffold as instructions_scaffold
 from rn_forge.kiln.modules.node import scaffold as node_scaffold
+from rn_forge.kiln.modules.python import bans
 from rn_forge.kiln.modules.python import scaffold as python_scaffold
 from rn_forge.kiln.modules.python import starter as python_starter
 from rn_forge.kiln.modules.registry import builtin
@@ -145,6 +146,7 @@ def new(
     )
     for member in members:
         add_package(workspace, Path(member).name, declared.get(member))
+    bans.reconcile(workspace, KilnConfig.load(workspace))
     if resolved.docs_profile == "mkdocs":
         packages = KilnConfig.load(workspace).packages if resolved.is_workspace else ()
         docs_generator.generate(
