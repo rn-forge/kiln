@@ -2,9 +2,8 @@
 
 |  |  |
 | -- | -- |
-| **State** | Closed |
+| **State** | Active |
 | **Start Date** | 2026-12-06 |
-| **Closed Date** | 2026-12-07 |
 
 <!-- BEGIN derived features -->
 
@@ -14,6 +13,7 @@
 | [F23.2 — `kiln new` asks for what it needs](F23.2-new-asks.md) | Closed | release-1 | 1 Closed |
 | [F23.3 — `kiln configure` walks the config schema](F23.3-configure.md) | Closed | release-1 | 1 Closed |
 | [F23.4 — `--version` on kiln and the CLIs it generates](F23.4-version-flag.md) | Closed | release-1 | 1 Closed |
+| [F23.5 — `kiln apply` asks what to overwrite](F23.5-apply-asks-what-to-overwrite.md) | New | release-2 | 2 New |
 
 <!-- END derived features -->
 
@@ -30,7 +30,7 @@ full config schema inside a repository.
 ```text
 kiln --version                         # prints kiln <version>
 kiln new DIR [--archetype …]           # asks for a missing value on a terminal
-kiln apply [--dry-run] [--force F]     # renders config.toml; never rewrites it
+kiln apply [--dry-run] [--force-all]   # renders config.toml; asks per blocking file on a terminal
 kiln diff [PATH…]                      # unified diff against a fresh render, as git diff
 kiln diff --old OLD                    # cutover inventory against another checkout; no paths
 kiln doctor [PATH…] [--full] [--all]   # is anything wrong
