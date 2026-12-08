@@ -14,6 +14,7 @@
 | [F23.3 — `kiln configure` walks the config schema](F23.3-configure.md) | Closed | release-1 | 1 Closed |
 | [F23.4 — `--version` on kiln and the CLIs it generates](F23.4-version-flag.md) | Closed | release-1 | 1 Closed |
 | [F23.5 — `kiln apply` asks what to overwrite](F23.5-apply-asks-what-to-overwrite.md) | New | release-2 | 2 New |
+| [F23.6 — `kiln new` asks with menus](F23.6-new-asks-with-menus.md) | New | release-2 | 1 New |
 
 <!-- END derived features -->
 

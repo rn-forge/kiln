@@ -26,6 +26,7 @@ Package-site deploys (F11.5) moved to [release-1](../release-1/index.md) on
 | [F18.10 — The defects the reviews confirmed](../../specs/epics/E18-kiln-simplification/F18.10-review-defects.md) | E18 | Closed |
 | [F18.11 — Checks police the repository, not kiln's output](../../specs/epics/E18-kiln-simplification/F18.11-checks-police-repository-content.md) | E18 | Closed |
 | [F23.5 — `kiln apply` asks what to overwrite](../../specs/epics/E23-command-surface/F23.5-apply-asks-what-to-overwrite.md) | E23 | New |
+| [F23.6 — `kiln new` asks with menus](../../specs/epics/E23-command-surface/F23.6-new-asks-with-menus.md) | E23 | New |
 | [F24.1 — `task version` bumps a Python package](../../specs/epics/E24-releasing-runbook/F24.1-version-bumps-in-python.md) | E24 | Closed |
 | [F24.2 — The managed releasing runbook and its seeded companion](../../specs/epics/E24-releasing-runbook/F24.2-the-releasing-runbook.md) | E24 | Closed |
 | [F24.3 — pykit and ngkit adopt the runbook](../../specs/epics/E24-releasing-runbook/F24.3-pykit-and-ngkit-adopt.md) | E24 | New |
@@ -42,6 +43,10 @@ As of 2026-11-19, F7.9 waits on release 1, and F18.10 and F18.11 are new. On
 2026-11-21 the owner parked F7.9 (deferred, no Iteration).
 
 F18.10 and F18.11 closed on 2026-11-24.
+
+On 2026-12-07, F23.5's S23.5.1 and F23.6 wait on pykit's Release 17
+(`rn-forge-commons` 0.10.7 and 0.10.8, `rn-forge-tooling` 0.5.2). S23.5.2 does
+not wait.
 
 ## Commits
 
