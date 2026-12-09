@@ -145,6 +145,7 @@ nav:
               - F7.9 — Repositories follow kiln's `main` after release 1: specs/epics/E7-pykit-release-pin-flip/F7.9-repos-follow-main.md
               - F7.10 — An installed kiln, and every `python-tool`, completes on `<TAB>`: specs/epics/E7-pykit-release-pin-flip/F7.10-shell-completion.md
               - F7.11 — Dependabot updates reach `main` through a release, not around it: specs/epics/E7-pykit-release-pin-flip/F7.11-dependabot-and-the-release-cut.md
+              - F7.12 — kiln and its archetypes take pykit's Release 17: specs/epics/E7-pykit-release-pin-flip/F7.12-pykit-release-17.md
           - E8 — The Azure DevOps CI provider:
               - specs/epics/E8-ado-provider/index.md
           - E9 — The node archetypes:
@@ -158,6 +159,7 @@ nav:
               - F9.7 — `node-lib` changelogs come from written notes, not commits: specs/epics/E9-node-archetypes/F9.7-node-lib-changelog-from-written-notes.md
               - F9.8 — Frontend tests pass on Node 25 and later: specs/epics/E9-node-archetypes/F9.8-node-tests-on-newer-node.md
               - F9.9 — Only a web app's standard names ngkit tarballs: specs/epics/E9-node-archetypes/F9.9-ngkit-tarballs-only-in-web-apps.md
+              - F9.10 — A web app takes ngkit 0.8.0 from npm: specs/epics/E9-node-archetypes/F9.10-ngkit-from-npm.md
           - E10 — kiln generators:
               - specs/epics/E10-kiln-generators/index.md
       - E11–E20:
@@ -266,6 +268,9 @@ nav:
               - F24.1 — `task version` bumps a Python package: specs/epics/E24-releasing-runbook/F24.1-version-bumps-in-python.md
               - F24.2 — The managed releasing runbook and its seeded companion: specs/epics/E24-releasing-runbook/F24.2-the-releasing-runbook.md
               - F24.3 — pykit and ngkit adopt the runbook: specs/epics/E24-releasing-runbook/F24.3-pykit-and-ngkit-adopt.md
+          - E25 — CI run time:
+              - specs/epics/E25-ci-run-time/index.md
+              - F25.1 — `sonar` skips a change that touches only `docs/`: specs/epics/E25-ci-run-time/F25.1-sonar-skips-docs-only-changes.md
       - Ideas:
           - specs/ideas/index.md
           - kiln simplification: specs/ideas/kiln-simplification.md

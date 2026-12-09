@@ -20,6 +20,14 @@ Backlog sections below are derived from the epic, feature and release pages by
 
 Features with no Iteration, by State and epic.
 
+### New
+
+| Epic | Features |
+| -- | -- |
+| [E7 — pykit releases, and the pin flip](epics/E7-pykit-release-pin-flip/index.md) | [F7.12](epics/E7-pykit-release-pin-flip/F7.12-pykit-release-17.md) |
+| [E9 — The node archetypes](epics/E9-node-archetypes/index.md) | [F9.10](epics/E9-node-archetypes/F9.10-ngkit-from-npm.md) |
+| [E25 — CI run time](epics/E25-ci-run-time/index.md) | [F25.1](epics/E25-ci-run-time/F25.1-sonar-skips-docs-only-changes.md) |
+
 ### Deferred
 
 | Epic | Features | Entry criteria |
@@ -58,8 +66,9 @@ theirs.
 | pykit's `install` writes the rn-forge home's `env.sh`, and `PythonTool` links `completions/_<tool>` by default (pykit F28.1, [pykit ADR-0017](https://github.com/rn-forge/pykit/blob/main/docs/adr/ADR-0017.md)), released to pypi.org as `rn-forge-tooling` 0.4.0 | [F7.10](epics/E7-pykit-release-pin-flip/F7.10-shell-completion.md): S7.10.1 | yes (2026-11-20): `rn-forge-tooling` 0.4.0 is pypi.org's current release, from pykit's Release 11 (PR #41, pykit `7b63ef85`) |
 | pykit releases `rn-forge-commons`, `rn-forge-cli` and `rn-forge-tooling` carrying `replaces.toml`, the replacement map, and the re-exports of the types their wrappers return (pykit F40.1 and F40.2), to pypi.org | [F22.4](epics/E22-pykit-replacement-bans/F22.4-kiln-adopts-the-bans.md): S22.4.1 | yes (2026-12-07): pykit's Release 15 (pykit `aec8476f`); `rn-forge-commons` 0.10.5, `rn-forge-cli` 0.2.4 and `rn-forge-tooling` 0.5.1 ship `replaces.toml` and are pypi.org's current releases |
 | pykit's `rn-forge-commons` `replaces.toml` bans `yaml`, `ruamel`, `tomlkit`, `markdown` and `markdown_it` as whole modules, re-exports the types consumers take from them, and is released to pypi.org (pykit F40.4: `rn-forge-commons` 0.10.6 in pykit's Release 16) | [F22.5](epics/E22-pykit-replacement-bans/F22.5-document-parser-bans.md): S22.5.1 | yes (2026-12-07): pykit's Release 16 (pykit `e0596ef9`); `rn-forge-commons` 0.10.6 bans the five as whole modules and is pypi.org's current release |
-| pykit releases `rn-forge-tooling` with `approve_blocking` (`rn_forge.tooling.cli.approval`: `--force`, `--force-all` and the `[y/N/a/d]` prompt, `rn-forge-tooling` 0.5.2) on `rn-forge-commons` with `generation.approve` and `Action.KEEP`, whose state entry carries forward (`rn-forge-commons` 0.10.7), both pykit F18.8, to pypi.org | [F23.5](epics/E23-command-surface/F23.5-apply-asks-what-to-overwrite.md): S23.5.1 | no (2026-12-07): specified for pykit's Release 17, not built |
-| pykit releases `rn-forge-commons` with `console.select` and `Choice`, behind the `prompts` extra (pykit F43.1, `rn-forge-commons` 0.10.8), to pypi.org | [F23.6](epics/E23-command-surface/F23.6-new-asks-with-menus.md): S23.6.1 | no (2026-12-07): specified for pykit's Release 17, not built |
+| pykit releases `rn-forge-tooling` with `approve_blocking` (`rn_forge.tooling.cli.approval`: `--force`, `--force-all` and the `[y/N/a/d]` prompt, `rn-forge-tooling` 0.5.2) on `rn-forge-commons` with `generation.approve` and `Action.KEEP`, whose state entry carries forward (`rn-forge-commons` 0.10.7), both pykit F18.8, to pypi.org | [F23.5](epics/E23-command-surface/F23.5-apply-asks-what-to-overwrite.md): S23.5.1 | yes (2026-12-09): pykit's Release 17 is shipped (pykit `9b55a2f8`), tagging `rn-forge-commons-v0.10.8` and `rn-forge-tooling-v0.5.2`; [F7.12](epics/E7-pykit-release-pin-flip/F7.12-pykit-release-17.md) takes them |
+| pykit releases `rn-forge-commons` with `console.select` and `Choice`, behind the `prompts` extra (pykit F43.1, `rn-forge-commons` 0.10.8), to pypi.org | [F23.6](epics/E23-command-surface/F23.6-new-asks-with-menus.md): S23.6.1 | yes (2026-12-09): `rn-forge-commons-v0.10.8`, pykit's Release 17 (pykit `9b55a2f8`) |
+| ngkit publishes `@rn-forge/ng`, `@rn-forge/ng-tailwind` and `@rn-forge/ng-bootstrap` to npm (ngkit S18.1.1) | [F9.10](epics/E9-node-archetypes/F9.10-ngkit-from-npm.md): S9.10.1 | yes (2026-12-09): `v0.8.0`, ngkit's Release 7 (ngkit `bc40000`), its first npm release per its changelog |
 
 ## Order
 
