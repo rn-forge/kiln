@@ -10,6 +10,7 @@ from tests.conftest import run_check
 
 from rn_forge.kiln import checks
 from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.devops.notes import stamp_unreleased
 from rn_forge.kiln.modules.docs.checks import site, structure
 from rn_forge.kiln.modules.docs.mkdocs import read_mkdocs
 from rn_forge.kiln.modules.docs.packages import check_packages
@@ -54,6 +55,16 @@ def _codes(root: Path) -> list[str]:
 
 def test_a_well_formed_package_reports_nothing(repo) -> None:
     assert _codes(_lib(repo)) == []
+
+
+def test_a_stamped_changelog_passes_the_check(repo) -> None:
+    stamped = stamp_unreleased(
+        "# Changelog\n\n## [Unreleased]\n\n- x\n\n## [0.1.0] - 2026-09-26\n",
+        "0.2.0",
+        "2026-12-10",
+    )
+    root = _lib(repo, **{f"{PKG}/CHANGELOG.md": stamped})
+    assert _codes(root) == []
 
 
 CASES = {

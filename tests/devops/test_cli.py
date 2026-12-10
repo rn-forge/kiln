@@ -621,7 +621,7 @@ def test_cli_changelog_stamps_the_unreleased_section(
     assert cli.main(["changelog", str(changelog), "0.2.0"]) == 0
     today = datetime.now(UTC).date().isoformat()
     assert changelog.read_text(encoding="utf-8") == (
-        f"## [Unreleased]\n\n## 0.2.0 ({today})\n\n- x\n"
+        f"## [Unreleased]\n\n## [0.2.0] - {today}\n\n- x\n"
     )
 
 

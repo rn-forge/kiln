@@ -45,7 +45,7 @@ def changelog_section(changelog: str, version: str) -> str:
 def stamp_unreleased(changelog: str, version: str, today: str) -> str:
     """Move the `## [Unreleased]` body under a new heading for the version.
 
-    The new `## <version> (<today>)` section sits directly below an empty
+    The new `## [<version>] - <today>` section sits directly below an empty
     `## [Unreleased]` heading; every other line is unchanged.
 
     Args:
@@ -73,5 +73,5 @@ def stamp_unreleased(changelog: str, version: str, today: str) -> str:
     tail = f"\n\n{rest[following.start() :]}" if following else "\n"
     return (
         f"{changelog[: unreleased.start()]}## [Unreleased]\n\n"
-        f"## {version} ({today})\n\n{body}{tail}"
+        f"## [{version}] - {today}\n\n{body}{tail}"
     )

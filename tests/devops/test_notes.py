@@ -113,7 +113,7 @@ UNRELEASED = (
 
 def test_stamp_moves_the_unreleased_body_under_the_version() -> None:
     assert stamp_unreleased(UNRELEASED, "0.2.0", "2026-12-04") == (
-        "# Changelog\n\nIntro.\n\n## [Unreleased]\n\n## 0.2.0 (2026-12-04)\n\n"
+        "# Changelog\n\nIntro.\n\n## [Unreleased]\n\n## [0.2.0] - 2026-12-04\n\n"
         "### Added\n\n- x\n\n## 0.1.0 (2026-01-01)\n\n- old\n"
     )
 
@@ -121,7 +121,13 @@ def test_stamp_moves_the_unreleased_body_under_the_version() -> None:
 def test_stamp_last_section_ends_with_one_newline() -> None:
     text = "# Changelog\n\n## [Unreleased]  \n\n- x\n\n\n"
     assert stamp_unreleased(text, "0.2.0", "2026-12-04") == (
-        "# Changelog\n\n## [Unreleased]\n\n## 0.2.0 (2026-12-04)\n\n- x\n"
+        "# Changelog\n\n## [Unreleased]\n\n## [0.2.0] - 2026-12-04\n\n- x\n"
+    )
+
+
+def test_stamp_writes_the_keep_a_changelog_heading() -> None:
+    assert stamp_unreleased("## [Unreleased]\n\n- x\n", "0.3.0", "2026-12-10") == (
+        "## [Unreleased]\n\n## [0.3.0] - 2026-12-10\n\n- x\n"
     )
 
 

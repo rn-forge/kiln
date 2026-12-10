@@ -12,7 +12,7 @@ Backlog sections below are derived from the epic, feature and release pages by
 
 | Release | Status | Features |
 | -- | -- | -- |
-| [Release 2 — repositories on kiln's `main`](../releases/release-2/index.md) | planned | 4 New · 6 Closed · 1 Removed |
+| [Release 2 — repositories on kiln's `main`](../releases/release-2/index.md) | planned | 1 Active · 4 New · 6 Closed · 1 Removed |
 | [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/release-1/index.md) | in progress | 115 Closed |
 | [Release 0 — the canon and the hand-authored goldens](../releases/release-0/index.md) | shipped (2026-09-12) | — |
 
@@ -27,7 +27,6 @@ Features with no Iteration, by State and epic.
 | [E5 — The web archetypes](epics/E5-web-archetypes/index.md) | [F5.6](epics/E5-web-archetypes/F5.6-starter-typed-page-and-client.md) |
 | [E9 — The node archetypes](epics/E9-node-archetypes/index.md) | [F9.11](epics/E9-node-archetypes/F9.11-consumer-resolves-workspace-peers.md) |
 | [E23 — Command surface](epics/E23-command-surface/index.md) | [F23.8](epics/E23-command-surface/F23.8-options-through-the-command-context.md), [F23.10](epics/E23-command-surface/F23.10-apply-refreshes-config-comments.md) |
-| [E24 — The releasing runbook](epics/E24-releasing-runbook/index.md) | [F24.4](epics/E24-releasing-runbook/F24.4-task-version-writes-the-heading-doctor-checks.md) |
 
 ### Deferred
 

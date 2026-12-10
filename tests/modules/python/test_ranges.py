@@ -11,6 +11,7 @@ from rn_forge.commons.fs.documents import DocumentUtils
 
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.devops.notes import stamp_unreleased
 from rn_forge.kiln.modules.python import ranges
 
 COMMONS = "rn-forge-commons"
@@ -127,6 +128,18 @@ def test_release_notes_are_the_sections_between_the_floors(
     assert ranges.release_notes(move) == (
         "## [0.10.0]\n\nBreaking changes\n\n## [0.9.1]\n\nFixes"
     )
+
+
+def test_release_notes_read_a_stamped_section(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    changelog = stamp_unreleased(
+        "## [Unreleased]\n\nFixes\n\n## [0.9.0]\n\nOld\n", "0.10.0", "2026-12-10"
+    )
+    monkeypatch.setattr(ranges, "_fetch", lambda url: changelog)
+    move = ranges.Move("pyproject.toml", COMMONS, OLD, NEW, "0.9.0", True)
+
+    assert ranges.release_notes(move) == "## [0.10.0] - 2026-12-10\n\nFixes"
 
 
 def test_unreachable_release_notes_give_the_url(
