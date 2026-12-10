@@ -1,7 +1,9 @@
 """Smoke-test a packed library across its peer matrix, as a consumer installs it.
 
 The matrix is the library's own, under `workspace-ci.consumer` in its source
-`package.json`. `run` is the only function here that starts a process.
+`package.json`. A dependency `"<member name>": "workspace:*"` installs that
+member's packed tarball at its current version. `run` is the only function here
+that starts a process.
 """
 
 from __future__ import annotations
@@ -171,6 +173,62 @@ def _check_installed(fixture: Path, name: str) -> dict[str, Any]:
     return installed
 
 
+def _members(root: Path) -> dict[str, tuple[str, str]]:
+    """Map workspace member name to (directory relative to *root*, version)."""
+    found: dict[str, tuple[str, str]] = {}
+    for manifest in sorted(root.glob("*/*/package.json")):
+        group = manifest.parent.parent.name
+        if group in ("node_modules", "dist") or group.startswith("."):
+            continue
+        try:
+            data = json.loads(manifest.read_text(encoding="utf-8"))
+        except OSError, ValueError:
+            continue
+        member, version = data.get("name"), data.get("version")
+        if isinstance(member, str) and isinstance(version, str):
+            found[member] = (manifest.parent.relative_to(root).as_posix(), version)
+    return found
+
+
+def _missing_tarball(tarball: Path, project_root: str) -> str:
+    tarballs = tarball.parent
+    found = (
+        ", ".join(sorted(p.name for p in tarballs.iterdir()))
+        if tarballs.is_dir()
+        else "(missing dir)"
+    )
+    return (
+        f"Expected packed tarball at {tarball} (found: {found}). "
+        f'Run "nx run {Path(project_root).name}:pack" first.'
+    )
+
+
+def _resolve_peers(root: Path, cells: list[Cell]) -> list[Cell]:
+    """Replace each `workspace:*` member dependency with its tarball `file:` path.
+
+    Raises:
+        ValueError: Naming the key that is no member, or the missing tarball.
+    """
+    members = _members(root)
+    resolved: list[Cell] = []
+    for cell in cells:
+        deps = dict(cell.dependencies)
+        for key, value in cell.dependencies.items():
+            if value != "workspace:*":
+                continue
+            if key not in members:
+                raise ValueError(
+                    f"{cell.name}: {key} is workspace:* but is not a workspace member"
+                )
+            directory, version = members[key]
+            tarball = root / "dist" / "tarballs" / tarball_name(key, version)
+            if not tarball.exists():
+                raise ValueError(_missing_tarball(tarball, directory))
+            deps[key] = f"file:{tarball}"
+        resolved.append(Cell(cell.name, deps, cell.preload))
+    return resolved
+
+
 def _run_cell(
     root: Path, cell: Cell, name: str, tarball: Path, hook: str | None, fixture: Path
 ) -> None:
@@ -229,14 +287,11 @@ def run(root: Path, project_root: str, only: str | None) -> int:
     tarballs = root / "dist" / "tarballs"
     tarball = tarballs / tarball_name(name, version)
     if not tarball.exists():
-        found = (
-            ", ".join(sorted(p.name for p in tarballs.iterdir()))
-            if tarballs.is_dir()
-            else "(missing dir)"
-        )
-        return _fail(
-            f'Expected packed tarball at {tarball} (found: {found}). Run "nx run {Path(project_root).name}:pack" first.'
-        )
+        return _fail(_missing_tarball(tarball, project_root))
+    try:
+        cells = _resolve_peers(root, cells)
+    except ValueError as error:
+        return _fail(str(error))
     base = root / "dist" / "consumer-fixtures" / tarball.stem
     failed: list[str] = []
     for cell in cells:

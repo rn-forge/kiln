@@ -338,3 +338,97 @@ def test_a_real_hook_resolves_bare_imports_in_the_fixture(
         check=True,
     )
     assert result.stdout.strip() == "fixture"
+
+
+CORE = "@rn-forge/core"
+
+
+def _peer_workspace(
+    tmp_path: Path,
+    cells: dict,
+    top: dict | None = None,
+    core_tarballs: tuple[str, ...] = ("0.3.0", "0.4.0"),
+) -> None:
+    table: dict = {"cells": cells, "hook": "tools/consumer/ng-smoke.mjs"}
+    if top is not None:
+        table["dependencies"] = top
+    _workspace(
+        tmp_path,
+        {"name": NAME, "version": "0.3.0", "workspace-ci": {"consumer": table}},
+    )
+    core = tmp_path / "libs/core"
+    core.mkdir(parents=True)
+    (core / "package.json").write_text(json.dumps({"name": CORE, "version": "0.4.0"}))
+    for version in core_tarballs:
+        (tmp_path / f"dist/tarballs/rn-forge-core-{version}.tgz").write_text("")
+
+
+def _fixture_dependencies(tmp_path: Path, cell: str) -> dict:
+    path = tmp_path / f"dist/consumer-fixtures/rn-forge-ng-0.3.0/{cell}/package.json"
+    return json.loads(path.read_text())["dependencies"]
+
+
+def test_a_workspace_peer_resolves_to_its_current_tarball(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _stubs(tmp_path, monkeypatch)
+    _peer_workspace(tmp_path, {"a": {"dependencies": {CORE: "workspace:*"}}})
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(["consumer", "libs/ng"]) == 0
+    assert _fixture_dependencies(tmp_path, "a")[CORE] == (
+        f"file:{tmp_path / 'dist/tarballs/rn-forge-core-0.4.0.tgz'}"
+    )
+
+
+def test_a_missing_peer_tarball_names_the_path_and_pack_command(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    log = _stubs(tmp_path, monkeypatch)
+    _peer_workspace(
+        tmp_path,
+        {"a": {"dependencies": {CORE: "workspace:*"}}},
+        core_tarballs=("0.3.0",),
+    )
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(["consumer", "libs/ng"]) == 1
+    err = capsys.readouterr().err
+    assert "dist/tarballs/rn-forge-core-0.4.0.tgz" in err
+    assert "nx run core:pack" in err
+    assert not log.exists()
+
+
+def test_a_literal_file_dependency_is_installed_as_written(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _stubs(tmp_path, monkeypatch)
+    _peer_workspace(tmp_path, {"a": {"dependencies": {CORE: "file:../x.tgz"}}})
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(["consumer", "libs/ng"]) == 0
+    assert _fixture_dependencies(tmp_path, "a")[CORE] == "file:../x.tgz"
+
+
+def test_a_top_level_workspace_peer_reaches_every_cell(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _stubs(tmp_path, monkeypatch)
+    _peer_workspace(tmp_path, {"a": {}, "b": {}}, top={CORE: "workspace:*"})
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(["consumer", "libs/ng"]) == 0
+    expected = f"file:{tmp_path / 'dist/tarballs/rn-forge-core-0.4.0.tgz'}"
+    assert _fixture_dependencies(tmp_path, "a")[CORE] == expected
+    assert _fixture_dependencies(tmp_path, "b")[CORE] == expected
+
+
+def test_a_workspace_value_for_a_non_member_fails(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    log = _stubs(tmp_path, monkeypatch)
+    _peer_workspace(tmp_path, {"a": {"dependencies": {"left-pad": "workspace:*"}}})
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(["consumer", "libs/ng"]) == 1
+    assert "left-pad" in capsys.readouterr().err
+    assert not log.exists()

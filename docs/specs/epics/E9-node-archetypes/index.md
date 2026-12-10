@@ -19,7 +19,7 @@
 | [F9.8 — Frontend tests pass on Node 25 and later](F9.8-node-tests-on-newer-node.md) | Closed | release-1 | 1 Closed |
 | [F9.9 — Only a web app's standard names ngkit tarballs](F9.9-ngkit-tarballs-only-in-web-apps.md) | Closed | release-1 | 1 Closed |
 | [F9.10 — A web app takes ngkit 0.8.0 from npm](F9.10-ngkit-from-npm.md) | Closed | release-1 | 1 Closed |
-| [F9.11 — The consumer runner resolves workspace peers to the current build](F9.11-consumer-resolves-workspace-peers.md) | New | — | 2 New |
+| [F9.11 — The consumer runner resolves workspace peers to the current build](F9.11-consumer-resolves-workspace-peers.md) | Active | release-2 | 1 New · 1 Closed |
 
 <!-- END derived features -->
 
