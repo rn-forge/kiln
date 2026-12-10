@@ -987,3 +987,10 @@ def test_the_releasing_page_names_no_tool_command(
     for block in fenced:
         for line in block.splitlines():
             assert not re.match(r"\s*(uv|pytest|ruff|mkdocs|kiln)\b", line)
+
+
+@pytest.mark.parametrize("archetype", ["python-tool", "python-lib", "node-lib"])
+def test_releasing_names_the_stamped_heading(tmp_path: Path, archetype: str) -> None:
+    release = "pypi" if archetype == "python-lib" else None
+    page = _release_pages(tmp_path, archetype, release=release)[RELEASING]
+    assert "## [x.y.z] - YYYY-MM-DD" in page

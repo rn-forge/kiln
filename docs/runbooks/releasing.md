@@ -25,7 +25,8 @@ The tag is `v<version>`.
     task version -- <patch|minor|major|x.y.z>
     ```
 
-1. Check the `CHANGELOG.md` section the bump stamped.
+1. Check the `CHANGELOG.md` section the bump stamped, under
+   `## [x.y.z] - YYYY-MM-DD`.
 
 1. Open the pull request.
 

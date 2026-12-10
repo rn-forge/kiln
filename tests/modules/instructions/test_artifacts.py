@@ -1160,3 +1160,11 @@ def test_standard_says_dependabot_pull_requests_are_absorbed_by_the_release(
         "Dependabot pull requests are not merged into a branch that publishes" in text
     )
     assert "Security updates are the exception" in text
+
+
+def test_node_lib_standard_names_the_stamped_heading(tmp_path: Path) -> None:
+    for name, tail in (("fixed", ""), ("independent", _INDEPENDENT)):
+        write_config(tmp_path / name, "node-lib", name="demo", docs="mkdocs", tail=tail)
+        standard = _squash(_rendered(tmp_path / name)[STANDARD])
+        assert "## [x.y.z] - YYYY-MM-DD" in standard
+        assert "the new version's heading" not in standard

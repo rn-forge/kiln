@@ -52,6 +52,9 @@ call into a `tasks/*.yml` namespace. Every task carries a non-empty `desc:`.
 In a workspace archetype, `build` and `version` take a package name after `--`
 (`task version -- rn-forge-commons`); given none, they act on every member.
 
+`task version` moves the notes under `## [Unreleased]` in `CHANGELOG.md` to a
+new `## [x.y.z] - YYYY-MM-DD` heading, the one shape `kiln doctor` accepts.
+
 In a `node-lib` repository, do not run Nx's AI-config generator
 (`nx configure-ai-agents`, or an `nx init`/`nx migrate` step that offers it). It
 writes a block between `<!-- nx configuration start -->` and
