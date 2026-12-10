@@ -275,6 +275,7 @@ nav:
               - F24.2 — The managed releasing runbook and its seeded companion: specs/epics/E24-releasing-runbook/F24.2-the-releasing-runbook.md
               - F24.3 — pykit and ngkit adopt the runbook: specs/epics/E24-releasing-runbook/F24.3-pykit-and-ngkit-adopt.md
               - F24.4 — `task version` writes the heading doctor checks: specs/epics/E24-releasing-runbook/F24.4-task-version-writes-the-heading-doctor-checks.md
+              - F24.5 — The runbook says how a release absorbs Dependabot updates: specs/epics/E24-releasing-runbook/F24.5-the-runbook-absorbs-dependabot-updates.md
           - E25 — CI run time:
               - specs/epics/E25-ci-run-time/index.md
               - F25.1 — `sonar` skips a change that touches only `docs/`: specs/epics/E25-ci-run-time/F25.1-sonar-skips-docs-only-changes.md
