@@ -21,6 +21,7 @@ Package-site deploys (F11.5) moved to [release-1](../release-1/index.md) on
 
 | Feature | Epic | State |
 | -- | -- | -- |
+| [F5.6 — The FastAPI–Angular starter uses a typed page and the generated client](../../specs/epics/E5-web-archetypes/F5.6-starter-typed-page-and-client.md) | E5 | Active |
 | [F6.2 — Retire taskkit](../../specs/epics/E6-rebuild-the-repos/F6.2-retire-taskkit.md) | E6 | Removed |
 | [F7.10 — An installed kiln, and every `python-tool`, completes on `<TAB>`](../../specs/epics/E7-pykit-release-pin-flip/F7.10-shell-completion.md) | E7 | Closed |
 | [F9.11 — The consumer runner resolves workspace peers to the current build](../../specs/epics/E9-node-archetypes/F9.11-consumer-resolves-workspace-peers.md) | E9 | Closed |

@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
-from rn_forge.commons import AppException
+from rn_forge.web import ProblemError
 
 
-class ItemNotFound(AppException):
+class ItemNotFound(ProblemError):
     """No item has the requested id."""
+
+    code = "not-found"
+    status_code = 404
+    wire_fields = ("item_id",)

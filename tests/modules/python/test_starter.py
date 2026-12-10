@@ -216,12 +216,22 @@ def test_the_fastapi_starter_keeps_kiln_s_contracts(
     assert result == 0
 
 
-def test_item_not_found_is_an_app_exception(tmp_path: Path) -> None:
+def test_item_not_found_is_a_problem_error(tmp_path: Path) -> None:
     config = _web(tmp_path, "python-web-api")
     _fresh_api(tmp_path, "apps/api")
     by_path = {a.path: a.content for a in starter.render(config, tmp_path)}
     errors = by_path["apps/api/src/demo_api/domain/errors.py"]
-    assert "class ItemNotFound(AppException)" in errors
+    assert "class ItemNotFound(ProblemError)" in errors
+
+
+def test_the_starter_list_route_returns_a_typed_page(tmp_path: Path) -> None:
+    config = _web(tmp_path, "python-web-api")
+    _fresh_api(tmp_path, "apps/api")
+    by_path = {a.path: a.content for a in starter.render(config, tmp_path)}
+    items = by_path["apps/api/src/demo_api/http/items.py"]
+    assert "-> Page[ItemOut]" in items
+    assert "class ItemOut(WireModel)" in items
+    assert "dict[str, object]" not in items
 
 
 def test_httpx_is_a_dev_dependency(tmp_path: Path) -> None:
