@@ -24,7 +24,6 @@ from rn_forge.kiln.modules.core import cycle, process, umbrella
 from rn_forge.kiln.modules.core.config.manager import ConfigManager
 from rn_forge.kiln.modules.core.config.sources import Source
 from rn_forge.kiln.modules.node import ranges as node_ranges
-from rn_forge.kiln.modules.node.angular import NGKIT_URL
 from rn_forge.kiln.modules.python import ranges
 
 from tests.conftest import git
@@ -266,7 +265,7 @@ def test_target_moves_ngkit_and_relocks_before_setup(
     _old_ngkit(repo.root)
     commands.upgrade(target_ref=kiln_remote_sha)
     package = json.loads((repo.root / "package.json").read_text(encoding="utf-8"))
-    assert package["dependencies"]["@rn-forge/ng"] == NGKIT_URL
+    assert package["dependencies"]["@rn-forge/ng"] == "^0.8.0"
     assert repo.calls == [
         RELOCK,
         ("task", "setup"),

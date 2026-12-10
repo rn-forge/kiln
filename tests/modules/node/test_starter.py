@@ -14,7 +14,7 @@ from rn_forge.commons.generation import Artifact, ArtifactKind
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.base import StarterModule
 from rn_forge.kiln.modules.node import NODE
-from rn_forge.kiln.modules.node.angular import NGKIT_URL, add_ngkit
+from rn_forge.kiln.modules.node.angular import NGKIT_RANGE, add_ngkit
 from rn_forge.kiln.modules.node.scaffold import reconcile_node
 from rn_forge.kiln.modules.python.scaffold import reconcile_backend, scaffold_backend
 
@@ -62,7 +62,7 @@ def _starter(config: KilnConfig, root: Path) -> tuple[Artifact, ...]:
 
 
 def _stock(root: Path, web_dir: str, *, ngkit: bool = True) -> None:
-    dependencies = {"@rn-forge/ng": NGKIT_URL} if ngkit else {}
+    dependencies = {"@rn-forge/ng": NGKIT_RANGE} if ngkit else {}
     (root / "package.json").write_text(
         json.dumps({"dependencies": dependencies}), encoding="utf-8"
     )
@@ -163,7 +163,7 @@ def test_reconcile_replaces_the_stock_config(tmp_path: Path, web_dir: str) -> No
     # The captured Nx workspace predates `pnpm add`, which the scaffold runs.
     manifest = workspace / "package.json"
     package = json.loads(manifest.read_text(encoding="utf-8"))
-    package["dependencies"]["@rn-forge/ng"] = NGKIT_URL
+    package["dependencies"]["@rn-forge/ng"] = NGKIT_RANGE
     manifest.write_text(json.dumps(package), encoding="utf-8")
 
     reconcile_node(root, workspace, config)
@@ -184,7 +184,7 @@ def _reconciled(tmp_path: Path, web_dir: str, *, ngkit: bool) -> Path:
     if ngkit:
         manifest = workspace / "package.json"
         package = json.loads(manifest.read_text(encoding="utf-8"))
-        package["dependencies"]["@rn-forge/ng"] = NGKIT_URL
+        package["dependencies"]["@rn-forge/ng"] = NGKIT_RANGE
         manifest.write_text(json.dumps(package), encoding="utf-8")
     reconcile_node(root, workspace, config)
     return root
@@ -226,7 +226,9 @@ def test_add_ngkit_adds_the_ngkit_dependency(tmp_path: Path) -> None:
     ):
         add_ngkit(tmp_path)
 
-    assert calls == [("ngkit-core", ("pnpm", "add", NGKIT_URL), str(tmp_path))]
+    assert calls == [
+        ("ngkit-core", ("pnpm", "add", "@rn-forge/ng@^0.8.0"), str(tmp_path))
+    ]
 
 
 @requires("pnpm")
@@ -239,5 +241,5 @@ def test_new_records_seeded(rendered) -> None:
         assert entries[path]["kind"] == "seeded"
 
 
-def test_ngkit_pin_is_v0_7_0() -> None:
-    assert NGKIT_URL.endswith("/v0.7.0/rn-forge-ng-0.7.0.tgz")
+def test_ngkit_pin_is_0_8_0() -> None:
+    assert NGKIT_RANGE == "^0.8.0"

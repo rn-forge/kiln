@@ -18,7 +18,7 @@
 | [F9.7 — `node-lib` changelogs come from written notes, not commits](F9.7-node-lib-changelog-from-written-notes.md) | Closed | release-1 | 2 Closed |
 | [F9.8 — Frontend tests pass on Node 25 and later](F9.8-node-tests-on-newer-node.md) | Closed | release-1 | 1 Closed |
 | [F9.9 — Only a web app's standard names ngkit tarballs](F9.9-ngkit-tarballs-only-in-web-apps.md) | Closed | release-1 | 1 Closed |
-| [F9.10 — A web app takes ngkit 0.8.0 from npm](F9.10-ngkit-from-npm.md) | New | release-1 | 1 New |
+| [F9.10 — A web app takes ngkit 0.8.0 from npm](F9.10-ngkit-from-npm.md) | Closed | release-1 | 1 Closed |
 
 <!-- END derived features -->
 

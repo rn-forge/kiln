@@ -262,16 +262,17 @@ An archetype carries the libraries a repo of that shape is built on
 `lifecycle = true` adds `rn-forge-tooling` to an archetype's required set.
 `rn-forge-devops` is in no set: CI runs it with `uvx`, never as a dependency.
 
-A web application with `frontend = "angular"` takes ngkit's packages from their
-release tarballs, at the release kiln pins. `task kiln:upgrade` moves each
-`@rn-forge/ng*` tarball in the root `package.json` that is below that release to
-it, and raises (or adds to `dependencies`) the peers an ngkit package needs
-above the scaffold — `@rn-forge/ng-tailwind` needs `@angular/aria` and
-`@angular/cdk` at 22.2.6 or later — then refreshes `pnpm-lock.yaml`:
+A web application with `frontend = "angular"` takes ngkit's packages from npm,
+at `^` the release kiln pins. `task kiln:upgrade` moves each `@rn-forge/ng*`
+dependency in the root `package.json` that is a release tarball, or an npm range
+below that release, to it, and raises (or adds to `dependencies`) the peers an
+ngkit package needs above the scaffold — `@rn-forge/ng-tailwind` needs
+`@angular/aria` and `@angular/cdk` at 22.2.6 or later — then refreshes
+`pnpm-lock.yaml`:
 
 | Package | Taken |
 | -- | -- |
-| `@rn-forge/ng` | seeded at kiln's pinned release, v0.7.0 |
+| `@rn-forge/ng` | seeded from npm at kiln's pinned release, `^0.8.0` |
 | `@rn-forge/ng-tailwind` · `@rn-forge/ng-bootstrap` | the repository's choice, at the same release |
 
 The library roles below describe pykit, not architectural decisions owned by

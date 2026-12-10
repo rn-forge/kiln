@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from rn_forge.kiln.modules.node import ranges
-from rn_forge.kiln.modules.node.angular import NGKIT_URL, ngkit_url
+from rn_forge.kiln.modules.node.angular import NGKIT_RANGE
 
 OLD_NG = (
     "https://github.com/rn-forge/ngkit/releases/download/v0.4.0/rn-forge-ng-0.4.0.tgz"
@@ -38,14 +38,38 @@ def test_an_old_ngkit_tarball_moves_to_kiln_release(tmp_path: Path) -> None:
     (move,) = ranges.plan(tmp_path)
 
     assert move == ranges.Move(
-        "package.json", "@rn-forge/ng", OLD_NG, NGKIT_URL, "0.4.0", True
+        "package.json", "@rn-forge/ng", OLD_NG, "^0.8.0", "0.4.0", True
     )
 
 
-def test_a_current_tarball_and_a_workspace_link_are_left_alone(tmp_path: Path) -> None:
+def test_a_current_tarball_moves_to_npm(tmp_path: Path) -> None:
+    current = (
+        "https://github.com/rn-forge/ngkit/releases/download/v0.8.0/"
+        "rn-forge-ng-0.8.0.tgz"
+    )
+    _package(tmp_path, {"@rn-forge/ng": current})
+
+    (move,) = ranges.plan(tmp_path)
+
+    assert move.new == "^0.8.0"
+    assert move.old_floor == "0.8.0"
+    assert move.breaking is False
+
+
+def test_an_older_npm_range_moves_to_kiln_release(tmp_path: Path) -> None:
+    _package(tmp_path, {"@rn-forge/ng": "^0.7.0"})
+
+    (move,) = ranges.plan(tmp_path)
+
+    assert move == ranges.Move(
+        "package.json", "@rn-forge/ng", "^0.7.0", "^0.8.0", "0.7.0", True
+    )
+
+
+def test_a_current_range_and_a_workspace_link_are_left_alone(tmp_path: Path) -> None:
     _package(
         tmp_path,
-        {"@rn-forge/ng": NGKIT_URL, "@rn-forge/ng-bootstrap": "workspace:^"},
+        {"@rn-forge/ng": NGKIT_RANGE, "@rn-forge/ng-bootstrap": "workspace:^"},
     )
 
     assert ranges.plan(tmp_path) == []
@@ -61,7 +85,7 @@ def test_tailwind_adds_missing_peers_and_raises_low_ones(tmp_path: Path) -> None
     moves = ranges.plan(tmp_path)
 
     assert [(m.package, m.old, m.new) for m in moves] == [
-        ("@rn-forge/ng-tailwind", OLD_TW, ngkit_url("@rn-forge/ng-tailwind")),
+        ("@rn-forge/ng-tailwind", OLD_TW, NGKIT_RANGE),
         ("@angular/aria", None, "^22.2.6"),
         ("@angular/cdk", "~22.2.0", "~22.2.6"),
     ]
@@ -73,7 +97,7 @@ def test_a_peer_at_or_above_its_floor_is_left_alone(tmp_path: Path) -> None:
         {
             "@angular/aria": "~22.2.7",
             "@angular/cdk": "^23.0.0",
-            "@rn-forge/ng-tailwind": ngkit_url("@rn-forge/ng-tailwind"),
+            "@rn-forge/ng-tailwind": NGKIT_RANGE,
         },
     )
 
@@ -93,8 +117,8 @@ def test_write_replaces_in_place_and_adds_peers_sorted(tmp_path: Path) -> None:
     assert package["dependencies"] == {
         "@angular/aria": "^22.2.6",
         "@angular/cdk": "^22.2.6",
-        "@rn-forge/ng": NGKIT_URL,
-        "@rn-forge/ng-tailwind": ngkit_url("@rn-forge/ng-tailwind"),
+        "@rn-forge/ng": NGKIT_RANGE,
+        "@rn-forge/ng-tailwind": NGKIT_RANGE,
     }
     assert list(package["dependencies"]) == sorted(package["dependencies"])
     assert package["devDependencies"] == {"nx": "24.0.4"}
@@ -124,4 +148,4 @@ def test_unreachable_release_notes_give_the_url(
 
     notes = ranges.release_notes(ranges.plan(tmp_path))
 
-    assert notes.endswith("/rn-forge/ngkit/v0.7.0/CHANGELOG.md")
+    assert notes.endswith("/rn-forge/ngkit/v0.8.0/CHANGELOG.md")

@@ -764,13 +764,14 @@ def test_node_lib_instructions_never_name_ngkit(tmp_path: Path) -> None:
         assert "ngkit" not in rendered[key].lower(), key
 
 
-def test_only_a_web_app_upgrade_names_ngkit_tarballs(tmp_path: Path) -> None:
+def test_only_a_web_app_upgrade_names_ngkit_dependencies(tmp_path: Path) -> None:
     web = _web_root(
         tmp_path / "web", "python-web-app", "django", extra='frontend = "angular"'
     )
     web_std = _squash(_rendered(web)[STANDARD])
-    assert "every ngkit tarball to its ngkit release" in web_std
-    assert "to its pin table (and every ngkit tarball" in web_std
+    assert "every ngkit dependency, a release tarball or an older npm" in web_std
+    assert "range, to its npm release" in web_std
+    assert "to its pin table (and every ngkit dependency" in web_std
     tool_std = _squash(_rendered(_root(tmp_path / "tool"))[STANDARD])
     assert "ngkit" not in tool_std
     assert "to its pin table, prints" in tool_std

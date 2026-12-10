@@ -18,7 +18,7 @@ from rn_forge.kiln.modules.core.process import run
 __all__ = [
     "NGKIT_PACKAGES",
     "NGKIT_PEER_FLOORS",
-    "NGKIT_URL",
+    "NGKIT_RANGE",
     "NGKIT_VERSION",
     "NX_VERSION",
     "OPENAPI_TS",
@@ -29,7 +29,6 @@ __all__ = [
     "VITEST_COVERAGE",
     "WEB_PROJECT",
     "add_ngkit",
-    "ngkit_url",
     "remove_scaffold_app",
     "scaffold_angular",
     "scaffold_env",
@@ -39,30 +38,21 @@ NX_VERSION = "24.0.4"
 """`create-nx-workspace`/`@nx/angular`'s pinned release (recorded 2026-11-06,
 `tests/fixtures/scaffold/nx-angular/COMMAND.md`)."""
 
-NGKIT_VERSION = "0.7.0"
+NGKIT_VERSION = "0.8.0"
 """ngkit's release kiln seeds and `kiln upgrade` moves repositories to."""
 
+NGKIT_RANGE = f"^{NGKIT_VERSION}"
+"""The npm range kiln seeds and `kiln upgrade` moves an ngkit package to."""
+
 NGKIT_PACKAGES = ("@rn-forge/ng", "@rn-forge/ng-tailwind", "@rn-forge/ng-bootstrap")
-"""The ngkit packages an application takes from release tarballs."""
+"""The ngkit packages an application takes from npm."""
 
 NGKIT_PEER_FLOORS = {
     "@rn-forge/ng-tailwind": {"@angular/aria": "22.2.6", "@angular/cdk": "22.2.6"},
 }
 """The peers an ngkit package needs above what the scaffold already holds, read
-from ngkit `v0.7.0`'s `libs/*/package.json` `peerDependencies`."""
+from ngkit `v0.8.0`'s `libs/*/package.json` `peerDependencies`."""
 
-
-def ngkit_url(package: str) -> str:
-    """*package*'s release tarball at `NGKIT_VERSION` (npm publishing is disabled)."""
-    tarball = package.removeprefix("@").replace("/", "-")
-    return (
-        f"https://github.com/rn-forge/ngkit/releases/download/v{NGKIT_VERSION}/"
-        f"{tarball}-{NGKIT_VERSION}.tgz"
-    )
-
-
-NGKIT_URL = ngkit_url("@rn-forge/ng")
-"""`@rn-forge/ng`'s release tarball."""
 
 WEB_PROJECT = "web"
 """The Nx project the scaffold creates, wherever its directory ends up."""
@@ -181,12 +171,12 @@ def scaffold_angular(raw: Path) -> Path:
 
 
 def add_ngkit(workspace: Path) -> None:
-    """Add the `@rn-forge/ng` package to *workspace*'s root `package.json`."""
+    """Add the `@rn-forge/ng` package from npm to *workspace*'s root `package.json`."""
     run(
         "ngkit-core",
         "pnpm",
         "add",
-        NGKIT_URL,
+        f"@rn-forge/ng@{NGKIT_RANGE}",
         cwd=workspace,
         env=scaffold_env(),
     )

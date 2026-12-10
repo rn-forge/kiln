@@ -16,8 +16,8 @@ from rn_forge.kiln import archetypes
 from rn_forge.kiln.modules.node.angular import (
     NGKIT_PACKAGES,
     NGKIT_PEER_FLOORS,
+    NGKIT_RANGE,
     NGKIT_VERSION,
-    ngkit_url,
 )
 
 __all__ = ["PACKAGE_JSON", "Move", "plan", "release_notes", "write"]
@@ -57,14 +57,18 @@ def _dependencies(document: Mapping[str, Any]) -> dict[str, str]:
 
 
 def _ngkit(package: str, spec: str) -> Move | None:
-    match = _TARBALL.match(spec)
-    if match is None:
-        return None
-    old = match.group(1)
-    if archetypes.version_key(old) >= archetypes.version_key(NGKIT_VERSION):
-        return None
+    tarball = _TARBALL.match(spec)
+    if tarball:
+        old = tarball.group(1)
+    else:
+        plain = _PLAIN.match(spec)
+        if plain is None:
+            return None
+        old = plain.group(2)
+        if archetypes.version_key(old) >= archetypes.version_key(NGKIT_VERSION):
+            return None
     breaking = archetypes.ceiling(old) != archetypes.ceiling(NGKIT_VERSION)
-    return Move(PACKAGE_JSON, package, spec, ngkit_url(package), old, breaking)
+    return Move(PACKAGE_JSON, package, spec, NGKIT_RANGE, old, breaking)
 
 
 def _peer(package: str, spec: str | None, floor: str) -> Move | None:
@@ -80,7 +84,7 @@ def _peer(package: str, spec: str | None, floor: str) -> Move | None:
 
 
 def plan(root: Path) -> list[Move]:
-    """Find the ngkit tarballs below kiln's release and the peers below their floors."""
+    """Find the ngkit dependencies to move and the peers below their floors."""
     path = root / PACKAGE_JSON
     if not path.exists():
         return []
