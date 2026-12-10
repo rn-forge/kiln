@@ -5,6 +5,7 @@ import {
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
+import { provideApiClient } from './app.config';
 
 describe('App', () => {
   let http: HttpTestingController;
@@ -12,7 +13,11 @@ describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        ...provideApiClient(),
+      ],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
   });
@@ -22,31 +27,41 @@ describe('App', () => {
   it('renders the page the API returns', async () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
-    http.expectOne('/v1/items').flush({ pageSize: 20, items: [] });
-    await fixture.whenStable();
+    const request = await vi.waitFor(() => http.expectOne('/v1/items'));
+    request.flush({ items: [], nextPageToken: null });
     const compiled = fixture.nativeElement as HTMLElement;
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(
+        compiled.querySelector('[data-testid="items"]')?.textContent,
+      ).toContain('0 items');
+    });
     expect(compiled.querySelector('h1')?.textContent).toContain('{{ name }}');
-    expect(
-      compiled.querySelector('[data-testid="items"]')?.textContent,
-    ).toContain('page size 20');
   });
 
   it('renders the problem detail when the API fails', async () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
-    http.expectOne('/v1/items').flush(
+    const request = await vi.waitFor(() => http.expectOne('/v1/items'));
+    request.flush(
       {
         type: 'about:blank',
         title: 'Not Found',
         status: 404,
         detail: 'gone',
       },
-      { status: 404, statusText: 'Not Found' },
+      {
+        status: 404,
+        statusText: 'Not Found',
+        headers: { 'Content-Type': 'application/problem+json' },
+      },
     );
-    await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(
-      compiled.querySelector('[data-testid="error"]')?.textContent,
-    ).toContain('gone');
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(
+        compiled.querySelector('[data-testid="error"]')?.textContent,
+      ).toContain('gone');
+    });
   });
 });

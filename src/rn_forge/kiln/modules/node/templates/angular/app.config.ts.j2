@@ -1,17 +1,38 @@
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import {
   ApplicationConfig,
+  EnvironmentProviders,
+  Provider,
+  provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideRnForgeCoreConfig } from '@rn-forge/ng/core';
+import { client } from './api/client/client.gen';
+import { provideHeyApiClient } from './api/client/client/client.gen';
 import { appRoutes } from './app.routes';
+
+const keepHttpErrorResponse = (error: unknown, response: unknown) =>
+  response ?? error;
+
+/** Wires the generated SDK to `HttpClient` and keeps its failures as `HttpErrorResponse`. */
+export function provideApiClient(): (Provider | EnvironmentProviders)[] {
+  return [
+    provideHeyApiClient(client),
+    provideAppInitializer(() => {
+      if (!client.interceptors.error.exists(keepHttpErrorResponse)) {
+        client.interceptors.error.use(keepHttpErrorResponse);
+      }
+    }),
+  ];
+}
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(appRoutes),
     provideHttpClient(withFetch()),
+    ...provideApiClient(),
     provideRnForgeCoreConfig({ appName: '{{ name }}' }),
   ],
 };

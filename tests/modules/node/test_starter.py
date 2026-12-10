@@ -94,6 +94,17 @@ def test_angular_starter_artifacts(tmp_path: Path) -> None:
     assert "LocalStorageService" in by_path["apps/web/src/app/app.config.spec.ts"]
 
 
+def test_angular_config_registers_the_error_interceptor_once(tmp_path: Path) -> None:
+    config = _config(tmp_path, extra='frontend = "angular"')
+    _stock(tmp_path, "apps/web")
+    by_path = {a.path: a.content for a in _starter(config, tmp_path)}
+    app_config = by_path["apps/web/src/app/app.config.ts"]
+    assert "provideHeyApiClient(client)" in app_config
+    assert "provideAppInitializer" in app_config
+    assert "interceptors.error.exists(keepHttpErrorResponse)" in app_config
+    assert app_config.count("interceptors.error.use(") == 1
+
+
 def test_starter_paths(tmp_path: Path) -> None:
     config = _config(tmp_path, extra='frontend = "angular"')
     _stock(tmp_path, "apps/web")
@@ -106,7 +117,10 @@ def test_starter_paths(tmp_path: Path) -> None:
     assert "@if (page(); as page)" in by_path["apps/web/src/app/app.html"]
     app_ts = by_path["apps/web/src/app/app.ts"]
     assert "title = 'demo'" in app_ts
-    assert "'/v1/items'" in app_ts
+    assert "itemsList" in app_ts
+    assert "HttpClient" not in app_ts
+    assert "interface ItemsPage" not in app_ts
+    assert "interface Problem" not in app_ts
     proxy = json.loads(by_path["apps/web/proxy.conf.json"])
     assert proxy["/v1"]["target"] == "http://localhost:8000"
 

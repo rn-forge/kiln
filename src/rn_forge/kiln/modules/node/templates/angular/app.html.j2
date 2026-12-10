@@ -2,8 +2,7 @@
   <h1>{{ title }}</h1>
   @if (page(); as page) {
     <p data-testid="items">
-      API connected: {{ page.items.length }} items (page size
-      {{ page.pageSize }}).
+      API connected: {{ page.items.length }} items.
     </p>
   }
   @if (error(); as message) {
