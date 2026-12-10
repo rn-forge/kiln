@@ -67,6 +67,57 @@ subcommand before any `gh` command. With `--upload testpypi`, it does only the
 upload, to `https://test.pypi.org/legacy/` and checked against test.pypi.org: no
 release state is read and no `gh` command runs.
 
+## The consumer matrix
+
+`kiln-devops consumer PROJECT_ROOT [--cell NAME]` runs from the workspace root.
+`PROJECT_ROOT` is the library's directory, such as `libs/ng-tailwind`. For each
+cell it installs the library's packed tarball,
+`dist/tarballs/<name>-<version>.tgz`, into a fresh fixture under
+`dist/consumer-fixtures/`, imports every JavaScript entry point in its
+`exports`, and runs the cell's `preload` imports first. With `--cell NAME` it
+runs that cell only. A missing library tarball ends it with
+`Run "nx run <dir>:pack" first.`
+
+The matrix is `workspace-ci.consumer` in the project's `package.json`:
+
+| Key | Type | Meaning |
+| -- | -- | -- |
+| `cells` | table | Required, at least one. Each key is a cell name matching `[A-Za-z0-9._-]+` and each value a table with optional `dependencies` and `preload`. |
+| `cells.<name>.dependencies` | table of strings | Packages installed beside the tarball in that cell. |
+| `cells.<name>.preload` | list of strings | Specifiers imported before the entry points, in order, after the top-level ones. |
+| `dependencies` | table of strings | Merged into every cell; the cell's own value wins. |
+| `preload` | list of strings | Imported in every cell. |
+| `hook` | string | Optional path to a `.mjs` file from the workspace root, run in each cell as `node hook.mjs <fixture> <cell>` after the smoke import. |
+
+A cell that pins a peer to the workspace's own build:
+
+```json
+{
+  "workspace-ci": {
+    "consumer": {
+      "cells": {
+        "angular-21": {
+          "dependencies": { "@angular/core": "21.0.0", "@rn-forge/ng": "workspace:*" },
+          "preload": ["@angular/compiler"]
+        }
+      }
+    }
+  }
+}
+```
+
+A dependency whose value is `"workspace:*"`, in a cell or at the top level, and
+whose key is the name of a workspace member, installs
+`file:<root>/dist/tarballs/<member tarball for its current version>`. Members
+are the `package.json` files at `<group>/<dir>/package.json`, skipping
+`node_modules`, `dist` and dot directories. Before any install, a missing member
+tarball fails with the expected path and
+`Run "nx run <member dir>:pack" first.`, and a `workspace:*` key that is no
+member fails naming the key. Any other value is installed as written.
+
+It exits 0 when every cell passed, 1 when a cell failed or the tarball or matrix
+is missing, and 2 for an unknown `--cell`.
+
 ## What it discovers
 
 - **Packages:** the members of the root `[tool.uv.workspace]`, including

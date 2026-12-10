@@ -23,7 +23,7 @@ Package-site deploys (F11.5) moved to [release-1](../release-1/index.md) on
 | -- | -- | -- |
 | [F6.2 — Retire taskkit](../../specs/epics/E6-rebuild-the-repos/F6.2-retire-taskkit.md) | E6 | Removed |
 | [F7.10 — An installed kiln, and every `python-tool`, completes on `<TAB>`](../../specs/epics/E7-pykit-release-pin-flip/F7.10-shell-completion.md) | E7 | Closed |
-| [F9.11 — The consumer runner resolves workspace peers to the current build](../../specs/epics/E9-node-archetypes/F9.11-consumer-resolves-workspace-peers.md) | E9 | Active |
+| [F9.11 — The consumer runner resolves workspace peers to the current build](../../specs/epics/E9-node-archetypes/F9.11-consumer-resolves-workspace-peers.md) | E9 | Closed |
 | [F18.10 — The defects the reviews confirmed](../../specs/epics/E18-kiln-simplification/F18.10-review-defects.md) | E18 | Closed |
 | [F18.11 — Checks police the repository, not kiln's output](../../specs/epics/E18-kiln-simplification/F18.11-checks-police-repository-content.md) | E18 | Closed |
 | [F23.5 — `kiln apply` asks what to overwrite](../../specs/epics/E23-command-surface/F23.5-apply-asks-what-to-overwrite.md) | E23 | New |
