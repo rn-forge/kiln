@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from importlib.resources import files
 
+from rn_forge.cli import CliOptions
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import console
 
@@ -21,7 +22,7 @@ def prompt(name: str = "", json: bool = False) -> None:
     Raises:
         AppException: NAME is not a shipped prompt.
     """
-    output.use_json(json)
+    CliOptions.current(json_output=json).apply()
     directory = files("rn_forge.kiln").joinpath("prompts")
     available = {
         entry.name.removesuffix(".md"): entry.read_text(encoding="utf-8")

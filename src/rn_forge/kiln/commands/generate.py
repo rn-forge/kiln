@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Annotated
 
-from rn_forge.cli import Argument, CliApp
+from rn_forge.cli import Argument, CliApp, CliOptions
 from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.generation import ApplyResult
 from rn_forge.commons.runtime.console import console
@@ -46,7 +46,7 @@ def generate_package(
             package or `packages/NAME` exists (`generate.package-exists`),
             or a step or the apply fails.
     """
-    output.use_json(json)
+    CliOptions.current(json_output=json).apply()
     root = umbrella.find_root(path.resolve())
     result = add_package(root, name, module)
     relative = f"packages/{name}"

@@ -613,3 +613,29 @@ def test_doctor_reports_an_unpinned_kiln(
         commands.doctor([root], json=True)
     codes = [f["code"] for f in json.loads(capsys.readouterr().out)["findings"]]
     assert "kiln.pin-missing" in codes
+
+
+def test_root_and_command_json_print_the_same(
+    copy: Path, capfd: pytest.CaptureFixture[str]
+) -> None:
+    from rn_forge.kiln import main
+
+    outputs: list[str] = []
+    for argv in (["--json", "doctor", str(copy)], ["doctor", "--json", str(copy)]):
+        code = main.app(argv)
+        outputs.append(capfd.readouterr().out)
+        assert code == 0
+        console.set_mode(OutputMode.PLAIN)
+    assert outputs[0] == outputs[1]
+    json.loads(outputs[0])
+
+
+def test_quiet_and_json_at_different_levels_are_rejected(
+    copy: Path, capfd: pytest.CaptureFixture[str]
+) -> None:
+    from rn_forge.kiln import main
+
+    code = main.app(["--quiet", "doctor", "--json", str(copy)])
+
+    assert code == 2
+    assert capfd.readouterr().out == ""

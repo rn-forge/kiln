@@ -20,6 +20,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import typer
+import typer.main
 from tests.conftest import git, snapshot
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import OutputMode, console
@@ -99,9 +101,10 @@ def _reset_console_mode() -> Iterator[None]:
 @pytest.fixture(scope="module")
 def generated(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """A `golden-lib` repository after `generate package` for both golden packages."""
-    root = _lib(tmp_path_factory.mktemp("equality"), HTTPS)
-    _generate(root, "golden-alpha")
-    _generate(root, "golden-beta")
+    with typer.Context(typer.main.get_command(main.app)):
+        root = _lib(tmp_path_factory.mktemp("equality"), HTTPS)
+        _generate(root, "golden-alpha")
+        _generate(root, "golden-beta")
     return root
 
 

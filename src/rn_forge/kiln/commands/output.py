@@ -1,4 +1,4 @@
-"""How a kiln command reports: JSON mode, JSON-or-text output, artifact rows and findings."""
+"""How a kiln command reports: JSON-or-text output, artifact rows and findings."""
 
 from __future__ import annotations
 
@@ -20,14 +20,7 @@ __all__ = [
     "fail_on_errors",
     "finding_json",
     "report_findings",
-    "use_json",
 ]
-
-
-def use_json(flag: bool) -> None:
-    """Switch the console to JSON mode when *flag* is set."""
-    if flag:
-        console.set_mode(OutputMode.JSON)
 
 
 def emit(payload: Mapping[str, object], text: Callable[[], None]) -> None:

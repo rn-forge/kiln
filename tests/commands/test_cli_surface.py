@@ -225,3 +225,11 @@ def test_root_commands_are_the_shape() -> None:
         "prompt",
         "self",
     }
+
+
+def test_no_command_has_its_own_json_switch() -> None:
+    from rn_forge.kiln.commands import output
+
+    assert not hasattr(output, "use_json")
+    sources = (ROOT / "src" / "rn_forge" / "kiln" / "commands").rglob("*.py")
+    assert [p.name for p in sources if "use_json" in p.read_text("utf-8")] == []

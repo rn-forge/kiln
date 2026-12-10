@@ -18,6 +18,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import pytest
+import typer
+import typer.main
 from rn_forge.commons.findings import Finding
 from rn_forge.commons.generation import Action
 
@@ -312,6 +314,15 @@ def _local_kiln_remote(
     from rn_forge.kiln.modules.core import kiln_ref
 
     monkeypatch.setattr(kiln_ref, "REMOTE", kiln_remote[0])
+
+
+@pytest.fixture(autouse=True)
+def _cli_context() -> Iterator[typer.Context]:
+    """Push a root typer context, so a command called directly can read `CliOptions`."""
+    from rn_forge.kiln.main import app
+
+    with typer.Context(typer.main.get_command(app)) as ctx:
+        yield ctx
 
 
 @pytest.fixture(autouse=True, scope="session")

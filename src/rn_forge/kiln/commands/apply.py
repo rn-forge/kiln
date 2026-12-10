@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from rn_forge.cli import CliOptions
 from rn_forge.commons import generation
 from rn_forge.commons.exceptions import AppException
 
@@ -30,7 +31,7 @@ def apply(
             `[kiln] ref` pins a kiln other than the running one, or a check
             after the apply reports an error.
     """
-    output.use_json(json)
+    CliOptions.current(json_output=json).apply()
     root = umbrella.find_root(Path.cwd())
     force_values = tuple(force or ())
 

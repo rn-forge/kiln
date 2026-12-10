@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from rn_forge.cli import CliOptions
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.findings import Finding, Severity
 from rn_forge.commons.generation import BLOCKING_ACTIONS, Action, ArtifactKind
@@ -48,7 +49,7 @@ def doctor(
     """
     if len(paths) > 1 and not all:
         raise AppException("several paths need --all")
-    output.use_json(json)
+    CliOptions.current(json_output=json).apply()
     if all:
         _run_all(paths, full)
     else:

@@ -29,6 +29,7 @@ Package-site deploys (F11.5) moved to [release-1](../release-1/index.md) on
 | [F23.5 — `kiln apply` asks what to overwrite](../../specs/epics/E23-command-surface/F23.5-apply-asks-what-to-overwrite.md) | E23 | New |
 | [F23.6 — `kiln new` asks with menus](../../specs/epics/E23-command-surface/F23.6-new-asks-with-menus.md) | E23 | New |
 | [F23.7 — Doctor's JSON carries every finding field](../../specs/epics/E23-command-surface/F23.7-doctor-json-carries-every-finding-field.md) | E23 | Closed |
+| [F23.8 — kiln's CLI takes root and subcommand options through the command context](../../specs/epics/E23-command-surface/F23.8-options-through-the-command-context.md) | E23 | Closed |
 | [F24.1 — `task version` bumps a Python package](../../specs/epics/E24-releasing-runbook/F24.1-version-bumps-in-python.md) | E24 | Closed |
 | [F24.2 — The managed releasing runbook and its seeded companion](../../specs/epics/E24-releasing-runbook/F24.2-the-releasing-runbook.md) | E24 | Closed |
 | [F24.3 — pykit and ngkit adopt the runbook](../../specs/epics/E24-releasing-runbook/F24.3-pykit-and-ngkit-adopt.md) | E24 | New |

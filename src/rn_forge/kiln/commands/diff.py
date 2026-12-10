@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Annotated
 
-from rn_forge.cli import Argument
+from rn_forge.cli import Argument, CliOptions
 from rn_forge.commons import generation
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import console
@@ -42,7 +42,7 @@ def diff(
             `diff(1)`'s own exit-1 convention — or `--old` is not a git
             repository or is given with PATHS.
     """
-    output.use_json(json)
+    CliOptions.current(json_output=json).apply()
     if old is not None:
         if paths:
             raise AppException("inventory.paths-with-old: --old takes no paths")

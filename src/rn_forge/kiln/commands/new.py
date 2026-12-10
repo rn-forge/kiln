@@ -5,6 +5,7 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
+from rn_forge.cli import CliOptions
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import ConfigFormat, DocumentUtils
 from rn_forge.commons.lang.collections import DictUtils
@@ -78,7 +79,7 @@ def new(
             or the config, scaffold, apply or check step fails, including a
             `generate.*` error from one of a `python-lib` config's packages.
     """
-    output.use_json(json)
+    CliOptions.current(json_output=json).apply()
     asking = ask.interactive(yes=yes, json=json)
     if asking:
         filled = ask.fill(
