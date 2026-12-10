@@ -114,9 +114,17 @@ def test_test_job(tmp_path: Path) -> None:
 
 def test_sonar_waits_for_test(tmp_path: Path) -> None:
     sonar = _lib_jobs(tmp_path)["sonar"]
-    assert sonar["needs"] == ["validate", "test", "integration", "smoke", "suites"]
+    assert sonar["needs"] == [
+        "validate",
+        "plan",
+        "test",
+        "integration",
+        "smoke",
+        "suites",
+    ]
     assert str(sonar["if"]).startswith(
-        "${{ !cancelled() && !contains(needs.*.result, 'failure') && "
+        "${{ !cancelled() && needs.plan.outputs.packages != '[]' && "
+        "!contains(needs.*.result, 'failure') && "
         "github.actor != 'dependabot[bot]' && ("
     )
     assert "head.repo.full_name == github.repository" in str(sonar["if"])
@@ -211,6 +219,7 @@ def test_ci_ok_and_sonar_need_the_declared_jobs(tmp_path: Path) -> None:
     jobs = _lib_jobs(tmp_path)
     assert jobs["sonar"]["needs"] == [
         "validate",
+        "plan",
         "test",
         "integration",
         "smoke",

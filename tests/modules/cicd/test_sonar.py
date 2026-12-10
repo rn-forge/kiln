@@ -8,6 +8,7 @@ from rn_forge.commons.lang.models import ModelValidationError
 from rn_forge.kiln import __version__
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core.pins import load_pins
+from tests.modules.cicd.test_ci_ok import _jobs, _write
 from tests.modules.cicd.support import (
     NGKIT,
     NGKIT_REF,
@@ -50,6 +51,21 @@ def test_sonar_job_matches_ngkit(tmp_path: Path) -> None:
         "-Dsonar.qualitygate.wait=true\n"
     )
     assert scan["env"] == {"SONAR_TOKEN": "${{ secrets.SONAR_TOKEN }}"}
+
+
+@pytest.mark.parametrize(
+    "archetype",
+    ["python-lib", "python-tool", "python-app", "python-web-api", "python-web-app"],
+)
+def test_python_sonar_is_skipped_when_plan_selects_no_package(
+    tmp_path: Path, archetype: str
+) -> None:
+    job = _jobs(_write(tmp_path, archetype))["sonar"]
+    assert "plan" in job["needs"]  # type: ignore[operator]
+    assert str(job["if"]).startswith(
+        "${{ !cancelled() && needs.plan.outputs.packages != '[]' "
+        "&& !contains(needs.*.result, 'failure')"
+    )
 
 
 def test_properties_are_ngkits_generic_keys(tmp_path: Path) -> None:

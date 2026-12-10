@@ -145,7 +145,7 @@ CI, docs and tasks end to end. It also carries kiln's architecture baseline
 | [F23.2 — `kiln new` asks for what it needs](../../specs/epics/E23-command-surface/F23.2-new-asks.md) | E23 | Closed |
 | [F23.3 — `kiln configure` walks the config schema](../../specs/epics/E23-command-surface/F23.3-configure.md) | E23 | Closed |
 | [F23.4 — `--version` on kiln and the CLIs it generates](../../specs/epics/E23-command-surface/F23.4-version-flag.md) | E23 | Closed |
-| [F25.1 — `sonar` skips a change that touches only `docs/`](../../specs/epics/E25-ci-run-time/F25.1-sonar-skips-docs-only-changes.md) | E25 | New |
+| [F25.1 — `sonar` skips a change that touches only `docs/`](../../specs/epics/E25-ci-run-time/F25.1-sonar-skips-docs-only-changes.md) | E25 | Closed |
 
 <!-- END derived scope -->
 

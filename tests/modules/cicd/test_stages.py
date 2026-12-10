@@ -189,6 +189,7 @@ def test_single_package_sonar_needs(tmp_path: Path, archetype: str) -> None:
     jobs = workflows.jobs(_render_single(tmp_path, archetype))
     assert jobs["sonar"]["needs"] == [
         "validate",
+        "plan",
         "test",
         "integration",
         "smoke",
@@ -609,7 +610,8 @@ def test_lib_gate(tmp_path: Path) -> None:
 
 
 SONAR_IF = (
-    "${{ !cancelled() && !contains(needs.*.result, 'failure') "
+    "${{ !cancelled() && needs.plan.outputs.packages != '[]' "
+    "&& !contains(needs.*.result, 'failure') "
     "&& github.actor != 'dependabot[bot]' "
     "&& ((github.event_name == 'pull_request' "
     "&& github.event.pull_request.head.repo.full_name == github.repository) "
@@ -623,7 +625,12 @@ TEST_STAGES = ("test", "test-cloud", "test-local", "integration", "smoke", "suit
 def test_same_guard(tmp_path: Path, archetype: str) -> None:
     release = _release_for(archetype, "tag-exists")
     jobs = workflows.jobs(_docs_render(tmp_path, archetype, release))
-    assert jobs["sonar"]["if"] == SONAR_IF
+    if archetype == "node-lib":
+        assert jobs["sonar"]["if"] == SONAR_IF.replace(
+            "needs.plan.outputs.packages != '[]' && ", ""
+        )
+    else:
+        assert jobs["sonar"]["if"] == SONAR_IF
 
 
 @pytest.mark.parametrize("archetype", ALL_ARCHETYPES)
@@ -631,7 +638,8 @@ def test_sonar_needs_validate_and_test_stages(tmp_path: Path, archetype: str) ->
     release = _release_for(archetype, "tag-exists")
     jobs = workflows.jobs(_docs_render(tmp_path, archetype, release))
     rendered = [s for s in TEST_STAGES if s in jobs]
-    assert sorted(jobs["sonar"]["needs"]) == sorted(["validate", *rendered])
+    plan = [] if archetype == "node-lib" else ["plan"]
+    assert sorted(jobs["sonar"]["needs"]) == sorted(["validate", *plan, *rendered])
 
 
 @pytest.mark.parametrize("archetype", ALL_ARCHETYPES)
