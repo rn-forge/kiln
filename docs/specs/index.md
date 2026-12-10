@@ -13,20 +13,12 @@ Backlog sections below are derived from the epic, feature and release pages by
 | Release | Status | Features |
 | -- | -- | -- |
 | [Release 2 — repositories on kiln's `main`](../releases/release-2/index.md) | planned | 3 New · 5 Closed · 1 Removed |
-| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/release-1/index.md) | in progress | 112 Closed |
+| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/release-1/index.md) | in progress | 3 New · 112 Closed |
 | [Release 0 — the canon and the hand-authored goldens](../releases/release-0/index.md) | shipped (2026-09-12) | — |
 
 ## Backlog
 
 Features with no Iteration, by State and epic.
-
-### New
-
-| Epic | Features |
-| -- | -- |
-| [E7 — pykit releases, and the pin flip](epics/E7-pykit-release-pin-flip/index.md) | [F7.12](epics/E7-pykit-release-pin-flip/F7.12-pykit-release-17.md) |
-| [E9 — The node archetypes](epics/E9-node-archetypes/index.md) | [F9.10](epics/E9-node-archetypes/F9.10-ngkit-from-npm.md) |
-| [E25 — CI run time](epics/E25-ci-run-time/index.md) | [F25.1](epics/E25-ci-run-time/F25.1-sonar-skips-docs-only-changes.md) |
 
 ### Deferred
 

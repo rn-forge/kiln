@@ -70,6 +70,7 @@ CI, docs and tasks end to end. It also carries kiln's architecture baseline
 | [F7.7 — kiln installs as a standalone tool, from any ref](../../specs/epics/E7-pykit-release-pin-flip/F7.7-kiln-installs-as-a-tool.md) | E7 | Closed |
 | [F7.8 — An existing repository takes a new kiln's pykit floors](../../specs/epics/E7-pykit-release-pin-flip/F7.8-existing-repos-take-the-pin-table.md) | E7 | Closed |
 | [F7.11 — Dependabot updates reach `main` through a release, not around it](../../specs/epics/E7-pykit-release-pin-flip/F7.11-dependabot-and-the-release-cut.md) | E7 | Closed |
+| [F7.12 — kiln and its archetypes take pykit's Release 17](../../specs/epics/E7-pykit-release-pin-flip/F7.12-pykit-release-17.md) | E7 | New |
 | [F9.1 — `node-lib` renders ngkit's CI](../../specs/epics/E9-node-archetypes/F9.1-node-lib-hosts-ngkit-ci.md) | E9 | Closed |
 | [F9.2 — One node scaffold](../../specs/epics/E9-node-archetypes/F9.2-one-node-scaffold.md) | E9 | Closed |
 | [F9.3 — Node CI holds for ngkit and for every `node-lib`](../../specs/epics/E9-node-archetypes/F9.3-node-ci-holds-for-every-node-lib.md) | E9 | Closed |
@@ -79,6 +80,7 @@ CI, docs and tasks end to end. It also carries kiln's architecture baseline
 | [F9.7 — `node-lib` changelogs come from written notes, not commits](../../specs/epics/E9-node-archetypes/F9.7-node-lib-changelog-from-written-notes.md) | E9 | Closed |
 | [F9.8 — Frontend tests pass on Node 25 and later](../../specs/epics/E9-node-archetypes/F9.8-node-tests-on-newer-node.md) | E9 | Closed |
 | [F9.9 — Only a web app's standard names ngkit tarballs](../../specs/epics/E9-node-archetypes/F9.9-ngkit-tarballs-only-in-web-apps.md) | E9 | Closed |
+| [F9.10 — A web app takes ngkit 0.8.0 from npm](../../specs/epics/E9-node-archetypes/F9.10-ngkit-from-npm.md) | E9 | New |
 | [F11.1 — The docs checks learn package sites](../../specs/epics/E11-package-docs/F11.1-checks-learn-package-sites.md) | E11 | Closed |
 | [F11.2 — `python-lib` repositories carry package docs sites](../../specs/epics/E11-package-docs/F11.2-python-lib-package-sites.md) | E11 | Closed |
 | [F11.3 — `kiln generate package`](../../specs/epics/E11-package-docs/F11.3-generate-package.md) | E11 | Closed |
@@ -143,6 +145,7 @@ CI, docs and tasks end to end. It also carries kiln's architecture baseline
 | [F23.2 — `kiln new` asks for what it needs](../../specs/epics/E23-command-surface/F23.2-new-asks.md) | E23 | Closed |
 | [F23.3 — `kiln configure` walks the config schema](../../specs/epics/E23-command-surface/F23.3-configure.md) | E23 | Closed |
 | [F23.4 — `--version` on kiln and the CLIs it generates](../../specs/epics/E23-command-surface/F23.4-version-flag.md) | E23 | Closed |
+| [F25.1 — `sonar` skips a change that touches only `docs/`](../../specs/epics/E25-ci-run-time/F25.1-sonar-skips-docs-only-changes.md) | E25 | New |
 
 <!-- END derived scope -->
 

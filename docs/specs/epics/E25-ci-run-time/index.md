@@ -8,7 +8,7 @@
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F25.1 — `sonar` skips a change that touches only `docs/`](F25.1-sonar-skips-docs-only-changes.md) | New | — | 1 New |
+| [F25.1 — `sonar` skips a change that touches only `docs/`](F25.1-sonar-skips-docs-only-changes.md) | New | release-1 | 1 New |
 
 <!-- END derived features -->
 

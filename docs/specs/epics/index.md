@@ -50,6 +50,6 @@ Jump to:
 | [E22 — Bans from pykit's replacement map](E22-pykit-replacement-bans/index.md) | Closed | 5 Closed | release-1 |
 | [E23 — Command surface](E23-command-surface/index.md) | Active | 2 New · 4 Closed | release-1, release-2 |
 | [E24 — The releasing runbook](E24-releasing-runbook/index.md) | Active | 1 New · 2 Closed | release-2 |
-| [E25 — CI run time](E25-ci-run-time/index.md) | New | 1 New | — |
+| [E25 — CI run time](E25-ci-run-time/index.md) | New | 1 New | release-1 |
 
 <!-- END derived epics -->
