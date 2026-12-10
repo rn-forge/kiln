@@ -18,6 +18,7 @@ def test_every_check_is_named_by_its_module() -> None:
     assert checks.names() == (
         "generated",
         "kiln-pin",
+        "config-comments",
         "rn-forge-deps",
         "banned-api",
         "workspace-ci",
@@ -76,6 +77,7 @@ def test_quality_checks_run_by_default(repo) -> None:
     root = repo(**{"pyproject.toml": "[project]\nname = 'x'\n"})
     assert [c.name for c in checks.CHECKS if c.scope == "quality"] == [
         "kiln-pin",
+        "config-comments",
         "rn-forge-deps",
         "workspace-ci",
         "nx-version",

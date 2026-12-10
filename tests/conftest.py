@@ -102,6 +102,15 @@ def write_config(
     return root
 
 
+def canonical_config(root: Path) -> Path:
+    """Re-render *root*'s kiln config as kiln writes it, and return *root*."""
+    from rn_forge.kiln.config import KilnConfig
+    from rn_forge.kiln.modules.core.config import catalog
+
+    catalog.write(root, KilnConfig.load(root))
+    return root
+
+
 @pytest.fixture
 def repo(tmp_path: Path):
     """Build a repo root with a kiln config, and return its path.

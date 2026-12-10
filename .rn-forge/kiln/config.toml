@@ -93,14 +93,18 @@ verbs = [
 # Default: [].
 packages = []
 
+# Repository-relative file globs allowed to import a module that pykit
+# replaces, such as one process adapter. `kiln apply` renders each into ruff's
+# per-file ignores for TID251.
+# Default: [].
+raw_imports = [
+    "src/rn_forge/kiln/devops/**",
+]
+
 # The package's dotted import module. Changing it rewrites the build
 # backend, import contracts and test and Sonar paths on `kiln apply`.
 # Default: the repository name with `-` as `_`.
 module = "rn_forge.kiln"
-
-# File globs allowed to import a module the replacement map bans. The kiln-devops
-# planner stays on the standard library (ADR-0017).
-raw_imports = ["src/rn_forge/kiln/devops/**"]
 
 # The import module of a member whose name differs from its directory,
 # keyed by the member's path in `packages`. Changing it rewrites the member's
@@ -170,10 +174,11 @@ provider = "github"
 sonar = true
 
 # How a release is published: `tag-exists` tags the default branch, `pypi`
-# publishes a library to PyPI, `nx-dispatch` is the `node-lib` flow, and
+# publishes a library to PyPI, `nx-dispatch` is the `node-lib` flow, `npm` is
+# the `node-lib` flow that also publishes to npm by trusted publishing, and
 # `none` has no release job. Changing it rewrites the release workflow on
 # `kiln apply`.
-# One of: "tag-exists", "pypi", "nx-dispatch", "none".
+# One of: "tag-exists", "pypi", "nx-dispatch", "npm", "none".
 # Default: `tag-exists`; `nx-dispatch` for `node-lib`.
 release = "tag-exists"
 
@@ -233,3 +238,14 @@ events = [
 # One of: "read", "write".
 # Default: "read".
 contents = "read"
+
+# `False` keeps the job out of `ci-ok`'s `needs`.
+# Default: true.
+required = true
+
+# Switches for the configurable checks: a name from the check registry set to
+# a bool, or for `licenses` a table of its policy; `pip-audit` is always on and
+# takes a table only. Changing it re-renders
+# `ci.yml` and the check tasks on `kiln apply`.
+# Default: {}.
+[ci.checks]

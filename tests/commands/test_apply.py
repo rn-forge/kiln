@@ -25,7 +25,8 @@ from rn_forge.commons.runtime.console import OutputMode, console
 from tests.conftest import new_repo, snapshot
 
 from rn_forge.kiln import commands
-from rn_forge.kiln.config import CONFIG_PATH
+from rn_forge.kiln.config import CONFIG_PATH, KilnConfig
+from rn_forge.kiln.modules.core.config import catalog
 from rn_forge.kiln.modules.core import cycle
 from rn_forge.kiln.modules.instructions.artifacts import KILN_BLOCK
 
@@ -325,3 +326,66 @@ def test_apply_runs_when_the_config_pins_the_running_kiln(
     _pin(repo, kiln_remote_sha)
 
     commands.apply()
+
+
+STALE_ONE_OF = 'One of: "tag-exists", "pypi", "nx-dispatch", "none".'
+
+
+def _stale_release_comment(root: Path) -> str:
+    """Put an old `One of:` line on `[ci] release`; return the config text."""
+    path = root / CONFIG_PATH
+    text = path.read_text(encoding="utf-8")
+    edited = re.sub(
+        r"^# One of: .*\n(?=# Default: .*\n#? ?release = )",
+        f"# {STALE_ONE_OF}\n",
+        text,
+        flags=re.M,
+    )
+    assert edited != text
+    path.write_text(edited, encoding="utf-8")
+    return edited
+
+
+def test_apply_rewrites_stale_config_comments(repo: Path) -> None:
+    before = KilnConfig.load(repo).document.model_dump()
+    _stale_release_comment(repo)
+
+    commands.apply()
+
+    config = KilnConfig.load(repo)
+    assert (repo / CONFIG_PATH).read_text(encoding="utf-8") == catalog.render(
+        config, header=catalog.CONFIG_HEADER
+    )
+    assert STALE_ONE_OF not in (repo / CONFIG_PATH).read_text(encoding="utf-8")
+    assert config.document.model_dump() == before
+
+
+def test_apply_keeps_an_unset_release_commented_out(repo: Path) -> None:
+    commands.apply()
+
+    text = (repo / CONFIG_PATH).read_text(encoding="utf-8")
+    assert re.search(r"^# release = ", text, flags=re.M)
+    assert not re.search(r"^release = ", text, flags=re.M)
+
+
+def test_apply_replaces_a_user_comment(repo: Path) -> None:
+    path = repo / CONFIG_PATH
+    text = path.read_text(encoding="utf-8")
+    path.write_text(
+        text.replace("[repository]\n", "[repository]\n# my note\n", 1),
+        encoding="utf-8",
+    )
+    assert "# my note" in path.read_text(encoding="utf-8")
+
+    commands.apply()
+
+    assert "# my note" not in path.read_text(encoding="utf-8")
+
+
+def test_apply_dry_run_leaves_config_untouched(repo: Path) -> None:
+    _stale_release_comment(repo)
+    before = (repo / CONFIG_PATH).read_bytes()
+
+    commands.apply(dry_run=True)
+
+    assert (repo / CONFIG_PATH).read_bytes() == before

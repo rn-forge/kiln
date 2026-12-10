@@ -17,7 +17,7 @@ from rn_forge.commons.findings import Finding
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.cicd.checks import entrypoint, hooks, pins
-from rn_forge.kiln.modules.core.checks import generated, pin
+from rn_forge.kiln.modules.core.checks import comments, generated, pin
 from rn_forge.kiln.modules.docs.checks import derived, evidence, site, structure
 from rn_forge.kiln.modules.node.checks import nx_version
 from rn_forge.kiln.modules.python.checks import (
@@ -51,6 +51,7 @@ class Check:
 CHECKS: tuple[Check, ...] = (
     Check(generated.NAME, "core", generated.check),
     Check(pin.NAME, "core", pin.check, "quality"),
+    Check(comments.NAME, "core", comments.check, "quality"),
     Check(rn_forge_deps.NAME, "python", rn_forge_deps.check, "quality"),
     Check(banned_api.NAME, "python", banned_api.check),
     Check(workspace_ci.NAME, "python", workspace_ci.check, "quality"),

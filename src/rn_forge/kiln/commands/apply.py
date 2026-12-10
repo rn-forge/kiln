@@ -22,8 +22,9 @@ def apply(
 ) -> None:
     """Reconcile the current repository's rendered artifacts.
 
-    Plans first, refusing any `--force` value that does not name a reported,
-    blocking change; then applies, then runs `kiln doctor`'s ownership checks.
+    Rewrites `config.toml` as kiln renders it. Plans first, refusing any
+    `--force` value that does not name a reported, blocking change; then
+    applies, then runs `kiln doctor`'s ownership checks.
 
     Raises:
         AppException: A `--force` value names no reported change or a
@@ -36,7 +37,7 @@ def apply(
     force_values = tuple(force or ())
 
     _refuse_other_kiln(root)
-    prepared = cycle.prepare(root, force=force_values)
+    prepared = cycle.prepare(root, config=KilnConfig.load(root), force=force_values)
     _validate_force(prepared.plan, force_values)
 
     result = cycle.execute(

@@ -388,7 +388,7 @@ def test_core_checks_report_what_doctor_only_generated_reports(
     from_core = [
         str(finding)
         for finding in module_findings("core", KilnConfig.load(root), root)
-        if not finding.code.startswith("kiln.pin")
+        if not finding.code.startswith(("kiln.pin", "config-comments"))
     ]
     assert len(from_doctor) == 2
     assert from_core == from_doctor

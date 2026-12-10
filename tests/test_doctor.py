@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from tests.conftest import IGNORE, MISSING_REQUIRED, run_check
+from tests.conftest import IGNORE, MISSING_REQUIRED, canonical_config, run_check
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.findings import Finding, Severity
 from rn_forge.commons.runtime.console import OutputMode, console
@@ -93,6 +93,7 @@ def _break_layout(root: Path) -> None:
             1,
         ),
     )
+    _canonical(root)
 
 
 def _break_entrypoint(root: Path) -> None:
@@ -112,6 +113,11 @@ def _break_pins(root: Path) -> None:
     )
 
 
+def _canonical(root: Path) -> None:
+    """Re-render the edited config, so only the break under test shows."""
+    canonical_config(root)
+
+
 def _break_hooks(root: Path) -> None:
     _edit(
         root,
@@ -120,6 +126,7 @@ def _break_hooks(root: Path) -> None:
             "setup = []", 'setup = ["./.github/actions/ghost"]', 1
         ),
     )
+    _canonical(root)
 
 
 def _break_structure(root: Path) -> None:
@@ -156,11 +163,23 @@ def _break_pin(root: Path) -> None:
             flags=re.M,
         ),
     )
+    _canonical(root)
+
+
+def _break_comments(root: Path) -> None:
+    _edit(
+        root,
+        ".rn-forge/kiln/config.toml",
+        lambda text: re.sub(
+            r"^# One of: ", "# One of (old): ", text, count=1, flags=re.M
+        ),
+    )
 
 
 BREAKS: dict[str, tuple[Callable[[Path], None], str]] = {
     "generated": (_break_generated, "artifact."),
     "kiln-pin": (_break_pin, "kiln.pin"),
+    "config-comments": (_break_comments, "config-comments"),
     "rn-forge-deps": (_break_deps, "deps."),
     "banned-api": (_break_bans, "banned-api."),
     "task-layout": (_break_layout, "taskgraph."),
@@ -176,7 +195,7 @@ BREAKS: dict[str, tuple[Callable[[Path], None], str]] = {
 # The three docs checks read one tree and overlap: a broken link or a page
 # outside the nav is reported by more than one of them.
 DOCS = frozenset({"docs-structure", "docs-generate", "docs-site"})
-QUALITY = frozenset({"rn-forge-deps", "docs-structure", "docs-site"})
+QUALITY = frozenset({"config-comments", "rn-forge-deps", "docs-structure", "docs-site"})
 
 
 # `workspace-ci` and `nx-version` read a python-lib or a node-lib only; their own
@@ -639,3 +658,20 @@ def test_quiet_and_json_at_different_levels_are_rejected(
 
     assert code == 2
     assert capfd.readouterr().out == ""
+
+
+def test_doctor_reports_stale_config_comments(
+    copy: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _break_comments(copy)
+    with pytest.raises(AppException):
+        commands.doctor([copy], json=True)
+    codes = [i["code"] for i in json.loads(capsys.readouterr().out)["findings"]]
+    assert "config-comments" in codes
+
+    capsys.readouterr()
+    commands.apply()
+    capsys.readouterr()
+    commands.doctor([copy], json=True)
+    codes = [i["code"] for i in json.loads(capsys.readouterr().out)["findings"]]
+    assert "config-comments" not in codes

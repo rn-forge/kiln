@@ -458,7 +458,7 @@
     }
   },
   "metadata": {
-    "config_hash": "f460edd5de91828e6e40c7e839159430ac812c027ecfef6d9418d8ded4ff7f23",
+    "config_hash": "2d80f85efc7b0d75ae0b39a4b4d5a4b40fd63ad2f2d5080f6b0762796cbf64ea",
     "config_provenance": {
       "archetype.python-app.module": {
         "layer": "repo",
@@ -487,6 +487,7 @@
               "pull_request"
             ],
             "name": "golden-render",
+            "required": true,
             "uses": "./.github/workflows/golden-render.yml"
           }
         ]
