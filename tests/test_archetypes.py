@@ -197,7 +197,7 @@ def test_a_web_app_table_under_a_python_app_config_is_rejected(
 
 
 def test_requirement_is_a_range() -> None:
-    assert archetypes.requirement("rn-forge-cli") == "rn-forge-cli>=0.2.5,<0.3"
+    assert archetypes.requirement("rn-forge-cli") == "rn-forge-cli>=0.2.6,<0.3"
 
 
 def test_floor_reads_a_range_a_pin_and_a_url() -> None:
@@ -236,17 +236,17 @@ def test_every_tag_is_pinned() -> None:
         assert re.fullmatch(rf"{key}-v\d+\.\d+\.\d+", tag)
 
 
-def test_floors_are_pykit_release_16() -> None:
+def test_floors_are_pykit_release_17() -> None:
     assert archetypes.RN_FORGE_TAGS == {
-        "rn-forge-commons": "rn-forge-commons-v0.10.6",
-        "rn-forge-cli": "rn-forge-cli-v0.2.5",
-        "rn-forge-tooling": "rn-forge-tooling-v0.5.1",
+        "rn-forge-commons": "rn-forge-commons-v0.10.8",
+        "rn-forge-cli": "rn-forge-cli-v0.2.6",
+        "rn-forge-tooling": "rn-forge-tooling-v0.5.2",
         "rn-forge-web": "rn-forge-web-v0.5.1",
         "rn-forge-auth": "rn-forge-auth-v0.2.5",
         "rn-forge-django": "rn-forge-django-v0.7.5",
         "rn-forge-fastapi": "rn-forge-fastapi-v0.5.7",
         "rn-forge-sqlalchemy": "rn-forge-sqlalchemy-v0.2.8",
-        "rn-forge-data": "rn-forge-data-v0.1.7",
+        "rn-forge-data": "rn-forge-data-v0.1.8",
     }
 
 

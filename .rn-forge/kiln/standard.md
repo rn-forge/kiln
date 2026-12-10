@@ -153,9 +153,9 @@ release:
 
 ```toml
 dependencies = [
-  "rn-forge-commons>=0.10.6,<0.11",
-  "rn-forge-cli>=0.2.5,<0.3",
-  "rn-forge-tooling>=0.5.1,<0.6",
+  "rn-forge-commons>=0.10.8,<0.11",
+  "rn-forge-cli>=0.2.6,<0.3",
+  "rn-forge-tooling>=0.5.2,<0.6",
 ]
 ```
 

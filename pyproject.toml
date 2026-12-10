@@ -17,9 +17,9 @@ classifiers = [
 ]
 # rn-forge libraries resolve from PyPI by range (ADR-0018).
 dependencies = [
-    "rn-forge-commons[pydantic,markdown,templates]>=0.10.6,<0.11",
-    "rn-forge-cli>=0.2.5,<0.3",
-    "rn-forge-tooling>=0.5.1,<0.6",
+    "rn-forge-commons[pydantic,markdown,templates]>=0.10.8,<0.11",
+    "rn-forge-cli>=0.2.6,<0.3",
+    "rn-forge-tooling>=0.5.2,<0.6",
     "packaging>=24",
     # The docs checks read `exclude_docs` the way MkDocs does, with its matcher.
     "pathspec>=1.1",
@@ -160,6 +160,9 @@ msg = "use rn_forge.commons.integration.resilience.ResilientAsyncHttpClient (rn-
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api."pydantic_settings.BaseSettings"]
 msg = "use rn_forge.commons.lang.settings.EnvSettings (rn-forge-commons >= 0.10.2)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api.questionary]
+msg = "use rn_forge.commons.runtime.console.AppConsole.select (rn-forge-commons >= 0.10.8)"
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api."typer.Option"]
 msg = "use rn_forge.cli.params.Option (rn-forge-cli >= 0.2.3)"

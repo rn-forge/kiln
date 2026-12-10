@@ -20,7 +20,7 @@
 | [F7.9 — Repositories follow kiln's `main` after release 1](F7.9-repos-follow-main.md) | New | deferred | 1 New |
 | [F7.10 — An installed kiln, and every `python-tool`, completes on `<TAB>`](F7.10-shell-completion.md) | Closed | release-2 | 2 Closed |
 | [F7.11 — Dependabot updates reach `main` through a release, not around it](F7.11-dependabot-and-the-release-cut.md) | Closed | release-1 | 1 Closed |
-| [F7.12 — kiln and its archetypes take pykit's Release 17](F7.12-pykit-release-17.md) | New | release-1 | 1 New |
+| [F7.12 — kiln and its archetypes take pykit's Release 17](F7.12-pykit-release-17.md) | Closed | release-1 | 1 Closed |
 
 <!-- END derived features -->
 
