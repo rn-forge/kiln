@@ -7,11 +7,11 @@ version: "3"
 
 tasks:
   install:
-    desc: Install the frontend workspace's locked dependencies.
+    desc: Install the frontend workspace's dependencies, re-locking pnpm-lock.yaml when package.json changed (frozen on CI).
     internal: true
     cmds:
 {% if overrides.get("node:install") %}      - [[ override("node:install") ]]
-{% else %}      - pnpm install --frozen-lockfile
+{% else %}      - pnpm install
 {% endif %}
   lint:
     desc: Lint the frontend workspace with Nx.

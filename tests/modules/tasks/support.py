@@ -144,7 +144,7 @@ RENDER_CELLS = [*ALL_CELLS, ("node-lib", "")]
 
 
 NODE_CHECKS = {
-    "install": ["pnpm install --frozen-lockfile"],
+    "install": ["pnpm install"],
     "lint": ["pnpm nx run-many -t lint"],
     "test": ["pnpm nx run-many -t test"],
     "build": ["pnpm nx run-many -t build"],
