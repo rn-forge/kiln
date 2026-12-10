@@ -116,6 +116,7 @@ def seed_context(config: KilnConfig) -> dict[str, object]:
         "release_group": release_group,
         "workspace": workspace,
         "node_lib": node_lib,
+        "node": config.is_web_app or node_lib,
         "umbrella_release": "umbrella-release" in config.ci_checks,
         "release_tag": "<package>-v<version>"
         if workspace or independent

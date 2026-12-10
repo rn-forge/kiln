@@ -366,6 +366,14 @@ def test_standard_md_web_api_has_api_verb_rows(tmp_path: Path) -> None:
     assert "task web:lint" not in standard
 
 
+def test_the_standard_points_dependabot_at_the_runbook(tmp_path: Path) -> None:
+    root = _root(tmp_path)
+    standard = " ".join(_rendered(root)[STANDARD].split())
+    paragraph = standard[standard.index("**Dependabot and releases.**") :]
+    assert "`docs/runbooks/releasing.md`" in paragraph.split("\n")[0]
+    assert "target-branch" not in standard
+
+
 def test_standard_md_web_app_has_web_verb_rows_and_frontend_clause(
     tmp_path: Path,
 ) -> None:
@@ -1156,10 +1164,8 @@ def test_standard_says_dependabot_pull_requests_are_absorbed_by_the_release(
     tmp_path: Path, archetype: str
 ) -> None:
     text = " ".join(_rendered(_root(tmp_path, archetype))[STANDARD].split())
-    assert (
-        "Dependabot pull requests are not merged into a branch that publishes" in text
-    )
-    assert "Security updates are the exception" in text
+    assert "are never merged there, because `main` publishes" in text
+    assert "A security update is the exception" in text
 
 
 def test_node_lib_standard_names_the_stamped_heading(tmp_path: Path) -> None:

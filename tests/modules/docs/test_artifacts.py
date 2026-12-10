@@ -845,9 +845,9 @@ def test_release_structure_page_states_the_dependabot_exit_criterion(
     page = {a.key: a.content for a in DOCS.artifacts(KilnConfig.load(root), root)}[
         "docs/releases/_structure.md"
     ]
-    assert "no Dependabot pull request is open against the default branch" in " ".join(
-        page.split()
-    )
+    text = " ".join(page.split())
+    assert "no Dependabot pull request is open against the default branch" in text
+    assert "under `## Deferred Dependabot pull requests`, with its reason" in text
 
 
 @pytest.mark.parametrize("on", [True, False])
@@ -986,7 +986,7 @@ def test_the_releasing_page_names_no_tool_command(
     fenced = re.findall(r"```\w*\n(.*?)```", page, flags=re.S)
     for block in fenced:
         for line in block.splitlines():
-            assert not re.match(r"\s*(uv|pytest|ruff|mkdocs|kiln)\b", line)
+            assert not re.match(r"\s*(uv|pytest|ruff|mkdocs|kiln|pnpm)\b", line)
 
 
 @pytest.mark.parametrize("archetype", ["python-tool", "python-lib", "node-lib"])
@@ -994,3 +994,38 @@ def test_releasing_names_the_stamped_heading(tmp_path: Path, archetype: str) -> 
     release = "pypi" if archetype == "python-lib" else None
     page = _release_pages(tmp_path, archetype, release=release)[RELEASING]
     assert "## [x.y.z] - YYYY-MM-DD" in page
+
+
+@pytest.mark.parametrize("archetype", ["python-tool", "python-lib", "node-lib"])
+def test_releasing_carries_the_dependabot_steps(tmp_path: Path, archetype: str) -> None:
+    release = "pypi" if archetype == "python-lib" else None
+    page = _release_pages(tmp_path, archetype, release=release)[RELEASING]
+    assert "## Dependabot updates" in page
+    assert page.index("## Dependabot updates") < page.index("## Cutting a release")
+    assert "gh pr list --author app/dependabot --state open" in page
+    assert "git merge --no-ff dependabot-<number>" in page
+    assert "## Deferred Dependabot pull requests" in page
+
+
+@pytest.mark.parametrize(
+    ("archetype", "node"),
+    [
+        ("python-tool", False),
+        ("python-lib", False),
+        ("node-lib", True),
+        ("python-web-app", True),
+    ],
+)
+def test_the_dependabot_lockfile_step_names_pnpm_only_for_a_node_repo(
+    tmp_path: Path, archetype: str, node: bool
+) -> None:
+    kwargs: dict[str, Any] = {}
+    if archetype == "python-lib":
+        kwargs["release"] = "pypi"
+    if archetype == "python-web-app":
+        kwargs.update(backend="fastapi", frontend="angular")
+    page = _release_pages(tmp_path, archetype, **kwargs)[RELEASING]
+    for name in ("uv.lock", "pyproject.toml"):
+        assert name in page
+    for name in ("pnpm-lock.yaml", "package.json"):
+        assert (name in page) is node
