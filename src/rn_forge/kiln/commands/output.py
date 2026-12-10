@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
+from typing import Any
 
 from rn_forge.commons import generation
 from rn_forge.commons.exceptions import AppException
@@ -47,14 +48,9 @@ def emit_rows(payload: Mapping[str, object], rows: Sequence[Mapping[str, str]]) 
     emit(payload, text)
 
 
-def finding_json(finding: Finding) -> dict[str, str | None]:
-    """*finding* as a JSON-ready mapping."""
-    return {
-        "code": finding.code,
-        "severity": finding.severity.value,
-        "message": finding.message,
-        "path": finding.path,
-    }
+def finding_json(finding: Finding) -> dict[str, Any]:
+    """*finding* as a JSON-ready mapping: every field, `severity` as its value."""
+    return {**finding.as_dict(), "severity": finding.severity.value}
 
 
 def report_findings(

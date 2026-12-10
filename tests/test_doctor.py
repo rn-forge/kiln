@@ -244,6 +244,37 @@ def test_warnings_alone_exit_0_for_one_repo(
     commands.doctor([copy])
 
 
+def test_json_finding_carries_the_pins_line(
+    copy: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _break_pins(copy)
+    with pytest.raises(AppException):
+        commands.doctor([copy], json=True)
+    payload: dict[str, Any] = json.loads(capsys.readouterr().out)
+    (item,) = (
+        i
+        for i in payload["findings"]
+        if i["code"] == "ci.unpinned" and i["path"] == ".github/workflows/extra.yml"
+    )
+    assert item["line"] == 5
+
+
+def test_json_finding_details_default_to_an_empty_mapping(
+    copy: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def warn(config: object, root: Path) -> list[Finding]:
+        return [
+            Finding("stub.a", Severity.WARNING, "with", details={"k": "v"}),
+            Finding("stub.b", Severity.WARNING, "without"),
+        ]
+
+    monkeypatch.setattr(checks, "CHECKS", (checks.Check("stub", "core", warn),))
+    commands.doctor([copy], json=True)
+    items = json.loads(capsys.readouterr().out)["findings"]
+    assert [i["details"] for i in items] == [{"k": "v"}, {}]
+    assert [i["severity"] for i in items] == ["warning", "warning"]
+
+
 def test_json_lists_every_finding_in_module_order(
     copy: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -256,7 +287,10 @@ def test_json_lists_every_finding_in_module_order(
     payload: dict[str, Any] = json.loads(capsys.readouterr().out)
     items = payload["findings"]
     assert items
-    assert all(set(item) == {"code", "severity", "message", "path"} for item in items)
+    assert all(
+        set(item) == {"code", "severity", "message", "path", "line", "details"}
+        for item in items
+    )
     assert all(isinstance(item["severity"], str) for item in items)
 
     codes = [item["code"] for item in items]
@@ -426,7 +460,7 @@ def test_json_attributes_findings(
     assert clean["findings"] == []
     assert "artifact.drift" in {item["code"] for item in broken["findings"]}
     assert all(
-        set(item) == {"code", "severity", "message", "path"}
+        set(item) == {"code", "severity", "message", "path", "line", "details"}
         for item in broken["findings"]
     )
     errors = sum(i["severity"] == "error" for i in broken["findings"])

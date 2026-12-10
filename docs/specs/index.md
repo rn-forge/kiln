@@ -12,7 +12,7 @@ Backlog sections below are derived from the epic, feature and release pages by
 
 | Release | Status | Features |
 | -- | -- | -- |
-| [Release 2 — repositories on kiln's `main`](../releases/release-2/index.md) | planned | 1 Active · 4 New · 5 Closed · 1 Removed |
+| [Release 2 — repositories on kiln's `main`](../releases/release-2/index.md) | planned | 4 New · 6 Closed · 1 Removed |
 | [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/release-1/index.md) | in progress | 115 Closed |
 | [Release 0 — the canon and the hand-authored goldens](../releases/release-0/index.md) | shipped (2026-09-12) | — |
 
