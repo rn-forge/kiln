@@ -119,6 +119,7 @@ nav:
               - F5.3 — Prove and ship the FastAPI cells: specs/epics/E5-web-archetypes/F5.3-shipped-web-cells.md
               - F5.4 — The Django scaffold: specs/epics/E5-web-archetypes/F5.4-django-scaffold.md
               - F5.5 — The web app generates its API client from the OpenAPI document: specs/epics/E5-web-archetypes/F5.5-web-app-api-client.md
+              - F5.6 — The FastAPI–Angular starter uses a typed page and the generated client: specs/epics/E5-web-archetypes/F5.6-starter-typed-page-and-client.md
           - E6 — Rebuild the repos, retire the old:
               - specs/epics/E6-rebuild-the-repos/index.md
               - F6.1 — `python-lib` can host pykit: specs/epics/E6-rebuild-the-repos/F6.1-pykit-skeleton.md
@@ -160,6 +161,7 @@ nav:
               - F9.8 — Frontend tests pass on Node 25 and later: specs/epics/E9-node-archetypes/F9.8-node-tests-on-newer-node.md
               - F9.9 — Only a web app's standard names ngkit tarballs: specs/epics/E9-node-archetypes/F9.9-ngkit-tarballs-only-in-web-apps.md
               - F9.10 — A web app takes ngkit 0.8.0 from npm: specs/epics/E9-node-archetypes/F9.10-ngkit-from-npm.md
+              - F9.11 — The consumer runner resolves workspace peers to the current build: specs/epics/E9-node-archetypes/F9.11-consumer-resolves-workspace-peers.md
           - E10 — kiln generators:
               - specs/epics/E10-kiln-generators/index.md
       - E11–E20:
@@ -263,11 +265,16 @@ nav:
               - F23.4 — `--version` on kiln and the CLIs it generates: specs/epics/E23-command-surface/F23.4-version-flag.md
               - F23.5 — `kiln apply` asks what to overwrite: specs/epics/E23-command-surface/F23.5-apply-asks-what-to-overwrite.md
               - F23.6 — `kiln new` asks with menus: specs/epics/E23-command-surface/F23.6-new-asks-with-menus.md
+              - F23.7 — Doctor's JSON carries every finding field: specs/epics/E23-command-surface/F23.7-doctor-json-carries-every-finding-field.md
+              - F23.8 — kiln's CLI takes root and subcommand options through the command context: specs/epics/E23-command-surface/F23.8-options-through-the-command-context.md
+              - F23.9 — Extension keys reach generated tools: specs/epics/E23-command-surface/F23.9-extension-keys-reach-generated-tools.md
+              - F23.10 — `kiln apply` refreshes config.toml's comments: specs/epics/E23-command-surface/F23.10-apply-refreshes-config-comments.md
           - E24 — The releasing runbook:
               - specs/epics/E24-releasing-runbook/index.md
               - F24.1 — `task version` bumps a Python package: specs/epics/E24-releasing-runbook/F24.1-version-bumps-in-python.md
               - F24.2 — The managed releasing runbook and its seeded companion: specs/epics/E24-releasing-runbook/F24.2-the-releasing-runbook.md
               - F24.3 — pykit and ngkit adopt the runbook: specs/epics/E24-releasing-runbook/F24.3-pykit-and-ngkit-adopt.md
+              - F24.4 — `task version` writes the heading doctor checks: specs/epics/E24-releasing-runbook/F24.4-task-version-writes-the-heading-doctor-checks.md
           - E25 — CI run time:
               - specs/epics/E25-ci-run-time/index.md
               - F25.1 — `sonar` skips a change that touches only `docs/`: specs/epics/E25-ci-run-time/F25.1-sonar-skips-docs-only-changes.md

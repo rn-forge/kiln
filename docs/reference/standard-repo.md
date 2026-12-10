@@ -260,7 +260,8 @@ An archetype carries the libraries a repo of that shape is built on
 | `node-lib` | — | — | kiln, MkDocs and mdformat, through a root `pyproject.toml` with no package |
 
 `lifecycle = true` adds `rn-forge-tooling` to an archetype's required set.
-`rn-forge-devops` is in no set: CI runs it with `uvx`, never as a dependency.
+`kiln-devops` is in no set: it ships in kiln's own wheel and CI runs it from the
+pinned kiln, never as a dependency ([ADR-0017](../adr/ADR-0017.md)).
 
 A web application with `frontend = "angular"` takes ngkit's packages from npm,
 at `^` the release kiln pins. `task kiln:upgrade` moves each `@rn-forge/ng*`
