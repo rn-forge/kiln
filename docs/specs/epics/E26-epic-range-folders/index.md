@@ -2,13 +2,14 @@
 
 |  |  |
 | -- | -- |
-| **State** | New |
+| **State** | Active |
+| **Start Date** | 2026-12-11 |
 
 <!-- BEGIN derived features -->
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F26.1 — Epics live in range folders](F26.1-epics-live-in-range-folders.md) | New | release-1 | 2 New |
+| [F26.1 — Epics live in range folders](F26.1-epics-live-in-range-folders.md) | Active | release-1 | 1 New · 1 Closed |
 | [F26.2 — The epic list shows open epics by status](F26.2-epic-list-by-status.md) | New | release-1 | 1 New |
 
 <!-- END derived features -->

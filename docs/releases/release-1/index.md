@@ -163,7 +163,7 @@ CI, docs and tasks end to end. It also carries kiln's architecture baseline
 | [F24.4 — `task version` writes the heading doctor checks](../../specs/epics/E24-releasing-runbook/F24.4-task-version-writes-the-heading-doctor-checks.md) | E24 | Closed |
 | [F24.5 — The runbook says how a release absorbs Dependabot updates](../../specs/epics/E24-releasing-runbook/F24.5-the-runbook-absorbs-dependabot-updates.md) | E24 | Closed |
 | [F25.1 — `sonar` skips a change that touches only `docs/`](../../specs/epics/E25-ci-run-time/F25.1-sonar-skips-docs-only-changes.md) | E25 | Closed |
-| [F26.1 — Epics live in range folders](../../specs/epics/E26-epic-range-folders/F26.1-epics-live-in-range-folders.md) | E26 | New |
+| [F26.1 — Epics live in range folders](../../specs/epics/E26-epic-range-folders/F26.1-epics-live-in-range-folders.md) | E26 | Active |
 | [F26.2 — The epic list shows open epics by status](../../specs/epics/E26-epic-range-folders/F26.2-epic-list-by-status.md) | E26 | New |
 | [F27.1 — `kiln new --archetype docs-site` renders a docs-only repository](../../specs/epics/E27-docs-site-archetype/F27.1-docs-site-archetype.md) | E27 | Active |
 
