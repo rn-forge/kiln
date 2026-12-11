@@ -40,7 +40,7 @@ tasks:
       - 'uvx --from "rn-forge-kiln @ [[ kiln_git ]]@$({{.KILN}} upgrade --show)" kiln apply'
 
   upgrade:
-    desc: Pin kiln to a ref after `--` (or follow `track`), re-resolve config.toml against the new kiln's defaults, apply its standard, move the rn-forge ranges to its pin table and run `task validate`. A failure restores the previous pin, files and locks unless FORCE=1.
+    desc: Pin kiln to a ref after `--` (or follow `track`), re-resolve config.toml against the new kiln's defaults, apply its standard, move the rn-forge ranges to its pin table and run `task setup`, `task format` and `task validate`. A failure restores the previous pin, files and locks unless FORCE=1.
     cmds:
       - '{{.KILN}} upgrade{{if .CLI_ARGS}} {{.CLI_ARGS}}{{end}}{{if .FORCE}} --force{{end}}'
 {% endif %}

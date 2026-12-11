@@ -243,14 +243,22 @@ def test_target_applies_pins_moves_and_validates(
     assert repo.ref == kiln_remote_sha
     assert DocumentUtils.read(repo.root / CONFIG_PATH)["kiln"]["track"] == "feature/v1"
     assert repo.dependencies == [NEW_RANGE]
-    assert repo.task_calls == [("task", "setup"), ("task", "validate")]
+    assert repo.task_calls == [
+        ("task", "setup"),
+        ("task", "format"),
+        ("task", "validate"),
+    ]
 
 
 def test_target_with_no_moves_still_validates(repo: Repo, kiln_remote_sha: str) -> None:
     _dependencies(repo.root, NEW_RANGE)
     _commit(repo.root, "current dependencies")
     commands.upgrade(target_ref=kiln_remote_sha)
-    assert repo.task_calls == [("task", "setup"), ("task", "validate")]
+    assert repo.task_calls == [
+        ("task", "setup"),
+        ("task", "format"),
+        ("task", "validate"),
+    ]
 
 
 def _old_ngkit(root: Path) -> None:
@@ -270,6 +278,7 @@ def test_target_moves_ngkit_and_relocks_before_setup(
     assert repo.calls == [
         RELOCK,
         ("task", "setup"),
+        ("task", "format"),
         ("task", "validate"),
     ]
 
@@ -339,6 +348,7 @@ def test_target_restores_pin_files_and_lock_after_failed_validate(
 
     assert repo.task_calls == [
         ("task", "setup"),
+        ("task", "format"),
         ("task", "validate"),
         ("task", "setup"),
     ]
@@ -425,12 +435,17 @@ def test_target_restores_flat_epics_after_failed_validate(
     repo: Repo, kiln_remote_sha: str
 ) -> None:
     _flat_epic(repo.root)
+    script = repo.root / FLAT_EPIC / "step.sh"
+    script.write_text("#!/bin/sh\n", encoding="utf-8")
+    script.chmod(0o755)
+    _commit(repo.root, "epic script")
     before = _files(repo.root)
     repo.exit_codes[("task", "validate")] = [1]
     with pytest.raises(AppException, match="upgrade.failed: task validate failed"):
         commands.upgrade(target_ref=kiln_remote_sha)
     assert _files(repo.root) == before
     assert not (repo.root / RANGED_EPIC).exists()
+    assert script.stat().st_mode & 0o777 == 0o755
 
 
 def test_target_skips_validate_and_restores_after_failed_setup(
@@ -442,6 +457,21 @@ def test_target_skips_validate_and_restores_after_failed_setup(
     with pytest.raises(AppException, match="upgrade.failed: task setup failed"):
         commands.upgrade(target_ref=kiln_remote_sha)
     assert repo.task_calls == [("task", "setup"), ("task", "setup")]
+    assert _files(repo.root) == before
+
+
+def test_target_skips_validate_and_restores_after_failed_format(
+    repo: Repo, kiln_remote_sha: str
+) -> None:
+    before = _files(repo.root)
+    repo.exit_codes[("task", "format")] = [1]
+    with pytest.raises(AppException, match="upgrade.failed: task format failed"):
+        commands.upgrade(target_ref=kiln_remote_sha)
+    assert repo.task_calls == [
+        ("task", "setup"),
+        ("task", "format"),
+        ("task", "setup"),
+    ]
     assert _files(repo.root) == before
 
 
@@ -462,7 +492,11 @@ def test_force_keeps_an_applied_upgrade_that_fails_validation(
         commands.upgrade(target_ref=kiln_remote_sha, force=True)
     assert repo.ref == kiln_remote_sha
     assert repo.dependencies == [NEW_RANGE]
-    assert repo.task_calls == [("task", "setup"), ("task", "validate")]
+    assert repo.task_calls == [
+        ("task", "setup"),
+        ("task", "format"),
+        ("task", "validate"),
+    ]
 
 
 def test_force_does_not_keep_a_failed_apply(
@@ -511,7 +545,11 @@ def test_the_hidden_repo_upgrade_runs_the_target_path(
 ) -> None:
     assert app(["repo-upgrade", "--target-ref", kiln_remote_sha]) == 0
     assert repo.ref == kiln_remote_sha
-    assert repo.task_calls == [("task", "setup"), ("task", "validate")]
+    assert repo.task_calls == [
+        ("task", "setup"),
+        ("task", "format"),
+        ("task", "validate"),
+    ]
 
 
 def _sonar(root: Path) -> Any:

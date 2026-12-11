@@ -88,6 +88,7 @@ class Footprint:
         self._paths = tuple(root / path for path in paths)
         files, self._directories = self._contents()
         self._files = {path: path.read_bytes() for path in files}
+        self._modes = {path: path.stat().st_mode for path in files}
 
     def _contents(self) -> tuple[set[Path], set[Path]]:
         files: set[Path] = set()
@@ -102,7 +103,7 @@ class Footprint:
         return files, directories
 
     def restore(self) -> None:
-        """Restore original bytes and remove files and directories created within the footprint."""
+        """Restore original bytes and modes; remove files and directories created within the footprint."""
         files, directories = self._contents()
         for path in files - self._files.keys():
             path.unlink()
@@ -114,6 +115,8 @@ class Footprint:
             if not path.is_file() or path.read_bytes() != content:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(content)
+            if path.stat().st_mode != self._modes[path]:
+                path.chmod(self._modes[path])
 
 
 class CycleRefused(AppException):

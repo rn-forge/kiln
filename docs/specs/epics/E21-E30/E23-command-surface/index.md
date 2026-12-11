@@ -22,6 +22,7 @@
 | [F23.11 — The standard names every doctor check, without a count](F23.11-the-standard-names-every-check.md) | Closed | release-1 | 1 Closed |
 | [F23.12 — `kiln apply` drops a removed key's provenance](F23.12-apply-prunes-removed-config-keys.md) | Closed | release-1 | 1 Closed |
 | [F23.13 — `kiln upgrade` reconciles the way `kiln apply` does](F23.13-upgrade-reconciles-as-apply-does.md) | Closed | release-1 | 2 Closed |
+| [F23.14 — `kiln upgrade` survives the epic relink](F23.14-upgrade-survives-the-epic-relink.md) | Closed | release-1 | 2 Closed |
 
 <!-- END derived features -->
 

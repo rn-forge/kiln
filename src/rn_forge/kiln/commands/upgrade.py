@@ -176,7 +176,8 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
         console.info("ngkit:")
         console.print(notes, markup=False)
 
-    for verb in ("setup", "validate"):
+    # `task format` re-wraps what the epic relink lengthened before the gate.
+    for verb in ("setup", "format", "validate"):
         if _task(root, verb):
             break
     else:

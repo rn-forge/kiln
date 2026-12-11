@@ -250,7 +250,7 @@ applies its standard, rewrites every rn-forge range to its pin table{% if web_ap
 every ngkit dependency, a release tarball or an older npm range, to its npm
 release, with the Angular peer floors that release needs, relocking
 `pnpm-lock.yaml`){% endif %}, prints the release
-notes in between, and runs `task setup` and `task validate`. It
+notes in between, and runs `task setup`, `task format` and `task validate`. It
 needs a clean working tree. A failure restores the previous pin, files and
 locks; `task kiln:upgrade FORCE=1 -- <ref>` keeps an applied upgrade so you
 can fix what `task validate` reports.

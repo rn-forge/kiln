@@ -330,9 +330,9 @@ set. A dependency group may name a sibling bare.
 
 A breaking pykit release moves kiln's pin table. A repository takes it with
 `task kiln:upgrade`, which applies the new kiln's standard, rewrites its
-rn-forge ranges to that kiln's table and validates, restoring the previous pin,
-files and locks on a failure unless `FORCE=1`. An additive release needs only
-`uv lock --upgrade`.
+rn-forge ranges to that kiln's table, formats and validates, restoring the
+previous pin, files and locks on a failure unless `FORCE=1`. An additive release
+needs only `uv lock --upgrade`.
 
 Every root outside `python-lib` sets `[tool.uv] no-sources = true`. pykit's tags
 sit on different commits, and pykit's own workspace sources would otherwise make
@@ -747,7 +747,7 @@ whole list, so removing an inherited entry needs no second syntax.
 | Command | Reads | Writes |
 | -- | -- | -- |
 | `kiln apply`, `kiln doctor`, `kiln diff` | only the committed `config.toml`; never the source | — |
-| `kiln upgrade [REF]` (`task kiln:upgrade`) | the recorded source, with the target kiln's defaults and schema | migrated and re-merged `config.toml`, then applies and validates; a failure restores the previous pin, files and locks |
+| `kiln upgrade [REF]` (`task kiln:upgrade`) | the recorded source, with the target kiln's defaults and schema | migrated and re-merged `config.toml`, then applies, formats and validates; a failure restores the previous pin, files and locks |
 
 `kiln configure [PREFIX]` asks for each key on a terminal, previews the change
 and applies it; it writes nothing a hand edit and `kiln apply` could not.
