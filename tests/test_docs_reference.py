@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from rn_forge.kiln import archetypes
+from rn_forge.kiln import archetypes, checks
 
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = ROOT / "docs/reference/standard-repo.md"
@@ -48,3 +48,28 @@ def test_reference_dependency_table_matches_manifests() -> None:
             backend = re.search(r'backend = "(\w+)"', row.split("|")[1])
             if backend:
                 assert f"`rn-forge-{backend.group(1)}`" in row, (name, row)
+
+
+def _section_five() -> str:
+    return _text().split("## 5. ")[1].split("## 6. ")[0].lower()
+
+
+def test_the_reference_names_every_doctor_check() -> None:
+    text = _text()
+    section = _section_five()
+    owned, quality = section.split("the quality checks")
+    owned = owned.split("the ownership checks")[1]
+    for check in checks.CHECKS:
+        assert f"`{check.name}`" in text, check.name
+        listed = owned if check.scope == "ownership" else quality
+        assert f"`{check.name}`" in listed, check.name
+
+
+def test_the_reference_states_no_check_count() -> None:
+    text = REFERENCE.read_text(encoding="utf-8")
+    section = text.split("## 5. ")[1].split("## 7. ")[0]
+    number = re.compile(
+        r"(?i)\b(four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen"
+        r"|fourteen|fifteen)\b"
+    )
+    assert number.findall(section) == []

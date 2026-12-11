@@ -367,19 +367,27 @@ module directly, such as one process adapter, is listed in the archetype table's
 
 CI runs the pinned kiln read-only ([ADR-0006](../adr/ADR-0006.md)): it never
 runs `kiln apply` and never writes a generated file. `task validate` runs every
-render-free `kiln doctor` check: the seven ownership checks — `generated`,
-`banned-api`, `task-layout`, `ci-entrypoint`, `ci-pins`, `ci-hooks` and
-`docs-generate` — and the four that read repository-owned content,
-`rn-forge-deps`, `workspace-ci` (a `python-lib` member's `[tool.workspace-ci]`
-tables), `docs-structure` and `docs-site` ([ADR-0003](../adr/ADR-0003.md)). The
-root `lint` runs them once, through the internal task `kiln:doctor`. It also
-runs the workflow linters `zizmor` and `actionlint` (`lint:workflows`) and the
-dependency audit (`lint:audit`, which runs `pip-audit` against the lock and
-needs the network). `kiln doctor --full`, which adds a full render and diff,
-runs where the workflow asks for it: `kiln:doctor` runs it when the
-`KILN_DOCTOR_FULL` task variable is set, by default on pushes to the default
-branch and on manual dispatch. `[ci] doctor_full` chooses where: pushes to the
-default branch and dispatch by default, or every run.
+render-free `kiln doctor` check. The ownership checks read only kiln-owned files
+and blocks: `generated`, `banned-api`, `task-layout`, `ci-entrypoint`,
+`ci-pins`, `ci-hooks` and `docs-generate`. The quality checks hold a
+repository-owned file to a rule this standard defines: `kiln-pin` (`[kiln] ref`
+names the running kiln; run kiln through `task`, or `task kiln:pin`),
+`config-comments` (`config.toml`'s comments are the ones kiln writes;
+`task kiln:apply`), `rn-forge-deps` (the dependency set, §3; `task kiln:upgrade`
+and the scaffold), `workspace-ci` (a `python-lib` member's `[tool.workspace-ci]`
+tables; edit the member's `pyproject.toml`), `nx-version` (a node-lib's `nx` is
+not behind kiln's pin; `nx migrate`, which the finding names), `docs-structure`
+and `docs-site` (the docs area model and its links; `task docs:generate`) and
+`release-evidence` (the newest shipped release has its `security.md`;
+`task release:evidence`) ([ADR-0003](../adr/ADR-0003.md)). The root `lint` runs
+them once, through the internal task `kiln:doctor`. It also runs the workflow
+linters `zizmor` and `actionlint` (`lint:workflows`) and the dependency audit
+(`lint:audit`, which runs `pip-audit` against the lock and needs the network).
+`kiln doctor --full`, which adds a full render and diff, runs where the workflow
+asks for it: `kiln:doctor` runs it when the `KILN_DOCTOR_FULL` task variable is
+set, by default on pushes to the default branch and on manual dispatch.
+`[ci] doctor_full` chooses where: pushes to the default branch and dispatch by
+default, or every run.
 
 A cold clone with go-task and the pinned language toolchain — `uv sync`, but no
 installed kiln, no `$RNF_HOME`, no bootstrap script — proves all of this:
@@ -425,14 +433,14 @@ kiln is modules under one contract ([ADR-0001](../adr/ADR-0001.md)): `core`,
 `python`, `docs`, `tasks`, `cicd` and `instructions`, each owning its config
 section, its `kiln new` options, its `artifacts()` and its `checks()`.
 `kiln doctor` collects every module's `Finding` rows into one report; a module's
-render-free checks are the ones `kiln doctor` runs by default. Seven of the
-eleven are **ownership** checks: they read only kiln-owned files and blocks, and
-`kiln new`, `kiln apply` and `kiln upgrade` fail on them alone. Four read
+render-free checks are the ones `kiln doctor` runs by default. The ownership
+checks are those that read only kiln-owned files and blocks, and `kiln new`,
+`kiln apply` and `kiln upgrade` fail on them alone. The quality checks read
 repository-owned content against a rule this standard defines and kiln supplies
 the means to meet: `rn-forge-deps` (the dependency set, §3; `task kiln:upgrade`
 and the scaffold), `workspace-ci` (the service tables `task ci:plan` reads), and
 `docs-structure` and `docs-site` (the area model and the links;
-`task docs:generate`). `kiln doctor` runs all eleven, so a broken link or a
+`task docs:generate`). `kiln doctor` runs every check, so a broken link or a
 dependency edit fails `task validate` and never a regeneration.
 
 | Code prefix | Check |
