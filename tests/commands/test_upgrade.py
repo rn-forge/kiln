@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import tomllib
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -374,6 +375,52 @@ def test_target_moves_flat_epics_into_their_ranges(
     )
 
 
+def _comparable(name: str, content: bytes) -> object:
+    """The file's content with what only upgrade's re-resolve changes removed."""
+    if name == str(CONFIG_PATH):
+        document = tomllib.loads(content.decode("utf-8"))
+        document["kiln"].pop("ref", None)
+        document["kiln"].pop("track", None)
+        return document
+    if name == "src/python_tool/cli.toml":
+        # The re-resolve writes this section with different blank lines.
+        return tomllib.loads(content.decode("utf-8"))
+    if name == str(umbrella.STATE_PATH):
+        state = json.loads(content)
+        # The config hash follows the dropped `track`; the `cli.toml` entry
+        # hashes the bytes compared above.
+        state["metadata"].pop("config_hash", None)
+        state["entries"]["src/python_tool/cli.toml"].pop("content_hash", None)
+        return state
+    return content
+
+
+def test_target_leaves_the_tree_apply_leaves(repo: Repo, kiln_remote_sha: str) -> None:
+    commands.upgrade(target_ref=kiln_remote_sha)
+    _commit(repo.root, "re-resolved base")
+    _dependencies(repo.root, NEW_RANGE)
+    (repo.root / ".editorconfig").write_text("root = false\n", encoding="utf-8")
+    cycle.apply(repo.root, force=[".editorconfig"])
+    _flat_epic(repo.root)
+
+    commands.upgrade(target_ref=kiln_remote_sha)
+    git(repo.root, "add", "-A")
+    upgraded = _files(repo.root)
+    assert (repo.root / RANGED_EPIC / "index.md").is_file()
+
+    git(repo.root, "reset", "-q", "--hard")
+    git(repo.root, "clean", "-qfd")
+    commands.upgrade(kiln_remote_sha, pin_only=True)
+    commands.apply()
+    git(repo.root, "add", "-A")
+    applied = _files(repo.root)
+    assert (repo.root / RANGED_EPIC / "index.md").is_file()
+
+    assert upgraded.keys() == applied.keys()
+    for name, content in upgraded.items():
+        assert _comparable(name, content) == _comparable(name, applied[name]), name
+
+
 def test_target_restores_flat_epics_after_failed_validate(
     repo: Repo, kiln_remote_sha: str
 ) -> None:
@@ -423,7 +470,7 @@ def test_force_does_not_keep_a_failed_apply(
 ) -> None:
     before = _files(repo.root)
 
-    def fail(root: Path) -> None:
+    def fail(root: Path, keep: frozenset[str] = frozenset()) -> None:
         assert (root / STATE).read_bytes() != before[str(STATE)]
         raise AppException("ownership checks failed")
 

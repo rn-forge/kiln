@@ -45,6 +45,8 @@ def test_command_modules_import_no_other_command_module() -> None:
             allowed |= {f"{PACKAGE}.generate", f"{PACKAGE}.ask"}
         if path.name == "apply.py":
             allowed |= {f"{PACKAGE}.ask"}
+        if path.name == "upgrade.py":
+            allowed |= {f"{PACKAGE}.apply"}
         if path.name == "configure.py":
             allowed |= {f"{PACKAGE}.ask"}
         assert _command_imports(path) - allowed == set(), path.name

@@ -12,11 +12,10 @@ from rn_forge.commons.runtime.console import console
 
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.commands import output
-from rn_forge.kiln.commands.finalize import finalizer
+from rn_forge.kiln.commands.apply import reconcile
 from rn_forge.kiln.config import CONFIG_PATH
 from rn_forge.kiln.modules.core import cycle, kiln_ref, process, umbrella
 from rn_forge.kiln.modules.core.config.manager import ConfigManager
-from rn_forge.kiln.modules.docs.work.ranges import migrate_epic_ranges
 from rn_forge.kiln.modules.node import ranges as node_ranges
 from rn_forge.kiln.modules.python import ranges
 
@@ -130,30 +129,28 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
 
     pinned = cycle.Footprint(root, {CONFIG_PATH})
     old = kiln_ref.write_pin(root / CONFIG_PATH, target_ref, target_track)
-    footprint = None
-    epics = None
+    footprints: list[cycle.Footprint] = []
     try:
         resolution = ConfigManager().reresolve(root, allow_schema_upgrade=True)
         for path in resolution.overrides:
             console.info("override {}", path)
-        if resolution.config.docs_profile == "mkdocs":
-            epics = _migrate_epics(root)
-        prepared = cycle.prepare(
-            root,
-            config=resolution.config,
-            provenance=resolution.provenance_metadata(),
-        )
-        prepared.plan.check()
-        moves = ranges.plan(prepared.config, root)
+        moves = ranges.plan(resolution.config, root)
         node_moves = node_ranges.plan(root)
-        footprint = cycle.Footprint(
+        footprints.append(
+            cycle.Footprint(
+                root,
+                {Path(move.path) for move in [*moves, *node_moves]}
+                | {Path("uv.lock"), Path("pnpm-lock.yaml")},
+            )
+        )
+        reconciled = reconcile(
             root,
-            prepared.write_paths()
-            | {Path(move.path) for move in [*moves, *node_moves]}
-            | {Path("uv.lock"), Path("pnpm-lock.yaml")},
+            resolution.config,
+            provenance=resolution.provenance_metadata(),
+            protect=lambda paths: footprints.append(cycle.Footprint(root, paths)),
         )
         console.info("kiln ref {} → {}", old, target_ref)
-        rows = output.change_rows(prepared.plan.changes)
+        rows = output.change_rows(reconciled.result.changes)
         output.emit_rows({"root": str(root), "artifacts": rows}, rows)
         for move in moves:
             breaking = " (breaking range)" if move.breaking else ""
@@ -164,23 +161,12 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
             console.info(
                 "{} {}: {} → {}{}", move.path, move.package, old, move.new, breaking
             )
-
-        cycle.execute(
-            root,
-            prepared,
-            finalize=finalizer(root, prepared.config),
-            post=lambda: output.fail_on_errors(root),
-        )
         ranges.write(root, moves)
         node_ranges.write(root, node_moves)
         if node_moves:
             _lock_node(root)
     except BaseException:
-        if footprint is not None:
-            footprint.restore()
-        if epics is not None:
-            epics.restore()
-        pinned.restore()
+        _restore(footprints, pinned)
         raise
 
     for move in moves:
@@ -203,10 +189,7 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
             verb,
         )
 
-    footprint.restore()
-    if epics is not None:
-        epics.restore()
-    pinned.restore()
+    _restore(footprints, pinned)
     recovery = (
         "; recovery task setup also failed — run it again"
         if _task(root, "setup")
@@ -223,20 +206,8 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
     )
 
 
-def _migrate_epics(root: Path) -> cycle.Footprint:
-    """Move flat epic folders into their ranges, as `kiln apply` does.
-
-    Returns:
-        The footprint that undoes the move: the epics tree and every file
-        outside it that the move relinks.
-    """
-    planned = migrate_epic_ranges(root, dry_run=True)
-    epics = cycle.Footprint(
-        root, {Path("docs/specs/epics"), *map(Path, planned.relinked)}
-    )
-    migration = migrate_epic_ranges(root)
-    for move in migration.moves:
-        console.info("moved {} -> {}", move.old, move.new)
-    if migration.moves:
-        console.info("relinked {} file(s)", len(migration.relinked))
-    return epics
+def _restore(footprints: list[cycle.Footprint], pinned: cycle.Footprint) -> None:
+    """Undo an upgrade: the footprints newest first, then the pin."""
+    for footprint in reversed(footprints):
+        footprint.restore()
+    pinned.restore()
