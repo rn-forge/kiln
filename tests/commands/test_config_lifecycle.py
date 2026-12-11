@@ -93,3 +93,23 @@ def test_an_unedited_key_keeps_its_layer(repo: Path) -> None:
 
     assert _recorded_provenance(repo)["repository.name"] == seeded
     assert seeded["layer"] == FLAGS_LAYER
+
+
+def test_a_repo_key_removed_from_the_config_leaves_the_provenance(repo: Path) -> None:
+    state_path = repo / STATE_PATH
+    state = json.loads(state_path.read_text(encoding="utf-8"))
+    state["metadata"]["config_provenance"]["archetype.gone"] = {
+        "layer": "repo",
+        "value": "removed",
+    }
+    state["metadata"]["config_provenance"]["tasks.omitted"] = {
+        "layer": "defaults",
+        "value": [],
+    }
+    state_path.write_text(json.dumps(state), encoding="utf-8")
+
+    cycle.apply(repo)
+
+    recorded = _recorded_provenance(repo)
+    assert "archetype.gone" not in recorded
+    assert recorded["tasks.omitted"] == {"layer": "defaults", "value": []}

@@ -235,10 +235,19 @@ def execute(
 def _refreshed(
     recorded: Mapping[str, JsonValue], document: Mapping[str, Any]
 ) -> dict[str, JsonValue]:
-    """*recorded* provenance, with each key the committed *document* changed re-attributed to the repo."""
+    """*recorded* provenance, with each key the committed *document* changed re-attributed to the repo.
+
+    A repo key the document no longer holds is dropped: the repo removed it.
+    """
     committed = DictUtils.flatten(document)
     refreshed: dict[str, JsonValue] = {}
     for path, entry in recorded.items():
+        if (
+            path not in committed
+            and isinstance(entry, Mapping)
+            and entry.get("layer") == REPO_LAYER
+        ):
+            continue
         if (
             path in committed
             and isinstance(entry, Mapping)
