@@ -157,6 +157,7 @@ CI, docs and tasks end to end. It also carries kiln's architecture baseline
 | [F23.10 — `kiln apply` refreshes config.toml's comments](../../specs/epics/E21-E30/E23-command-surface/F23.10-apply-refreshes-config-comments.md) | E23 | Closed |
 | [F23.11 — The standard names every doctor check, without a count](../../specs/epics/E21-E30/E23-command-surface/F23.11-the-standard-names-every-check.md) | E23 | Closed |
 | [F23.12 — `kiln apply` drops a removed key's provenance](../../specs/epics/E21-E30/E23-command-surface/F23.12-apply-prunes-removed-config-keys.md) | E23 | Closed |
+| [F23.13 — `kiln upgrade` reconciles the way `kiln apply` does](../../specs/epics/E21-E30/E23-command-surface/F23.13-upgrade-reconciles-as-apply-does.md) | E23 | Active |
 | [F24.1 — `task version` bumps a Python package](../../specs/epics/E21-E30/E24-releasing-runbook/F24.1-version-bumps-in-python.md) | E24 | Closed |
 | [F24.2 — The managed releasing runbook and its seeded companion](../../specs/epics/E21-E30/E24-releasing-runbook/F24.2-the-releasing-runbook.md) | E24 | Closed |
 | [F24.3 — pykit and ngkit adopt the runbook](../../specs/epics/E21-E30/E24-releasing-runbook/F24.3-pykit-and-ngkit-adopt.md) | E24 | New |

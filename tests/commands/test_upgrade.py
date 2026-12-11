@@ -346,6 +346,46 @@ def test_target_restores_pin_files_and_lock_after_failed_validate(
     assert ignored.read_text(encoding="utf-8") == "keep me"
 
 
+FLAT_EPIC = Path("docs/specs/epics/E3-flat")
+RANGED_EPIC = Path("docs/specs/epics/E1-E10/E3-flat")
+
+
+def _flat_epic(root: Path) -> None:
+    (root / FLAT_EPIC).mkdir(parents=True)
+    (root / FLAT_EPIC / "index.md").write_text(
+        "# E3 — Flat\n\n|  |  |\n| -- | -- |\n| **State** | New |\n",
+        encoding="utf-8",
+    )
+    (root / "docs/notes.md").write_text(
+        "[E3](specs/epics/E3-flat/index.md)\n", encoding="utf-8"
+    )
+    _commit(root, "flat epic")
+
+
+def test_target_moves_flat_epics_into_their_ranges(
+    repo: Repo, kiln_remote_sha: str
+) -> None:
+    _flat_epic(repo.root)
+    commands.upgrade(target_ref=kiln_remote_sha)
+    assert not (repo.root / FLAT_EPIC).exists()
+    assert (repo.root / RANGED_EPIC / "index.md").is_file()
+    assert (repo.root / "docs/notes.md").read_text(encoding="utf-8") == (
+        "[E3](specs/epics/E1-E10/E3-flat/index.md)\n"
+    )
+
+
+def test_target_restores_flat_epics_after_failed_validate(
+    repo: Repo, kiln_remote_sha: str
+) -> None:
+    _flat_epic(repo.root)
+    before = _files(repo.root)
+    repo.exit_codes[("task", "validate")] = [1]
+    with pytest.raises(AppException, match="upgrade.failed: task validate failed"):
+        commands.upgrade(target_ref=kiln_remote_sha)
+    assert _files(repo.root) == before
+    assert not (repo.root / RANGED_EPIC).exists()
+
+
 def test_target_skips_validate_and_restores_after_failed_setup(
     repo: Repo, kiln_remote_sha: str
 ) -> None:

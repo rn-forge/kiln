@@ -21,6 +21,7 @@
 | [F23.10 — `kiln apply` refreshes config.toml's comments](F23.10-apply-refreshes-config-comments.md) | Closed | release-1 | 2 Closed |
 | [F23.11 — The standard names every doctor check, without a count](F23.11-the-standard-names-every-check.md) | Closed | release-1 | 1 Closed |
 | [F23.12 — `kiln apply` drops a removed key's provenance](F23.12-apply-prunes-removed-config-keys.md) | Closed | release-1 | 1 Closed |
+| [F23.13 — `kiln upgrade` reconciles the way `kiln apply` does](F23.13-upgrade-reconciles-as-apply-does.md) | Active | release-1 | 1 New · 1 Closed |
 
 <!-- END derived features -->
 

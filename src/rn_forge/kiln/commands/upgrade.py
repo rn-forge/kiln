@@ -16,6 +16,7 @@ from rn_forge.kiln.commands.finalize import finalizer
 from rn_forge.kiln.config import CONFIG_PATH
 from rn_forge.kiln.modules.core import cycle, kiln_ref, process, umbrella
 from rn_forge.kiln.modules.core.config.manager import ConfigManager
+from rn_forge.kiln.modules.docs.work.ranges import migrate_epic_ranges
 from rn_forge.kiln.modules.node import ranges as node_ranges
 from rn_forge.kiln.modules.python import ranges
 
@@ -130,10 +131,13 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
     pinned = cycle.Footprint(root, {CONFIG_PATH})
     old = kiln_ref.write_pin(root / CONFIG_PATH, target_ref, target_track)
     footprint = None
+    epics = None
     try:
         resolution = ConfigManager().reresolve(root, allow_schema_upgrade=True)
         for path in resolution.overrides:
             console.info("override {}", path)
+        if resolution.config.docs_profile == "mkdocs":
+            epics = _migrate_epics(root)
         prepared = cycle.prepare(
             root,
             config=resolution.config,
@@ -174,6 +178,8 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
     except BaseException:
         if footprint is not None:
             footprint.restore()
+        if epics is not None:
+            epics.restore()
         pinned.restore()
         raise
 
@@ -198,6 +204,8 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
         )
 
     footprint.restore()
+    if epics is not None:
+        epics.restore()
     pinned.restore()
     recovery = (
         "; recovery task setup also failed — run it again"
@@ -213,3 +221,22 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
         recovery,
         residual,
     )
+
+
+def _migrate_epics(root: Path) -> cycle.Footprint:
+    """Move flat epic folders into their ranges, as `kiln apply` does.
+
+    Returns:
+        The footprint that undoes the move: the epics tree and every file
+        outside it that the move relinks.
+    """
+    planned = migrate_epic_ranges(root, dry_run=True)
+    epics = cycle.Footprint(
+        root, {Path("docs/specs/epics"), *map(Path, planned.relinked)}
+    )
+    migration = migrate_epic_ranges(root)
+    for move in migration.moves:
+        console.info("moved {} -> {}", move.old, move.new)
+    if migration.moves:
+        console.info("relinked {} file(s)", len(migration.relinked))
+    return epics

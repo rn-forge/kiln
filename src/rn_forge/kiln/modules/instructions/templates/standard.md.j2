@@ -255,6 +255,12 @@ needs a clean working tree. A failure restores the previous pin, files and
 locks; `task kiln:upgrade FORCE=1 -- <ref>` keeps an applied upgrade so you
 can fix what `task validate` reports.
 
+Use `task kiln:upgrade` to move to a newer kiln. Use `task kiln:pin` to take a
+kiln's files without its floors: to try a kiln fix before you commit to it, to
+go back to an older ref, or while this repository cannot take the floors a new
+kiln raises. It neither validates nor restores, so run `task validate` after
+it. `task kiln:apply` re-renders with the kiln already pinned.
+
 {% endif %}## 4. The import boundary
 
 {% if docs_site %}A `docs-site` repository has no code, so it has no import boundary and no
