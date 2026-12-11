@@ -83,6 +83,7 @@ def render(config: KilnConfig) -> list[Artifact]:
     web = config.is_web
     web_app = config.is_web_app
     node_lib = config.is_node_lib
+    docs_site = config.is_docs_site
     context: dict[str, object] = {
         "kiln_version": __version__,
         "name": config.name,
@@ -114,6 +115,7 @@ def render(config: KilnConfig) -> list[Artifact]:
         "web": web,
         "web_app": web_app,
         "node_lib": node_lib,
+        "docs_site": docs_site,
         "release_group": config.release_group,
         "node": web_app or node_lib,
         "nx_cloud_image": _NX_CLOUD_IMAGE,
@@ -136,8 +138,8 @@ def render(config: KilnConfig) -> list[Artifact]:
     # A library workspace's `release` job is inline in `ci.yml`: PyPI matches the
     # trusted publisher on the callee of a reusable workflow and the attestation on the caller.
     stages = {
-        "integration": not node_lib,
-        "smoke": True,
+        "integration": not (node_lib or docs_site),
+        "smoke": not docs_site,
         "sonar": ci.sonar,
         "release": release != "none" and not workspace,
         "verify-release": release != "none",

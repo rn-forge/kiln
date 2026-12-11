@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from pydantic import Field, field_validator, model_validator
 
 from rn_forge.kiln.modules.core.config.schema import ConfigModel
+
+if TYPE_CHECKING:
+    from rn_forge.kiln.config import KilnConfig
 
 __all__ = [
     "GENERATED_NAMESPACES",
@@ -14,6 +17,7 @@ __all__ = [
     "WEB_APP_VERBS",
     "TaskInclude",
     "TasksConfig",
+    "root_verbs",
 ]
 
 ROOT_VERBS = (
@@ -33,6 +37,17 @@ ROOT_VERBS = (
 WEB_APP_VERBS = ("dev",)
 """The root verbs a `python-web-app` adds: `dev` serves the API and the frontend
 together. They wrap a dev server, so `tasks.extra_refs` cannot extend them."""
+
+DOCS_SITE_VERBS = ("setup", "validate", "lint", "format", "build", "clean")
+"""The root verbs a `docs-site` renders: the rest have no code to act on."""
+
+
+def root_verbs(config: KilnConfig) -> tuple[str, ...]:
+    """The root verbs *config*'s archetype renders and requires."""
+    if config.is_docs_site:
+        return DOCS_SITE_VERBS
+    return ROOT_VERBS + (WEB_APP_VERBS if config.is_web_app else ())
+
 
 GENERATED_NAMESPACES = frozenset(
     {

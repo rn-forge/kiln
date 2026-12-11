@@ -229,7 +229,7 @@ def test_new_asks_for_an_archetype_with_descriptions(
 
     choices = terminal.choices["Archetype"]
     assert [c.value for c in choices] == list(archetypes.shipped())
-    assert len(choices) == 6
+    assert len(choices) == 7
     for choice in choices:
         assert choice.description
         assert choice.description == archetypes.load(choice.value).description

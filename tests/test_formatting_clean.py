@@ -21,6 +21,7 @@ ARCHETYPES = [
     "python-web-api",
     "python-web-app",
     "node-lib",
+    "docs-site",
 ]
 PRUNED = {
     ".git",

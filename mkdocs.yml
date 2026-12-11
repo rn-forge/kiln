@@ -285,6 +285,9 @@ nav:
               - specs/epics/E26-epic-range-folders/index.md
               - F26.1 — Epics live in range folders: specs/epics/E26-epic-range-folders/F26.1-epics-live-in-range-folders.md
               - F26.2 — The epic list shows open epics by status: specs/epics/E26-epic-range-folders/F26.2-epic-list-by-status.md
+          - E27 — The `docs-site` archetype:
+              - specs/epics/E27-docs-site-archetype/index.md
+              - F27.1 — `kiln new --archetype docs-site` renders a docs-only repository: specs/epics/E27-docs-site-archetype/F27.1-docs-site-archetype.md
       - Ideas:
           - specs/ideas/index.md
           - kiln simplification: specs/ideas/kiln-simplification.md

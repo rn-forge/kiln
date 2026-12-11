@@ -1,6 +1,16 @@
 # Development
 
-Everything goes through `task`. Nobody — human, agent or CI — invokes `uv`,
+{% if archetype == "docs-site" %}Everything goes through `task`. Nobody — human, agent or CI — invokes `uv`,
+`mkdocs` or `kiln` directly; `kiln doctor`'s `ci-entrypoint` check fails the
+build if a workflow step does.
+
+```bash
+task setup       # install the docs tooling
+task validate    # the whole gate: lint, docs build
+task format      # Markdown, TOML and YAML, in place
+task docs:serve  # live docs on http://127.0.0.1:8080
+```
+{% else %}Everything goes through `task`. Nobody — human, agent or CI — invokes `uv`,
 `pytest`, `ruff`, `pyright`, `mkdocs` or `kiln` directly; `kiln doctor`'s
 `ci-entrypoint` check fails the build if a workflow step does.
 
@@ -22,15 +32,22 @@ task validate    # the whole gate: lint, typecheck, test, docs build
 task format      # ruff format + fix, in place
 task docs:serve  # live docs on http://127.0.0.1:8080
 ```
-{% endif %}
-## The ten root verbs
+{% endif %}{% endif %}
+{% if archetype == "docs-site" %}## The six root verbs
+
+`setup`, `validate`, `lint`, `format`, `build`, `clean` — plus the public
+`docs:build`, `docs:serve`, `docs:generate`. There is no code, so `typecheck`,
+`test`, `test:coverage` and `version` are not rendered. Every other task is
+`internal: true` and exists to be composed by a wrapper, and kiln's render tests
+hold every gate reachable from `validate`.
+{% else %}## The ten root verbs
 
 `setup`, `validate`, `lint`, `format`, `typecheck`, `test`, `test:coverage`,
 `build`, `clean`, `version` — plus the public `docs:build`, `docs:serve`,
 `docs:generate`. Every other task is `internal: true` and exists to be composed
 by a wrapper. That list is fixed by kiln ADR-0007, and kiln's render tests hold
 every gate reachable from `validate`.
-
+{% endif %}
 ## After changing a generated file
 
 Don't. Change `.rn-forge/kiln/config.toml` and run `kiln apply`. If you edited

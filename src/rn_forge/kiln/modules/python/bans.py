@@ -56,7 +56,10 @@ def reconcile(root: Path, config: KilnConfig, *, write: bool = True) -> list[Pat
 
 def _is_workspace_root(config: KilnConfig, relative: Path) -> bool:
     return relative == Path("pyproject.toml") and (
-        config.is_workspace or config.is_web or config.is_node_lib
+        config.is_workspace
+        or config.is_web
+        or config.is_node_lib
+        or config.is_docs_site
     )
 
 

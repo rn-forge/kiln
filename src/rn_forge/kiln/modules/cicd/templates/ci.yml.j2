@@ -5,7 +5,7 @@ name: CI
 {%- macro prerelease_needs() -%}
 validate, dependency-review
 {%- if node_lib %}, test-cloud, test-local, smoke{% endif -%}
-{%- if not node_lib %}, plan, test, integration, smoke, suites{% endif -%}
+{%- if not node_lib and not docs_site %}, plan, test, integration, smoke, suites{% endif -%}
 {%- if sonar %}, sonar{% endif -%}
 {%- for job in check_jobs %}, [[ job ]]{% endfor -%}
 {%- for job in required_jobs %}, [[ job ]]{% endfor -%}
@@ -43,7 +43,11 @@ ${{ !cancelled() && {% if extra %}[[ extra ]] && {% endif %}!contains(needs.*.re
         run: exit 1
 {%- endmacro %}
 
-{% if not node_lib %}# validate → plan → test, integration, smoke, suites → sonar → release{% if release != "none" %} → verify-release{% endif %}{% if docs %}{% if release == "none" %} →{% else %},{% endif %} docs{% endif %}.
+{% if docs_site %}# validate → dependency-review, secret-scan → checks-ok → docs → ci-ok.
+#
+# validate: the repository-wide checks (lint, docs build), once.
+# docs:     deploys the site to Pages once the barrier has passed.
+{% elif not node_lib %}# validate → plan → test, integration, smoke, suites → sonar → release{% if release != "none" %} → verify-release{% endif %}{% if docs %}{% if release == "none" %} →{% else %},{% endif %} docs{% endif %}.
 #
 # validate: the repository-wide checks ({% if workspace %}lint, adapters, docs build{% else %}lint, typecheck{% if docs %}, docs build{% endif %}{% endif %}), once.
 # plan:     reads the uv workspace{% if not workspace %} (here a workspace of one member, the root project){% endif %} and selects the changed packages and their
@@ -64,7 +68,7 @@ ${{ !cancelled() && {% if extra %}[[ extra ]] && {% endif %}!contains(needs.*.re
 # test-local:  the same on the runner, unless `USE_NX_CLOUD` is `true` or dispatch checks it.
 {% endif %}#
 # Every step goes through `task`; `kiln doctor`'s ci-entrypoint rule fails the
-# build if a step invokes {% if node_lib %}uv/mkdocs/pnpm/npx/nx/ng/kiln{% else %}uv/pytest/ruff/pyright/mkdocs/kiln{% endif %} directly. kiln runs
+# build if a step invokes {% if docs_site %}uv/mkdocs/kiln{% elif node_lib %}uv/mkdocs/pnpm/npx/nx/ng/kiln{% else %}uv/pytest/ruff/pyright/mkdocs/kiln{% endif %} directly. kiln runs
 # here only as the version `[kiln] ref` pins, read-only, through
 # `task validate`: it checks the tree against the committed
 # .rn-forge/kiln/state.json and never runs `kiln apply`.
@@ -181,7 +185,17 @@ jobs:
 
       - name: Scan the history for secrets
         run: task ci:secret-scan
-{% endif %}{% if node_lib %}
+{% endif %}{% if docs_site %}{% if docs %}
+  # The one Pages deploy, after the barrier.
+  docs:
+    needs: [[ "[" ~ docs_needs(false) ~ "]" ]]
+    if: [[ docs_if(false) ]]
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/_docs.yml # zizmor: ignore[self-repository] actionlint rejects the $/ form
+{% endif %}{% elif node_lib %}
   # Distributes lint/test/build/e2e across Nx Cloud agents (.nx/workflows/agents.yaml) when USE_NX_CLOUD=true.
   # This job excludes playwright as they are managed by Nx Cloud agents
   test-cloud:

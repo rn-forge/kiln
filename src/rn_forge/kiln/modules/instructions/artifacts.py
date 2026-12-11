@@ -35,6 +35,7 @@ _TOKEN = re.compile(r"(?:[^\s`]|`[^`]*`)+")
 _ROOT_VERBS = (
     "`setup validate lint format typecheck test test:coverage build clean version`"
 )
+_DOCS_SITE_ROOT_VERBS = "`setup validate lint format build clean`"
 _DOCS_VERBS = "`docs:build docs:serve docs:generate`"
 _WEB_VERBS = "`web:dev`"
 
@@ -155,6 +156,8 @@ def _tools(config: KilnConfig) -> str:
         # `mkdocs` stays whatever the docs profile, as the ci-entrypoint check
         # reads the same list.
         return "`uv`, `mkdocs`, `pnpm`, `npx`, `nx`, `ng`"
+    if config.is_docs_site:
+        return "`uv`, `mkdocs`"
     tools = "`uv`, `pytest`, `ruff`, `pyright`"
     if config.docs_profile == "mkdocs":
         tools += ", `mkdocs`"
@@ -190,6 +193,12 @@ def _entrypoint_bullet(config: KilnConfig) -> str:
             f"{_tools(config)} or `kiln` directly; a document may name a "
             f"project-scoped native command no verb covers — the ten root "
             f"verbs are {_ROOT_VERBS}{_verbs(config)}."
+        )
+    if config.is_docs_site:
+        return _bullet(
+            f"**Entrypoint:** `task`. Never invoke {_tools(config)} "
+            f"or `kiln` directly, in a workflow or in a document — the six root "
+            f"verbs are {_DOCS_SITE_ROOT_VERBS}{_verbs(config)}."
         )
     return _bullet(
         f"**Entrypoint:** `task`. Never invoke {_tools(config)} "
@@ -250,6 +259,8 @@ def context(config: KilnConfig) -> dict[str, object]:
         "web": config.is_web,
         "web_app": config.is_web_app,
         "node_lib": config.is_node_lib,
+        "docs_site": config.is_docs_site,
+        "python_code": not (config.is_node_lib or config.is_docs_site),
         "kiln_own": config.module == "rn_forge.kiln",
         "release_group": config.release_group,
         "backend": config.backend,

@@ -202,6 +202,22 @@ class ConfigManager:
                 name,
             )
         config = KilnConfig(compose(enabled).parse(document, source=source))
+        if config.is_docs_site:
+            refused = [
+                key
+                for key, bad in (
+                    ("docs.profile", config.docs_profile != "mkdocs"),
+                    ("ci.sonar", config.ci.sonar),
+                )
+                if bad
+            ]
+            if refused:
+                raise AppException(
+                    '{}: {} — a docs-site takes only `docs.profile = "mkdocs"` '
+                    "and `ci.sonar = false`",
+                    source,
+                    ", ".join(f"{key} is not allowed" for key in refused),
+                )
         try:
             config.release  # noqa: B018 - reading it is the check
         except ValueError as error:

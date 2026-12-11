@@ -23,7 +23,8 @@ from rn_forge.kiln.modules.instructions.artifacts import KILN_BLOCK, md_cell
 from rn_forge.kiln.modules.instructions.scaffold import scaffold
 from rn_forge.kiln.modules.tasks import surface
 
-ARCHETYPES = ("python-app", "python-tool", "python-lib")
+ARCHETYPES = ("python-app", "python-tool", "python-lib", "docs-site")
+PYTHON_ARCHETYPES = ARCHETYPES[:3]
 
 BLOCK_KEY = "AGENTS.md#rn-forge kiln"
 STANDARD = ".rn-forge/kiln/standard.md"
@@ -42,7 +43,8 @@ def _write_config(
         name="demo",
         docs=profile,
         docs_extra=docs_extra,
-        sonar=sonar,
+        sonar=sonar and archetype != "docs-site",
+        release="none" if archetype == "docs-site" else None,
         packages=LIB_PACKAGES if archetype == "python-lib" else None,
     )
 
@@ -702,7 +704,7 @@ def test_node_lib_readme_has_the_node_convention(tmp_path: Path) -> None:
     assert NODE_LIB_CONVENTION not in python
 
 
-@pytest.mark.parametrize("archetype", ARCHETYPES)
+@pytest.mark.parametrize("archetype", PYTHON_ARCHETYPES)
 def test_python_cells_carry_no_node_lib_text(tmp_path: Path, archetype: str) -> None:
     root = _new(tmp_path, archetype)
     standard = _rendered(root)[STANDARD]
@@ -1159,7 +1161,7 @@ def test_standard_describes_the_generated_client_for_fastapi_web_apps(
     assert "**API client:**" not in api
 
 
-@pytest.mark.parametrize("archetype", ARCHETYPES)
+@pytest.mark.parametrize("archetype", PYTHON_ARCHETYPES)
 def test_standard_says_dependabot_pull_requests_are_absorbed_by_the_release(
     tmp_path: Path, archetype: str
 ) -> None:

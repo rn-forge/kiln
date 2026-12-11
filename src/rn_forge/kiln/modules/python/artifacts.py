@@ -21,8 +21,8 @@ _FORBIDDEN_FRAMEWORKS = ("typer", "jinja2", "click", "django", "fastapi")
 
 
 def render(config: KilnConfig) -> list[Artifact]:
-    """Render `.importlinter` and, for a lifecycle repo, `cli.toml` for *config*; nothing for `node-lib`."""
-    if config.is_node_lib:
+    """Render `.importlinter` and, for a lifecycle repo, `cli.toml` for *config*; nothing for `node-lib` and `docs-site`."""
+    if config.is_node_lib or config.is_docs_site:
         return []
     return [*_importlinter(config), *_cli_declaration(config)]
 

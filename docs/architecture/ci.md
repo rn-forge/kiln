@@ -57,6 +57,11 @@ Job names other than `ci-ok` are not required checks, so renaming is safe.
 | `python-lib` | `validate` > `dependency-review`, `secret-scan`, `plan` > `test`, `integration`, `smoke`, `suites` > `sonar` > `checks-ok` > `release` > `verify-release`, `docs` > `ci-ok` | none: `docs` is the one Pages deploy |
 | `python-tool`, `python-app`, `python-web-api`, `python-web-app` | `validate` > `dependency-review`, `secret-scan`, `plan` > `test`, `integration`, `smoke`, `suites` > `sonar` > `checks-ok` > `release` > `verify-release` > `docs` > `ci-ok` | none: `docs` is the one Pages deploy |
 | `node-lib` | `validate` > `dependency-review`, `secret-scan`, `test-cloud` or `test-local` > `sonar`, `smoke` > `checks-ok` > `release` > `verify-release` > `docs` > `ci-ok` | none |
+| `docs-site` | `validate` > `dependency-review`, `secret-scan` > `checks-ok` > `docs` > `ci-ok` | none |
+
+A `docs-site` repository runs only `validate`, `dependency-review`,
+`secret-scan` and `docs`, gated by `ci-ok`: it has no code to plan, test, scan
+or release.
 
 | Job | Runs | Task verb |
 | -- | -- | -- |
@@ -183,34 +188,34 @@ cut to the repository's archetype, is under "CI checks" in
 
 <!-- BEGIN derived ci-matrix -->
 
-| Check | Verb | lib | tool | app | web-api | web-app | node-lib | Switch and key |
-| -- | -- | -- | -- | -- | -- | -- | -- | -- |
-| ruff check and format | `task lint` | yes | yes | yes | yes | yes |  | S |
-| pyright strict | `task typecheck` | test | yes | yes | yes | yes |  | S |
-| `lint-imports` | `task lint` | yes | yes | yes | yes | yes |  | S |
-| Markdown, TOML and YAML formatting | `task lint` | yes | yes | yes | yes | yes | yes | S |
-| `kiln doctor` | `task lint` | yes | yes | yes | yes | yes | yes | S; `--full` per `[ci] doctor_full`, default `default-branch` |
-| zizmor, actionlint | `task lint` | yes | yes | yes | yes | yes | yes | S |
-| `pip-audit` | `task lint` | yes | yes | yes | yes | yes |  | S; ignore list `[ci.checks] pip-audit` |
-| `pnpm-audit` | `task node:lint:audit` |  |  |  |  | yes | yes | S |
-| Nx lint, typecheck, test, build | `task node:*`, `task ci:test` |  |  |  |  | yes | yes | S |
-| pytest | `task test` | test | yes | yes | yes | yes |  | S |
-| Services, smoke, suites | `task ci:*` | yes |  |  |  |  |  | D: a package declares them |
-| Adapters check | `task ci:adapters` | yes |  |  |  |  |  | S |
-| Docs strict build | `task docs:build` | yes | yes | yes | yes | yes | yes | D: `[docs] profile = "mkdocs"` |
-| `dependency-review` | action | yes | yes | yes | yes | yes | yes | S |
-| Sonar | `sonar` job | yes | yes | yes | yes | yes | yes | C: `[ci] sonar`, default `true` |
-| Release | `release` job | yes | yes | yes | yes | yes | yes | C: `[ci] release`, default `tag-exists`; `pypi` for `python-lib`; `nx-dispatch` or `npm` for `node-lib`; `none` |
-| `verify-release` | `task ci:verify-release` | yes | yes | yes | yes | yes | yes | D: a release mode other than `none` |
-| Docs deploy | `docs` job | yes | yes | yes | yes | yes | yes | D: `[docs] profile = "mkdocs"` |
-| Package tarballs | `task ci:smoke` |  |  |  |  |  | yes | S |
-| `ci-ok` | none | yes | yes | yes | yes | yes | yes | S |
-| `licenses` | `task python:lint:licenses`; `node-lib`: `task node:lint:licenses` | yes | yes | yes | yes | yes | yes | C: `[ci.checks] licenses`, default `true`; a table sets `deny` and `ignore` |
-| `secret-scan` | `task ci:secret-scan` | yes | yes | yes | yes | yes | yes | C: `[ci.checks] secret-scan`, default `true` |
-| `internal-ranges` | `task ci:internal-ranges` | yes |  |  |  |  | yes | D: two or more workspace members |
-| `umbrella-release` | `task ci:release:umbrella` | yes | yes | yes | yes | yes | yes | C: `[ci.checks] umbrella-release`, default `false` |
-| `release-evidence` | `task ci:release:evidence` | yes | yes | yes | yes | yes | yes | C: `[ci.checks] release-evidence`, default `false` |
-| `scorecard` | none | yes | yes | yes | yes | yes | yes | C: `[ci.checks] scorecard`, default `false`; public repositories only |
+| Check | Verb | lib | tool | app | web-api | web-app | node-lib | docs-site | Switch and key |
+| -- | -- | -- | -- | -- | -- | -- | -- | -- | -- |
+| ruff check and format | `task lint` | yes | yes | yes | yes | yes |  |  | S |
+| pyright strict | `task typecheck` | test | yes | yes | yes | yes |  |  | S |
+| `lint-imports` | `task lint` | yes | yes | yes | yes | yes |  |  | S |
+| Markdown, TOML and YAML formatting | `task lint` | yes | yes | yes | yes | yes | yes | yes | S |
+| `kiln doctor` | `task lint` | yes | yes | yes | yes | yes | yes | yes | S; `--full` per `[ci] doctor_full`, default `default-branch` |
+| zizmor, actionlint | `task lint` | yes | yes | yes | yes | yes | yes | yes | S |
+| `pip-audit` | `task lint` | yes | yes | yes | yes | yes |  |  | S; ignore list `[ci.checks] pip-audit` |
+| `pnpm-audit` | `task node:lint:audit` |  |  |  |  | yes | yes |  | S |
+| Nx lint, typecheck, test, build | `task node:*`, `task ci:test` |  |  |  |  | yes | yes |  | S |
+| pytest | `task test` | test | yes | yes | yes | yes |  |  | S |
+| Services, smoke, suites | `task ci:*` | yes |  |  |  |  |  |  | D: a package declares them |
+| Adapters check | `task ci:adapters` | yes |  |  |  |  |  |  | S |
+| Docs strict build | `task docs:build` | yes | yes | yes | yes | yes | yes | yes | D: `[docs] profile = "mkdocs"` |
+| `dependency-review` | action | yes | yes | yes | yes | yes | yes | yes | S |
+| Sonar | `sonar` job | yes | yes | yes | yes | yes | yes |  | C: `[ci] sonar`, default `true` |
+| Release | `release` job | yes | yes | yes | yes | yes | yes |  | C: `[ci] release`, default `tag-exists`; `pypi` for `python-lib`; `nx-dispatch` or `npm` for `node-lib`; `none` |
+| `verify-release` | `task ci:verify-release` | yes | yes | yes | yes | yes | yes |  | D: a release mode other than `none` |
+| Docs deploy | `docs` job | yes | yes | yes | yes | yes | yes | yes | D: `[docs] profile = "mkdocs"` |
+| Package tarballs | `task ci:smoke` |  |  |  |  |  | yes |  | S |
+| `ci-ok` | none | yes | yes | yes | yes | yes | yes | yes | S |
+| `licenses` | `task python:lint:licenses`; `node-lib`: `task node:lint:licenses` | yes | yes | yes | yes | yes | yes |  | C: `[ci.checks] licenses`, default `true`; a table sets `deny` and `ignore` |
+| `secret-scan` | `task ci:secret-scan` | yes | yes | yes | yes | yes | yes | yes | C: `[ci.checks] secret-scan`, default `true` |
+| `internal-ranges` | `task ci:internal-ranges` | yes |  |  |  |  | yes |  | D: two or more workspace members |
+| `umbrella-release` | `task ci:release:umbrella` | yes | yes | yes | yes | yes | yes |  | C: `[ci.checks] umbrella-release`, default `false` |
+| `release-evidence` | `task ci:release:evidence` | yes | yes | yes | yes | yes | yes |  | C: `[ci.checks] release-evidence`, default `false` |
+| `scorecard` | none | yes | yes | yes | yes | yes | yes | yes | C: `[ci.checks] scorecard`, default `false`; public repositories only |
 
 <!-- END derived ci-matrix -->
 

@@ -20,6 +20,8 @@ is a kiln ADR; this file states the rule.
 {% elif node_lib %}- **Archetype:** `node-lib` — a pnpm-managed Nx workspace of Angular libraries,
   one release group, with no projects until the repository adds them; docs
   tooling through uv, GitHub Actions.
+{% elif docs_site %}- **Archetype:** `docs-site` — a docs site with no code: design documents, specs
+  and decisions, built with MkDocs; no package, no `src/`, GitHub Actions.
 {% elif lifecycle %}- **Archetype:** `python-tool` — `python-app` with `lifecycle = true`: one uv
   package, `src/` layout, pytest, ruff and pyright at the root, GitHub Actions,
   a command line declared in `.rn-forge/kiln/config.toml` rather than assembled
@@ -41,6 +43,8 @@ directly. A document may name a native command that is scoped to one
 project and that no verb covers, such as `pnpm exec nx serve <app>`,
 `pnpm exec nx g …` or `pnpm exec nx show project <name>`, where it says what
 the command is for.
+{% elif docs_site %}`task` is the only entrypoint. Nobody — human, agent, or CI — invokes `uv`,
+`mkdocs` or `kiln` directly.
 {% else %}`task` is the only entrypoint. Nobody — human, agent, or CI — invokes `uv`,
 `pytest`, `ruff`, `pyright`, `mkdocs` or `kiln` directly.
 {% endif %}
@@ -110,8 +114,8 @@ Every path kiln writes or reads has exactly one of these kinds:
 - **Seeded** and **scaffolded** differ only in who writes them. A seeded file is
   an apply artifact, so a later `kiln apply` recreates it if it is absent and
   never touches it if present. A scaffolded file (`pyproject.toml`,
-  `README.md`, the body of `mkdocs.yml`, the
-  first {% if node_lib %}`libs/` and `apps/`{% else %}`src/` and `tests/`{% endif %}) is written by `kiln new` before its first apply,
+  `README.md`, the body of `mkdocs.yml`{% if docs_site %}){% else %}, the
+  first {% if node_lib %}`libs/` and `apps/`{% else %}`src/` and `tests/`{% endif %}){% endif %} is written by `kiln new` before its first apply,
   and never again.
 - `.tmp/` is the repo's scratch root: disposable, gitignored, removed by
   `task clean`. Tests and tools write their output under it, and nothing kiln
@@ -133,8 +137,8 @@ never hashes itself.
 
 Blocks here: the `# BEGIN rn-forge kiln` region in `.gitignore`{% if web_app %},
 `.prettierignore`{% elif node_lib %} and
-`.prettierignore`{% endif %}{% if not node_lib %} and
-`.importlinter`{% endif %}, and the `<!-- BEGIN rn-forge kiln -->` region in `AGENTS.md`.
+`.prettierignore`{% endif %}{% if python_code %} and
+`.importlinter`{% endif %}{% if docs_site %} and{% else %}, and{% endif %} the `<!-- BEGIN rn-forge kiln -->` region in `AGENTS.md`.
 {% if docs %}
 Derived regions here: the `# BEGIN derived nav` region in `mkdocs.yml`, the
 `<!-- BEGIN derived board -->` region in `docs/specs/index.md` and the
@@ -143,10 +147,10 @@ Derived regions here: the `# BEGIN derived nav` region in `mkdocs.yml`, the
 Seeded here: `README.md`{% if docs %}, `docs/_areas.yml`, `docs/_structure.md`, each area's
 `_structure.md` and `index.md`, and `docs/index.md`{% endif %}.
 
-Repo-owned: `pyproject.toml`, {% if node_lib %}`package.json`, `libs/`, `apps/`{% else %}`src/`, `tests/`{% endif %} and `scripts/**`. After
+Repo-owned: `pyproject.toml`{% if docs_site %} and `scripts/**`{% else %}, {% if node_lib %}`package.json`, `libs/`, `apps/`{% else %}`src/`, `tests/`{% endif %} and `scripts/**`{% endif %}. After
 scaffolding, doctor ignores their content and the content and presence of seeded
 files. Repository validation tasks may check these independently. Only managed
-files and fenced blocks remain kiln's responsibility.{% if not node_lib %} The one
+files and fenced blocks remain kiln's responsibility.{% if python_code %} The one
 exception is `pyproject.toml`'s ruff `TID251` keys (§4), which `kiln apply`
 rewrites and `kiln doctor`'s `banned-api` checks.{% endif %}
 
@@ -161,7 +165,9 @@ before the change is done.
 
 ## 3. The dependency set
 
-{% if node_lib %}A `node-lib` repository declares no rn-forge library: its root `pyproject.toml`
+{% if docs_site %}A `docs-site` repository declares no rn-forge library and has no code: its root
+`pyproject.toml` carries only kiln's tooling and the docs group.
+{% elif node_lib %}A `node-lib` repository declares no rn-forge library: its root `pyproject.toml`
 carries only kiln's tooling and the docs group, and its code dependencies are
 pnpm's.
 {% else %}{% if workspace %}The archetype specification supplies its component-library set.
@@ -251,7 +257,10 @@ can fix what `task validate` reports.
 
 {% endif %}## 4. The import boundary
 
-{% if node_lib %}A `node-lib` repository has no `.importlinter`. The boundaries between its
+{% if docs_site %}A `docs-site` repository has no code, so it has no import boundary and no
+`.importlinter`.
+
+{% elif node_lib %}A `node-lib` repository has no `.importlinter`. The boundaries between its
 projects are the repository's own, in the `@nx/enforce-module-boundaries` rule
 of `eslint.config.mjs`, and `task lint` runs them.
 
@@ -304,19 +313,19 @@ the owner creates the GitHub environments `pypi` (deployment branch `main`) and
 `testpypi`, and adds a trusted publisher per package on pypi.org and on
 test.pypi.org, naming workflow `ci.yml` and the environment (not `_release.yml`; PyPI rejects an upload from a called workflow).
 
-{% endif %}{% if docs %}`task validate` proves: {% if not node_lib %}ruff is clean and formatted{% if workspace %} in every package{% endif %}; {% endif %}the archetype's
-dependency set is present, allowed and pinned; {% if not node_lib %}the import contracts hold; {% endif %}the
+{% endif %}{% if docs %}`task validate` proves: {% if python_code %}ruff is clean and formatted{% if workspace %} in every package{% endif %}; {% endif %}the archetype's
+dependency set is present, allowed and pinned; {% if python_code %}the import contracts hold; {% endif %}the
 task layout and validate gate are intact; no workflow step invokes a wrapped
 tool; the docs tree matches `docs/_areas.yml`; the derived nav is current; no link
 or anchor is broken; **every managed file and block still hashes to the value
-committed in `.rn-forge/kiln/state.json`**; {% if not node_lib %}pyright is clean; {% endif %}the tests pass;
+committed in `.rn-forge/kiln/state.json`**; {% if python_code %}pyright is clean; {% endif %}{% if not docs_site %}the tests pass; {% endif %}
 and the docs site builds `--strict`.
 
-{% else %}`task validate` proves: {% if not node_lib %}ruff is clean and formatted{% if workspace %} in every package{% endif %}; {% endif %}the archetype's
-dependency set is present, allowed and pinned; {% if not node_lib %}the import contracts hold; {% endif %}the
+{% else %}`task validate` proves: {% if python_code %}ruff is clean and formatted{% if workspace %} in every package{% endif %}; {% endif %}the archetype's
+dependency set is present, allowed and pinned; {% if python_code %}the import contracts hold; {% endif %}the
 task layout and validate gate are intact; no workflow step invokes a wrapped
 tool; **every managed file and block still hashes to the value committed in
-`.rn-forge/kiln/state.json`**; {% if not node_lib %}pyright is clean; {% endif %}and the tests pass.
+`.rn-forge/kiln/state.json`**; {% if python_code %}pyright is clean; {% endif %}and the tests pass.
 
 {% endif %}## 6. What `kiln doctor --full` adds
 
@@ -383,12 +392,15 @@ A repository-owned workflow is allowed only for a scheduled or non-gating run;
 it keeps its own action pins current through Dependabot, which ignores the
 actions kiln pins.
 
-**Dependabot and releases.** Dependabot pull requests open against `main` and
+{% if docs_site %}**Dependabot.** Dependabot pull requests open against `main`, and `ci-ok`
+gates each one. `main` publishes the site and nothing else, so there is no
+release to hold them for.
+{% else %}**Dependabot and releases.** Dependabot pull requests open against `main` and
 are never merged there, because `main` publishes. A release branch absorbs them
 before the cut, as the rendered `docs/runbooks/releasing.md` says. A security
 update is the exception: it ships in a patch release of its own, not held for
 the next cut.
-{% if node_lib %}
+{% endif %}{% if node_lib %}
 ## 9. What a node-lib repository declares
 
 kiln renders the CI; the repository declares what that CI runs. None of this is

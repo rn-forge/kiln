@@ -52,5 +52,6 @@ Jump to:
 | [E24 — The releasing runbook](E24-releasing-runbook/index.md) | Active | 1 New · 4 Closed | release-1 |
 | [E25 — CI run time](E25-ci-run-time/index.md) | Active | 1 Closed | release-1 |
 | [E26 — Epic range folders](E26-epic-range-folders/index.md) | New | 2 New | release-1 |
+| [E27 — The `docs-site` archetype](E27-docs-site-archetype/index.md) | Active | 1 Active | release-1 |
 
 <!-- END derived epics -->

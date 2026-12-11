@@ -8,7 +8,7 @@ from rn_forge.kiln.modules.cicd import registry
 from rn_forge.kiln.modules.cicd.config import CiConfig
 from rn_forge.kiln.modules.cicd.registry import Switch
 
-COLUMNS = ("lib", "tool", "app", "web-api", "web-app", "node-lib")
+COLUMNS = ("lib", "tool", "app", "web-api", "web-app", "node-lib", "docs-site")
 ALL = (
     "python-lib",
     "python-tool",
@@ -16,6 +16,7 @@ ALL = (
     "python-web-api",
     "python-web-app",
     "node-lib",
+    "docs-site",
 )
 
 
@@ -93,11 +94,11 @@ def test_matrix_rows_match_the_page() -> None:
     lines = registry.render_matrix(None).splitlines()
     assert lines[0] == (
         "| Check | Verb | lib | tool | app | web-api | web-app | node-lib "
-        "| Switch and key |"
+        "| docs-site | Switch and key |"
     )
     assert len(lines) == 2 + len(registry.CHECKS)
     for line in lines[2:]:
-        assert line.count("|") == 10
+        assert line.count("|") == 11
 
 
 def test_matrix_for_one_archetype() -> None:
@@ -176,3 +177,28 @@ def test_enabled_names() -> None:
                     for c in registry.CHECKS
                     if registry.enabled(c, ci, archetype, members)
                 }
+
+
+def test_matrix_docs_site_column_ticks_the_docs_only_checks() -> None:
+    ticked = {c.name for c in registry.CHECKS if "docs-site" in c.archetypes}
+    assert ticked == {
+        "Markdown, TOML and YAML formatting",
+        "kiln doctor",
+        "zizmor, actionlint",
+        "Docs strict build",
+        "dependency-review",
+        "Docs deploy",
+        "ci-ok",
+        "secret-scan",
+        "scorecard",
+    }
+    lines = registry.render_matrix(None).splitlines()[2:]
+    column = [line.split("|")[9].strip() for line in lines]
+    assert column.count("yes") == len(ticked)
+
+
+def test_matrix_for_docs_site_lists_only_its_checks() -> None:
+    table = registry.render_matrix("docs-site")
+    assert "ruff" not in table
+    assert "Sonar" not in table
+    assert "`task docs:build`" in table

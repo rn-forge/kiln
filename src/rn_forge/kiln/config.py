@@ -171,6 +171,11 @@ class KilnConfig:
         return self.archetype == "node-lib"
 
     @property
+    def is_docs_site(self) -> bool:
+        """Whether the repository is a `docs-site`."""
+        return self.archetype == "docs-site"
+
+    @property
     def docs_packages(self) -> tuple[str, ...]:
         """The member directories the docs site covers: `packages` for `python-lib`."""
         return self.packages if self.is_workspace else ()

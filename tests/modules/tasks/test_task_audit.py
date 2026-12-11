@@ -171,7 +171,9 @@ def test_command_override_is_refused(tmp_path: Path) -> None:
         TASKS.artifacts(KilnConfig.load(root), root)
 
 
-@pytest.mark.parametrize("name", [n for n in archetypes.shipped() if n != "node-lib"])
+@pytest.mark.parametrize(
+    "name", [n for n in archetypes.shipped() if n not in ("node-lib", "docs-site")]
+)
 def test_required_validate_gains_it(name: str) -> None:
     required = archetypes.load(name).required_validate
     assert "python:lint:audit" in required

@@ -1,0 +1,17 @@
+# The docs-site archetype (kiln ADR-0025): a repository whose product is its
+# MkDocs site; the root pyproject.toml carries only kiln's tooling.
+name = "docs-site"
+description = "A docs site with no code: design documents, specs and decisions"
+modules = ["core", "python", "docs", "tasks", "cicd", "instructions"]
+forbidden_tools = ["uv", "mkdocs", "kiln"]
+required_validate = [
+    "kiln:doctor",
+    "ci:lint:workflows",
+    "quality:lint:markdown",
+    "quality:lint:toml",
+    "quality:lint:yaml",
+]
+
+[dependencies]
+required = []
+allowed = []

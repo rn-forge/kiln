@@ -57,11 +57,13 @@ COLUMNS: tuple[tuple[str, str], ...] = (
     ("web-api", "python-web-api"),
     ("web-app", "python-web-app"),
     ("node-lib", "node-lib"),
+    ("docs-site", "docs-site"),
 )
 """The matrix's archetype columns: heading, archetype name."""
 
 _ALL = frozenset(archetype for _, archetype in COLUMNS)
-_PY = _ALL - {"node-lib"}
+_PY = _ALL - {"node-lib", "docs-site"}
+_CODE = _ALL - {"docs-site"}
 _CODE_NAMES = frozenset(
     {
         "lint-imports",
@@ -152,14 +154,14 @@ CHECKS: tuple[CiCheck, ...] = (
     CiCheck(
         "Sonar",
         "`sonar` job",
-        _ALL,
+        _CODE,
         Switch.STANDARD,
         "C: `[ci] sonar`, default `true`",
     ),
     CiCheck(
         "Release",
         "`release` job",
-        _ALL,
+        _CODE,
         Switch.STANDARD,
         "C: `[ci] release`, default `tag-exists`; `pypi` for `python-lib`; "
         "`nx-dispatch` or `npm` for `node-lib`; `none`",
@@ -167,7 +169,7 @@ CHECKS: tuple[CiCheck, ...] = (
     CiCheck(
         "verify-release",
         "ci:verify-release",
-        _ALL,
+        _CODE,
         Switch.STANDARD,
         "D: a release mode other than `none`",
     ),
@@ -183,7 +185,7 @@ CHECKS: tuple[CiCheck, ...] = (
     CiCheck(
         "licenses",
         "{stack}:lint:licenses",
-        _ALL,
+        _CODE,
         Switch.CONFIGURED,
         "C: `[ci.checks] licenses`, default `true`; a table sets `deny` and `ignore`",
         policy=LicensePolicy,
@@ -209,7 +211,7 @@ CHECKS: tuple[CiCheck, ...] = (
     CiCheck(
         "umbrella-release",
         "ci:release:umbrella",
-        _ALL,
+        _CODE,
         Switch.CONFIGURED,
         "C: `[ci.checks] umbrella-release`, default `false`",
         default=False,
@@ -217,7 +219,7 @@ CHECKS: tuple[CiCheck, ...] = (
     CiCheck(
         "release-evidence",
         "ci:release:evidence",
-        _ALL,
+        _CODE,
         Switch.CONFIGURED,
         "C: `[ci.checks] release-evidence`, default `false`",
         default=False,

@@ -23,12 +23,20 @@ RECORDS: tuple[Record, ...] = (
     Record(
         "ARCH-0001",
         "Dependencies point inward; I/O lives at the edges",
-        lambda config: not config.is_workspace and not config.is_node_lib,
+        lambda config: (
+            not config.is_workspace
+            and not config.is_node_lib
+            and not config.is_docs_site
+        ),
     ),
     Record(
         "ARCH-0002",
         "Errors, settings and logs each cross one boundary",
-        lambda config: not config.is_workspace and not config.is_node_lib,
+        lambda config: (
+            not config.is_workspace
+            and not config.is_node_lib
+            and not config.is_docs_site
+        ),
     ),
     Record(
         "ARCH-0003",

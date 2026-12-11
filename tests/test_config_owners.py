@@ -56,6 +56,11 @@ CELLS = [
         (False, True, True, False, (), "demo-api", "demo_api"),
     ),
     ("node-lib", {}, (False, False, False, True, (), None, None)),
+    (
+        "docs-site",
+        {"docs": "mkdocs", "sonar": False},
+        (False, False, False, False, (), None, None),
+    ),
     ("python-tool", {}, (False, False, False, False, (), None, None)),
 ]
 

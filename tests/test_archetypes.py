@@ -48,7 +48,36 @@ def test_archetype_manifests_carry_a_description() -> None:
 
 
 def test_every_python_archetype_is_shipped() -> None:
-    assert [n for n in archetypes.shipped() if n != "node-lib"] == PYTHON_ARCHETYPES
+    assert [
+        n for n in archetypes.shipped() if n not in ("node-lib", "docs-site")
+    ] == PYTHON_ARCHETYPES
+
+
+def test_docs_site_manifest_loads_without_code_tooling() -> None:
+    archetype = archetypes.load("docs-site")
+    assert archetype.name == "docs-site"
+    assert archetype.description == (
+        "A docs site with no code: design documents, specs and decisions"
+    )
+    assert archetype.modules == [
+        "core",
+        "python",
+        "docs",
+        "tasks",
+        "cicd",
+        "instructions",
+    ]
+    assert archetype.forbidden_tools == ["uv", "mkdocs", "kiln"]
+    assert archetype.required_validate == [
+        "kiln:doctor",
+        "ci:lint:workflows",
+        "quality:lint:markdown",
+        "quality:lint:toml",
+        "quality:lint:yaml",
+    ]
+    assert archetype.dependencies.required == []
+    assert archetype.dependencies.allowed == []
+    assert len(builtin().for_archetype(archetype)) == len(archetype.modules)
 
 
 @pytest.mark.parametrize("name", PYTHON_ARCHETYPES)
@@ -360,6 +389,14 @@ def test_node_lib_gate(tmp_path) -> None:
     for task in ("node:lint:audit", "node:typecheck", "node:lint:licenses"):
         assert task in required
     assert "python:lint:licenses" not in required
+
+
+def test_docs_site_gate(tmp_path) -> None:
+    extra = '\n[docs]\nprofile = "mkdocs"\n\n[ci]\nsonar = false\nrelease = "none"\n'
+    required = _gate(tmp_path, "docs-site", extra)
+    assert "docs:build" in required
+    assert not [t for t in required if t.startswith(("python:", "node:"))]
+    assert not [t for t in required if t.endswith(":licenses")]
 
 
 def test_web_app_typecheck(tmp_path) -> None:

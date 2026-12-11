@@ -179,7 +179,7 @@ sonar = true
 # `none` has no release job. Changing it rewrites the release workflow on
 # `kiln apply`.
 # One of: "tag-exists", "pypi", "nx-dispatch", "npm", "none".
-# Default: `tag-exists`; `nx-dispatch` for `node-lib`.
+# Default: `tag-exists`; `nx-dispatch` for `node-lib`; `none` for `docs-site`.
 release = "tag-exists"
 
 # When CI runs `kiln doctor --full`: on pushes to the default branch and on

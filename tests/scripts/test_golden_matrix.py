@@ -30,6 +30,7 @@ NAMES = [
     "python-web-api-backend=fastapi",
     "python-web-app-backend=fastapi-frontend=angular",
     "node-lib",
+    "docs-site",
 ]
 
 

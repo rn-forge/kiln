@@ -23,7 +23,9 @@ app = FastApiApp(AppConfig())
 {% endif %}
 ## Conventions
 
-{% if node_lib %}- Node 24, pnpm and Nx, with Angular, ESLint and Vitest; docs tooling through
+{% if docs_site %}- Markdown under `docs/`, built strict with MkDocs through `task docs:build`;
+  there is no code to build or test.
+{% elif node_lib %}- Node 24, pnpm and Nx, with Angular, ESLint and Vitest; docs tooling through
   uv.
 {% else %}- Python 3.14, `src/` layout, pyright strict, ruff for lint and format.
 {% endif %}

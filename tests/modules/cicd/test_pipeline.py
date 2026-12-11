@@ -10,7 +10,7 @@ from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core.pins import load_pins
 from rn_forge.kiln.modules.cicd.config import GENERATED_JOBS
 from rn_forge.kiln.modules.core import cycle
-from tests.conftest import requires
+from tests.conftest import requires, write_config
 from tests.modules.cicd import workflows
 from tests.modules.cicd.support import (
     CALL,
@@ -572,3 +572,49 @@ def test_actionlint_passes_on_the_python_lib_workflows(
             check=False,
         )
         assert result.returncode == 0, name + result.stdout + result.stderr
+
+
+def _docs_site_files(tmp_path: Path) -> dict[str, str]:
+    return _rendered(
+        write_config(
+            tmp_path,
+            "docs-site",
+            name="demo",
+            docs="mkdocs",
+            sonar=False,
+            release="none",
+        )
+    )
+
+
+def test_docs_site_jobs_are_validate_review_scan_docs_and_the_gate(
+    tmp_path: Path,
+) -> None:
+    files = _docs_site_files(tmp_path)
+    assert list(workflows.jobs(files)) == [
+        "validate",
+        "dependency-review",
+        "secret-scan",
+        "docs",
+        "checks-ok",
+        "ci-ok",
+    ]
+    assert not [
+        path
+        for path in files
+        if path.endswith(("_release.yml", "_sonar.yml", "_smoke.yml"))
+    ]
+    assert "sonar-project.properties" not in files
+
+
+def test_docs_site_gate_waits_for_the_checks_only(tmp_path: Path) -> None:
+    jobs = workflows.jobs(_docs_site_files(tmp_path))
+    assert jobs["checks-ok"]["needs"] == [
+        "validate",
+        "dependency-review",
+        "secret-scan",
+    ]
+    assert jobs["docs"]["needs"] == ["checks-ok"]
+    assert jobs["ci-ok"]["needs"] == ["checks-ok", "docs"]
+    runs = [step.get("run") for step in jobs["validate"]["steps"]]
+    assert "task ci:validate" in runs

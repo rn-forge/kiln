@@ -29,6 +29,15 @@ The public surface is ten root verbs:
 setup  validate  lint  format  typecheck  test  test:coverage  build  clean  version
 ```
 
+A `docs-site` repository has no code for four of them to act on, so it renders
+six ([ADR-0025](../adr/ADR-0025.md)): `typecheck`, `test`, `test:coverage` and
+`version` are not rendered, `build` runs `docs:build`, and `validate` runs
+`lint` and `docs:build`.
+
+```text
+setup  validate  lint  format  build  clean
+```
+
 plus, under `docs.profile = mkdocs`, three public docs verbs:
 
 ```text
@@ -82,6 +91,11 @@ node-lib:
   quality:lint:yaml
   node:lint              node:lint:audit
   node:typecheck         node:test
+
+docs-site:
+  kiln:doctor            ci:lint:workflows
+  quality:lint:markdown  quality:lint:toml
+  quality:lint:yaml
 ```
 
 plus, derived from the configuration: `docs:build` under
@@ -223,6 +237,7 @@ select independent capabilities or implementations within that shape.
 | `python-web-api` | API service without a separate frontend; optional embedded admin UI | `v<version>` |
 | `python-web-app` | API service and pnpm/Nx frontend workspace | `v<version>` |
 | `node-lib` | pnpm/Nx workspace of published libraries, one release group (shipped by `kiln new`; [ADR-0015](../adr/ADR-0015.md)) | `v<version>` |
+| `docs-site` | MkDocs site with no code: design documents, specs and decisions; no release ([ADR-0025](../adr/ADR-0025.md)) | none |
 | `node-web-app` | pnpm/Nx frontend consuming remote APIs; deferred | `v<version>` |
 
 The release tag above is the one the releasing runbook names; the rendered
@@ -261,6 +276,7 @@ An archetype carries the libraries a repo of that shape is built on
 | `python-web-api` · `python-web-app`, `backend = "django"` | `rn-forge-commons`, `rn-forge-cli`, `rn-forge-web`, `rn-forge-django` | the required set, plus `rn-forge-auth`, `rn-forge-sqlalchemy`, `rn-forge-data` | — |
 | `python-web-api` · `python-web-app`, `backend = "fastapi"` | `rn-forge-commons`, `rn-forge-cli`, `rn-forge-web`, `rn-forge-fastapi` | the required set, plus `rn-forge-auth`, `rn-forge-sqlalchemy`, `rn-forge-data` | — |
 | `node-lib` | — | — | kiln, MkDocs and mdformat, through a root `pyproject.toml` with no package |
+| `docs-site` | — | — | kiln, MkDocs and mdformat, through a root `pyproject.toml` with no package |
 
 `lifecycle = true` adds `rn-forge-tooling` to an archetype's required set.
 `kiln-devops` is in no set: it ships in kiln's own wheel and CI runs it from the
@@ -618,7 +634,7 @@ name = "my-tool"
 owner = "my-org"            # the GitHub owner; required, no default
 archetype = "python-tool"  # python-app | python-tool | python-lib
                            # python-web-api | python-web-app
-                           # node-lib
+                           # node-lib | docs-site
                            # node-web-app   (deferred)
 lifecycle = false          # any python archetype; python-tool is the alias
                            # for python-app + lifecycle = true (ADR-0005)
@@ -627,13 +643,13 @@ lifecycle = false          # any python archetype; python-tool is the alias
 ref = "v0.1.0"             # the kiln release tag this repository runs
 
 [docs]
-profile = "mkdocs"         # mkdocs | external | none
+profile = "mkdocs"         # mkdocs | external | none; docs-site takes only mkdocs
 site_dir = ".docs-site"    # mkdocs only
 external_url = ""          # external only; surfaced in the instructions block
 
 [ci]
 provider = "github"        # github only in v1; "ado" reserved
-sonar = true
+sonar = true               # docs-site takes only false, and `kiln new` writes it
 sonar_organization = "rn-forge"   # optional; default [repository] owner
 sonar_exclusions = []      # paths added to the archetype's own sonar.exclusions
 sonar_coverage_exclusions = []
@@ -642,7 +658,8 @@ release = "tag-exists"     # tag-exists | pypi | nx-dispatch | none
                            # pypi: python-lib only; tag-exists plus a PyPI upload (section 8)
                            # nx-dispatch: node-lib only, and its default; tag-exists and pypi
                            # are refused there. Unset, the archetype's default applies.
-                           # none: no release (node-lib renders no release or verify-release job)
+                           # none: no release (node-lib renders no release or verify-release job);
+                           # docs-site takes only none, and its default is none
 
 # [[ci.checks.pip-audit.ignore]]   # optional: a vulnerability the audit accepts; a table
 # id = "PYSEC-0000-0000"           # only, never a boolean; id and reason are both

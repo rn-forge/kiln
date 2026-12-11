@@ -196,7 +196,7 @@ class CiConfig(ConfigModel):
     publishes a library to PyPI, `nx-dispatch` is the `node-lib` flow, `npm` is
     the `node-lib` flow that also publishes to npm by trusted publishing, and
     `none` has no release job. Changing it rewrites the release workflow on
-    `kiln apply`. Default: `tag-exists`; `nx-dispatch` for `node-lib`."""
+    `kiln apply`. Default: `tag-exists`; `nx-dispatch` for `node-lib`; `none` for `docs-site`."""
     doctor_full: Literal["default-branch", "every-run"] = "default-branch"
     """When CI runs `kiln doctor --full`: on pushes to the default branch and on
     dispatch, or on every run. Changing it rewrites the validate job in
@@ -287,7 +287,12 @@ def resolve_release(ci: CiConfig, archetype: str) -> str:
             `nx-dispatch` and `npm` need `node-lib`, which takes neither `tag-exists` nor `pypi`.
     """
     node_lib = archetype == "node-lib"
-    release = ci.release or ("nx-dispatch" if node_lib else "tag-exists")
+    docs_site = archetype == "docs-site"
+    release = ci.release or (
+        "nx-dispatch" if node_lib else "none" if docs_site else "tag-exists"
+    )
+    if docs_site and release != "none":
+        raise ValueError(f"ci.release = '{release}' is not available for docs-site")
     if release == "pypi" and archetype != "python-lib":
         raise ValueError("ci.release = 'pypi' needs a library workspace")
     if release in ("nx-dispatch", "npm") and not node_lib:

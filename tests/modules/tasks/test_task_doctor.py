@@ -275,7 +275,9 @@ def test_task_layout_accepts_the_rendered_files(
     assert _codes(root) == []
 
 
-@pytest.mark.parametrize("name", [n for n in archetypes.shipped() if n != "node-lib"])
+@pytest.mark.parametrize(
+    "name", [n for n in archetypes.shipped() if n not in ("node-lib", "docs-site")]
+)
 def test_required_validate_names_kiln_doctor(name: str) -> None:
     required = archetypes.load(name).required_validate
     assert required[required.index("python:lint") + 1] == "kiln:doctor"

@@ -130,7 +130,8 @@ def reconcile_pyproject(root: Path, config: KilnConfig, relative: Path) -> None:
     path = root / relative
     is_root = path.parent == root
     is_member = not is_root
-    is_workspace_root = (workspace or web or config.is_node_lib) and is_root
+    bare = config.is_node_lib or config.is_docs_site
+    is_workspace_root = (workspace or web or bare) and is_root
     name = _member_name(config, path, root, web=web, is_member=is_member)
     if workspace and is_member:
         module = config.module_for(path.parent.relative_to(root).as_posix())

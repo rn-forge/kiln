@@ -124,8 +124,10 @@ def _render(
 
 
 def starter_flags(archetype: str, name: str, package: str) -> dict[str, object]:
-    """The `cli` and `lifecycle` config a new *archetype* repository starts with."""
+    """The `cli`, `lifecycle` and `ci` config a new *archetype* repository starts with."""
     flags: dict[str, object] = {}
+    if archetype == "docs-site":
+        flags["ci"] = {"sonar": False, "release": "none"}
     if archetype in {"python-tool", "python-app"}:
         flags["cli"] = {
             "name": name,

@@ -37,6 +37,7 @@ it generates.
 | [0022](ADR-0022.md) | The root commands act on the repository; `self` acts on the tool | kiln's command set |
 | [0023](ADR-0023.md) | kiln owns the releasing runbook; a repository's own release steps live beside it | the releasing runbook of every `mkdocs` repository that releases |
 | [0024](ADR-0024.md) | Epic folders live in fixed ranges of ten, and kiln moves them there once | the `docs/specs/epics/` tree of every `mkdocs` repository, and kiln's |
+| [0025](ADR-0025.md) | A repository with no code is the `docs-site` archetype | the archetype catalogue, and `docs-site` repositories |
 
 <!-- BEGIN rn-forge kiln -->
 

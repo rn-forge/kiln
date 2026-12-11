@@ -4,7 +4,7 @@ version: "3"
 
 # The CI module's check on the workflows it generates (zizmor and actionlint),
 # internal, run by `lint`.
-{% if not node_lib %}#
+{% if not node_lib and not docs_site %}#
 # What the CI workflow calls for a [[ "python-lib" if workspace else "single-package Python" ]] repo's per-package pipeline. These
 # are public tasks, not `internal`: a workflow step runs them from the command
 # line, which go-task refuses for an internal task. They are CI's, not a
@@ -65,7 +65,7 @@ tasks:
     desc: "CI only: Write security-evidence.json for this run and print its table to the job summary."
     cmds:
       - '{{.DEVOPS}} evidence collect --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --sha "$GITHUB_SHA" --controls .rn-forge/kiln/security-controls.json >> "$GITHUB_STEP_SUMMARY"'
-{% endif %}{% if not workspace and not node_lib %}
+{% endif %}{% if not workspace and not node_lib and not docs_site %}
   release:state:
     desc: "CI only: Print the release's state for this version as $GITHUB_OUTPUT lines."
     cmds:
@@ -483,7 +483,14 @@ tasks:
     desc: "CI only: Install a packed library per peer cell and smoke-test it (-- <project-root>)."
     cmds:
       - "{{.DEVOPS}} consumer {{.CLI_ARGS}}"
-{% endif %}{% if not node_lib %}
+{% endif %}{% if docs_site %}
+  validate:
+    desc: "CI only: Run the repository-wide checks — lint{% if docs %}, docs build{% endif %}."
+    cmds:
+      - task: :lint
+{% if docs %}      - task: :docs:build
+{% endif %}{% for ref in extra_refs.get("validate", []) %}      - task: :[[ ref ]]
+{% endfor %}{% elif not node_lib %}
   plan:
     desc: "CI only: Print the plan's outputs for $GITHUB_OUTPUT."
     silent: true

@@ -20,7 +20,7 @@ from rn_forge.commons.findings import Finding, Severity
 from rn_forge.commons.fs.documents import YamlUtils
 
 from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.tasks.config import ROOT_VERBS, WEB_APP_VERBS
+from rn_forge.kiln.modules.tasks.config import root_verbs
 from rn_forge.kiln.modules.tasks.taskfile import task_refs, task_specs
 
 __all__ = ["CODE", "NAME", "check"]
@@ -134,5 +134,5 @@ def check(config: KilnConfig, root: Path) -> list[Finding]:
                         path=files[namespace],
                     )
                 )
-    verbs = ROOT_VERBS + (WEB_APP_VERBS if config.is_web_app else ())
+    verbs = root_verbs(config)
     return findings + _cycles(_edges(config, graph, verbs), files)

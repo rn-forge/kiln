@@ -57,7 +57,7 @@ __all__ = [
 def scaffold_backend(raw: Path, config: KilnConfig) -> None:
     """Run `uv init` into *raw*: the raw output, before any reconcile.
 
-    `node-lib` gets the bare root alone. For `python-lib` and the web
+    `node-lib` and `docs-site` get the bare root alone. For `python-lib` and the web
     archetypes, also runs `uv init` for each workspace member in
     `config.packages` and wires the workspace table at the root. `uv init`
     itself refuses a directory that already holds a `pyproject.toml`, so *raw*
@@ -69,8 +69,9 @@ def scaffold_backend(raw: Path, config: KilnConfig) -> None:
     """
     workspace = config.is_workspace
     web = config.is_web
-    members = (workspace or web) and not config.is_node_lib
-    if config.is_node_lib or members:
+    bare = config.is_node_lib or config.is_docs_site
+    members = (workspace or web) and not bare
+    if bare or members:
         uv_init(raw, name=config.name, bare=True)
     if members:
         for package in config.packages:
@@ -98,7 +99,7 @@ def scaffold_backend(raw: Path, config: KilnConfig) -> None:
                 }
             },
         )
-    elif not config.is_node_lib:
+    elif not bare:
         uv_init(raw, name=config.name, bare=False, module=config.module)
         write_sample_test(raw, config.name, config.module)
     (raw / gitignore.GITIGNORE).write_text(uv_gitignore(), encoding="utf-8")
