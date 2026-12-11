@@ -150,12 +150,12 @@ CI, docs and tasks end to end. It also carries kiln's architecture baseline
 | [F23.2 — `kiln new` asks for what it needs](../../specs/epics/E23-command-surface/F23.2-new-asks.md) | E23 | Closed |
 | [F23.3 — `kiln configure` walks the config schema](../../specs/epics/E23-command-surface/F23.3-configure.md) | E23 | Closed |
 | [F23.4 — `--version` on kiln and the CLIs it generates](../../specs/epics/E23-command-surface/F23.4-version-flag.md) | E23 | Closed |
-| [F23.5 — `kiln apply` asks what to overwrite](../../specs/epics/E23-command-surface/F23.5-apply-asks-what-to-overwrite.md) | E23 | New |
-| [F23.6 — `kiln new` asks with menus](../../specs/epics/E23-command-surface/F23.6-new-asks-with-menus.md) | E23 | New |
+| [F23.5 — `kiln apply` asks what to overwrite](../../specs/epics/E23-command-surface/F23.5-apply-asks-what-to-overwrite.md) | E23 | Active |
+| [F23.6 — `kiln new` asks with menus](../../specs/epics/E23-command-surface/F23.6-new-asks-with-menus.md) | E23 | Active |
 | [F23.7 — Doctor's JSON carries every finding field](../../specs/epics/E23-command-surface/F23.7-doctor-json-carries-every-finding-field.md) | E23 | Closed |
 | [F23.8 — kiln's CLI takes root and subcommand options through the command context](../../specs/epics/E23-command-surface/F23.8-options-through-the-command-context.md) | E23 | Closed |
 | [F23.10 — `kiln apply` refreshes config.toml's comments](../../specs/epics/E23-command-surface/F23.10-apply-refreshes-config-comments.md) | E23 | Closed |
-| [F23.11 — The standard names every doctor check, without a count](../../specs/epics/E23-command-surface/F23.11-the-standard-names-every-check.md) | E23 | New |
+| [F23.11 — The standard names every doctor check, without a count](../../specs/epics/E23-command-surface/F23.11-the-standard-names-every-check.md) | E23 | Active |
 | [F23.12 — `kiln apply` drops a removed key's provenance](../../specs/epics/E23-command-surface/F23.12-apply-prunes-removed-config-keys.md) | E23 | Closed |
 | [F24.1 — `task version` bumps a Python package](../../specs/epics/E24-releasing-runbook/F24.1-version-bumps-in-python.md) | E24 | Closed |
 | [F24.2 — The managed releasing runbook and its seeded companion](../../specs/epics/E24-releasing-runbook/F24.2-the-releasing-runbook.md) | E24 | Closed |
