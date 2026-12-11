@@ -13,7 +13,7 @@
 
 <!-- END derived features -->
 
-Decision: [ADR-0024](../../../adr/ADR-0024.md) (proposed)
+Decision: [ADR-0024](../../../adr/ADR-0024.md) (accepted 2026-12-11)
 
 Epic folders move into fixed ranges of ten,
 `docs/specs/epics/E<a>-E<b>/E<n>-<slug>/`, so the top level of `epics/` stays
