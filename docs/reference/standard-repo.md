@@ -544,7 +544,8 @@ The rules:
 - Action SHAs in generated files are kiln's. They move when `core/pins.toml`
   changes and a repository moves `[kiln] ref` and runs `kiln apply`; an edit
   in place is drift, so `kiln doctor` fails, `kiln apply` refuses and
-  `kiln apply --force <path>` restores kiln's SHA, keeping a backup under
+  answering `y` when `kiln apply` asks on a terminal (or `--force-all`, or
+  `--force <path>` in a script) restores kiln's SHA, keeping a backup under
   `.rn-forge/kiln/backups`. Dependabot's `uv` and `npm` pull requests edit
   `pyproject.toml`, `package.json` and `pnpm-lock.yaml`, which are not
   managed, so they are not drift.

@@ -73,6 +73,11 @@ def change_rows(changes: Sequence[generation.Change]) -> list[dict[str, str]]:
     ]
 
 
-def fail_on_errors(root: Path) -> None:
-    """Run `kiln doctor`'s ownership checks over *root*, raising if any is an error."""
-    report_findings(checks.run(root, scope="ownership"), root)
+def fail_on_errors(root: Path, keep: frozenset[str] = frozenset()) -> None:
+    """Run `kiln doctor`'s ownership checks over *root*, raising if any is an error.
+
+    A finding whose `path` is in *keep* (a change the user declined) is dropped:
+    `kiln doctor` still reports it, but it does not fail the apply.
+    """
+    findings = checks.run(root, scope="ownership")
+    report_findings([f for f in findings if f.path not in keep], root)

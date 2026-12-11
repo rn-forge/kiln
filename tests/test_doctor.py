@@ -572,6 +572,13 @@ def test_apply_does_not_fail_on_them(copy: Path) -> None:
         output.fail_on_errors(copy)
 
 
+def test_fail_on_errors_ignores_a_kept_path(copy: Path) -> None:
+    _break_generated(copy)
+    drifted = {f.path for f in checks.run(copy, scope="ownership") if f.is_error}
+    assert drifted
+    output.fail_on_errors(copy, keep=frozenset(str(p) for p in drifted))
+
+
 def test_full_includes_them_and_the_render_findings(
     copy: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

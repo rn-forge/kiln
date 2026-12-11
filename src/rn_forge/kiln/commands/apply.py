@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import dataclasses
 from pathlib import Path
 
 from rn_forge.cli import CliOptions
-from rn_forge.commons import generation
 from rn_forge.commons.exceptions import AppException
+from rn_forge.commons.generation import Action
+from rn_forge.tooling.cli.approval import approve_blocking
 
-from rn_forge.kiln.commands import output
+from rn_forge.kiln.commands import ask, output
 from rn_forge.kiln.commands.finalize import finalizer
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core import cycle, umbrella
@@ -18,17 +20,30 @@ __all__ = ["apply"]
 
 
 def apply(
-    force: list[str] | None = None, dry_run: bool = False, json: bool = False
+    force: list[str] | None = None,
+    force_all: bool = False,
+    dry_run: bool = False,
+    json: bool = False,
 ) -> None:
     """Reconcile the current repository's rendered artifacts.
 
-    Rewrites `config.toml` as kiln renders it. Plans first, refusing any
-    `--force` value that does not name a reported, blocking change; then
-    applies, then runs `kiln doctor`'s ownership checks.
+    On a terminal, asks about each blocking change: `y`, `n`, `a` for this one
+    and all the rest, or `d` for the diff first. A declined change is left
+    alone and the rest is written. `--force-all` approves every blocking change
+    and prints each one; `--force <path>` approves one, for scripts and agents.
+    Rewrites `config.toml` as kiln renders it, then runs `kiln doctor`'s
+    ownership checks.
+
+    Args:
+        force: Approve one blocking change by path; for scripts and agents.
+            Repeatable.
+        force_all: Approve every blocking change, printing each one.
+        dry_run: Classify and report, write nothing.
+        json: Emit JSON instead of text.
 
     Raises:
-        AppException: A `--force` value names no reported change or a
-            non-blocking one, an unforced change is blocking, the config's
+        AppException: A `--force` value names no reported or no blocking
+            change, a blocking change is left unapproved, the config's
             `[kiln] ref` pins a kiln other than the running one, or a check
             after the apply reports an error.
     """
@@ -38,14 +53,26 @@ def apply(
 
     _refuse_other_kiln(root)
     prepared = cycle.prepare(root, config=KilnConfig.load(root), force=force_values)
-    _validate_force(prepared.plan, force_values)
+    prepared = dataclasses.replace(
+        prepared,
+        plan=approve_blocking(
+            root,
+            prepared.plan,
+            force=force_values,
+            force_all=force_all,
+            ask=ask.interactive(yes=False, json=json) and not dry_run,
+        ),
+    )
 
+    kept = frozenset(
+        change.path for change in prepared.plan.changes if change.action is Action.KEEP
+    )
     result = cycle.execute(
         root,
         prepared,
         dry_run=dry_run,
         finalize=finalizer(root, prepared.config),
-        post=lambda: output.fail_on_errors(root),
+        post=lambda: output.fail_on_errors(root, keep=kept),
     )
     rows = output.change_rows(result.changes)
     output.emit_rows({"root": str(root), "artifacts": rows}, rows)
@@ -62,34 +89,4 @@ def _refuse_other_kiln(root: Path) -> None:
                 finding.code,
                 finding.message,
                 config.kiln_pin.ref,
-            )
-
-
-def _validate_force(planned: generation.Plan, force_values: tuple[str, ...]) -> None:
-    """Refuse a `--force` value naming no reported change, or a non-blocking one."""
-    by_name: dict[str, generation.Change] = {}
-    for change in planned.changes:
-        by_name[change.key] = change
-        by_name[change.path] = change
-
-    reported = sorted({change.path for change in planned.changes})
-    blocking = sorted(
-        change.path
-        for change in planned.changes
-        if change.action in generation.BLOCKING_ACTIONS
-    )
-    for value in force_values:
-        change = by_name.get(value)
-        if change is None:
-            raise AppException(
-                "--force {!r} does not name a reported change — reported: {}",
-                value,
-                ", ".join(reported),
-            )
-        if change.action not in generation.BLOCKING_ACTIONS:
-            raise AppException(
-                "--force {!r} is not a blocking change ({}) — blocking: {}",
-                value,
-                change.action.value,
-                ", ".join(blocking),
             )
