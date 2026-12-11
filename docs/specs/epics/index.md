@@ -51,5 +51,6 @@ Jump to:
 | [E23 — Command surface](E23-command-surface/index.md) | Active | 1 New · 11 Closed | release-1 |
 | [E24 — The releasing runbook](E24-releasing-runbook/index.md) | Active | 1 New · 4 Closed | release-1 |
 | [E25 — CI run time](E25-ci-run-time/index.md) | Active | 1 Closed | release-1 |
+| [E26 — Epic range folders](E26-epic-range-folders/index.md) | New | 2 New | release-1 |
 
 <!-- END derived epics -->

@@ -36,6 +36,7 @@ it generates.
 | [0021](ADR-0021.md) | Each file type has one formatter, run through quality tasks | the formatting of every generated repository, and kiln's |
 | [0022](ADR-0022.md) | The root commands act on the repository; `self` acts on the tool | kiln's command set |
 | [0023](ADR-0023.md) | kiln owns the releasing runbook; a repository's own release steps live beside it | the releasing runbook of every `mkdocs` repository that releases |
+| [0024](ADR-0024.md) | Epic folders live in fixed ranges of ten, and kiln moves them there once | the `docs/specs/epics/` tree of every `mkdocs` repository, and kiln's |
 
 <!-- BEGIN rn-forge kiln -->
 

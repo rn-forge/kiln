@@ -281,6 +281,10 @@ nav:
           - E25 — CI run time:
               - specs/epics/E25-ci-run-time/index.md
               - F25.1 — `sonar` skips a change that touches only `docs/`: specs/epics/E25-ci-run-time/F25.1-sonar-skips-docs-only-changes.md
+          - E26 — Epic range folders:
+              - specs/epics/E26-epic-range-folders/index.md
+              - F26.1 — Epics live in range folders: specs/epics/E26-epic-range-folders/F26.1-epics-live-in-range-folders.md
+              - F26.2 — The epic list shows open epics by status: specs/epics/E26-epic-range-folders/F26.2-epic-list-by-status.md
       - Ideas:
           - specs/ideas/index.md
           - kiln simplification: specs/ideas/kiln-simplification.md
