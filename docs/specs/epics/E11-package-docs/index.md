@@ -18,8 +18,7 @@
 
 <!-- END derived features -->
 
-Releases: [release-1](../../../releases/release-1/index.md),
-[release-2](../../../releases/release-2/index.md) · Decisions:
+Release: [release-1](../../../releases/release-1/index.md) · Decisions:
 [ADR-0008](../../../adr/ADR-0008.md), [ADR-0009](../../../adr/ADR-0009.md)
 
 pykit adopted kiln's docs model on 2026-09-26, and kiln's docs checker was run

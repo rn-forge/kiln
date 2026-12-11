@@ -10,7 +10,7 @@
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
 | [F6.1 — `python-lib` can host pykit](F6.1-pykit-skeleton.md) | Closed | release-1 | 19 Closed |
-| [F6.2 — Retire taskkit](F6.2-retire-taskkit.md) | Removed | release-2 | 1 Removed |
+| [F6.2 — Retire taskkit](F6.2-retire-taskkit.md) | Removed | — | 1 Removed |
 | [F6.3 — The generated CI matches the hardened upstream CI](F6.3-hardened-ci.md) | Closed | release-1 | 8 Closed |
 | [F6.4 — `python-lib` renders pykit's discovered workspace pipeline](F6.4-workspace-pipeline.md) | Closed | release-1 | 7 Closed |
 | [F6.6 — `kiln init` leaves the gate runnable](F6.6-init-leaves-gate-runnable.md) | Closed | release-1 | 3 Closed |
@@ -23,8 +23,7 @@
 
 <!-- END derived features -->
 
-Releases: [release-1](../../../releases/release-1/index.md),
-[release-2](../../../releases/release-2/index.md) · Phase: F
+Release: [release-1](../../../releases/release-1/index.md) · Phase: F
 
 Each repository's cutover onto kiln is that repository's own work, accepted by
 its own specs ([ADR-0009](../../../adr/ADR-0009.md)). kiln's part is to prove,
