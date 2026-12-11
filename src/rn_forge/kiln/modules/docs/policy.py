@@ -73,6 +73,9 @@ class NestedArea:
         page_glob: Which pages inside a container this rule applies to.
         page_name: Page-name pattern for those pages.
         page_shape: The page naming rule in human form.
+        range_dirname: Name pattern of the range folders that hold the
+            containers, when containers are grouped in ranges.
+        range_shape: The range-folder naming rule in human form.
     """
 
     path: str
@@ -81,6 +84,8 @@ class NestedArea:
     page_glob: str
     page_name: re.Pattern[str]
     page_shape: str
+    range_dirname: re.Pattern[str] | None = None
+    range_shape: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -140,6 +145,8 @@ POLICY = DocsPolicy(
             page_glob="F*.md",
             page_name=re.compile(r"^F(\d+)\.(\d+)-[a-z0-9-]+\.md$"),
             page_shape="F<n>.<m>-<kebab-name>.md",
+            range_dirname=re.compile(r"^E(\d+)-E(\d+)$"),
+            range_shape="E<a>-E<b>/",
         ),
     ),
     ideas="specs/ideas",

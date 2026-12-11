@@ -4,7 +4,9 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FEATURE = ROOT / "docs/specs/epics/E19-formatting-standard/F19.1-yaml-formatter.md"
+FEATURE = (
+    ROOT / "docs/specs/epics/E11-E20/E19-formatting-standard/F19.1-yaml-formatter.md"
+)
 ADR = ROOT / "docs/adr/ADR-0021.md"
 ADR_INDEX = ROOT / "docs/adr/index.md"
 KEYS = [

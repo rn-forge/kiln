@@ -53,7 +53,7 @@ SPECS_INDEX = f"# Specs\n\n{BOARD}"
 EPIC = "# E1 — Epic\n\n" + TABLE + "| **State** | New |\n"
 FEATURE = (
     "# F1.1 — A\n\n" + TABLE + "| **State** | New |\n| **Parent** | E1 |\n"
-    "| **Iteration** | [Release 1](../../../releases/release-1/index.md) |\n"
+    "| **Iteration** | [Release 1](../../../../releases/release-1/index.md) |\n"
     "| **Predecessors** | none |\n"
 )
 RELEASE = "# Release 1\n\n" + TABLE + "| **Status** | planned |\n\n" + SCOPE
@@ -64,8 +64,8 @@ def _specs(repo, **extra: str):
         docs="mkdocs",
         **{
             "docs__specs__index.md": SPECS_INDEX,
-            "docs__specs__epics__E1-x__index.md": EPIC,
-            "docs__specs__epics__E1-x__F1.1-a.md": FEATURE,
+            "docs__specs__epics__E1-E10__E1-x__index.md": EPIC,
+            "docs__specs__epics__E1-E10__E1-x__F1.1-a.md": FEATURE,
             "docs__releases__release-1__index.md": RELEASE,
             **extra,
         },
@@ -119,7 +119,7 @@ def test_a_tree_without_the_board_fence_has_no_work_findings(repo) -> None:
         repo,
         **{
             "docs__specs__index.md": "# Specs\n",
-            "docs__specs__epics__E1-x__index.md": "# Broken\n",
+            "docs__specs__epics__E1-E10__E1-x__index.md": "# Broken\n",
             "docs__releases__release-1__index.md": "# R\n",
         },
     )
@@ -154,7 +154,7 @@ def test_one_board_marker_is_reported_and_nothing_is_written(repo) -> None:
 
 
 def test_metadata_findings_are_reported_alongside_stale_regions(repo) -> None:
-    root = _specs(repo, **{"docs__specs__epics__E1-x__index.md": "# E1\n"})
+    root = _specs(repo, **{"docs__specs__epics__E1-E10__E1-x__index.md": "# E1\n"})
     assert "docs.work-no-metadata" in _codes(root)
     assert generate.generate(root)[1][0].code == "docs.work-no-metadata"
 
@@ -231,11 +231,13 @@ STORY = "\n## S1.1.1 \u2014 One\n\n**State:** New\n"
 
 
 def _feature_page(root: Path) -> Path:
-    return root / "docs" / "specs" / "epics" / "E1-x" / "F1.1-a.md"
+    return root / "docs" / "specs" / "epics" / "E1-E10" / "E1-x" / "F1.1-a.md"
 
 
 def test_a_feature_without_a_fence_gets_one_after_its_table(repo) -> None:
-    root = _specs(repo, **{"docs__specs__epics__E1-x__F1.1-a.md": FEATURE + STORY})
+    root = _specs(
+        repo, **{"docs__specs__epics__E1-E10__E1-x__F1.1-a.md": FEATURE + STORY}
+    )
     assert "docs.stories-stale" in _codes(root)
     generate.generate(root)
     text = _feature_page(root).read_text("utf-8")
@@ -250,7 +252,7 @@ def test_a_feature_without_a_fence_gets_one_after_its_table(repo) -> None:
 
 def test_a_moved_fence_is_rewritten_where_it_is(repo) -> None:
     body = FEATURE + "\nProse.\n\n" + STORIES + "\n" + STORY
-    root = _specs(repo, **{"docs__specs__epics__E1-x__F1.1-a.md": body})
+    root = _specs(repo, **{"docs__specs__epics__E1-E10__E1-x__F1.1-a.md": body})
     generate.generate(root)
     text = _feature_page(root).read_text("utf-8")
     assert text.index("Prose.") < text.index("<!-- BEGIN derived stories -->")
@@ -259,7 +261,7 @@ def test_a_moved_fence_is_rewritten_where_it_is(repo) -> None:
 
 def test_half_a_stories_fence_is_reported_and_left_alone(repo) -> None:
     body = FEATURE + "\n<!-- BEGIN derived stories -->\n" + STORY
-    root = _specs(repo, **{"docs__specs__epics__E1-x__F1.1-a.md": body})
+    root = _specs(repo, **{"docs__specs__epics__E1-E10__E1-x__F1.1-a.md": body})
     assert "docs.stories-markers" in _codes(root)
     _, findings = generate.generate(root)
     marker = next(f for f in findings if f.code == "docs.stories-markers")
@@ -268,14 +270,16 @@ def test_half_a_stories_fence_is_reported_and_left_alone(repo) -> None:
 
 
 def test_a_feature_without_a_metadata_table_gets_no_fence(repo) -> None:
-    root = _specs(repo, **{"docs__specs__epics__E1-x__F1.1-a.md": "# F1.1\n" + STORY})
+    root = _specs(
+        repo, **{"docs__specs__epics__E1-E10__E1-x__F1.1-a.md": "# F1.1\n" + STORY}
+    )
     generate.generate(root)
     assert "derived stories" not in _feature_page(root).read_text("utf-8")
     assert not any("stories" in code for code in _codes(root))
 
 
 def _epic_page(root: Path) -> Path:
-    return root / "docs" / "specs" / "epics" / "E1-x" / "index.md"
+    return root / "docs" / "specs" / "epics" / "E1-E10" / "E1-x" / "index.md"
 
 
 def test_an_epic_with_feature_files_gets_the_features_region(repo) -> None:
@@ -294,7 +298,7 @@ def test_an_epic_without_feature_files_gets_no_fence(repo) -> None:
         docs="mkdocs",
         **{
             "docs__specs__index.md": SPECS_INDEX,
-            "docs__specs__epics__E1-x__index.md": EPIC,
+            "docs__specs__epics__E1-E10__E1-x__index.md": EPIC,
         },
     )
     generate.generate(root)
@@ -303,7 +307,7 @@ def test_an_epic_without_feature_files_gets_no_fence(repo) -> None:
 
 def test_half_a_features_fence_is_reported_and_left_alone(repo) -> None:
     body = EPIC + "\n<!-- END derived features -->\n"
-    root = _specs(repo, **{"docs__specs__epics__E1-x__index.md": body})
+    root = _specs(repo, **{"docs__specs__epics__E1-E10__E1-x__index.md": body})
     assert "docs.features-markers" in _codes(root)
     _, findings = generate.generate(root)
     marker = next(f for f in findings if f.code == "docs.features-markers")
@@ -324,8 +328,8 @@ def _briefed(repo, state: str):
     root = _specs(
         repo,
         **{
-            "docs__specs__epics__E1-x__index.md": ACTIVE_EPIC,
-            "docs__specs__epics__E1-x__F1.1-a.md": ACTIVE_FEATURE + story,
+            "docs__specs__epics__E1-E10__E1-x__index.md": ACTIVE_EPIC,
+            "docs__specs__epics__E1-E10__E1-x__F1.1-a.md": ACTIVE_FEATURE + story,
         },
     )
     generate.generate(root)
@@ -333,7 +337,7 @@ def _briefed(repo, state: str):
 
 
 def _brief(root: Path, *names: str) -> None:
-    briefs = root / "docs" / "specs" / "epics" / "E1-x" / "_briefs"
+    briefs = root / "docs" / "specs" / "epics" / "E1-E10" / "E1-x" / "_briefs"
     briefs.mkdir()
     for name in names:
         (briefs / name).write_text("# Brief\n", encoding="utf-8")

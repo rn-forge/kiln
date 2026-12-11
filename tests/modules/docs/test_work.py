@@ -41,7 +41,7 @@ EPIC_ROWS = (
 )
 ACTIVE = (
     "# F1.1 — A\n\n" + TABLE + "| **State** | Active |\n| **Parent** | E1 |\n"
-    "| **Iteration** | [release-1](../../../releases/release-1/index.md) |\n"
+    "| **Iteration** | [release-1](../../../../releases/release-1/index.md) |\n"
     "| **Predecessors** | none |\n"
 )
 DEFERRED = (
@@ -52,9 +52,9 @@ DEFERRED = (
 RELEASE = "# Release 1\n\n" + TABLE + "| **Status** | in progress |\n"
 
 VALID = {
-    "specs/epics/E1-x/index.md": EPIC,
-    "specs/epics/E1-x/F1.1-a.md": ACTIVE,
-    "specs/epics/E1-x/F1.2-b.md": DEFERRED,
+    "specs/epics/E1-E10/E1-x/index.md": EPIC,
+    "specs/epics/E1-E10/E1-x/F1.1-a.md": ACTIVE,
+    "specs/epics/E1-E10/E1-x/F1.2-b.md": DEFERRED,
     "releases/release-1/index.md": RELEASE,
 }
 
@@ -96,9 +96,9 @@ def test_valid_tree_has_no_findings(tmp_path: Path) -> None:
     assert codes(tmp_path, VALID) == []
 
 
-E = "specs/epics/E1-x/index.md"
-F1 = "specs/epics/E1-x/F1.1-a.md"
-F2 = "specs/epics/E1-x/F1.2-b.md"
+E = "specs/epics/E1-E10/E1-x/index.md"
+F1 = "specs/epics/E1-E10/E1-x/F1.1-a.md"
+F2 = "specs/epics/E1-E10/E1-x/F1.2-b.md"
 R = "releases/release-1/index.md"
 
 
@@ -137,7 +137,7 @@ R = "releases/release-1/index.md"
         (
             "iteration",
             F1,
-            "| **Iteration** | [release-1](../../../releases/release-1/index.md) |\n",
+            "| **Iteration** | [release-1](../../../../releases/release-1/index.md) |\n",
             "",
         ),
         ("iteration", F1, "release-1](", "release-9]("),
@@ -151,7 +151,7 @@ def test_each_rule_reports_one_finding(
 
 
 def test_duplicate_ids(tmp_path: Path) -> None:
-    files = {**VALID, "specs/epics/E1-x/F1.1-dup.md": ACTIVE}
+    files = {**VALID, "specs/epics/E1-E10/E1-x/F1.1-dup.md": ACTIVE}
     assert codes(tmp_path, files) == ["docs.work-duplicate-id"]
 
 
@@ -176,6 +176,11 @@ def _tree(tmp_path: Path, files: dict[str, str]):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
     return load_work(docs)
+
+
+def _range(number: int) -> str:
+    low = (number - 1) // 10 * 10 + 1
+    return f"E{low}-E{low + 9}"
 
 
 def _stable(block, body: str) -> None:
@@ -206,7 +211,7 @@ def test_render_board_lists_releases_newest_first_and_the_backlog(
         "\n## Backlog\n\nFeatures with no Iteration, by State and epic.\n"
         "\n### Deferred\n\n"
         "| Epic | Features | Entry criteria |\n| -- | -- | -- |\n"
-        "| [E1 — Epic](epics/E1-x/index.md) | [F1.2](epics/E1-x/F1.2-b.md) "
+        "| [E1 — Epic](epics/E1-E10/E1-x/index.md) | [F1.2](epics/E1-E10/E1-x/F1.2-b.md) "
         "| Per feature; see the epic. |\n\n"
     )
     _stable(BOARD_BLOCK, board)
@@ -236,18 +241,18 @@ def test_render_board_new_rows_and_fileless_and_empty_epics(
         tmp_path,
         {
             **VALID,
-            "specs/epics/E2-y/index.md": epic2,
-            "specs/epics/E3-z/index.md": epic3,
+            "specs/epics/E1-E10/E2-y/index.md": epic2,
+            "specs/epics/E1-E10/E3-z/index.md": epic3,
         },
     )
     board = render_board(work)
     assert (
         "### New\n\n| Epic | Features |\n| -- | -- |\n"
-        "| [E2 — Two](epics/E2-y/index.md) | — |\n"
-        "| [E3 — Three](epics/E3-z/index.md) | F3.1 |\n"
+        "| [E2 — Two](epics/E1-E10/E2-y/index.md) | — |\n"
+        "| [E3 — Three](epics/E1-E10/E3-z/index.md) | F3.1 |\n"
     ) in board
     assert (
-        "| [E3 — Three](epics/E3-z/index.md) | F3.3 | Per feature; see the epic. |"
+        "| [E3 — Three](epics/E1-E10/E3-z/index.md) | F3.3 | Per feature; see the epic. |"
         in board
     )
     assert "F3.2" not in board
@@ -256,9 +261,11 @@ def test_render_board_new_rows_and_fileless_and_empty_epics(
 
 def test_a_bare_row_with_a_file_is_listed_once(tmp_path: Path) -> None:
     epic = EPIC_ROWS.replace("[F1.2](F1.2-b.md)", "F1.2")
-    board = render_board(_tree(tmp_path, {**VALID, "specs/epics/E1-x/index.md": epic}))
+    board = render_board(
+        _tree(tmp_path, {**VALID, "specs/epics/E1-E10/E1-x/index.md": epic})
+    )
     assert (
-        "| [E1 — Epic](epics/E1-x/index.md) | [F1.2](epics/E1-x/F1.2-b.md) "
+        "| [E1 — Epic](epics/E1-E10/E1-x/index.md) | [F1.2](epics/E1-E10/E1-x/F1.2-b.md) "
         "| Per feature; see the epic. |\n"
     ) in board
     _stable(BOARD_BLOCK, board)
@@ -269,7 +276,7 @@ def test_render_scope_orders_features_numerically(tmp_path: Path) -> None:
         return (
             f"# {fid} — T\n\n" + TABLE + f"| **State** | {state} |\n"
             "| **Parent** | E1 |\n"
-            "| **Iteration** | [Release 1](../../../releases/release-1/index.md) |\n"
+            "| **Iteration** | [Release 1](../../../../releases/release-1/index.md) |\n"
             "| **Predecessors** | none |\n"
         )
 
@@ -277,8 +284,8 @@ def test_render_scope_orders_features_numerically(tmp_path: Path) -> None:
         tmp_path,
         {
             **VALID,
-            "specs/epics/E1-x/F10.1-c.md": feature("F10.1", "New"),
-            "specs/epics/E1-x/F2.1-d.md": feature("F2.1", "Closed"),
+            "specs/epics/E1-E10/E1-x/F10.1-c.md": feature("F10.1", "New"),
+            "specs/epics/E1-E10/E1-x/F2.1-d.md": feature("F2.1", "Closed"),
         },
     )
     scope = render_scope(work, work.releases[0])
@@ -286,9 +293,9 @@ def test_render_scope_orders_features_numerically(tmp_path: Path) -> None:
         scope
         == (
             "\n| Feature | Epic | State |\n| -- | -- | -- |\n"
-            "| [F1.1 \u2014 A](../../specs/epics/E1-x/F1.1-a.md) | E1 | Active |\n"
-            "| [F2.1 \u2014 T](../../specs/epics/E1-x/F2.1-d.md) | E1 | Closed |\n"
-            "| [F10.1 \u2014 T](../../specs/epics/E1-x/F10.1-c.md) | E1 | New |\n"
+            "| [F1.1 \u2014 A](../../specs/epics/E1-E10/E1-x/F1.1-a.md) | E1 | Active |\n"
+            "| [F2.1 \u2014 T](../../specs/epics/E1-E10/E1-x/F2.1-d.md) | E1 | Closed |\n"
+            "| [F10.1 \u2014 T](../../specs/epics/E1-E10/E1-x/F10.1-c.md) | E1 | New |\n"
         )
         + "\n"
     )
@@ -344,7 +351,7 @@ def test_render_epics_puts_each_range_under_its_own_heading(
         tmp_path,
         {
             **VALID,
-            "specs/epics/E12-z/index.md": _epic(12, "New", title="Twelve"),
+            "specs/epics/E11-E20/E12-z/index.md": _epic(12, "New", title="Twelve"),
         },
     )
     body = render_epics(work)
@@ -352,7 +359,10 @@ def test_render_epics_puts_each_range_under_its_own_heading(
         "\nJump to:\n\n- [E1\u2013E10](#e1e10)\n- [E11\u2013E20](#e11e20)\n\n## E1\u2013E10\n\n"
     )
     assert body.index("## E1\u2013E10") < body.index("## E11\u2013E20")
-    assert "| [E12 \u2014 Twelve](E12-z/index.md) | New | \u2014 | \u2014 |" in body
+    assert (
+        "| [E12 \u2014 Twelve](E11-E20/E12-z/index.md) | New | \u2014 | \u2014 |"
+        in body
+    )
     _stable(EPICS_BLOCK, body)
 
 
@@ -369,7 +379,10 @@ def test_jump_links_are_one_list_item_per_range(tmp_path: Path) -> None:
         tmp_path,
         {
             **VALID,
-            **{f"specs/epics/E{n}-z/index.md": _epic(n, "New") for n in (12, 25, 31)},
+            **{
+                f"specs/epics/{_range(n)}/E{n}-z/index.md": _epic(n, "New")
+                for n in (12, 25, 31)
+            },
         },
     )
     body = render_epics(work)
@@ -386,7 +399,7 @@ def test_many_ranges_survive_mdformat_at_any_wrap(tmp_path: Path) -> None:
         {
             **VALID,
             **{
-                f"specs/epics/E{n}-z/index.md": _epic(n, "New")
+                f"specs/epics/{_range(n)}/E{n}-z/index.md": _epic(n, "New")
                 for n in range(11, 100, 10)
             },
         },
@@ -416,17 +429,17 @@ def test_features_count_files_or_rows_and_deferred_is_marked(
         tmp_path,
         {
             **VALID,
-            "specs/epics/E3-y/index.md": _epic(3, "New", deferred + rows),
+            "specs/epics/E1-E10/E3-y/index.md": _epic(3, "New", deferred + rows),
         },
     )
     body = render_epics(work)
     # The fixture epic's Active feature is in release-1 and its New one is not: the file states win.
     assert (
-        "| [E1 \u2014 Epic](E1-x/index.md) | Active | 1 Active \u00b7 1 New | release-1 |"
+        "| [E1 \u2014 Epic](E1-E10/E1-x/index.md) | Active | 1 Active \u00b7 1 New | release-1 |"
         in body
     )
     assert (
-        "| [E3 \u2014 T](E3-y/index.md) | New (deferred) | 2 New \u00b7 1 Closed | \u2014 |"
+        "| [E3 \u2014 T](E1-E10/E3-y/index.md) | New (deferred) | 2 New \u00b7 1 Closed | \u2014 |"
         in body
     )
     _stable(EPICS_BLOCK, body)
@@ -438,7 +451,7 @@ def test_iterations_are_distinct_and_sorted_by_release(tmp_path: Path) -> None:
             f"# {fid} \u2014 T\n\n"
             + TABLE
             + "| **State** | New |\n| **Parent** | E1 |\n"
-            f"| **Iteration** | [r](../../../releases/release-{release}/index.md) |\n"
+            f"| **Iteration** | [r](../../../../releases/release-{release}/index.md) |\n"
             "| **Predecessors** | none |\n"
         )
 
@@ -448,8 +461,8 @@ def test_iterations_are_distinct_and_sorted_by_release(tmp_path: Path) -> None:
             **VALID,
             "releases/release-2/index.md": RELEASE_2,
             "releases/release-10/index.md": RELEASE_2,
-            "specs/epics/E1-x/F1.3-c.md": feature("F1.3", 10),
-            "specs/epics/E1-x/F1.4-d.md": feature("F1.4", 2),
+            "specs/epics/E1-E10/E1-x/F1.3-c.md": feature("F1.3", 10),
+            "specs/epics/E1-E10/E1-x/F1.4-d.md": feature("F1.4", 2),
         },
     )
     assert "| release-1, release-2, release-10 |" in render_epics(work)
@@ -523,7 +536,9 @@ def test_a_label_split_across_lines_is_read() -> None:
 
 
 def _feature_with(tmp_path: Path, body: str):
-    work = _tree(tmp_path, {**VALID, "specs/epics/E1-x/F1.1-a.md": ACTIVE + body})
+    work = _tree(
+        tmp_path, {**VALID, "specs/epics/E1-E10/E1-x/F1.1-a.md": ACTIVE + body}
+    )
     return next(f for f in work.features if f.id == "F1.1")
 
 
@@ -571,7 +586,7 @@ def test_a_pre_taxonomy_epic_still_needs_a_state_column(tmp_path: Path) -> None:
         "| **Start Date** | 2026-01-01 |\n| **Closed Date** | 2026-02-01 |\n\n"
         "| ID | Feature | Status |\n| -- | -- | -- |\n| F2.1 | Old | Closed |\n"
     )
-    files = {**VALID, "specs/epics/E2-y/index.md": epic}
+    files = {**VALID, "specs/epics/E1-E10/E2-y/index.md": epic}
     assert codes(tmp_path, files) == ["docs.work-no-state-column"]
 
 
@@ -602,16 +617,16 @@ def test_render_features_lists_files_in_id_order(tmp_path: Path) -> None:
             + "| **Predecessors** | none |\n\n## S1.1.1 \u2014 s\n\n**State:** Closed (2026-01-01)\n"
         )
 
-    iteration = "| **Iteration** | [r](../../../releases/release-1/index.md) |\n"
+    iteration = "| **Iteration** | [r](../../../../releases/release-1/index.md) |\n"
     work = _tree(
         tmp_path,
         {
             **VALID,
-            "specs/epics/E1-x/F1.1-a.md": feature("F1.1", "A | B", iteration),
-            "specs/epics/E1-x/F1.2-b.md": feature(
+            "specs/epics/E1-E10/E1-x/F1.1-a.md": feature("F1.1", "A | B", iteration),
+            "specs/epics/E1-E10/E1-x/F1.2-b.md": feature(
                 "F1.2", "Later", "| **Tags** | deferred |\n| **Entry criteria** | x |\n"
             ),
-            "specs/epics/E1-x/F1.10-c.md": feature("F1.10", "Tenth"),
+            "specs/epics/E1-E10/E1-x/F1.10-c.md": feature("F1.10", "Tenth"),
         },
     )
     body = render_features(work, work.epics[0])
@@ -640,9 +655,9 @@ def test_scope_link_text_is_the_title_with_pipes_escaped(
     tmp_path: Path,
 ) -> None:
     feature = ACTIVE.replace("# F1.1 \u2014 A", "# F1.1 \u2014 A | B")
-    work = _tree(tmp_path, {**VALID, "specs/epics/E1-x/F1.1-a.md": feature})
+    work = _tree(tmp_path, {**VALID, "specs/epics/E1-E10/E1-x/F1.1-a.md": feature})
     scope = render_scope(work, work.releases[0])
-    assert "| [F1.1 \u2014 A \\| B](../../specs/epics/E1-x/F1.1-a.md) |" in scope
+    assert "| [F1.1 \u2014 A \\| B](../../specs/epics/E1-E10/E1-x/F1.1-a.md) |" in scope
     _stable(SCOPE_BLOCK, scope)
 
 
@@ -656,7 +671,7 @@ def _states(epic: str, feature: str, story: str | None = None) -> dict[str, str]
         return "| **Start Date** | 2026-01-01 |\n" + closed
 
     iteration = (
-        "| **Iteration** | [release-1](../../../releases/release-1/index.md) |\n"
+        "| **Iteration** | [release-1](../../../../releases/release-1/index.md) |\n"
         if feature != "New"
         else ""
     )
@@ -746,12 +761,12 @@ def _board_with_criteria(tmp_path: Path, criteria: str) -> str:
         f"| **State** | New |\n| **Entry criteria** | {criteria} |\n",
         1,
     )
-    return render_board(_tree(tmp_path, {"specs/epics/E9-x/index.md": epic}))
+    return render_board(_tree(tmp_path, {"specs/epics/E1-E10/E9-x/index.md": epic}))
 
 
 def test_relative_link_is_rebased(tmp_path: Path) -> None:
     board = _board_with_criteria(tmp_path, "[E8](../E8-y/index.md) is done")
-    assert "| [E8](epics/E8-y/index.md) is done |\n" in board
+    assert "| [E8](epics/E1-E10/E8-y/index.md) is done |\n" in board
 
 
 def test_anchor_and_absolute_are_kept_or_rebased(tmp_path: Path) -> None:
@@ -759,7 +774,7 @@ def test_anchor_and_absolute_are_kept_or_rebased(tmp_path: Path) -> None:
         tmp_path, "[a](#s) [b](https://x.io/p) [c](/x) [d](mailto:a@b.c)"
     )
     assert (
-        "| [a](epics/E9-x/index.md#s) [b](https://x.io/p) [c](/x) [d](mailto:a@b.c) |\n"
+        "| [a](epics/E1-E10/E9-x/index.md#s) [b](https://x.io/p) [c](/x) [d](mailto:a@b.c) |\n"
         in board
     )
 
@@ -768,8 +783,8 @@ def test_rebased_board_passes_doctor(tmp_path: Path) -> None:
     from rn_forge.kiln.modules.docs.site import check_site
 
     files = {
-        "specs/epics/E8-y/index.md": "# E8 — Eight\n",
-        "specs/epics/E9-x/index.md": _DEFERRED_EPIC.replace(
+        "specs/epics/E1-E10/E8-y/index.md": "# E8 — Eight\n",
+        "specs/epics/E1-E10/E9-x/index.md": _DEFERRED_EPIC.replace(
             "| **State** | New |\n",
             "| **State** | New |\n| **Entry criteria** | [E8](../E8-y/index.md) is done |\n",
             1,
@@ -798,3 +813,25 @@ def test_release_page_may_link_its_security_evidence(tmp_path: Path) -> None:
     assert codes(tmp_path / "a", after) == []
     before = {**VALID, R: RELEASE.replace("| **Status**", row + "| **Status**")}
     assert codes(tmp_path / "b", before) == ["docs.work-key-order"]
+
+
+_RANGED = {
+    "specs/epics/E1-E10/E3-three/index.md": _epic(3, "New", title="Three"),
+    "specs/epics/E1-E10/E3-three/F3.1-a.md": ACTIVE,
+    "specs/epics/E11-E20/E12-twelve/index.md": _epic(12, "New", title="Twelve"),
+    "releases/release-1/index.md": RELEASE,
+}
+
+
+def test_load_work_reads_epics_in_range_folders(tmp_path: Path) -> None:
+    work = _tree(tmp_path, _RANGED)
+    assert [e.dir for e in work.epics] == ["E1-E10/E3-three", "E11-E20/E12-twelve"]
+    assert [f.epic_dir for f in work.features] == ["E1-E10/E3-three"]
+
+
+def test_derived_links_carry_the_range_segment(tmp_path: Path) -> None:
+    work = _tree(tmp_path, _RANGED)
+    assert "epics/E11-E20/E12-twelve/index.md" in render_board(work)
+    assert "(E1-E10/E3-three/index.md)" in render_epics(work)
+    assert "(F3.1-a.md)" in render_features(work, work.epics[0])
+    assert "epics/E1-E10/E3-three/F3.1-a.md" in render_scope(work, work.releases[0])

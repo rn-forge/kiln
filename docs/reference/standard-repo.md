@@ -256,12 +256,12 @@ package gets its own docs site. In `python-lib`, every package carries
 directory under `docs/` and whose nav is one `!include` entry per package. Each
 area is a top tab with its own sidebar ([ADR-0013](../adr/ADR-0013.md)); an
 area's `nav` is `children`, `index-only`, `include` or `work`, and `work` lists
-the epic list and the epics in ranges of ten. The root `docs/` holds only
-cross-package material. Every other Python archetype has one root site: its
-internal workspace packages have no docs of their own, and their reference
-renders in the root site. `kiln new` generates the packages a `python-lib`
-config lists, and `kiln generate package` adds the rest one at a time. *Revised
-2026-11-09.*
+the epic list and the epics, one group per range folder of ten
+(`specs/epics/E1-E10/E<n>-<slug>/`). The root `docs/` holds only cross-package
+material. Every other Python archetype has one root site: its internal workspace
+packages have no docs of their own, and their reference renders in the root
+site. `kiln new` generates the packages a `python-lib` config lists, and
+`kiln generate package` adds the rest one at a time. *Revised 2026-11-09.*
 
 ## 3. The dependency set
 
@@ -762,7 +762,7 @@ that `update` and `upgrade` keep and list.
 
 With the `mkdocs` profile, kiln renders its architecture records under
 `docs/adr/kiln/`, as decided in [ADR-0010](../adr/ADR-0010.md);
-[the catalogue](../specs/epics/E12-architecture-baseline/design.md#the-catalogue)
+[the catalogue](../specs/epics/E11-E20/E12-architecture-baseline/design.md#the-catalogue)
 says which apply where. ARCH-0001 and ARCH-0002 apply to `python-app`,
 `python-tool` and the API member of the web archetypes, ARCH-0003 applies to
 `python-lib`, ARCH-0004 applies to the FastAPI cells (`python-web-api` and

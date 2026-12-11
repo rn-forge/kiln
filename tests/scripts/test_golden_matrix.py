@@ -794,9 +794,9 @@ def test_task_golden_parity_calls_the_command() -> None:
 
 
 def test_the_policy_names_the_parity_check() -> None:
-    page = (ROOT / "docs/specs/epics/E4-generator/F4.4-render-matrix.md").read_text(
-        encoding="utf-8"
-    )
+    page = (
+        ROOT / "docs/specs/epics/E1-E10/E4-generator/F4.4-render-matrix.md"
+    ).read_text(encoding="utf-8")
     policy = page.split("## Template review policy")[1].split("\n## ")[0]
     assert "self:golden:parity" in policy
 
@@ -963,9 +963,9 @@ def test_main_parity_errors_when_a_python_cell_is_missing(
 
 
 def test_the_policy_names_the_python_check() -> None:
-    page = (ROOT / "docs/specs/epics/E4-generator/F4.4-render-matrix.md").read_text(
-        encoding="utf-8"
-    )
+    page = (
+        ROOT / "docs/specs/epics/E1-E10/E4-generator/F4.4-render-matrix.md"
+    ).read_text(encoding="utf-8")
     policy = page.split("## Template review policy")[1].split("\n## ")[0]
     assert "python-tool" in policy
     assert "tasks/python.yml" in policy

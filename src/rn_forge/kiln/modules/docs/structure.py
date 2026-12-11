@@ -134,9 +134,46 @@ def _check_nested_naming(directory: Path, nested: NestedArea) -> list[Finding]:
     if not directory.is_dir():
         return []
     findings: list[Finding] = []
-    for path in sorted(p for p in directory.iterdir() if p.is_dir()):
-        if not nested.dirname.match(path.name):
+    containers: list[tuple[Path, tuple[int, int] | None]] = []
+    if nested.range_dirname is None:
+        containers = [(p, None) for p in sorted(directory.iterdir()) if p.is_dir()]
+    else:
+        for path in sorted(p for p in directory.iterdir() if p.is_dir()):
+            found = nested.range_dirname.match(path.name)
+            if found is None:
+                message = f"does not match {nested.range_shape}"
+                if nested.dirname.match(path.name):
+                    message += (
+                        "; run task kiln:apply to move epic folders into their ranges"
+                    )
+                findings.append(error("naming", path, message))
+                continue
+            span = (int(found.group(1)), int(found.group(2)))
+            if span != parsed.epic_range(span[0]):
+                findings.append(
+                    error("naming", path, f"{path.name} is not a range of ten")
+                )
+                continue
+            for child in sorted(path.iterdir()):
+                if child.name.startswith("."):
+                    continue
+                if child.is_dir():
+                    containers.append((child, span))
+                else:
+                    findings.append(
+                        error(
+                            "naming",
+                            child,
+                            "a range folder holds only epic folders",
+                        )
+                    )
+    for path, span in containers:
+        found = nested.dirname.match(path.name)
+        if found is None:
             findings.append(error("naming", path, f"does not match {nested.dir_shape}"))
+        elif span is not None and parsed.epic_range(int(found.group(1))) != span:
+            lo, hi = parsed.epic_range(int(found.group(1)))
+            findings.append(error("naming", path, f"belongs in E{lo}-E{hi}/"))
         findings.extend(
             error("naming", page, f"does not match {nested.page_shape}")
             for page in sorted(path.glob(nested.page_glob))

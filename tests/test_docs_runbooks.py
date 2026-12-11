@@ -78,8 +78,8 @@ def test_runbook_pins_prettier_and_the_pages_record_the_revision() -> None:
         text = " ".join((ROOT / page).read_text(encoding="utf-8").split())
         assert "Revised 2026-11-09:" in text, page
     for page in (
-        "docs/specs/epics/E9-node-archetypes/index.md",
-        "docs/specs/epics/E9-node-archetypes/F9.2-one-node-scaffold.md",
+        "docs/specs/epics/E1-E10/E9-node-archetypes/index.md",
+        "docs/specs/epics/E1-E10/E9-node-archetypes/F9.2-one-node-scaffold.md",
     ):
         text = " ".join((ROOT / page).read_text(encoding="utf-8").split())
         assert "Revised 2026-11-09 (S16.7.3)" in text, page
@@ -103,7 +103,9 @@ def test_runbook_documents_the_library_step() -> None:
 
 
 def test_the_node_scaffold_page_records_the_supersession() -> None:
-    text = _folded("docs/specs/epics/E9-node-archetypes/F9.2-one-node-scaffold.md")
+    text = _folded(
+        "docs/specs/epics/E1-E10/E9-node-archetypes/F9.2-one-node-scaffold.md"
+    )
     assert text.count("Revised 2026-11-09 (S16.7.9)") == 1
 
 

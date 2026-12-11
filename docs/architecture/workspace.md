@@ -72,4 +72,4 @@ their presence or contents.
 No apply step shells out; only `kiln new` runs a scaffolder, before the first
 apply. Each module owns its configuration, options, artifacts and checks; kiln
 composes them through the
-[module contract](../specs/epics/E4-generator/design.md#the-module-contract).
+[module contract](../specs/epics/E1-E10/E4-generator/design.md#the-module-contract).

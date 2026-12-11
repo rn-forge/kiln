@@ -6,7 +6,7 @@ An impartial review of kiln on 2026-10-20 asked whether kiln is
 over-complicated. It is, but mostly in its process and in the standard it
 enforces, not in the generator code. This page records the findings so they can
 be refined into work later. Nothing here is agreed, except the v1 spec rewrite,
-which is now [E18](../epics/E18-kiln-simplification/index.md).
+which is now [E18](../epics/E11-E20/E18-kiln-simplification/index.md).
 
 ## The evidence
 
@@ -40,10 +40,10 @@ separate tool.
 
 ### 2. The process costs more than the product
 
-[F6.1](../epics/E6-rebuild-the-repos/F6.1-pykit-skeleton.md) is 14.8k words. The
-standardization plan is 24k words. Specs written as verbatim build-lists for
-smaller models turn every story into a design document that then has to be kept
-in sync.
+[F6.1](../epics/E1-E10/E6-rebuild-the-repos/F6.1-pykit-skeleton.md) is 14.8k
+words. The standardization plan is 24k words. Specs written as verbatim
+build-lists for smaller models turn every story into a design document that then
+has to be kept in sync.
 
 **Possible simplification:**
 
@@ -65,14 +65,14 @@ workspace.
 **Possible simplification:** freeze the archetype and flag count until one real
 repository runs `kiln apply` and its CI gate. Then add each dimension only when
 a real repository needs it, as was already done for Django
-([F5.4](../epics/E5-web-archetypes/F5.4-django-scaffold.md)).
+([F5.4](../epics/E1-E10/E5-web-archetypes/F5.4-django-scaffold.md)).
 
 ### 4. kiln does not regenerate itself yet
 
 `state.json` is re-seeded by hand after every change to a managed file, so kiln
 pays the generator's costs without its benefit. Self-hosting
-([S4.8.1](../epics/E4-generator/F4.8-self-hosting.md)) is the cheapest real
-proof available. Some docs are already stale:
+([S4.8.1](../epics/E1-E10/E4-generator/F4.8-self-hosting.md)) is the cheapest
+real proof available. Some docs are already stale:
 
 - `README.md` says "there is no `kiln apply` yet", but the command exists.
 - The header of `.rn-forge/kiln/config.toml` still talks about "Phase B" and
@@ -98,7 +98,7 @@ checks.
 kiln imports pykit's commons, cli and tooling, and plans every archetype's CI
 with `rn-forge-devops` ([ADR-0016](../../adr/ADR-0016.md)). It also carries an
 upstream-pins table and a pin-flip epic
-([E7](../epics/E7-pykit-release-pin-flip/index.md)), and `rn-forge-deps`
+([E7](../epics/E1-E10/E7-pykit-release-pin-flip/index.md)), and `rn-forge-deps`
 enforces which pykit packages a repository may depend on. As a result, kiln's
 releases wait on pykit's.
 
@@ -126,11 +126,11 @@ design (E15). The rest of the design is scattered:
   is meant for exact rules but carries the explanation too: the archetype
   catalogue, the docs layout and the dependency rationale.
 - Epic `design.md` files hold the real design for
-  [E4](../epics/E4-generator/design.md),
-  [E12](../epics/E12-architecture-baseline/design.md),
-  [E13](../epics/E13-docs-work-model/design.md) and E15 (its `design.md`,
-  deleted when the epic closed). They are frozen at implementation time, and
-  after that the code is the source of truth.
+  [E4](../epics/E1-E10/E4-generator/design.md),
+  [E12](../epics/E11-E20/E12-architecture-baseline/design.md),
+  [E13](../epics/E11-E20/E13-docs-work-model/design.md) and E15 (its
+  `design.md`, deleted when the epic closed). They are frozen at
+  implementation time, and after that the code is the source of truth.
 - ADRs carry explanation in their Consequences and Influences, but nobody looks
   for a design in the decision log.
 
@@ -268,15 +268,16 @@ is release correctness, P2 a functional defect, and P3 a standards gap.
 
 ## The v1 spec rewrite
 
-Promoted on 2026-11-07 to [E18](../epics/E18-kiln-simplification/index.md), with
-the owner's decisions of 2026-11-06. It acts on findings 2 and 8 for the specs,
-and leaves the work-item model of finding 1 as it is.
+Promoted on 2026-11-07 to
+[E18](../epics/E11-E20/E18-kiln-simplification/index.md), with the owner's
+decisions of 2026-11-06. It acts on findings 2 and 8 for the specs, and leaves
+the work-item model of finding 1 as it is.
 
 ## The 2026-11-10 code review
 
 A second review, of `6b3549b`, re-checked findings 5, 7, 9 and 10 and the
 defects above, and turned them into work in
-[E18](../epics/E18-kiln-simplification/index.md):
+[E18](../epics/E11-E20/E18-kiln-simplification/index.md):
 
 - F18.5 to F18.9 are the behaviour-preserving half.
 - F18.10 and F18.11 change behaviour.
@@ -304,7 +305,8 @@ reserve.
 1. Limit archetypes and flags to what real repositories use today (finding 3).
 1. Promote each major design into an architecture page (finding 8), then archive
    plans and history and trim closed stories and ADRs (finding 2). For v1, the
-   specs and plans part is [E18](../epics/E18-kiln-simplification/index.md).
+   specs and plans part is
+   [E18](../epics/E11-E20/E18-kiln-simplification/index.md).
 
 ## Open questions for refinement
 

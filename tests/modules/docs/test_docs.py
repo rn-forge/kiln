@@ -77,6 +77,8 @@ POLICY = DocsPolicy(
             page_glob="F*.md",
             page_name=re.compile(r"^F(\d+)\.(\d+)-[a-z0-9-]+\.md$"),
             page_shape="F<n>.<m>-<slug>.md",
+            range_dirname=re.compile(r"^E(\d+)-E(\d+)$"),
+            range_shape="E<a>-E<b>/",
         ),
     ),
     ideas="specs/ideas",
@@ -87,6 +89,14 @@ BLOCK_POLICY = dataclasses.replace(
     POLICY, instruction_files=("AGENTS.md",), instruction_block=BLOCK
 )
 LINKS = "- [rules](docs/_structure.md)\n- [docs](docs/index.md)\n"
+
+
+def _naming(repo) -> list[str]:
+    return [
+        str(f)
+        for f in check_structure(repo, repo / "docs", POLICY)
+        if f.code == "docs.naming"
+    ]
 
 
 def write(path, text):
@@ -243,9 +253,40 @@ class TestCheckStructure:
 
     def test_release_and_epic_naming(self, repo):
         write(repo / "docs/releases/rel1/index.md", "# r\n")
-        write(repo / "docs/specs/epics/E1-thing/F1.a-bad.md", "# f\n")
+        write(repo / "docs/specs/epics/E1-E10/E1-thing/F1.a-bad.md", "# f\n")
         found = codes(check_structure(repo, repo / "docs", POLICY))
         assert found.count("docs.naming") == 2
+
+    def test_a_top_level_epic_folder_names_kiln_apply(self, repo):
+        write(repo / "docs/specs/epics/E3-x/index.md", "# e\n")
+        write(repo / "docs/specs/epics/other/index.md", "# o\n")
+        messages = _naming(repo)
+        assert any(
+            m.endswith(
+                "does not match E<a>-E<b>/; run task kiln:apply to move epic "
+                "folders into their ranges"
+            )
+            for m in messages
+        )
+        assert any(m.endswith("does not match E<a>-E<b>/") for m in messages)
+
+    def test_a_range_folder_with_wrong_bounds_fails(self, repo):
+        write(repo / "docs/specs/epics/E2-E11/E3-x/index.md", "# e\n")
+        assert any("E2-E11 is not a range of ten" in m for m in _naming(repo))
+
+    def test_an_epic_in_the_wrong_range_fails(self, repo):
+        write(repo / "docs/specs/epics/E1-E10/E12-x/index.md", "# e\n")
+        assert any("belongs in E11-E20/" in m for m in _naming(repo))
+
+    def test_a_file_in_a_range_folder_fails(self, repo):
+        write(repo / "docs/specs/epics/E1-E10/notes.md", "# n\n")
+        assert any("a range folder holds only epic folders" in m for m in _naming(repo))
+
+    def test_a_correct_range_tree_reports_no_naming_finding(self, repo):
+        write(repo / "docs/specs/epics/index.md", "# Epics\n")
+        write(repo / "docs/specs/epics/E1-E10/E3-x/index.md", "# e\n")
+        write(repo / "docs/specs/epics/E11-E20/E12-y/F12.1-a.md", "# f\n")
+        assert _naming(repo) == []
 
     def test_missing_areas_manifest_is_one_finding(self, repo):
         (repo / "docs/_areas.yml").unlink()
@@ -421,15 +462,26 @@ class TestNav:
         write(repo / "docs/specs/ideas/index.md", "# Ideas\n")
         if epics:
             write(repo / "docs/specs/epics/index.md", "# Epics\n")
-            write(repo / "docs/specs/epics/E1-one/index.md", "# E1 \u2014 One\n")
-            write(repo / "docs/specs/epics/E3-three/index.md", "# E3 \u2014 Three\n")
-            write(repo / "docs/specs/epics/E3-three/F3.1-a.md", "# F3.1 \u2014 A\n")
-            write(repo / "docs/specs/epics/E3-three/F3.10-b.md", "# F3.10 \u2014 B\n")
-            write(repo / "docs/specs/epics/E3-three/F3.2-c.md", "# F3.2 \u2014 C\n")
-            write(repo / "docs/specs/epics/E3-three/design.md", "# Design\n")
-            write(repo / "docs/specs/epics/E3-three/_hidden.md", "# H\n")
+            write(repo / "docs/specs/epics/E1-E10/E1-one/index.md", "# E1 \u2014 One\n")
             write(
-                repo / "docs/specs/epics/E12-twelve/index.md", "# E12 \u2014 Twelve\n"
+                repo / "docs/specs/epics/E1-E10/E3-three/index.md",
+                "# E3 \u2014 Three\n",
+            )
+            write(
+                repo / "docs/specs/epics/E1-E10/E3-three/F3.1-a.md", "# F3.1 \u2014 A\n"
+            )
+            write(
+                repo / "docs/specs/epics/E1-E10/E3-three/F3.10-b.md",
+                "# F3.10 \u2014 B\n",
+            )
+            write(
+                repo / "docs/specs/epics/E1-E10/E3-three/F3.2-c.md", "# F3.2 \u2014 C\n"
+            )
+            write(repo / "docs/specs/epics/E1-E10/E3-three/design.md", "# Design\n")
+            write(repo / "docs/specs/epics/E1-E10/E3-three/_hidden.md", "# H\n")
+            write(
+                repo / "docs/specs/epics/E11-E20/E12-twelve/index.md",
+                "# E12 \u2014 Twelve\n",
             )
 
     def test_work_area_lists_epics_in_ranges(self, repo):
@@ -441,16 +493,16 @@ class TestNav:
             "      - Epics: specs/epics/index.md\n"
             "      - E1\u2013E10:\n"
             "          - E1 \u2014 One:\n"
-            f"              - {e}/E1-one/index.md\n"
+            f"              - {e}/E1-E10/E1-one/index.md\n"
             "          - E3 \u2014 Three:\n"
-            f"              - {e}/E3-three/index.md\n"
-            f"              - F3.1 \u2014 A: {e}/E3-three/F3.1-a.md\n"
-            f"              - F3.2 \u2014 C: {e}/E3-three/F3.2-c.md\n"
-            f"              - F3.10 \u2014 B: {e}/E3-three/F3.10-b.md\n"
-            f"              - Design: {e}/E3-three/design.md\n"
+            f"              - {e}/E1-E10/E3-three/index.md\n"
+            f"              - F3.1 \u2014 A: {e}/E1-E10/E3-three/F3.1-a.md\n"
+            f"              - F3.2 \u2014 C: {e}/E1-E10/E3-three/F3.2-c.md\n"
+            f"              - F3.10 \u2014 B: {e}/E1-E10/E3-three/F3.10-b.md\n"
+            f"              - Design: {e}/E1-E10/E3-three/design.md\n"
             "      - E11\u2013E20:\n"
             "          - E12 \u2014 Twelve:\n"
-            f"              - {e}/E12-twelve/index.md\n"
+            f"              - {e}/E11-E20/E12-twelve/index.md\n"
             "      - Ideas:\n          - specs/ideas/index.md\n"
         )
 

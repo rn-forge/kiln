@@ -8,6 +8,7 @@ from pathlib import Path
 from rn_forge.cli import CliOptions
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.generation import Action
+from rn_forge.commons.runtime.console import console
 from rn_forge.tooling.cli.approval import approve_blocking
 
 from rn_forge.kiln.commands import ask, output
@@ -15,6 +16,7 @@ from rn_forge.kiln.commands.finalize import finalizer
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core import cycle, umbrella
 from rn_forge.kiln.modules.core.checks import pin
+from rn_forge.kiln.modules.docs.work.ranges import RangeMigration, migrate_epic_ranges
 
 __all__ = ["apply"]
 
@@ -52,7 +54,17 @@ def apply(
     force_values = tuple(force or ())
 
     _refuse_other_kiln(root)
-    prepared = cycle.prepare(root, config=KilnConfig.load(root), force=force_values)
+    config = KilnConfig.load(root)
+    migration = (
+        migrate_epic_ranges(root, dry_run=dry_run)
+        if config.docs_profile == "mkdocs"
+        else RangeMigration((), ())
+    )
+    for move in migration.moves:
+        console.info("moved {} -> {}", move.old, move.new)
+    if migration.moves:
+        console.info("relinked {} file(s)", len(migration.relinked))
+    prepared = cycle.prepare(root, config=config, force=force_values)
     prepared = dataclasses.replace(
         prepared,
         plan=approve_blocking(
@@ -75,7 +87,15 @@ def apply(
         post=lambda: output.fail_on_errors(root, keep=kept),
     )
     rows = output.change_rows(result.changes)
-    output.emit_rows({"root": str(root), "artifacts": rows}, rows)
+    output.emit_rows(
+        {
+            "root": str(root),
+            "artifacts": rows,
+            "moves": [{"old": m.old, "new": m.new} for m in migration.moves],
+            "relinked": list(migration.relinked),
+        },
+        rows,
+    )
 
 
 def _refuse_other_kiln(root: Path) -> None:

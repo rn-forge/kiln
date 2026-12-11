@@ -248,16 +248,17 @@ def load_work(docs_root: Path) -> Work:
     epics: list[Epic] = []
     features: list[Feature] = []
     for index in sorted(
-        (docs_root / POLICY.nested[0].path).glob("*/index.md"),
+        (docs_root / POLICY.nested[0].path).glob("E*-E*/E*-*/index.md"),
         key=lambda p: page_number(p.parent.name),
     ):
+        epic_dir = f"{index.parent.parent.name}/{index.parent.name}"
         page, lines, end = _page(index)
         rows, has_state = _feature_rows(lines[end:])
         epics.append(
             Epic(
                 page,
                 page_number(index.parent.name),
-                index.parent.name,
+                epic_dir,
                 rows,
                 has_state,
                 tuple(sorted((index.parent / "_briefs").glob("*.md"))),
@@ -274,7 +275,7 @@ def load_work(docs_root: Path) -> Work:
                     _page(path)[0],
                     path.name.split("-")[0],
                     page_number(index.parent.name),
-                    index.parent.name,
+                    epic_dir,
                     read_stories(path.read_text(encoding="utf-8")),
                 )
             )

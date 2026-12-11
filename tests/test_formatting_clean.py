@@ -12,7 +12,9 @@ import pytest
 from rn_forge.commons.fs.documents import YamlUtils
 
 ROOT = Path(__file__).resolve().parents[1]
-FEATURE = ROOT / "docs/specs/epics/E19-formatting-standard/F19.1-yaml-formatter.md"
+FEATURE = (
+    ROOT / "docs/specs/epics/E11-E20/E19-formatting-standard/F19.1-yaml-formatter.md"
+)
 BIN = Path(sys.executable).parent
 ARCHETYPES = [
     "python-app",

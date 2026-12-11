@@ -9,7 +9,7 @@ The foundation the generator renders against: the canon (ADRs, the reference
 standard, the architecture and the runbook) and the hand-authored golden repos
 that every later render is diffed against. No generator code — kiln's own
 skeleton was hand-copied from the first golden, and it regenerates itself in
-[F4.8](../../specs/epics/E4-generator/F4.8-self-hosting.md), in
+[F4.8](../../specs/epics/E1-E10/E4-generator/F4.8-self-hosting.md), in
 [release-1](../release-1/index.md).
 
 ## Entry criteria
@@ -18,9 +18,9 @@ None — this is the first release.
 
 ## Scope
 
-[E1](../../specs/epics/E1-canon-and-golden-repos/index.md) and
-[E2](../../specs/epics/E2-layer-split-and-golden-rename/index.md) predate the
-story taxonomy: their features are rows in each epic's index, not files.
+[E1](../../specs/epics/E1-E10/E1-canon-and-golden-repos/index.md) and
+[E2](../../specs/epics/E1-E10/E2-layer-split-and-golden-rename/index.md) predate
+the story taxonomy: their features are rows in each epic's index, not files.
 
 <!-- BEGIN derived scope -->
 
@@ -33,13 +33,13 @@ story taxonomy: their features are rows in each epic's index, not files.
 
 | Epic | Delivered | Implemented |
 | -- | -- | -- |
-| [E1](../../specs/epics/E1-canon-and-golden-repos/index.md) | F1.1 The canon; F1.2 Harvest inventory; F1.3 Golden repos; F1.4 Generated-body assertion; F1.5 Owner review loop | 2026-09-09 |
-| [E2](../../specs/epics/E2-layer-split-and-golden-rename/index.md) | F2.8 Rename the goldens and add the missing ones; F2.10 Prove declarative CLI construction | 2026-09-12 |
+| [E1](../../specs/epics/E1-E10/E1-canon-and-golden-repos/index.md) | F1.1 The canon; F1.2 Harvest inventory; F1.3 Golden repos; F1.4 Generated-body assertion; F1.5 Owner review loop | 2026-09-09 |
+| [E2](../../specs/epics/E1-E10/E2-layer-split-and-golden-rename/index.md) | F2.8 Rename the goldens and add the missing ones; F2.10 Prove declarative CLI construction | 2026-09-12 |
 
 F2.1–F2.7 are pykit's, tracked as
 [upstream work](../../specs/index.md#upstream-pins). F2.9, the pin flip to
 released tags, was deferred out of this release and is now
-[E7](../../specs/epics/E7-pykit-release-pin-flip/index.md).
+[E7](../../specs/epics/E1-E10/E7-pykit-release-pin-flip/index.md).
 
 ## Decisions
 

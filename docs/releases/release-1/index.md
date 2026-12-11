@@ -18,7 +18,7 @@ CI, docs and tasks end to end. It also carries kiln's architecture baseline
 - [Release 0](../release-0/index.md) shipped — **met** 2026-09-12.
 - pykit's lifecycle surface has landed
   ([upstream work](../../specs/index.md#upstream-pins)) — before
-  [F3.3](../../specs/epics/E3-realign-goldens-and-canon/F3.3-python-tool-is-a-tool.md).
+  [F3.3](../../specs/epics/E1-E10/E3-realign-goldens-and-canon/F3.3-python-tool-is-a-tool.md).
 - The CI shape is decided ([ADR-0006](../../adr/ADR-0006.md)).
 - `rn-forge-fastapi` is implemented in pykit, and the web packages resolve from
   outside the pykit workspace.
@@ -31,141 +31,141 @@ CI, docs and tasks end to end. It also carries kiln's architecture baseline
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F3.1 — Port `golden/python-app` and `golden/python-tool` to the Part E API](../../specs/epics/E3-realign-goldens-and-canon/F3.1-goldens-on-part-e-api.md) | E3 | Closed |
-| [F3.2 — Branch pins during pykit stabilization](../../specs/epics/E3-realign-goldens-and-canon/F3.2-branch-pins.md) | E3 | Closed |
-| [F3.3 — Make `golden/python-tool` a tool](../../specs/epics/E3-realign-goldens-and-canon/F3.3-python-tool-is-a-tool.md) | E3 | Closed |
-| [F3.4 — The canon catches up](../../specs/epics/E3-realign-goldens-and-canon/F3.4-canon-catches-up.md) | E3 | Closed |
-| [F4.1 — The checks, organized by module](../../specs/epics/E4-generator/F4.1-checks-by-module.md) | E4 | Closed |
-| [F4.2 — The `core` module, the config manager and the module contract](../../specs/epics/E4-generator/F4.2-core-module.md) | E4 | Closed |
-| [F4.3 — The concern modules, with templates](../../specs/epics/E4-generator/F4.3-concern-modules.md) | E4 | Closed |
-| [F4.4 — The render matrix, and the goldens leave git](../../specs/epics/E4-generator/F4.4-render-matrix.md) | E4 | Closed |
-| [F4.5 — CLI](../../specs/epics/E4-generator/F4.5-cli.md) | E4 | Closed |
-| [F4.6 — doctor](../../specs/epics/E4-generator/F4.6-doctor.md) | E4 | Closed |
-| [F4.7 — Import contracts](../../specs/epics/E4-generator/F4.7-import-contracts.md) | E4 | Closed |
-| [F4.8 — Self-hosting](../../specs/epics/E4-generator/F4.8-self-hosting.md) | E4 | Closed |
-| [F4.9 — Seeded starter source](../../specs/epics/E4-generator/F4.9-seeded-starter-source.md) | E4 | Closed |
-| [F4.10 — TOML formatting](../../specs/epics/E4-generator/F4.10-toml-formatting.md) | E4 | Closed |
-| [F4.11 — Generated CI enhancements](../../specs/epics/E4-generator/F4.11-ci-enhancements.md) | E4 | Closed |
-| [F4.12 — The task files follow their owners](../../specs/epics/E4-generator/F4.12-task-files-by-owner.md) | E4 | Closed |
-| [F5.1 — Library sets, and the modules gain the web shapes](../../specs/epics/E5-web-archetypes/F5.1-web-library-sets-and-modules.md) | E5 | Closed |
-| [F5.2 — `kiln new` end to end for the web archetypes](../../specs/epics/E5-web-archetypes/F5.2-kiln-new-web-end-to-end.md) | E5 | Closed |
-| [F5.3 — Prove and ship the FastAPI cells](../../specs/epics/E5-web-archetypes/F5.3-shipped-web-cells.md) | E5 | Closed |
-| [F5.5 — The web app generates its API client from the OpenAPI document](../../specs/epics/E5-web-archetypes/F5.5-web-app-api-client.md) | E5 | Closed |
-| [F5.6 — The FastAPI–Angular starter uses a typed page and the generated client](../../specs/epics/E5-web-archetypes/F5.6-starter-typed-page-and-client.md) | E5 | Closed |
-| [F6.1 — `python-lib` can host pykit](../../specs/epics/E6-rebuild-the-repos/F6.1-pykit-skeleton.md) | E6 | Closed |
-| [F6.3 — The generated CI matches the hardened upstream CI](../../specs/epics/E6-rebuild-the-repos/F6.3-hardened-ci.md) | E6 | Closed |
-| [F6.4 — `python-lib` renders pykit's discovered workspace pipeline](../../specs/epics/E6-rebuild-the-repos/F6.4-workspace-pipeline.md) | E6 | Closed |
-| [F6.6 — `kiln init` leaves the gate runnable](../../specs/epics/E6-rebuild-the-repos/F6.6-init-leaves-gate-runnable.md) | E6 | Closed |
-| [F6.7 — kiln ships the CI planner as `kiln-devops`](../../specs/epics/E6-rebuild-the-repos/F6.7-kiln-devops.md) | E6 | Closed |
-| [F6.8 — The generated CI takes pykit's Release 7](../../specs/epics/E6-rebuild-the-repos/F6.8-pykit-release-7-ci.md) | E6 | Closed |
-| [F6.9 — `init` and `config-update` leave an adopted repository alone](../../specs/epics/E6-rebuild-the-repos/F6.9-init-leaves-adopted-repo-alone.md) | E6 | Closed |
-| [F6.10 — A task verb scans the checked-out branch on SonarCloud](../../specs/epics/E6-rebuild-the-repos/F6.10-local-sonar-scan.md) | E6 | Closed |
-| [F6.11 — The library-workspace release job runs in `ci.yml`](../../specs/epics/E6-rebuild-the-repos/F6.11-pypi-release-in-ci-yml.md) | E6 | Closed |
-| [F6.12 — `umbrella` releases only the newest shipped release](../../specs/epics/E6-rebuild-the-repos/F6.12-umbrella-releases-only-the-newest.md) | E6 | Closed |
-| [F7.1 — kiln renders and takes pykit by release tag](../../specs/epics/E7-pykit-release-pin-flip/F7.1-tag-pins.md) | E7 | Closed |
-| [F7.2 — The release-1 exit check, and moving a repository's kiln pin](../../specs/epics/E7-pykit-release-pin-flip/F7.2-kiln-release-and-config-upgrade.md) | E7 | Closed |
-| [F7.3 — kiln takes pykit's document, template and Markdown helpers](../../specs/epics/E7-pykit-release-pin-flip/F7.3-adopt-pykit-extraction.md) | E7 | Closed |
-| [F7.4 — kiln runs beside a repository, not inside its lock](../../specs/epics/E7-pykit-release-pin-flip/F7.4-kiln-runs-beside-the-repository.md) | E7 | Closed |
-| [F7.5 — kiln takes pykit from PyPI](../../specs/epics/E7-pykit-release-pin-flip/F7.5-pykit-from-pypi.md) | E7 | Closed |
-| [F7.6 — The `python-lib` release job publishes to PyPI](../../specs/epics/E7-pykit-release-pin-flip/F7.6-release-to-pypi.md) | E7 | Closed |
-| [F7.7 — kiln installs as a standalone tool, from any ref](../../specs/epics/E7-pykit-release-pin-flip/F7.7-kiln-installs-as-a-tool.md) | E7 | Closed |
-| [F7.8 — An existing repository takes a new kiln's pykit floors](../../specs/epics/E7-pykit-release-pin-flip/F7.8-existing-repos-take-the-pin-table.md) | E7 | Closed |
-| [F7.10 — An installed kiln, and every `python-tool`, completes on `<TAB>`](../../specs/epics/E7-pykit-release-pin-flip/F7.10-shell-completion.md) | E7 | Closed |
-| [F7.11 — Dependabot updates reach `main` through a release, not around it](../../specs/epics/E7-pykit-release-pin-flip/F7.11-dependabot-and-the-release-cut.md) | E7 | Closed |
-| [F7.12 — kiln and its archetypes take pykit's Release 17](../../specs/epics/E7-pykit-release-pin-flip/F7.12-pykit-release-17.md) | E7 | Closed |
-| [F9.1 — `node-lib` renders ngkit's CI](../../specs/epics/E9-node-archetypes/F9.1-node-lib-hosts-ngkit-ci.md) | E9 | Closed |
-| [F9.2 — One node scaffold](../../specs/epics/E9-node-archetypes/F9.2-one-node-scaffold.md) | E9 | Closed |
-| [F9.3 — Node CI holds for ngkit and for every `node-lib`](../../specs/epics/E9-node-archetypes/F9.3-node-ci-holds-for-every-node-lib.md) | E9 | Closed |
-| [F9.4 — The node CI helpers run from `kiln-devops`](../../specs/epics/E9-node-archetypes/F9.4-node-helpers-in-kiln-devops.md) | E9 | Closed |
-| [F9.5 — What ngkit's cutover found about node-lib releases](../../specs/epics/E9-node-archetypes/F9.5-node-lib-release-findings.md) | E9 | Closed |
-| [F9.6 — Nx Cloud agents can run `task`](../../specs/epics/E9-node-archetypes/F9.6-nx-cloud-agents-run-task.md) | E9 | Closed |
-| [F9.7 — `node-lib` changelogs come from written notes, not commits](../../specs/epics/E9-node-archetypes/F9.7-node-lib-changelog-from-written-notes.md) | E9 | Closed |
-| [F9.8 — Frontend tests pass on Node 25 and later](../../specs/epics/E9-node-archetypes/F9.8-node-tests-on-newer-node.md) | E9 | Closed |
-| [F9.9 — Only a web app's standard names ngkit tarballs](../../specs/epics/E9-node-archetypes/F9.9-ngkit-tarballs-only-in-web-apps.md) | E9 | Closed |
-| [F9.10 — A web app takes ngkit 0.8.0 from npm](../../specs/epics/E9-node-archetypes/F9.10-ngkit-from-npm.md) | E9 | Closed |
-| [F9.11 — The consumer runner resolves workspace peers to the current build](../../specs/epics/E9-node-archetypes/F9.11-consumer-resolves-workspace-peers.md) | E9 | Closed |
-| [F11.1 — The docs checks learn package sites](../../specs/epics/E11-package-docs/F11.1-checks-learn-package-sites.md) | E11 | Closed |
-| [F11.2 — `python-lib` repositories carry package docs sites](../../specs/epics/E11-package-docs/F11.2-python-lib-package-sites.md) | E11 | Closed |
-| [F11.3 — `kiln generate package`](../../specs/epics/E11-package-docs/F11.3-generate-package.md) | E11 | Closed |
-| [F11.4 — The docs rules are one standard, and kiln owns them](../../specs/epics/E11-package-docs/F11.4-cross-repository-rule.md) | E11 | Closed |
-| [F11.5 — CI deploys versioned package sites](../../specs/epics/E11-package-docs/F11.5-deploy-package-sites.md) | E11 | Closed |
-| [F12.1 — The catalogue, and the Python records](../../specs/epics/E12-architecture-baseline/F12.1-python-baseline.md) | E12 | Closed |
-| [F12.2 — The web records, and a starter that follows them](../../specs/epics/E12-architecture-baseline/F12.2-web-baseline.md) | E12 | Closed |
-| [F13.1 — Derived regions, starting with the nav](../../specs/epics/E13-docs-work-model/F13.1-derived-regions.md) | E13 | Closed |
-| [F13.2 — The board and Scope regions, and metadata checks](../../specs/epics/E13-docs-work-model/F13.2-board-and-scope.md) | E13 | Closed |
-| [F13.3 — The seeded rules and kiln's own docs adopt the model](../../specs/epics/E13-docs-work-model/F13.3-adopt-the-model.md) | E13 | Closed |
-| [F13.4 — Ideas live in a folder, one page per large idea](../../specs/epics/E13-docs-work-model/F13.4-ideas-folder.md) | E13 | Closed |
-| [F14.1 — Area tabs, the epic ranges and the epic list](../../specs/epics/E14-site-navigation/F14.1-tabbed-navigation.md) | E14 | Closed |
-| [F14.2 — Epic and feature summary tables](../../specs/epics/E14-site-navigation/F14.2-work-summaries.md) | E14 | Closed |
-| [F15.1 — The check model](../../specs/epics/E15-ci-standard/F15.1-check-model.md) | E15 | Closed |
-| [F15.2 — The licences check](../../specs/epics/E15-ci-standard/F15.2-licences-check.md) | E15 | Closed |
-| [F15.3 — The secret scan](../../specs/epics/E15-ci-standard/F15.3-secret-scan.md) | E15 | Closed |
-| [F15.4 — Internal ranges](../../specs/epics/E15-ci-standard/F15.4-internal-ranges.md) | E15 | Closed |
-| [F15.5 — The umbrella release](../../specs/epics/E15-ci-standard/F15.5-umbrella-release.md) | E15 | Closed |
-| [F15.6 — OpenSSF Scorecard](../../specs/epics/E15-ci-standard/F15.6-scorecard.md) | E15 | Closed |
-| [F15.7 — Repository-owned workflows](../../specs/epics/E15-ci-standard/F15.7-repo-owned-workflows.md) | E15 | Closed |
-| [F15.8 — Every archetype on the one-workflow contract](../../specs/epics/E15-ci-standard/F15.8-one-workflow-contract.md) | E15 | Closed |
-| [F15.9 — The docs job deploys its Pages artifact, first time or on re-run](../../specs/epics/E15-ci-standard/F15.9-pages-artifact-per-attempt.md) | E15 | Closed |
-| [F15.10 — Dependabot ignores every pinned action, sub-path actions included](../../specs/epics/E15-ci-standard/F15.10-dependabot-ignores-sub-path-pins.md) | E15 | Closed |
-| [F16.1 — Opinionated `init`](../../specs/epics/E16-init-adopts-by-overwrite/F16.1-opinionated-init.md) | E16 | Closed |
-| [F16.2 — kiln owns `mkdocs.yml`](../../specs/epics/E16-init-adopts-by-overwrite/F16.2-kiln-owns-mkdocs.md) | E16 | Closed |
-| [F16.3 — The cutover SOP](../../specs/epics/E16-init-adopts-by-overwrite/F16.3-cutover-sop.md) | E16 | Closed |
-| [F16.4 — Generated-file hygiene](../../specs/epics/E16-init-adopts-by-overwrite/F16.4-generated-file-hygiene.md) | E16 | Closed |
-| [F16.5 — Rebuild an existing repository on kiln, and port it](../../specs/epics/E16-init-adopts-by-overwrite/F16.5-rebuild-and-port.md) | E16 | Closed |
-| [F16.6 — What the cutover rehearsals found](../../specs/epics/E16-init-adopts-by-overwrite/F16.6-cutover-rehearsal-findings.md) | E16 | Closed |
-| [F16.7 — What the cutover found](../../specs/epics/E16-init-adopts-by-overwrite/F16.7-cutover-findings.md) | E16 | Closed |
-| [F16.8 — Retire `kiln init`](../../specs/epics/E16-init-adopts-by-overwrite/F16.8-retire-kiln-init.md) | E16 | Closed |
-| [F16.9 — What the overlay cutovers found](../../specs/epics/E16-init-adopts-by-overwrite/F16.9-overlay-cutover-findings.md) | E16 | Closed |
-| [F16.10 — Agent instructions live in AGENTS.md](../../specs/epics/E16-init-adopts-by-overwrite/F16.10-agent-instructions-in-agents-md.md) | E16 | Closed |
-| [F16.11 — A repository's identity follows its config](../../specs/epics/E16-init-adopts-by-overwrite/F16.11-identity-follows-the-config.md) | E16 | Closed |
-| [F17.1 — The task surface says what it is](../../specs/epics/E17-task-standard/F17.1-task-surface.md) | E17 | Closed |
-| [F17.2 — One grammar for the CI surface, and one home for check policy](../../specs/epics/E17-task-standard/F17.2-ci-task-grammar.md) | E17 | Closed |
-| [F17.3 — A faster gate](../../specs/epics/E17-task-standard/F17.3-a-faster-gate.md) | E17 | Closed |
-| [F18.1 — Tests named by behaviour](../../specs/epics/E18-kiln-simplification/F18.1-tests-named-by-behaviour.md) | E18 | Closed |
-| [F18.2 — Spec IDs out of the code and the docs outside the specs](../../specs/epics/E18-kiln-simplification/F18.2-ids-out-of-code-and-docs.md) | E18 | Closed |
-| [F18.5 — Tests that survive a refactor](../../specs/epics/E18-kiln-simplification/F18.5-tests-survive-a-refactor.md) | E18 | Closed |
-| [F18.6 — `commands` is a package, one module per command](../../specs/epics/E18-kiln-simplification/F18.6-commands-package.md) | E18 | Closed |
-| [F18.7 — One owner per concept](../../specs/epics/E18-kiln-simplification/F18.7-one-owner-per-concept.md) | E18 | Closed |
-| [F18.8 — Modules meet only through composition](../../specs/epics/E18-kiln-simplification/F18.8-modules-meet-through-composition.md) | E18 | Closed |
-| [F18.9 — Large files split by job](../../specs/epics/E18-kiln-simplification/F18.9-large-files-split.md) | E18 | Closed |
-| [F18.10 — The defects the reviews confirmed](../../specs/epics/E18-kiln-simplification/F18.10-review-defects.md) | E18 | Closed |
-| [F18.11 — Checks police the repository, not kiln's output](../../specs/epics/E18-kiln-simplification/F18.11-checks-police-repository-content.md) | E18 | Closed |
-| [F18.12 — The review defects release 1 takes](../../specs/epics/E18-kiln-simplification/F18.12-release-1-review-defects.md) | E18 | Closed |
-| [F18.13 — Build briefs outside the record](../../specs/epics/E18-kiln-simplification/F18.13-build-briefs-outside-the-record.md) | E18 | Closed |
-| [F18.14 — A kiln pin is a commit](../../specs/epics/E18-kiln-simplification/F18.14-a-pin-is-a-commit.md) | E18 | Closed |
-| [F19.1 — YAML has a formatter, and kiln's own files pass it](../../specs/epics/E19-formatting-standard/F19.1-yaml-formatter.md) | E19 | Closed |
-| [F19.2 — The nav block is a plain `ManagedBlock`](../../specs/epics/E19-formatting-standard/F19.2-nav-block-end-indent.md) | E19 | Closed |
-| [F19.3 — The epic list's jump links survive mdformat at any length](../../specs/epics/E19-formatting-standard/F19.3-epic-list-jump-links.md) | E19 | Closed |
-| [F19.4 — The FastAPI starter's imports pass ruff at any package name](../../specs/epics/E19-formatting-standard/F19.4-fastapi-starter-imports.md) | E19 | Closed |
-| [F20.1 — kiln writes and checks only its block](../../specs/epics/E20-blocks-only-instruction-files/F20.1-blocks-only.md) | E20 | Closed |
-| [F20.2 — kiln's block links the README](../../specs/epics/E20-blocks-only-instruction-files/F20.2-block-links-readme.md) | E20 | Closed |
-| [F21.1 — The evidence record](../../specs/epics/E21-release-security-evidence/F21.1-evidence-record.md) | E21 | Closed |
-| [F21.2 — The evidence page and the umbrella release](../../specs/epics/E21-release-security-evidence/F21.2-evidence-page.md) | E21 | Closed |
-| [F22.1 — Read and filter the map](../../specs/epics/E22-pykit-replacement-bans/F22.1-read-and-filter-the-map.md) | E22 | Closed |
-| [F22.2 — Render the bans into pyproject.toml](../../specs/epics/E22-pykit-replacement-bans/F22.2-render-banned-api.md) | E22 | Closed |
-| [F22.3 — rn-forge-deps warns on a replaced dependency](../../specs/epics/E22-pykit-replacement-bans/F22.3-deps-warning.md) | E22 | Closed |
-| [F22.4 — kiln migrates its own code and turns the rule on](../../specs/epics/E22-pykit-replacement-bans/F22.4-kiln-adopts-the-bans.md) | E22 | Closed |
-| [F22.5 — The document parsers are banned outright, and their contract retires](../../specs/epics/E22-pykit-replacement-bans/F22.5-document-parser-bans.md) | E22 | Closed |
-| [F23.1 — One command shape](../../specs/epics/E23-command-surface/F23.1-one-command-shape.md) | E23 | Closed |
-| [F23.2 — `kiln new` asks for what it needs](../../specs/epics/E23-command-surface/F23.2-new-asks.md) | E23 | Closed |
-| [F23.3 — `kiln configure` walks the config schema](../../specs/epics/E23-command-surface/F23.3-configure.md) | E23 | Closed |
-| [F23.4 — `--version` on kiln and the CLIs it generates](../../specs/epics/E23-command-surface/F23.4-version-flag.md) | E23 | Closed |
-| [F23.5 — `kiln apply` asks what to overwrite](../../specs/epics/E23-command-surface/F23.5-apply-asks-what-to-overwrite.md) | E23 | Closed |
-| [F23.6 — `kiln new` asks with menus](../../specs/epics/E23-command-surface/F23.6-new-asks-with-menus.md) | E23 | Closed |
-| [F23.7 — Doctor's JSON carries every finding field](../../specs/epics/E23-command-surface/F23.7-doctor-json-carries-every-finding-field.md) | E23 | Closed |
-| [F23.8 — kiln's CLI takes root and subcommand options through the command context](../../specs/epics/E23-command-surface/F23.8-options-through-the-command-context.md) | E23 | Closed |
-| [F23.10 — `kiln apply` refreshes config.toml's comments](../../specs/epics/E23-command-surface/F23.10-apply-refreshes-config-comments.md) | E23 | Closed |
-| [F23.11 — The standard names every doctor check, without a count](../../specs/epics/E23-command-surface/F23.11-the-standard-names-every-check.md) | E23 | Closed |
-| [F23.12 — `kiln apply` drops a removed key's provenance](../../specs/epics/E23-command-surface/F23.12-apply-prunes-removed-config-keys.md) | E23 | Closed |
-| [F24.1 — `task version` bumps a Python package](../../specs/epics/E24-releasing-runbook/F24.1-version-bumps-in-python.md) | E24 | Closed |
-| [F24.2 — The managed releasing runbook and its seeded companion](../../specs/epics/E24-releasing-runbook/F24.2-the-releasing-runbook.md) | E24 | Closed |
-| [F24.3 — pykit and ngkit adopt the runbook](../../specs/epics/E24-releasing-runbook/F24.3-pykit-and-ngkit-adopt.md) | E24 | New |
-| [F24.4 — `task version` writes the heading doctor checks](../../specs/epics/E24-releasing-runbook/F24.4-task-version-writes-the-heading-doctor-checks.md) | E24 | Closed |
-| [F24.5 — The runbook says how a release absorbs Dependabot updates](../../specs/epics/E24-releasing-runbook/F24.5-the-runbook-absorbs-dependabot-updates.md) | E24 | Closed |
-| [F25.1 — `sonar` skips a change that touches only `docs/`](../../specs/epics/E25-ci-run-time/F25.1-sonar-skips-docs-only-changes.md) | E25 | Closed |
-| [F26.1 — Epics live in range folders](../../specs/epics/E26-epic-range-folders/F26.1-epics-live-in-range-folders.md) | E26 | Active |
-| [F26.2 — The epic list shows open epics by status](../../specs/epics/E26-epic-range-folders/F26.2-epic-list-by-status.md) | E26 | New |
-| [F27.1 — `kiln new --archetype docs-site` renders a docs-only repository](../../specs/epics/E27-docs-site-archetype/F27.1-docs-site-archetype.md) | E27 | Active |
+| [F3.1 — Port `golden/python-app` and `golden/python-tool` to the Part E API](../../specs/epics/E1-E10/E3-realign-goldens-and-canon/F3.1-goldens-on-part-e-api.md) | E3 | Closed |
+| [F3.2 — Branch pins during pykit stabilization](../../specs/epics/E1-E10/E3-realign-goldens-and-canon/F3.2-branch-pins.md) | E3 | Closed |
+| [F3.3 — Make `golden/python-tool` a tool](../../specs/epics/E1-E10/E3-realign-goldens-and-canon/F3.3-python-tool-is-a-tool.md) | E3 | Closed |
+| [F3.4 — The canon catches up](../../specs/epics/E1-E10/E3-realign-goldens-and-canon/F3.4-canon-catches-up.md) | E3 | Closed |
+| [F4.1 — The checks, organized by module](../../specs/epics/E1-E10/E4-generator/F4.1-checks-by-module.md) | E4 | Closed |
+| [F4.2 — The `core` module, the config manager and the module contract](../../specs/epics/E1-E10/E4-generator/F4.2-core-module.md) | E4 | Closed |
+| [F4.3 — The concern modules, with templates](../../specs/epics/E1-E10/E4-generator/F4.3-concern-modules.md) | E4 | Closed |
+| [F4.4 — The render matrix, and the goldens leave git](../../specs/epics/E1-E10/E4-generator/F4.4-render-matrix.md) | E4 | Closed |
+| [F4.5 — CLI](../../specs/epics/E1-E10/E4-generator/F4.5-cli.md) | E4 | Closed |
+| [F4.6 — doctor](../../specs/epics/E1-E10/E4-generator/F4.6-doctor.md) | E4 | Closed |
+| [F4.7 — Import contracts](../../specs/epics/E1-E10/E4-generator/F4.7-import-contracts.md) | E4 | Closed |
+| [F4.8 — Self-hosting](../../specs/epics/E1-E10/E4-generator/F4.8-self-hosting.md) | E4 | Closed |
+| [F4.9 — Seeded starter source](../../specs/epics/E1-E10/E4-generator/F4.9-seeded-starter-source.md) | E4 | Closed |
+| [F4.10 — TOML formatting](../../specs/epics/E1-E10/E4-generator/F4.10-toml-formatting.md) | E4 | Closed |
+| [F4.11 — Generated CI enhancements](../../specs/epics/E1-E10/E4-generator/F4.11-ci-enhancements.md) | E4 | Closed |
+| [F4.12 — The task files follow their owners](../../specs/epics/E1-E10/E4-generator/F4.12-task-files-by-owner.md) | E4 | Closed |
+| [F5.1 — Library sets, and the modules gain the web shapes](../../specs/epics/E1-E10/E5-web-archetypes/F5.1-web-library-sets-and-modules.md) | E5 | Closed |
+| [F5.2 — `kiln new` end to end for the web archetypes](../../specs/epics/E1-E10/E5-web-archetypes/F5.2-kiln-new-web-end-to-end.md) | E5 | Closed |
+| [F5.3 — Prove and ship the FastAPI cells](../../specs/epics/E1-E10/E5-web-archetypes/F5.3-shipped-web-cells.md) | E5 | Closed |
+| [F5.5 — The web app generates its API client from the OpenAPI document](../../specs/epics/E1-E10/E5-web-archetypes/F5.5-web-app-api-client.md) | E5 | Closed |
+| [F5.6 — The FastAPI–Angular starter uses a typed page and the generated client](../../specs/epics/E1-E10/E5-web-archetypes/F5.6-starter-typed-page-and-client.md) | E5 | Closed |
+| [F6.1 — `python-lib` can host pykit](../../specs/epics/E1-E10/E6-rebuild-the-repos/F6.1-pykit-skeleton.md) | E6 | Closed |
+| [F6.3 — The generated CI matches the hardened upstream CI](../../specs/epics/E1-E10/E6-rebuild-the-repos/F6.3-hardened-ci.md) | E6 | Closed |
+| [F6.4 — `python-lib` renders pykit's discovered workspace pipeline](../../specs/epics/E1-E10/E6-rebuild-the-repos/F6.4-workspace-pipeline.md) | E6 | Closed |
+| [F6.6 — `kiln init` leaves the gate runnable](../../specs/epics/E1-E10/E6-rebuild-the-repos/F6.6-init-leaves-gate-runnable.md) | E6 | Closed |
+| [F6.7 — kiln ships the CI planner as `kiln-devops`](../../specs/epics/E1-E10/E6-rebuild-the-repos/F6.7-kiln-devops.md) | E6 | Closed |
+| [F6.8 — The generated CI takes pykit's Release 7](../../specs/epics/E1-E10/E6-rebuild-the-repos/F6.8-pykit-release-7-ci.md) | E6 | Closed |
+| [F6.9 — `init` and `config-update` leave an adopted repository alone](../../specs/epics/E1-E10/E6-rebuild-the-repos/F6.9-init-leaves-adopted-repo-alone.md) | E6 | Closed |
+| [F6.10 — A task verb scans the checked-out branch on SonarCloud](../../specs/epics/E1-E10/E6-rebuild-the-repos/F6.10-local-sonar-scan.md) | E6 | Closed |
+| [F6.11 — The library-workspace release job runs in `ci.yml`](../../specs/epics/E1-E10/E6-rebuild-the-repos/F6.11-pypi-release-in-ci-yml.md) | E6 | Closed |
+| [F6.12 — `umbrella` releases only the newest shipped release](../../specs/epics/E1-E10/E6-rebuild-the-repos/F6.12-umbrella-releases-only-the-newest.md) | E6 | Closed |
+| [F7.1 — kiln renders and takes pykit by release tag](../../specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.1-tag-pins.md) | E7 | Closed |
+| [F7.2 — The release-1 exit check, and moving a repository's kiln pin](../../specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.2-kiln-release-and-config-upgrade.md) | E7 | Closed |
+| [F7.3 — kiln takes pykit's document, template and Markdown helpers](../../specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.3-adopt-pykit-extraction.md) | E7 | Closed |
+| [F7.4 — kiln runs beside a repository, not inside its lock](../../specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.4-kiln-runs-beside-the-repository.md) | E7 | Closed |
+| [F7.5 — kiln takes pykit from PyPI](../../specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.5-pykit-from-pypi.md) | E7 | Closed |
+| [F7.6 — The `python-lib` release job publishes to PyPI](../../specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.6-release-to-pypi.md) | E7 | Closed |
+| [F7.7 — kiln installs as a standalone tool, from any ref](../../specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.7-kiln-installs-as-a-tool.md) | E7 | Closed |
+| [F7.8 — An existing repository takes a new kiln's pykit floors](../../specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.8-existing-repos-take-the-pin-table.md) | E7 | Closed |
+| [F7.10 — An installed kiln, and every `python-tool`, completes on `<TAB>`](../../specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.10-shell-completion.md) | E7 | Closed |
+| [F7.11 — Dependabot updates reach `main` through a release, not around it](../../specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.11-dependabot-and-the-release-cut.md) | E7 | Closed |
+| [F7.12 — kiln and its archetypes take pykit's Release 17](../../specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.12-pykit-release-17.md) | E7 | Closed |
+| [F9.1 — `node-lib` renders ngkit's CI](../../specs/epics/E1-E10/E9-node-archetypes/F9.1-node-lib-hosts-ngkit-ci.md) | E9 | Closed |
+| [F9.2 — One node scaffold](../../specs/epics/E1-E10/E9-node-archetypes/F9.2-one-node-scaffold.md) | E9 | Closed |
+| [F9.3 — Node CI holds for ngkit and for every `node-lib`](../../specs/epics/E1-E10/E9-node-archetypes/F9.3-node-ci-holds-for-every-node-lib.md) | E9 | Closed |
+| [F9.4 — The node CI helpers run from `kiln-devops`](../../specs/epics/E1-E10/E9-node-archetypes/F9.4-node-helpers-in-kiln-devops.md) | E9 | Closed |
+| [F9.5 — What ngkit's cutover found about node-lib releases](../../specs/epics/E1-E10/E9-node-archetypes/F9.5-node-lib-release-findings.md) | E9 | Closed |
+| [F9.6 — Nx Cloud agents can run `task`](../../specs/epics/E1-E10/E9-node-archetypes/F9.6-nx-cloud-agents-run-task.md) | E9 | Closed |
+| [F9.7 — `node-lib` changelogs come from written notes, not commits](../../specs/epics/E1-E10/E9-node-archetypes/F9.7-node-lib-changelog-from-written-notes.md) | E9 | Closed |
+| [F9.8 — Frontend tests pass on Node 25 and later](../../specs/epics/E1-E10/E9-node-archetypes/F9.8-node-tests-on-newer-node.md) | E9 | Closed |
+| [F9.9 — Only a web app's standard names ngkit tarballs](../../specs/epics/E1-E10/E9-node-archetypes/F9.9-ngkit-tarballs-only-in-web-apps.md) | E9 | Closed |
+| [F9.10 — A web app takes ngkit 0.8.0 from npm](../../specs/epics/E1-E10/E9-node-archetypes/F9.10-ngkit-from-npm.md) | E9 | Closed |
+| [F9.11 — The consumer runner resolves workspace peers to the current build](../../specs/epics/E1-E10/E9-node-archetypes/F9.11-consumer-resolves-workspace-peers.md) | E9 | Closed |
+| [F11.1 — The docs checks learn package sites](../../specs/epics/E11-E20/E11-package-docs/F11.1-checks-learn-package-sites.md) | E11 | Closed |
+| [F11.2 — `python-lib` repositories carry package docs sites](../../specs/epics/E11-E20/E11-package-docs/F11.2-python-lib-package-sites.md) | E11 | Closed |
+| [F11.3 — `kiln generate package`](../../specs/epics/E11-E20/E11-package-docs/F11.3-generate-package.md) | E11 | Closed |
+| [F11.4 — The docs rules are one standard, and kiln owns them](../../specs/epics/E11-E20/E11-package-docs/F11.4-cross-repository-rule.md) | E11 | Closed |
+| [F11.5 — CI deploys versioned package sites](../../specs/epics/E11-E20/E11-package-docs/F11.5-deploy-package-sites.md) | E11 | Closed |
+| [F12.1 — The catalogue, and the Python records](../../specs/epics/E11-E20/E12-architecture-baseline/F12.1-python-baseline.md) | E12 | Closed |
+| [F12.2 — The web records, and a starter that follows them](../../specs/epics/E11-E20/E12-architecture-baseline/F12.2-web-baseline.md) | E12 | Closed |
+| [F13.1 — Derived regions, starting with the nav](../../specs/epics/E11-E20/E13-docs-work-model/F13.1-derived-regions.md) | E13 | Closed |
+| [F13.2 — The board and Scope regions, and metadata checks](../../specs/epics/E11-E20/E13-docs-work-model/F13.2-board-and-scope.md) | E13 | Closed |
+| [F13.3 — The seeded rules and kiln's own docs adopt the model](../../specs/epics/E11-E20/E13-docs-work-model/F13.3-adopt-the-model.md) | E13 | Closed |
+| [F13.4 — Ideas live in a folder, one page per large idea](../../specs/epics/E11-E20/E13-docs-work-model/F13.4-ideas-folder.md) | E13 | Closed |
+| [F14.1 — Area tabs, the epic ranges and the epic list](../../specs/epics/E11-E20/E14-site-navigation/F14.1-tabbed-navigation.md) | E14 | Closed |
+| [F14.2 — Epic and feature summary tables](../../specs/epics/E11-E20/E14-site-navigation/F14.2-work-summaries.md) | E14 | Closed |
+| [F15.1 — The check model](../../specs/epics/E11-E20/E15-ci-standard/F15.1-check-model.md) | E15 | Closed |
+| [F15.2 — The licences check](../../specs/epics/E11-E20/E15-ci-standard/F15.2-licences-check.md) | E15 | Closed |
+| [F15.3 — The secret scan](../../specs/epics/E11-E20/E15-ci-standard/F15.3-secret-scan.md) | E15 | Closed |
+| [F15.4 — Internal ranges](../../specs/epics/E11-E20/E15-ci-standard/F15.4-internal-ranges.md) | E15 | Closed |
+| [F15.5 — The umbrella release](../../specs/epics/E11-E20/E15-ci-standard/F15.5-umbrella-release.md) | E15 | Closed |
+| [F15.6 — OpenSSF Scorecard](../../specs/epics/E11-E20/E15-ci-standard/F15.6-scorecard.md) | E15 | Closed |
+| [F15.7 — Repository-owned workflows](../../specs/epics/E11-E20/E15-ci-standard/F15.7-repo-owned-workflows.md) | E15 | Closed |
+| [F15.8 — Every archetype on the one-workflow contract](../../specs/epics/E11-E20/E15-ci-standard/F15.8-one-workflow-contract.md) | E15 | Closed |
+| [F15.9 — The docs job deploys its Pages artifact, first time or on re-run](../../specs/epics/E11-E20/E15-ci-standard/F15.9-pages-artifact-per-attempt.md) | E15 | Closed |
+| [F15.10 — Dependabot ignores every pinned action, sub-path actions included](../../specs/epics/E11-E20/E15-ci-standard/F15.10-dependabot-ignores-sub-path-pins.md) | E15 | Closed |
+| [F16.1 — Opinionated `init`](../../specs/epics/E11-E20/E16-init-adopts-by-overwrite/F16.1-opinionated-init.md) | E16 | Closed |
+| [F16.2 — kiln owns `mkdocs.yml`](../../specs/epics/E11-E20/E16-init-adopts-by-overwrite/F16.2-kiln-owns-mkdocs.md) | E16 | Closed |
+| [F16.3 — The cutover SOP](../../specs/epics/E11-E20/E16-init-adopts-by-overwrite/F16.3-cutover-sop.md) | E16 | Closed |
+| [F16.4 — Generated-file hygiene](../../specs/epics/E11-E20/E16-init-adopts-by-overwrite/F16.4-generated-file-hygiene.md) | E16 | Closed |
+| [F16.5 — Rebuild an existing repository on kiln, and port it](../../specs/epics/E11-E20/E16-init-adopts-by-overwrite/F16.5-rebuild-and-port.md) | E16 | Closed |
+| [F16.6 — What the cutover rehearsals found](../../specs/epics/E11-E20/E16-init-adopts-by-overwrite/F16.6-cutover-rehearsal-findings.md) | E16 | Closed |
+| [F16.7 — What the cutover found](../../specs/epics/E11-E20/E16-init-adopts-by-overwrite/F16.7-cutover-findings.md) | E16 | Closed |
+| [F16.8 — Retire `kiln init`](../../specs/epics/E11-E20/E16-init-adopts-by-overwrite/F16.8-retire-kiln-init.md) | E16 | Closed |
+| [F16.9 — What the overlay cutovers found](../../specs/epics/E11-E20/E16-init-adopts-by-overwrite/F16.9-overlay-cutover-findings.md) | E16 | Closed |
+| [F16.10 — Agent instructions live in AGENTS.md](../../specs/epics/E11-E20/E16-init-adopts-by-overwrite/F16.10-agent-instructions-in-agents-md.md) | E16 | Closed |
+| [F16.11 — A repository's identity follows its config](../../specs/epics/E11-E20/E16-init-adopts-by-overwrite/F16.11-identity-follows-the-config.md) | E16 | Closed |
+| [F17.1 — The task surface says what it is](../../specs/epics/E11-E20/E17-task-standard/F17.1-task-surface.md) | E17 | Closed |
+| [F17.2 — One grammar for the CI surface, and one home for check policy](../../specs/epics/E11-E20/E17-task-standard/F17.2-ci-task-grammar.md) | E17 | Closed |
+| [F17.3 — A faster gate](../../specs/epics/E11-E20/E17-task-standard/F17.3-a-faster-gate.md) | E17 | Closed |
+| [F18.1 — Tests named by behaviour](../../specs/epics/E11-E20/E18-kiln-simplification/F18.1-tests-named-by-behaviour.md) | E18 | Closed |
+| [F18.2 — Spec IDs out of the code and the docs outside the specs](../../specs/epics/E11-E20/E18-kiln-simplification/F18.2-ids-out-of-code-and-docs.md) | E18 | Closed |
+| [F18.5 — Tests that survive a refactor](../../specs/epics/E11-E20/E18-kiln-simplification/F18.5-tests-survive-a-refactor.md) | E18 | Closed |
+| [F18.6 — `commands` is a package, one module per command](../../specs/epics/E11-E20/E18-kiln-simplification/F18.6-commands-package.md) | E18 | Closed |
+| [F18.7 — One owner per concept](../../specs/epics/E11-E20/E18-kiln-simplification/F18.7-one-owner-per-concept.md) | E18 | Closed |
+| [F18.8 — Modules meet only through composition](../../specs/epics/E11-E20/E18-kiln-simplification/F18.8-modules-meet-through-composition.md) | E18 | Closed |
+| [F18.9 — Large files split by job](../../specs/epics/E11-E20/E18-kiln-simplification/F18.9-large-files-split.md) | E18 | Closed |
+| [F18.10 — The defects the reviews confirmed](../../specs/epics/E11-E20/E18-kiln-simplification/F18.10-review-defects.md) | E18 | Closed |
+| [F18.11 — Checks police the repository, not kiln's output](../../specs/epics/E11-E20/E18-kiln-simplification/F18.11-checks-police-repository-content.md) | E18 | Closed |
+| [F18.12 — The review defects release 1 takes](../../specs/epics/E11-E20/E18-kiln-simplification/F18.12-release-1-review-defects.md) | E18 | Closed |
+| [F18.13 — Build briefs outside the record](../../specs/epics/E11-E20/E18-kiln-simplification/F18.13-build-briefs-outside-the-record.md) | E18 | Closed |
+| [F18.14 — A kiln pin is a commit](../../specs/epics/E11-E20/E18-kiln-simplification/F18.14-a-pin-is-a-commit.md) | E18 | Closed |
+| [F19.1 — YAML has a formatter, and kiln's own files pass it](../../specs/epics/E11-E20/E19-formatting-standard/F19.1-yaml-formatter.md) | E19 | Closed |
+| [F19.2 — The nav block is a plain `ManagedBlock`](../../specs/epics/E11-E20/E19-formatting-standard/F19.2-nav-block-end-indent.md) | E19 | Closed |
+| [F19.3 — The epic list's jump links survive mdformat at any length](../../specs/epics/E11-E20/E19-formatting-standard/F19.3-epic-list-jump-links.md) | E19 | Closed |
+| [F19.4 — The FastAPI starter's imports pass ruff at any package name](../../specs/epics/E11-E20/E19-formatting-standard/F19.4-fastapi-starter-imports.md) | E19 | Closed |
+| [F20.1 — kiln writes and checks only its block](../../specs/epics/E11-E20/E20-blocks-only-instruction-files/F20.1-blocks-only.md) | E20 | Closed |
+| [F20.2 — kiln's block links the README](../../specs/epics/E11-E20/E20-blocks-only-instruction-files/F20.2-block-links-readme.md) | E20 | Closed |
+| [F21.1 — The evidence record](../../specs/epics/E21-E30/E21-release-security-evidence/F21.1-evidence-record.md) | E21 | Closed |
+| [F21.2 — The evidence page and the umbrella release](../../specs/epics/E21-E30/E21-release-security-evidence/F21.2-evidence-page.md) | E21 | Closed |
+| [F22.1 — Read and filter the map](../../specs/epics/E21-E30/E22-pykit-replacement-bans/F22.1-read-and-filter-the-map.md) | E22 | Closed |
+| [F22.2 — Render the bans into pyproject.toml](../../specs/epics/E21-E30/E22-pykit-replacement-bans/F22.2-render-banned-api.md) | E22 | Closed |
+| [F22.3 — rn-forge-deps warns on a replaced dependency](../../specs/epics/E21-E30/E22-pykit-replacement-bans/F22.3-deps-warning.md) | E22 | Closed |
+| [F22.4 — kiln migrates its own code and turns the rule on](../../specs/epics/E21-E30/E22-pykit-replacement-bans/F22.4-kiln-adopts-the-bans.md) | E22 | Closed |
+| [F22.5 — The document parsers are banned outright, and their contract retires](../../specs/epics/E21-E30/E22-pykit-replacement-bans/F22.5-document-parser-bans.md) | E22 | Closed |
+| [F23.1 — One command shape](../../specs/epics/E21-E30/E23-command-surface/F23.1-one-command-shape.md) | E23 | Closed |
+| [F23.2 — `kiln new` asks for what it needs](../../specs/epics/E21-E30/E23-command-surface/F23.2-new-asks.md) | E23 | Closed |
+| [F23.3 — `kiln configure` walks the config schema](../../specs/epics/E21-E30/E23-command-surface/F23.3-configure.md) | E23 | Closed |
+| [F23.4 — `--version` on kiln and the CLIs it generates](../../specs/epics/E21-E30/E23-command-surface/F23.4-version-flag.md) | E23 | Closed |
+| [F23.5 — `kiln apply` asks what to overwrite](../../specs/epics/E21-E30/E23-command-surface/F23.5-apply-asks-what-to-overwrite.md) | E23 | Closed |
+| [F23.6 — `kiln new` asks with menus](../../specs/epics/E21-E30/E23-command-surface/F23.6-new-asks-with-menus.md) | E23 | Closed |
+| [F23.7 — Doctor's JSON carries every finding field](../../specs/epics/E21-E30/E23-command-surface/F23.7-doctor-json-carries-every-finding-field.md) | E23 | Closed |
+| [F23.8 — kiln's CLI takes root and subcommand options through the command context](../../specs/epics/E21-E30/E23-command-surface/F23.8-options-through-the-command-context.md) | E23 | Closed |
+| [F23.10 — `kiln apply` refreshes config.toml's comments](../../specs/epics/E21-E30/E23-command-surface/F23.10-apply-refreshes-config-comments.md) | E23 | Closed |
+| [F23.11 — The standard names every doctor check, without a count](../../specs/epics/E21-E30/E23-command-surface/F23.11-the-standard-names-every-check.md) | E23 | Closed |
+| [F23.12 — `kiln apply` drops a removed key's provenance](../../specs/epics/E21-E30/E23-command-surface/F23.12-apply-prunes-removed-config-keys.md) | E23 | Closed |
+| [F24.1 — `task version` bumps a Python package](../../specs/epics/E21-E30/E24-releasing-runbook/F24.1-version-bumps-in-python.md) | E24 | Closed |
+| [F24.2 — The managed releasing runbook and its seeded companion](../../specs/epics/E21-E30/E24-releasing-runbook/F24.2-the-releasing-runbook.md) | E24 | Closed |
+| [F24.3 — pykit and ngkit adopt the runbook](../../specs/epics/E21-E30/E24-releasing-runbook/F24.3-pykit-and-ngkit-adopt.md) | E24 | New |
+| [F24.4 — `task version` writes the heading doctor checks](../../specs/epics/E21-E30/E24-releasing-runbook/F24.4-task-version-writes-the-heading-doctor-checks.md) | E24 | Closed |
+| [F24.5 — The runbook says how a release absorbs Dependabot updates](../../specs/epics/E21-E30/E24-releasing-runbook/F24.5-the-runbook-absorbs-dependabot-updates.md) | E24 | Closed |
+| [F25.1 — `sonar` skips a change that touches only `docs/`](../../specs/epics/E21-E30/E25-ci-run-time/F25.1-sonar-skips-docs-only-changes.md) | E25 | Closed |
+| [F26.1 — Epics live in range folders](../../specs/epics/E21-E30/E26-epic-range-folders/F26.1-epics-live-in-range-folders.md) | E26 | Closed |
+| [F26.2 — The epic list shows open epics by status](../../specs/epics/E21-E30/E26-epic-range-folders/F26.2-epic-list-by-status.md) | E26 | New |
+| [F27.1 — `kiln new --archetype docs-site` renders a docs-only repository](../../specs/epics/E21-E30/E27-docs-site-archetype/F27.1-docs-site-archetype.md) | E27 | Active |
 
 <!-- END derived scope -->
 
@@ -219,7 +219,7 @@ As of 2026-11-19, every feature in scope is closed except the open E18 features.
 pykit and ngkit have cut over and are pinned to kiln by SHA. There is no tag
 (owner decision, 2026-11-19): release 1 ships when the owner lands `feature/v1`
 on `main`, and repositories then follow `main`
-([F7.9](../../specs/epics/E7-pykit-release-pin-flip/F7.9-repos-follow-main.md),
+([F7.9](../../specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.9-repos-follow-main.md),
 release 2).
 
 ## Commits
@@ -248,12 +248,12 @@ git log --format='%h %ad %s' --date=short -E --grep='[FS](3\.[1-4]|4\.[1-9]|5\.[
   rejected option recorded on the feature.
 - The cutover SOP has run on pykit and then ngkit. The owner decides when
   release 1 ships.
-- [E15](../../specs/epics/E15-ci-standard/index.md)'s acceptance blocks pass:
-  every archetype runs the one stage vocabulary from `ci.yml`.
+- [E15](../../specs/epics/E11-E20/E15-ci-standard/index.md)'s acceptance blocks
+  pass: every archetype runs the one stage vocabulary from `ci.yml`.
 - F12.1, F12.2 and F5.5's acceptance holds: kiln's architecture baseline renders
   and its contracts bite, and the web app's API client is generated.
-- [E16](../../specs/epics/E16-init-adopts-by-overwrite/index.md)'s acceptance
-  blocks pass: `init` is retired and the cutover SOP is the overlay
+- [E16](../../specs/epics/E11-E20/E16-init-adopts-by-overwrite/index.md)'s
+  acceptance blocks pass: `init` is retired and the cutover SOP is the overlay
   ([ADR-0019](../../adr/ADR-0019.md)).
 
 ## Shipped

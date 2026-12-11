@@ -19,7 +19,7 @@ from rn_forge.kiln.modules.core.derived import NAV_BLOCK
 from rn_forge.kiln.modules.docs import parsed
 from rn_forge.kiln.modules.docs.areas import Area, load_areas
 from rn_forge.kiln.modules.docs.pages import content_pages
-from rn_forge.kiln.modules.docs.parsed import epic_range, range_label, title_markup
+from rn_forge.kiln.modules.docs.parsed import range_label, title_markup
 from rn_forge.kiln.modules.docs.work import FEATURE_FILE, feature_sort_key
 
 __all__ = [
@@ -90,6 +90,7 @@ PACKAGES_AREA = Area(key="packages", title="Packages", nav="include")
 """The area kiln derives for a `python-lib`'s packages when `_areas.yml` has none."""
 
 
+_RANGE_DIR_RE = re.compile(r"^E(\d+)-E(\d+)$")
 _EPIC_DIR_RE = re.compile(r"^E(\d+)-")
 
 
@@ -117,19 +118,29 @@ def _work_entry(docs_root: Path, area: Area) -> NavEntry:
     epic_list = area_dir / "epics" / "index.md"
     if epic_list.exists():
         items.append({page_title(epic_list): f"{area.key}/epics/index.md"})
-    epic_dirs = sorted(
-        (
-            (int(match.group(1)), path)
-            for path in (area_dir / "epics").glob("E*-*")
-            if path.is_dir()
-            and (path / "index.md").exists()
-            and (match := _EPIC_DIR_RE.match(path.name))
-        ),
-        key=lambda pair: pair[0],
-    )
     ranges: dict[tuple[int, int], list[str | NavEntry]] = {}
-    for number, path in epic_dirs:
-        ranges.setdefault(epic_range(number), []).append(_epic_entry(docs_root, path))
+    epics_dir = area_dir / "epics"
+    range_dirs = sorted(
+        (
+            (int(match.group(1)), int(match.group(2)), path)
+            for path in (epics_dir.iterdir() if epics_dir.is_dir() else ())
+            if path.is_dir() and (match := _RANGE_DIR_RE.match(path.name))
+        ),
+        key=lambda triple: triple[:2],
+    )
+    for lo, hi, range_dir in range_dirs:
+        epic_dirs = sorted(
+            (
+                (int(match.group(1)), path)
+                for path in range_dir.glob("E*-*")
+                if path.is_dir()
+                and (path / "index.md").exists()
+                and (match := _EPIC_DIR_RE.match(path.name))
+            ),
+            key=lambda pair: pair[0],
+        )
+        for _, path in epic_dirs:
+            ranges.setdefault((lo, hi), []).append(_epic_entry(docs_root, path))
     items.extend({range_label(*span): ranges[span]} for span in sorted(ranges))
     items.extend(
         {page_title(p): f"{area.key}/{p.name}"} for p in content_pages(area_dir)

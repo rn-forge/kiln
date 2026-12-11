@@ -71,7 +71,7 @@ architecture** from **the standard kiln enforces**.
 1. **Make the architectural decisions more visible.**
 
     A particularly important choice is currently buried in
-    [E4’s design](/Users/rohitnarayanan/Devel/workspaces/rn-forge/kiln/docs/specs/epics/E4-generator/design.md:113):
+    [E4’s design](/Users/rohitnarayanan/Devel/workspaces/rn-forge/kiln/docs/specs/epics/E1-E10/E4-generator/design.md:113):
     plan before writing, reject unapproved conflicts, back up changes, roll
     back failures, and write state last. That deserves a focused ADR explaining
     **why apply uses a transaction rather than incremental best-effort

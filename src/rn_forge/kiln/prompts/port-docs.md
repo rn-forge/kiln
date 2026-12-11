@@ -4,7 +4,7 @@ Move a pre-v1 repo's specs and decisions into a `kiln new` repo's `docs/specs/`
 and `docs/adr/` as prior art, losing nothing and saying nothing twice.
 
 A pre-v1 repo is rebuilt with `kiln new`, not migrated
-([generator scope](../specs/epics/E4-generator/design.md#scope-and-ownership)):
+([generator scope](../specs/epics/E1-E10/E4-generator/design.md#scope-and-ownership)):
 its files are not carried over, but its specs and decisions are, as prior art.
 This runbook moves them into the new repo's `docs/specs/` and `docs/adr/` so
 that nothing is lost, nothing is said twice, and a second person doing the same
@@ -51,7 +51,7 @@ agreement before writing anything in the new repo.
 | Purpose, objective, stack, non-goals | the README or docs home, not the spec tree |
 | A decision with alternatives and rationale | `adr/ADR-<nnnn>.md`, one per topic |
 | Models, contracts, layouts, protocols | the owning feature's `## Design`, the epic's `design.md`, or `architecture/` when it is current behaviour |
-| Epics and stories | `specs/epics/E<n>-<slug>/` |
+| Epics and stories | `specs/epics/E<a>-E<b>/E<n>-<slug>/` |
 | Build history, progress, phase logs | one `done` epic per shipped phase, with its ship date |
 | Deferrals, pending work | a `deferred` epic with entry criteria |
 | Test strategy, definition of done | the epic it constrains, or the development guide if repo-wide |

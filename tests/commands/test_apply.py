@@ -11,6 +11,7 @@ from __future__ import annotations
 import inspect
 import json
 import re
+import subprocess
 from collections.abc import Callable
 import shutil
 from pathlib import Path
@@ -24,7 +25,7 @@ from rn_forge.commons.runtime.console import OutputMode, console
 
 from tests.conftest import new_repo, snapshot
 
-from rn_forge.kiln import commands
+from rn_forge.kiln import checks, commands
 from rn_forge.kiln.config import CONFIG_PATH, KilnConfig
 from rn_forge.kiln.modules.core.config import catalog
 from rn_forge.kiln.modules.core import cycle
@@ -389,3 +390,47 @@ def test_apply_dry_run_leaves_config_untouched(repo: Path) -> None:
     commands.apply(dry_run=True)
 
     assert (repo / CONFIG_PATH).read_bytes() == before
+
+
+_FLAT_EPIC = "# E2 — X\n\n|  |  |\n| -- | -- |\n| **State** | New |\n"
+
+
+def _flat_epic(repo: Path) -> None:
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    page = repo / "docs/specs/epics/E2-x/index.md"
+    page.parent.mkdir(parents=True, exist_ok=True)
+    page.write_text(_FLAT_EPIC, encoding="utf-8")
+
+
+def test_apply_moves_a_flat_epic_into_its_range(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _flat_epic(repo)
+
+    commands.apply()
+
+    assert (repo / "docs/specs/epics/E1-E10/E2-x/index.md").is_file()
+    assert not (repo / "docs/specs/epics/E2-x").exists()
+    assert (
+        "moved docs/specs/epics/E2-x -> docs/specs/epics/E1-E10/E2-x"
+        in capsys.readouterr().out
+    )
+    assert "docs.naming" not in [f.code for f in checks.run(repo)]
+
+
+def test_apply_dry_run_reports_the_move_and_moves_nothing(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _flat_epic(repo)
+
+    commands.apply(dry_run=True, json=True)
+
+    payload = _last_json(capsys)
+    assert payload["moves"] == [
+        {
+            "old": "docs/specs/epics/E2-x",
+            "new": "docs/specs/epics/E1-E10/E2-x",
+        }
+    ]
+    assert (repo / "docs/specs/epics/E2-x/index.md").is_file()
+    assert not (repo / "docs/specs/epics/E1-E10").exists()

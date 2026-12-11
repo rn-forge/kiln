@@ -88,206 +88,206 @@ nav:
       - Epics: specs/epics/index.md
       - E1–E10:
           - E1 — The canon and the hand-authored golden repos:
-              - specs/epics/E1-canon-and-golden-repos/index.md
+              - specs/epics/E1-E10/E1-canon-and-golden-repos/index.md
           - E2 — The layer split lands in the goldens:
-              - specs/epics/E2-layer-split-and-golden-rename/index.md
+              - specs/epics/E1-E10/E2-layer-split-and-golden-rename/index.md
           - E3 — Realign the goldens and the canon with pykit:
-              - specs/epics/E3-realign-goldens-and-canon/index.md
-              - F3.1 — Port `golden/python-app` and `golden/python-tool` to the Part E API: specs/epics/E3-realign-goldens-and-canon/F3.1-goldens-on-part-e-api.md
-              - F3.2 — Branch pins during pykit stabilization: specs/epics/E3-realign-goldens-and-canon/F3.2-branch-pins.md
-              - F3.3 — Make `golden/python-tool` a tool: specs/epics/E3-realign-goldens-and-canon/F3.3-python-tool-is-a-tool.md
-              - F3.4 — The canon catches up: specs/epics/E3-realign-goldens-and-canon/F3.4-canon-catches-up.md
+              - specs/epics/E1-E10/E3-realign-goldens-and-canon/index.md
+              - F3.1 — Port `golden/python-app` and `golden/python-tool` to the Part E API: specs/epics/E1-E10/E3-realign-goldens-and-canon/F3.1-goldens-on-part-e-api.md
+              - F3.2 — Branch pins during pykit stabilization: specs/epics/E1-E10/E3-realign-goldens-and-canon/F3.2-branch-pins.md
+              - F3.3 — Make `golden/python-tool` a tool: specs/epics/E1-E10/E3-realign-goldens-and-canon/F3.3-python-tool-is-a-tool.md
+              - F3.4 — The canon catches up: specs/epics/E1-E10/E3-realign-goldens-and-canon/F3.4-canon-catches-up.md
           - E4 — The generator:
-              - specs/epics/E4-generator/index.md
-              - F4.1 — The checks, organized by module: specs/epics/E4-generator/F4.1-checks-by-module.md
-              - F4.2 — The `core` module, the config manager and the module contract: specs/epics/E4-generator/F4.2-core-module.md
-              - F4.3 — The concern modules, with templates: specs/epics/E4-generator/F4.3-concern-modules.md
-              - F4.4 — The render matrix, and the goldens leave git: specs/epics/E4-generator/F4.4-render-matrix.md
-              - F4.5 — CLI: specs/epics/E4-generator/F4.5-cli.md
-              - F4.6 — doctor: specs/epics/E4-generator/F4.6-doctor.md
-              - F4.7 — Import contracts: specs/epics/E4-generator/F4.7-import-contracts.md
-              - F4.8 — Self-hosting: specs/epics/E4-generator/F4.8-self-hosting.md
-              - F4.9 — Seeded starter source: specs/epics/E4-generator/F4.9-seeded-starter-source.md
-              - F4.10 — TOML formatting: specs/epics/E4-generator/F4.10-toml-formatting.md
-              - F4.11 — Generated CI enhancements: specs/epics/E4-generator/F4.11-ci-enhancements.md
-              - F4.12 — The task files follow their owners: specs/epics/E4-generator/F4.12-task-files-by-owner.md
-              - E4 design — the generator: specs/epics/E4-generator/design.md
+              - specs/epics/E1-E10/E4-generator/index.md
+              - F4.1 — The checks, organized by module: specs/epics/E1-E10/E4-generator/F4.1-checks-by-module.md
+              - F4.2 — The `core` module, the config manager and the module contract: specs/epics/E1-E10/E4-generator/F4.2-core-module.md
+              - F4.3 — The concern modules, with templates: specs/epics/E1-E10/E4-generator/F4.3-concern-modules.md
+              - F4.4 — The render matrix, and the goldens leave git: specs/epics/E1-E10/E4-generator/F4.4-render-matrix.md
+              - F4.5 — CLI: specs/epics/E1-E10/E4-generator/F4.5-cli.md
+              - F4.6 — doctor: specs/epics/E1-E10/E4-generator/F4.6-doctor.md
+              - F4.7 — Import contracts: specs/epics/E1-E10/E4-generator/F4.7-import-contracts.md
+              - F4.8 — Self-hosting: specs/epics/E1-E10/E4-generator/F4.8-self-hosting.md
+              - F4.9 — Seeded starter source: specs/epics/E1-E10/E4-generator/F4.9-seeded-starter-source.md
+              - F4.10 — TOML formatting: specs/epics/E1-E10/E4-generator/F4.10-toml-formatting.md
+              - F4.11 — Generated CI enhancements: specs/epics/E1-E10/E4-generator/F4.11-ci-enhancements.md
+              - F4.12 — The task files follow their owners: specs/epics/E1-E10/E4-generator/F4.12-task-files-by-owner.md
+              - E4 design — the generator: specs/epics/E1-E10/E4-generator/design.md
           - E5 — The web archetypes:
-              - specs/epics/E5-web-archetypes/index.md
-              - F5.1 — Library sets, and the modules gain the web shapes: specs/epics/E5-web-archetypes/F5.1-web-library-sets-and-modules.md
-              - F5.2 — `kiln new` end to end for the web archetypes: specs/epics/E5-web-archetypes/F5.2-kiln-new-web-end-to-end.md
-              - F5.3 — Prove and ship the FastAPI cells: specs/epics/E5-web-archetypes/F5.3-shipped-web-cells.md
-              - F5.4 — The Django scaffold: specs/epics/E5-web-archetypes/F5.4-django-scaffold.md
-              - F5.5 — The web app generates its API client from the OpenAPI document: specs/epics/E5-web-archetypes/F5.5-web-app-api-client.md
-              - F5.6 — The FastAPI–Angular starter uses a typed page and the generated client: specs/epics/E5-web-archetypes/F5.6-starter-typed-page-and-client.md
+              - specs/epics/E1-E10/E5-web-archetypes/index.md
+              - F5.1 — Library sets, and the modules gain the web shapes: specs/epics/E1-E10/E5-web-archetypes/F5.1-web-library-sets-and-modules.md
+              - F5.2 — `kiln new` end to end for the web archetypes: specs/epics/E1-E10/E5-web-archetypes/F5.2-kiln-new-web-end-to-end.md
+              - F5.3 — Prove and ship the FastAPI cells: specs/epics/E1-E10/E5-web-archetypes/F5.3-shipped-web-cells.md
+              - F5.4 — The Django scaffold: specs/epics/E1-E10/E5-web-archetypes/F5.4-django-scaffold.md
+              - F5.5 — The web app generates its API client from the OpenAPI document: specs/epics/E1-E10/E5-web-archetypes/F5.5-web-app-api-client.md
+              - F5.6 — The FastAPI–Angular starter uses a typed page and the generated client: specs/epics/E1-E10/E5-web-archetypes/F5.6-starter-typed-page-and-client.md
           - E6 — Rebuild the repos, retire the old:
-              - specs/epics/E6-rebuild-the-repos/index.md
-              - F6.1 — `python-lib` can host pykit: specs/epics/E6-rebuild-the-repos/F6.1-pykit-skeleton.md
-              - F6.2 — Retire taskkit: specs/epics/E6-rebuild-the-repos/F6.2-retire-taskkit.md
-              - F6.3 — The generated CI matches the hardened upstream CI: specs/epics/E6-rebuild-the-repos/F6.3-hardened-ci.md
-              - F6.4 — `python-lib` renders pykit's discovered workspace pipeline: specs/epics/E6-rebuild-the-repos/F6.4-workspace-pipeline.md
-              - F6.6 — `kiln init` leaves the gate runnable: specs/epics/E6-rebuild-the-repos/F6.6-init-leaves-gate-runnable.md
-              - F6.7 — kiln ships the CI planner as `kiln-devops`: specs/epics/E6-rebuild-the-repos/F6.7-kiln-devops.md
-              - F6.8 — The generated CI takes pykit's Release 7: specs/epics/E6-rebuild-the-repos/F6.8-pykit-release-7-ci.md
-              - F6.9 — `init` and `config-update` leave an adopted repository alone: specs/epics/E6-rebuild-the-repos/F6.9-init-leaves-adopted-repo-alone.md
-              - F6.10 — A task verb scans the checked-out branch on SonarCloud: specs/epics/E6-rebuild-the-repos/F6.10-local-sonar-scan.md
-              - F6.11 — The library-workspace release job runs in `ci.yml`: specs/epics/E6-rebuild-the-repos/F6.11-pypi-release-in-ci-yml.md
-              - F6.12 — `umbrella` releases only the newest shipped release: specs/epics/E6-rebuild-the-repos/F6.12-umbrella-releases-only-the-newest.md
+              - specs/epics/E1-E10/E6-rebuild-the-repos/index.md
+              - F6.1 — `python-lib` can host pykit: specs/epics/E1-E10/E6-rebuild-the-repos/F6.1-pykit-skeleton.md
+              - F6.2 — Retire taskkit: specs/epics/E1-E10/E6-rebuild-the-repos/F6.2-retire-taskkit.md
+              - F6.3 — The generated CI matches the hardened upstream CI: specs/epics/E1-E10/E6-rebuild-the-repos/F6.3-hardened-ci.md
+              - F6.4 — `python-lib` renders pykit's discovered workspace pipeline: specs/epics/E1-E10/E6-rebuild-the-repos/F6.4-workspace-pipeline.md
+              - F6.6 — `kiln init` leaves the gate runnable: specs/epics/E1-E10/E6-rebuild-the-repos/F6.6-init-leaves-gate-runnable.md
+              - F6.7 — kiln ships the CI planner as `kiln-devops`: specs/epics/E1-E10/E6-rebuild-the-repos/F6.7-kiln-devops.md
+              - F6.8 — The generated CI takes pykit's Release 7: specs/epics/E1-E10/E6-rebuild-the-repos/F6.8-pykit-release-7-ci.md
+              - F6.9 — `init` and `config-update` leave an adopted repository alone: specs/epics/E1-E10/E6-rebuild-the-repos/F6.9-init-leaves-adopted-repo-alone.md
+              - F6.10 — A task verb scans the checked-out branch on SonarCloud: specs/epics/E1-E10/E6-rebuild-the-repos/F6.10-local-sonar-scan.md
+              - F6.11 — The library-workspace release job runs in `ci.yml`: specs/epics/E1-E10/E6-rebuild-the-repos/F6.11-pypi-release-in-ci-yml.md
+              - F6.12 — `umbrella` releases only the newest shipped release: specs/epics/E1-E10/E6-rebuild-the-repos/F6.12-umbrella-releases-only-the-newest.md
           - E7 — pykit releases, and the pin flip:
-              - specs/epics/E7-pykit-release-pin-flip/index.md
-              - F7.1 — kiln renders and takes pykit by release tag: specs/epics/E7-pykit-release-pin-flip/F7.1-tag-pins.md
-              - F7.2 — The release-1 exit check, and moving a repository's kiln pin: specs/epics/E7-pykit-release-pin-flip/F7.2-kiln-release-and-config-upgrade.md
-              - F7.3 — kiln takes pykit's document, template and Markdown helpers: specs/epics/E7-pykit-release-pin-flip/F7.3-adopt-pykit-extraction.md
-              - F7.4 — kiln runs beside a repository, not inside its lock: specs/epics/E7-pykit-release-pin-flip/F7.4-kiln-runs-beside-the-repository.md
-              - F7.5 — kiln takes pykit from PyPI: specs/epics/E7-pykit-release-pin-flip/F7.5-pykit-from-pypi.md
-              - F7.6 — The `python-lib` release job publishes to PyPI: specs/epics/E7-pykit-release-pin-flip/F7.6-release-to-pypi.md
-              - F7.7 — kiln installs as a standalone tool, from any ref: specs/epics/E7-pykit-release-pin-flip/F7.7-kiln-installs-as-a-tool.md
-              - F7.8 — An existing repository takes a new kiln's pykit floors: specs/epics/E7-pykit-release-pin-flip/F7.8-existing-repos-take-the-pin-table.md
-              - F7.9 — Repositories follow kiln's `main` after release 1: specs/epics/E7-pykit-release-pin-flip/F7.9-repos-follow-main.md
-              - F7.10 — An installed kiln, and every `python-tool`, completes on `<TAB>`: specs/epics/E7-pykit-release-pin-flip/F7.10-shell-completion.md
-              - F7.11 — Dependabot updates reach `main` through a release, not around it: specs/epics/E7-pykit-release-pin-flip/F7.11-dependabot-and-the-release-cut.md
-              - F7.12 — kiln and its archetypes take pykit's Release 17: specs/epics/E7-pykit-release-pin-flip/F7.12-pykit-release-17.md
+              - specs/epics/E1-E10/E7-pykit-release-pin-flip/index.md
+              - F7.1 — kiln renders and takes pykit by release tag: specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.1-tag-pins.md
+              - F7.2 — The release-1 exit check, and moving a repository's kiln pin: specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.2-kiln-release-and-config-upgrade.md
+              - F7.3 — kiln takes pykit's document, template and Markdown helpers: specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.3-adopt-pykit-extraction.md
+              - F7.4 — kiln runs beside a repository, not inside its lock: specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.4-kiln-runs-beside-the-repository.md
+              - F7.5 — kiln takes pykit from PyPI: specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.5-pykit-from-pypi.md
+              - F7.6 — The `python-lib` release job publishes to PyPI: specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.6-release-to-pypi.md
+              - F7.7 — kiln installs as a standalone tool, from any ref: specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.7-kiln-installs-as-a-tool.md
+              - F7.8 — An existing repository takes a new kiln's pykit floors: specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.8-existing-repos-take-the-pin-table.md
+              - F7.9 — Repositories follow kiln's `main` after release 1: specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.9-repos-follow-main.md
+              - F7.10 — An installed kiln, and every `python-tool`, completes on `<TAB>`: specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.10-shell-completion.md
+              - F7.11 — Dependabot updates reach `main` through a release, not around it: specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.11-dependabot-and-the-release-cut.md
+              - F7.12 — kiln and its archetypes take pykit's Release 17: specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.12-pykit-release-17.md
           - E8 — The Azure DevOps CI provider:
-              - specs/epics/E8-ado-provider/index.md
+              - specs/epics/E1-E10/E8-ado-provider/index.md
           - E9 — The node archetypes:
-              - specs/epics/E9-node-archetypes/index.md
-              - F9.1 — `node-lib` renders ngkit's CI: specs/epics/E9-node-archetypes/F9.1-node-lib-hosts-ngkit-ci.md
-              - F9.2 — One node scaffold: specs/epics/E9-node-archetypes/F9.2-one-node-scaffold.md
-              - F9.3 — Node CI holds for ngkit and for every `node-lib`: specs/epics/E9-node-archetypes/F9.3-node-ci-holds-for-every-node-lib.md
-              - F9.4 — The node CI helpers run from `kiln-devops`: specs/epics/E9-node-archetypes/F9.4-node-helpers-in-kiln-devops.md
-              - F9.5 — What ngkit's cutover found about node-lib releases: specs/epics/E9-node-archetypes/F9.5-node-lib-release-findings.md
-              - F9.6 — Nx Cloud agents can run `task`: specs/epics/E9-node-archetypes/F9.6-nx-cloud-agents-run-task.md
-              - F9.7 — `node-lib` changelogs come from written notes, not commits: specs/epics/E9-node-archetypes/F9.7-node-lib-changelog-from-written-notes.md
-              - F9.8 — Frontend tests pass on Node 25 and later: specs/epics/E9-node-archetypes/F9.8-node-tests-on-newer-node.md
-              - F9.9 — Only a web app's standard names ngkit tarballs: specs/epics/E9-node-archetypes/F9.9-ngkit-tarballs-only-in-web-apps.md
-              - F9.10 — A web app takes ngkit 0.8.0 from npm: specs/epics/E9-node-archetypes/F9.10-ngkit-from-npm.md
-              - F9.11 — The consumer runner resolves workspace peers to the current build: specs/epics/E9-node-archetypes/F9.11-consumer-resolves-workspace-peers.md
+              - specs/epics/E1-E10/E9-node-archetypes/index.md
+              - F9.1 — `node-lib` renders ngkit's CI: specs/epics/E1-E10/E9-node-archetypes/F9.1-node-lib-hosts-ngkit-ci.md
+              - F9.2 — One node scaffold: specs/epics/E1-E10/E9-node-archetypes/F9.2-one-node-scaffold.md
+              - F9.3 — Node CI holds for ngkit and for every `node-lib`: specs/epics/E1-E10/E9-node-archetypes/F9.3-node-ci-holds-for-every-node-lib.md
+              - F9.4 — The node CI helpers run from `kiln-devops`: specs/epics/E1-E10/E9-node-archetypes/F9.4-node-helpers-in-kiln-devops.md
+              - F9.5 — What ngkit's cutover found about node-lib releases: specs/epics/E1-E10/E9-node-archetypes/F9.5-node-lib-release-findings.md
+              - F9.6 — Nx Cloud agents can run `task`: specs/epics/E1-E10/E9-node-archetypes/F9.6-nx-cloud-agents-run-task.md
+              - F9.7 — `node-lib` changelogs come from written notes, not commits: specs/epics/E1-E10/E9-node-archetypes/F9.7-node-lib-changelog-from-written-notes.md
+              - F9.8 — Frontend tests pass on Node 25 and later: specs/epics/E1-E10/E9-node-archetypes/F9.8-node-tests-on-newer-node.md
+              - F9.9 — Only a web app's standard names ngkit tarballs: specs/epics/E1-E10/E9-node-archetypes/F9.9-ngkit-tarballs-only-in-web-apps.md
+              - F9.10 — A web app takes ngkit 0.8.0 from npm: specs/epics/E1-E10/E9-node-archetypes/F9.10-ngkit-from-npm.md
+              - F9.11 — The consumer runner resolves workspace peers to the current build: specs/epics/E1-E10/E9-node-archetypes/F9.11-consumer-resolves-workspace-peers.md
           - E10 — kiln generators:
-              - specs/epics/E10-kiln-generators/index.md
+              - specs/epics/E1-E10/E10-kiln-generators/index.md
       - E11–E20:
           - E11 — Package docs sites:
-              - specs/epics/E11-package-docs/index.md
-              - F11.1 — The docs checks learn package sites: specs/epics/E11-package-docs/F11.1-checks-learn-package-sites.md
-              - F11.2 — `python-lib` repositories carry package docs sites: specs/epics/E11-package-docs/F11.2-python-lib-package-sites.md
-              - F11.3 — `kiln generate package`: specs/epics/E11-package-docs/F11.3-generate-package.md
-              - F11.4 — The docs rules are one standard, and kiln owns them: specs/epics/E11-package-docs/F11.4-cross-repository-rule.md
-              - F11.5 — CI deploys versioned package sites: specs/epics/E11-package-docs/F11.5-deploy-package-sites.md
+              - specs/epics/E11-E20/E11-package-docs/index.md
+              - F11.1 — The docs checks learn package sites: specs/epics/E11-E20/E11-package-docs/F11.1-checks-learn-package-sites.md
+              - F11.2 — `python-lib` repositories carry package docs sites: specs/epics/E11-E20/E11-package-docs/F11.2-python-lib-package-sites.md
+              - F11.3 — `kiln generate package`: specs/epics/E11-E20/E11-package-docs/F11.3-generate-package.md
+              - F11.4 — The docs rules are one standard, and kiln owns them: specs/epics/E11-E20/E11-package-docs/F11.4-cross-repository-rule.md
+              - F11.5 — CI deploys versioned package sites: specs/epics/E11-E20/E11-package-docs/F11.5-deploy-package-sites.md
           - E12 — The architecture baseline:
-              - specs/epics/E12-architecture-baseline/index.md
-              - F12.1 — The catalogue, and the Python records: specs/epics/E12-architecture-baseline/F12.1-python-baseline.md
-              - F12.2 — The web records, and a starter that follows them: specs/epics/E12-architecture-baseline/F12.2-web-baseline.md
-              - E12 design — kiln's architecture baseline: specs/epics/E12-architecture-baseline/design.md
+              - specs/epics/E11-E20/E12-architecture-baseline/index.md
+              - F12.1 — The catalogue, and the Python records: specs/epics/E11-E20/E12-architecture-baseline/F12.1-python-baseline.md
+              - F12.2 — The web records, and a starter that follows them: specs/epics/E11-E20/E12-architecture-baseline/F12.2-web-baseline.md
+              - E12 design — kiln's architecture baseline: specs/epics/E11-E20/E12-architecture-baseline/design.md
           - E13 — The docs work model and derived regions:
-              - specs/epics/E13-docs-work-model/index.md
-              - F13.1 — Derived regions, starting with the nav: specs/epics/E13-docs-work-model/F13.1-derived-regions.md
-              - F13.2 — The board and Scope regions, and metadata checks: specs/epics/E13-docs-work-model/F13.2-board-and-scope.md
-              - F13.3 — The seeded rules and kiln's own docs adopt the model: specs/epics/E13-docs-work-model/F13.3-adopt-the-model.md
-              - F13.4 — Ideas live in a folder, one page per large idea: specs/epics/E13-docs-work-model/F13.4-ideas-folder.md
-              - E13 design — the docs work model and derived regions: specs/epics/E13-docs-work-model/design.md
+              - specs/epics/E11-E20/E13-docs-work-model/index.md
+              - F13.1 — Derived regions, starting with the nav: specs/epics/E11-E20/E13-docs-work-model/F13.1-derived-regions.md
+              - F13.2 — The board and Scope regions, and metadata checks: specs/epics/E11-E20/E13-docs-work-model/F13.2-board-and-scope.md
+              - F13.3 — The seeded rules and kiln's own docs adopt the model: specs/epics/E11-E20/E13-docs-work-model/F13.3-adopt-the-model.md
+              - F13.4 — Ideas live in a folder, one page per large idea: specs/epics/E11-E20/E13-docs-work-model/F13.4-ideas-folder.md
+              - E13 design — the docs work model and derived regions: specs/epics/E11-E20/E13-docs-work-model/design.md
           - E14 — Docs site navigation and work summaries:
-              - specs/epics/E14-site-navigation/index.md
-              - F14.1 — Area tabs, the epic ranges and the epic list: specs/epics/E14-site-navigation/F14.1-tabbed-navigation.md
-              - F14.2 — Epic and feature summary tables: specs/epics/E14-site-navigation/F14.2-work-summaries.md
+              - specs/epics/E11-E20/E14-site-navigation/index.md
+              - F14.1 — Area tabs, the epic ranges and the epic list: specs/epics/E11-E20/E14-site-navigation/F14.1-tabbed-navigation.md
+              - F14.2 — Epic and feature summary tables: specs/epics/E11-E20/E14-site-navigation/F14.2-work-summaries.md
           - E15 — One CI standard for every archetype:
-              - specs/epics/E15-ci-standard/index.md
-              - F15.1 — The check model: specs/epics/E15-ci-standard/F15.1-check-model.md
-              - F15.2 — The licences check: specs/epics/E15-ci-standard/F15.2-licences-check.md
-              - F15.3 — The secret scan: specs/epics/E15-ci-standard/F15.3-secret-scan.md
-              - F15.4 — Internal ranges: specs/epics/E15-ci-standard/F15.4-internal-ranges.md
-              - F15.5 — The umbrella release: specs/epics/E15-ci-standard/F15.5-umbrella-release.md
-              - F15.6 — OpenSSF Scorecard: specs/epics/E15-ci-standard/F15.6-scorecard.md
-              - F15.7 — Repository-owned workflows: specs/epics/E15-ci-standard/F15.7-repo-owned-workflows.md
-              - F15.8 — Every archetype on the one-workflow contract: specs/epics/E15-ci-standard/F15.8-one-workflow-contract.md
-              - F15.9 — The docs job deploys its Pages artifact, first time or on re-run: specs/epics/E15-ci-standard/F15.9-pages-artifact-per-attempt.md
-              - F15.10 — Dependabot ignores every pinned action, sub-path actions included: specs/epics/E15-ci-standard/F15.10-dependabot-ignores-sub-path-pins.md
+              - specs/epics/E11-E20/E15-ci-standard/index.md
+              - F15.1 — The check model: specs/epics/E11-E20/E15-ci-standard/F15.1-check-model.md
+              - F15.2 — The licences check: specs/epics/E11-E20/E15-ci-standard/F15.2-licences-check.md
+              - F15.3 — The secret scan: specs/epics/E11-E20/E15-ci-standard/F15.3-secret-scan.md
+              - F15.4 — Internal ranges: specs/epics/E11-E20/E15-ci-standard/F15.4-internal-ranges.md
+              - F15.5 — The umbrella release: specs/epics/E11-E20/E15-ci-standard/F15.5-umbrella-release.md
+              - F15.6 — OpenSSF Scorecard: specs/epics/E11-E20/E15-ci-standard/F15.6-scorecard.md
+              - F15.7 — Repository-owned workflows: specs/epics/E11-E20/E15-ci-standard/F15.7-repo-owned-workflows.md
+              - F15.8 — Every archetype on the one-workflow contract: specs/epics/E11-E20/E15-ci-standard/F15.8-one-workflow-contract.md
+              - F15.9 — The docs job deploys its Pages artifact, first time or on re-run: specs/epics/E11-E20/E15-ci-standard/F15.9-pages-artifact-per-attempt.md
+              - F15.10 — Dependabot ignores every pinned action, sub-path actions included: specs/epics/E11-E20/E15-ci-standard/F15.10-dependabot-ignores-sub-path-pins.md
           - E16 — `init` adopts by overwrite:
-              - specs/epics/E16-init-adopts-by-overwrite/index.md
-              - F16.1 — Opinionated `init`: specs/epics/E16-init-adopts-by-overwrite/F16.1-opinionated-init.md
-              - F16.2 — kiln owns `mkdocs.yml`: specs/epics/E16-init-adopts-by-overwrite/F16.2-kiln-owns-mkdocs.md
-              - F16.3 — The cutover SOP: specs/epics/E16-init-adopts-by-overwrite/F16.3-cutover-sop.md
-              - F16.4 — Generated-file hygiene: specs/epics/E16-init-adopts-by-overwrite/F16.4-generated-file-hygiene.md
-              - F16.5 — Rebuild an existing repository on kiln, and port it: specs/epics/E16-init-adopts-by-overwrite/F16.5-rebuild-and-port.md
-              - F16.6 — What the cutover rehearsals found: specs/epics/E16-init-adopts-by-overwrite/F16.6-cutover-rehearsal-findings.md
-              - F16.7 — What the cutover found: specs/epics/E16-init-adopts-by-overwrite/F16.7-cutover-findings.md
-              - F16.8 — Retire `kiln init`: specs/epics/E16-init-adopts-by-overwrite/F16.8-retire-kiln-init.md
-              - F16.9 — What the overlay cutovers found: specs/epics/E16-init-adopts-by-overwrite/F16.9-overlay-cutover-findings.md
-              - F16.10 — Agent instructions live in AGENTS.md: specs/epics/E16-init-adopts-by-overwrite/F16.10-agent-instructions-in-agents-md.md
-              - F16.11 — A repository's identity follows its config: specs/epics/E16-init-adopts-by-overwrite/F16.11-identity-follows-the-config.md
+              - specs/epics/E11-E20/E16-init-adopts-by-overwrite/index.md
+              - F16.1 — Opinionated `init`: specs/epics/E11-E20/E16-init-adopts-by-overwrite/F16.1-opinionated-init.md
+              - F16.2 — kiln owns `mkdocs.yml`: specs/epics/E11-E20/E16-init-adopts-by-overwrite/F16.2-kiln-owns-mkdocs.md
+              - F16.3 — The cutover SOP: specs/epics/E11-E20/E16-init-adopts-by-overwrite/F16.3-cutover-sop.md
+              - F16.4 — Generated-file hygiene: specs/epics/E11-E20/E16-init-adopts-by-overwrite/F16.4-generated-file-hygiene.md
+              - F16.5 — Rebuild an existing repository on kiln, and port it: specs/epics/E11-E20/E16-init-adopts-by-overwrite/F16.5-rebuild-and-port.md
+              - F16.6 — What the cutover rehearsals found: specs/epics/E11-E20/E16-init-adopts-by-overwrite/F16.6-cutover-rehearsal-findings.md
+              - F16.7 — What the cutover found: specs/epics/E11-E20/E16-init-adopts-by-overwrite/F16.7-cutover-findings.md
+              - F16.8 — Retire `kiln init`: specs/epics/E11-E20/E16-init-adopts-by-overwrite/F16.8-retire-kiln-init.md
+              - F16.9 — What the overlay cutovers found: specs/epics/E11-E20/E16-init-adopts-by-overwrite/F16.9-overlay-cutover-findings.md
+              - F16.10 — Agent instructions live in AGENTS.md: specs/epics/E11-E20/E16-init-adopts-by-overwrite/F16.10-agent-instructions-in-agents-md.md
+              - F16.11 — A repository's identity follows its config: specs/epics/E11-E20/E16-init-adopts-by-overwrite/F16.11-identity-follows-the-config.md
           - E17 — One task standard for every archetype:
-              - specs/epics/E17-task-standard/index.md
-              - F17.1 — The task surface says what it is: specs/epics/E17-task-standard/F17.1-task-surface.md
-              - F17.2 — One grammar for the CI surface, and one home for check policy: specs/epics/E17-task-standard/F17.2-ci-task-grammar.md
-              - F17.3 — A faster gate: specs/epics/E17-task-standard/F17.3-a-faster-gate.md
+              - specs/epics/E11-E20/E17-task-standard/index.md
+              - F17.1 — The task surface says what it is: specs/epics/E11-E20/E17-task-standard/F17.1-task-surface.md
+              - F17.2 — One grammar for the CI surface, and one home for check policy: specs/epics/E11-E20/E17-task-standard/F17.2-ci-task-grammar.md
+              - F17.3 — A faster gate: specs/epics/E11-E20/E17-task-standard/F17.3-a-faster-gate.md
           - E18 — kiln simplification:
-              - specs/epics/E18-kiln-simplification/index.md
-              - F18.1 — Tests named by behaviour: specs/epics/E18-kiln-simplification/F18.1-tests-named-by-behaviour.md
-              - F18.2 — Spec IDs out of the code and the docs outside the specs: specs/epics/E18-kiln-simplification/F18.2-ids-out-of-code-and-docs.md
-              - F18.3 — One epic per area: specs/epics/E18-kiln-simplification/F18.3-area-epics.md
-              - F18.4 — `feature/v1` lands on `main` as one commit: specs/epics/E18-kiln-simplification/F18.4-one-commit-on-main.md
-              - F18.5 — Tests that survive a refactor: specs/epics/E18-kiln-simplification/F18.5-tests-survive-a-refactor.md
-              - F18.6 — `commands` is a package, one module per command: specs/epics/E18-kiln-simplification/F18.6-commands-package.md
-              - F18.7 — One owner per concept: specs/epics/E18-kiln-simplification/F18.7-one-owner-per-concept.md
-              - F18.8 — Modules meet only through composition: specs/epics/E18-kiln-simplification/F18.8-modules-meet-through-composition.md
-              - F18.9 — Large files split by job: specs/epics/E18-kiln-simplification/F18.9-large-files-split.md
-              - F18.10 — The defects the reviews confirmed: specs/epics/E18-kiln-simplification/F18.10-review-defects.md
-              - F18.11 — Checks police the repository, not kiln's output: specs/epics/E18-kiln-simplification/F18.11-checks-police-repository-content.md
-              - F18.12 — The review defects release 1 takes: specs/epics/E18-kiln-simplification/F18.12-release-1-review-defects.md
-              - F18.13 — Build briefs outside the record: specs/epics/E18-kiln-simplification/F18.13-build-briefs-outside-the-record.md
-              - F18.14 — A kiln pin is a commit: specs/epics/E18-kiln-simplification/F18.14-a-pin-is-a-commit.md
+              - specs/epics/E11-E20/E18-kiln-simplification/index.md
+              - F18.1 — Tests named by behaviour: specs/epics/E11-E20/E18-kiln-simplification/F18.1-tests-named-by-behaviour.md
+              - F18.2 — Spec IDs out of the code and the docs outside the specs: specs/epics/E11-E20/E18-kiln-simplification/F18.2-ids-out-of-code-and-docs.md
+              - F18.3 — One epic per area: specs/epics/E11-E20/E18-kiln-simplification/F18.3-area-epics.md
+              - F18.4 — `feature/v1` lands on `main` as one commit: specs/epics/E11-E20/E18-kiln-simplification/F18.4-one-commit-on-main.md
+              - F18.5 — Tests that survive a refactor: specs/epics/E11-E20/E18-kiln-simplification/F18.5-tests-survive-a-refactor.md
+              - F18.6 — `commands` is a package, one module per command: specs/epics/E11-E20/E18-kiln-simplification/F18.6-commands-package.md
+              - F18.7 — One owner per concept: specs/epics/E11-E20/E18-kiln-simplification/F18.7-one-owner-per-concept.md
+              - F18.8 — Modules meet only through composition: specs/epics/E11-E20/E18-kiln-simplification/F18.8-modules-meet-through-composition.md
+              - F18.9 — Large files split by job: specs/epics/E11-E20/E18-kiln-simplification/F18.9-large-files-split.md
+              - F18.10 — The defects the reviews confirmed: specs/epics/E11-E20/E18-kiln-simplification/F18.10-review-defects.md
+              - F18.11 — Checks police the repository, not kiln's output: specs/epics/E11-E20/E18-kiln-simplification/F18.11-checks-police-repository-content.md
+              - F18.12 — The review defects release 1 takes: specs/epics/E11-E20/E18-kiln-simplification/F18.12-release-1-review-defects.md
+              - F18.13 — Build briefs outside the record: specs/epics/E11-E20/E18-kiln-simplification/F18.13-build-briefs-outside-the-record.md
+              - F18.14 — A kiln pin is a commit: specs/epics/E11-E20/E18-kiln-simplification/F18.14-a-pin-is-a-commit.md
           - E19 — One formatter for each file type, in every archetype:
-              - specs/epics/E19-formatting-standard/index.md
-              - F19.1 — YAML has a formatter, and kiln's own files pass it: specs/epics/E19-formatting-standard/F19.1-yaml-formatter.md
-              - F19.2 — The nav block is a plain `ManagedBlock`: specs/epics/E19-formatting-standard/F19.2-nav-block-end-indent.md
-              - F19.3 — The epic list's jump links survive mdformat at any length: specs/epics/E19-formatting-standard/F19.3-epic-list-jump-links.md
-              - F19.4 — The FastAPI starter's imports pass ruff at any package name: specs/epics/E19-formatting-standard/F19.4-fastapi-starter-imports.md
+              - specs/epics/E11-E20/E19-formatting-standard/index.md
+              - F19.1 — YAML has a formatter, and kiln's own files pass it: specs/epics/E11-E20/E19-formatting-standard/F19.1-yaml-formatter.md
+              - F19.2 — The nav block is a plain `ManagedBlock`: specs/epics/E11-E20/E19-formatting-standard/F19.2-nav-block-end-indent.md
+              - F19.3 — The epic list's jump links survive mdformat at any length: specs/epics/E11-E20/E19-formatting-standard/F19.3-epic-list-jump-links.md
+              - F19.4 — The FastAPI starter's imports pass ruff at any package name: specs/epics/E11-E20/E19-formatting-standard/F19.4-fastapi-starter-imports.md
           - E20 — Instruction files carry blocks only:
-              - specs/epics/E20-blocks-only-instruction-files/index.md
-              - F20.1 — kiln writes and checks only its block: specs/epics/E20-blocks-only-instruction-files/F20.1-blocks-only.md
-              - F20.2 — kiln's block links the README: specs/epics/E20-blocks-only-instruction-files/F20.2-block-links-readme.md
+              - specs/epics/E11-E20/E20-blocks-only-instruction-files/index.md
+              - F20.1 — kiln writes and checks only its block: specs/epics/E11-E20/E20-blocks-only-instruction-files/F20.1-blocks-only.md
+              - F20.2 — kiln's block links the README: specs/epics/E11-E20/E20-blocks-only-instruction-files/F20.2-block-links-readme.md
       - E21–E30:
           - E21 — Release security evidence, generated by CI:
-              - specs/epics/E21-release-security-evidence/index.md
-              - F21.1 — The evidence record: specs/epics/E21-release-security-evidence/F21.1-evidence-record.md
-              - F21.2 — The evidence page and the umbrella release: specs/epics/E21-release-security-evidence/F21.2-evidence-page.md
-              - F21.3 — Scorecard on the release commit: specs/epics/E21-release-security-evidence/F21.3-scorecard-on-the-release-commit.md
+              - specs/epics/E21-E30/E21-release-security-evidence/index.md
+              - F21.1 — The evidence record: specs/epics/E21-E30/E21-release-security-evidence/F21.1-evidence-record.md
+              - F21.2 — The evidence page and the umbrella release: specs/epics/E21-E30/E21-release-security-evidence/F21.2-evidence-page.md
+              - F21.3 — Scorecard on the release commit: specs/epics/E21-E30/E21-release-security-evidence/F21.3-scorecard-on-the-release-commit.md
           - E22 — Bans from pykit's replacement map:
-              - specs/epics/E22-pykit-replacement-bans/index.md
-              - F22.1 — Read and filter the map: specs/epics/E22-pykit-replacement-bans/F22.1-read-and-filter-the-map.md
-              - F22.2 — Render the bans into pyproject.toml: specs/epics/E22-pykit-replacement-bans/F22.2-render-banned-api.md
-              - F22.3 — rn-forge-deps warns on a replaced dependency: specs/epics/E22-pykit-replacement-bans/F22.3-deps-warning.md
-              - F22.4 — kiln migrates its own code and turns the rule on: specs/epics/E22-pykit-replacement-bans/F22.4-kiln-adopts-the-bans.md
-              - F22.5 — The document parsers are banned outright, and their contract retires: specs/epics/E22-pykit-replacement-bans/F22.5-document-parser-bans.md
+              - specs/epics/E21-E30/E22-pykit-replacement-bans/index.md
+              - F22.1 — Read and filter the map: specs/epics/E21-E30/E22-pykit-replacement-bans/F22.1-read-and-filter-the-map.md
+              - F22.2 — Render the bans into pyproject.toml: specs/epics/E21-E30/E22-pykit-replacement-bans/F22.2-render-banned-api.md
+              - F22.3 — rn-forge-deps warns on a replaced dependency: specs/epics/E21-E30/E22-pykit-replacement-bans/F22.3-deps-warning.md
+              - F22.4 — kiln migrates its own code and turns the rule on: specs/epics/E21-E30/E22-pykit-replacement-bans/F22.4-kiln-adopts-the-bans.md
+              - F22.5 — The document parsers are banned outright, and their contract retires: specs/epics/E21-E30/E22-pykit-replacement-bans/F22.5-document-parser-bans.md
           - E23 — Command surface:
-              - specs/epics/E23-command-surface/index.md
-              - F23.1 — One command shape: specs/epics/E23-command-surface/F23.1-one-command-shape.md
-              - F23.2 — `kiln new` asks for what it needs: specs/epics/E23-command-surface/F23.2-new-asks.md
-              - F23.3 — `kiln configure` walks the config schema: specs/epics/E23-command-surface/F23.3-configure.md
-              - F23.4 — `--version` on kiln and the CLIs it generates: specs/epics/E23-command-surface/F23.4-version-flag.md
-              - F23.5 — `kiln apply` asks what to overwrite: specs/epics/E23-command-surface/F23.5-apply-asks-what-to-overwrite.md
-              - F23.6 — `kiln new` asks with menus: specs/epics/E23-command-surface/F23.6-new-asks-with-menus.md
-              - F23.7 — Doctor's JSON carries every finding field: specs/epics/E23-command-surface/F23.7-doctor-json-carries-every-finding-field.md
-              - F23.8 — kiln's CLI takes root and subcommand options through the command context: specs/epics/E23-command-surface/F23.8-options-through-the-command-context.md
-              - F23.9 — Extension keys reach generated tools: specs/epics/E23-command-surface/F23.9-extension-keys-reach-generated-tools.md
-              - F23.10 — `kiln apply` refreshes config.toml's comments: specs/epics/E23-command-surface/F23.10-apply-refreshes-config-comments.md
-              - F23.11 — The standard names every doctor check, without a count: specs/epics/E23-command-surface/F23.11-the-standard-names-every-check.md
-              - F23.12 — `kiln apply` drops a removed key's provenance: specs/epics/E23-command-surface/F23.12-apply-prunes-removed-config-keys.md
+              - specs/epics/E21-E30/E23-command-surface/index.md
+              - F23.1 — One command shape: specs/epics/E21-E30/E23-command-surface/F23.1-one-command-shape.md
+              - F23.2 — `kiln new` asks for what it needs: specs/epics/E21-E30/E23-command-surface/F23.2-new-asks.md
+              - F23.3 — `kiln configure` walks the config schema: specs/epics/E21-E30/E23-command-surface/F23.3-configure.md
+              - F23.4 — `--version` on kiln and the CLIs it generates: specs/epics/E21-E30/E23-command-surface/F23.4-version-flag.md
+              - F23.5 — `kiln apply` asks what to overwrite: specs/epics/E21-E30/E23-command-surface/F23.5-apply-asks-what-to-overwrite.md
+              - F23.6 — `kiln new` asks with menus: specs/epics/E21-E30/E23-command-surface/F23.6-new-asks-with-menus.md
+              - F23.7 — Doctor's JSON carries every finding field: specs/epics/E21-E30/E23-command-surface/F23.7-doctor-json-carries-every-finding-field.md
+              - F23.8 — kiln's CLI takes root and subcommand options through the command context: specs/epics/E21-E30/E23-command-surface/F23.8-options-through-the-command-context.md
+              - F23.9 — Extension keys reach generated tools: specs/epics/E21-E30/E23-command-surface/F23.9-extension-keys-reach-generated-tools.md
+              - F23.10 — `kiln apply` refreshes config.toml's comments: specs/epics/E21-E30/E23-command-surface/F23.10-apply-refreshes-config-comments.md
+              - F23.11 — The standard names every doctor check, without a count: specs/epics/E21-E30/E23-command-surface/F23.11-the-standard-names-every-check.md
+              - F23.12 — `kiln apply` drops a removed key's provenance: specs/epics/E21-E30/E23-command-surface/F23.12-apply-prunes-removed-config-keys.md
           - E24 — The releasing runbook:
-              - specs/epics/E24-releasing-runbook/index.md
-              - F24.1 — `task version` bumps a Python package: specs/epics/E24-releasing-runbook/F24.1-version-bumps-in-python.md
-              - F24.2 — The managed releasing runbook and its seeded companion: specs/epics/E24-releasing-runbook/F24.2-the-releasing-runbook.md
-              - F24.3 — pykit and ngkit adopt the runbook: specs/epics/E24-releasing-runbook/F24.3-pykit-and-ngkit-adopt.md
-              - F24.4 — `task version` writes the heading doctor checks: specs/epics/E24-releasing-runbook/F24.4-task-version-writes-the-heading-doctor-checks.md
-              - F24.5 — The runbook says how a release absorbs Dependabot updates: specs/epics/E24-releasing-runbook/F24.5-the-runbook-absorbs-dependabot-updates.md
+              - specs/epics/E21-E30/E24-releasing-runbook/index.md
+              - F24.1 — `task version` bumps a Python package: specs/epics/E21-E30/E24-releasing-runbook/F24.1-version-bumps-in-python.md
+              - F24.2 — The managed releasing runbook and its seeded companion: specs/epics/E21-E30/E24-releasing-runbook/F24.2-the-releasing-runbook.md
+              - F24.3 — pykit and ngkit adopt the runbook: specs/epics/E21-E30/E24-releasing-runbook/F24.3-pykit-and-ngkit-adopt.md
+              - F24.4 — `task version` writes the heading doctor checks: specs/epics/E21-E30/E24-releasing-runbook/F24.4-task-version-writes-the-heading-doctor-checks.md
+              - F24.5 — The runbook says how a release absorbs Dependabot updates: specs/epics/E21-E30/E24-releasing-runbook/F24.5-the-runbook-absorbs-dependabot-updates.md
           - E25 — CI run time:
-              - specs/epics/E25-ci-run-time/index.md
-              - F25.1 — `sonar` skips a change that touches only `docs/`: specs/epics/E25-ci-run-time/F25.1-sonar-skips-docs-only-changes.md
+              - specs/epics/E21-E30/E25-ci-run-time/index.md
+              - F25.1 — `sonar` skips a change that touches only `docs/`: specs/epics/E21-E30/E25-ci-run-time/F25.1-sonar-skips-docs-only-changes.md
           - E26 — Epic range folders:
-              - specs/epics/E26-epic-range-folders/index.md
-              - F26.1 — Epics live in range folders: specs/epics/E26-epic-range-folders/F26.1-epics-live-in-range-folders.md
-              - F26.2 — The epic list shows open epics by status: specs/epics/E26-epic-range-folders/F26.2-epic-list-by-status.md
+              - specs/epics/E21-E30/E26-epic-range-folders/index.md
+              - F26.1 — Epics live in range folders: specs/epics/E21-E30/E26-epic-range-folders/F26.1-epics-live-in-range-folders.md
+              - F26.2 — The epic list shows open epics by status: specs/epics/E21-E30/E26-epic-range-folders/F26.2-epic-list-by-status.md
           - E27 — The `docs-site` archetype:
-              - specs/epics/E27-docs-site-archetype/index.md
-              - F27.1 — `kiln new --archetype docs-site` renders a docs-only repository: specs/epics/E27-docs-site-archetype/F27.1-docs-site-archetype.md
+              - specs/epics/E21-E30/E27-docs-site-archetype/index.md
+              - F27.1 — `kiln new --archetype docs-site` renders a docs-only repository: specs/epics/E21-E30/E27-docs-site-archetype/F27.1-docs-site-archetype.md
       - Ideas:
           - specs/ideas/index.md
           - kiln simplification: specs/ideas/kiln-simplification.md
