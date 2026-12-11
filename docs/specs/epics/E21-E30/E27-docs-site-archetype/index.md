@@ -2,16 +2,20 @@
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-12-11 |
+| **Closed Date** | 2026-12-11 |
 
 <!-- BEGIN derived features -->
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F27.1 — `kiln new --archetype docs-site` renders a docs-only repository](F27.1-docs-site-archetype.md) | Active | release-1 | 1 Closed |
+| [F27.1 — `kiln new --archetype docs-site` renders a docs-only repository](F27.1-docs-site-archetype.md) | Closed | release-1 | 1 Closed |
 
 <!-- END derived features -->
+
+Closed 2026-12-11: the owner accepted F27.1's rendered `docs-site` repository,
+and S27.1.1's gate passed.
 
 Decision: [ADR-0025](../../../../adr/ADR-0025.md)
 
