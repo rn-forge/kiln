@@ -81,6 +81,7 @@ def test_untested_flag_value_is_refused_without_allow_untested() -> None:
         tomllib.loads(
             """
             name = "python-app"
+            description = "fixture"
             modules = ["core"]
             forbidden_tools = []
             required_validate = []

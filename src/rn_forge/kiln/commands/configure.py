@@ -13,7 +13,7 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.generation import Action
 from rn_forge.commons.lang.collections import DictUtils
-from rn_forge.commons.runtime.console import console
+from rn_forge.commons.runtime.console import Choice, console
 
 from rn_forge.kiln.commands import ask, output
 from rn_forge.kiln.commands.finalize import finalizer
@@ -113,8 +113,9 @@ def _ask(spec: catalog.OptionSpec, current: Any) -> Any:
     if spec.kind == "choice":
         choices: Sequence[str] = spec.choices or ()
         if current is None:
-            return _unset(ask.choose(spec.path, (*choices, _UNSET), _UNSET))
-        return ask.choose(spec.path, choices, str(current))
+            menu = [Choice(value) for value in (*choices, _UNSET)]
+            return _unset(ask.choose(spec.path, menu, _UNSET))
+        return ask.choose(spec.path, [Choice(value) for value in choices], str(current))
     if spec.kind == "bool":
         return console.confirm(spec.path, default=bool(current))
     if spec.kind == "list":

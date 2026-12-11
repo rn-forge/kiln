@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from rn_forge.commons.runtime.console import console
+from rn_forge.commons.runtime.console import Choice, console
 
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.modules.core.config import catalog
@@ -33,18 +33,9 @@ def interactive(*, yes: bool, json: bool) -> bool:
     return sys.stdin.isatty() and not yes and not json
 
 
-def choose(question: str, choices: Sequence[str], default: str | None) -> str:
-    """Ask until the answer is one of *choices*, by value or 1-based number."""
-    for number, choice in enumerate(choices, start=1):
-        marker = " (default)" if choice == default else ""
-        console.print(f"  {number}) {choice}{marker}")
-    while True:
-        answer = console.prompt(question, default=default).strip()
-        if answer in choices:
-            return answer
-        if answer.isdecimal() and 1 <= int(answer) <= len(choices):
-            return choices[int(answer) - 1]
-        console.info("{} is not one of the choices", answer or "an empty answer")
+def choose(question: str, choices: Sequence[Choice], default: str | None) -> str:
+    """Ask with a menu on a terminal, a numbered list off one."""
+    return console.select(question, choices, default=default)
 
 
 def text(question: str, default: str | None) -> str:
@@ -69,7 +60,14 @@ def fill(
 ) -> Missing:
     """Ask for each value of `new` that no flag and no `--config` gave."""
     if not archetype:
-        archetype = choose("Archetype", archetypes.shipped(), None)
+        archetype = choose(
+            "Archetype",
+            [
+                Choice(name, archetypes.load(name).description)
+                for name in archetypes.shipped()
+            ],
+            None,
+        )
     if owner is None and config is None:
         owner = text("GitHub owner", None)
     specs = {spec.path: spec for spec in catalog.for_archetype(archetype)}
@@ -92,7 +90,7 @@ def fill(
         default = "mkdocs" if flag == "docs" else spec.default
         answers[flag] = choose(
             "Docs profile" if flag == "docs" else flag.capitalize(),
-            [choice for choice in spec.choices if choice not in hidden],
+            [Choice(choice) for choice in spec.choices if choice not in hidden],
             default if isinstance(default, str) else None,
         )
     if module is None and f"archetype.{archetype}.module" in specs:

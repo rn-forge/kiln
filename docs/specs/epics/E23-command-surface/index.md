@@ -14,7 +14,7 @@
 | [F23.3 — `kiln configure` walks the config schema](F23.3-configure.md) | Closed | release-1 | 1 Closed |
 | [F23.4 — `--version` on kiln and the CLIs it generates](F23.4-version-flag.md) | Closed | release-1 | 1 Closed |
 | [F23.5 — `kiln apply` asks what to overwrite](F23.5-apply-asks-what-to-overwrite.md) | Active | release-1 | 2 New |
-| [F23.6 — `kiln new` asks with menus](F23.6-new-asks-with-menus.md) | Active | release-1 | 1 New |
+| [F23.6 — `kiln new` asks with menus](F23.6-new-asks-with-menus.md) | Closed | release-1 | 1 Closed |
 | [F23.7 — Doctor's JSON carries every finding field](F23.7-doctor-json-carries-every-finding-field.md) | Closed | release-1 | 2 Closed |
 | [F23.8 — kiln's CLI takes root and subcommand options through the command context](F23.8-options-through-the-command-context.md) | Closed | release-1 | 1 Closed |
 | [F23.9 — Extension keys reach generated tools](F23.9-extension-keys-reach-generated-tools.md) | New | deferred | 3 New |

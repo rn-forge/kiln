@@ -42,6 +42,11 @@ def _web_root(
     return tmp_path
 
 
+def test_archetype_manifests_carry_a_description() -> None:
+    for name in archetypes.shipped():
+        assert archetypes.load(name).description.strip()
+
+
 def test_every_python_archetype_is_shipped() -> None:
     assert [n for n in archetypes.shipped() if n != "node-lib"] == PYTHON_ARCHETYPES
 

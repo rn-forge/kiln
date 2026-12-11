@@ -56,8 +56,9 @@ def new(
     On a terminal, without `--yes` or `--json`, each value no flag and no
     `--config` gave is asked for: the archetype, the owner, the docs profile,
     the backend and frontend and the import module where the archetype has
-    them. After the preview it asks to create the repository; `--dry-run`
-    never asks that.
+    them. The archetype, docs profile, backend and frontend are arrow-key
+    menus. After the preview it prints a table of what it will create and asks
+    to create the repository; `--dry-run` never asks that.
 
     Without `--yes`, prints the resolved config and the artifacts it would
     produce, and writes nothing. With `--yes`, writes `config.toml`, scaffolds
@@ -119,11 +120,20 @@ def new(
         prepared = cycle.prepare(directory, config=resolved, starters="")
         rows = output.change_rows(prepared.plan.changes)
         _report(directory, resolved, rows)
-        if (
-            dry_run
-            or not asking
-            or not console.confirm(f"Create {directory}?", default=False)
-        ):
+        if dry_run or not asking:
+            return
+        _summary(
+            directory,
+            [
+                ("Archetype", archetype),
+                ("Owner", owner),
+                ("Docs", docs),
+                ("Backend", backend),
+                ("Frontend", frontend),
+                ("Module", module),
+            ],
+        )
+        if not console.confirm(f"Create {directory}?", default=False):
             return
 
     if directory.exists() and any(directory.iterdir()):
@@ -167,6 +177,9 @@ def new(
     cycle.record_scaffolded(directory)
     rows = output.change_rows(result.changes)
     _report(directory, resolved, rows)
+    console.success("Created {}", directory)
+    console.detail("cd {}", directory)
+    console.detail("task setup")
 
 
 def _resolve_config(
@@ -234,6 +247,16 @@ def _resolve_config(
         DictUtils.set(flags, key, value)
 
     return ConfigManager().resolve(flags=flags, source=source)
+
+
+def _summary(directory: Path, rows: list[tuple[str, str | None]]) -> None:
+    """Print a table of what `new` will create, leaving out each value that is None."""
+    console.table(
+        "Setting",
+        "Value",
+        rows=[(name, value) for name, value in rows if value is not None],
+        title=f"Create {directory}",
+    )
 
 
 def _report(directory: Path, config: KilnConfig, rows: list[dict[str, str]]) -> None:

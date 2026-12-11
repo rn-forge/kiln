@@ -1,6 +1,7 @@
 # The python-web-app archetype (kiln ADR-0005): a uv workspace API plus a
 # pnpm-managed Nx frontend workspace.
 name = "python-web-app"
+description = "A uv workspace API and a pnpm and Nx frontend"
 modules = [
     "core",
     "python",

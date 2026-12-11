@@ -86,6 +86,8 @@ class Archetype(StrictModel):
     """One archetype's manifest."""
 
     name: str
+    description: str
+    """One line `kiln new` shows beside the archetype's name."""
     modules: list[str]
     """The modules this archetype enables, in apply order."""
     dependencies: Dependencies

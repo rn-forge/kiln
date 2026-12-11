@@ -1,6 +1,7 @@
 # The node-lib archetype (kiln ADR-0015): a pnpm-managed Nx workspace of
 # published libraries; the root pyproject.toml carries only kiln's tooling.
 name = "node-lib"
+description = "A pnpm and Nx workspace of published libraries"
 modules = ["core", "python", "node", "docs", "tasks", "cicd", "instructions"]
 forbidden_tools = ["uv", "mkdocs", "kiln", "pnpm", "npx", "nx", "ng"]
 entrypoint_exempt = ["pnpm exec nx fix-ci"]
