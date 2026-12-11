@@ -225,26 +225,55 @@ def _epic_row(work: Work, epic: Epic) -> str:
     )
 
 
+_EPIC_HEADER = ("| Epic | State | Features | Iterations |", "| -- | -- | -- | -- |")
+
+
+def _status_group(epic: Epic) -> str | None:
+    state = epic.page.get("State")
+    if state == "New" and "deferred" in tag_set(epic.page.get("Tags")):
+        return "Deferred"
+    return state if state in ("Active", "New", "Removed") else None
+
+
 def render_epics(work: Work) -> str:
-    """The body of the epic list region: one table per range that holds an epic."""
+    """The body of the epic list region: open epics by status, then one table per range."""
     if not work.epics:
         return "\nNo epics yet.\n\n"
+    lines = [
+        "",
+        "Jump to:",
+        "",
+        "- [By status](#by-status)",
+        "- [By number](#by-number)",
+        "",
+        "## By status",
+    ]
+    groups: dict[str, list[Epic]] = {}
+    for epic in work.epics:
+        group = _status_group(epic)
+        if group:
+            groups.setdefault(group, []).append(epic)
+    if not groups:
+        lines += ["", "Every epic is Closed."]
+    for name in ("Active", "New", "Deferred", "Removed"):
+        if name in groups:
+            lines += [
+                "",
+                f"### {name}",
+                "",
+                *_EPIC_HEADER,
+                *(_epic_row(work, epic) for epic in groups[name]),
+            ]
     ranges: dict[tuple[int, int], list[Epic]] = {}
     for epic in work.epics:
         ranges.setdefault(epic_range(epic.number), []).append(epic)
-    labels = {span: range_label(*span) for span in ranges}
-    items = [
-        f"- [{labels[span]}](#{MarkdownUtils.slugify(labels[span])})"
-        for span in sorted(ranges)
-    ]
-    lines = ["", "Jump to:", "", *items]
+    lines += ["", "## By number"]
     for span in sorted(ranges):
         lines += [
             "",
-            f"## {labels[span]}",
+            f"### {range_label(*span)}",
             "",
-            "| Epic | State | Features | Iterations |",
-            "| -- | -- | -- | -- |",
+            *_EPIC_HEADER,
             *(_epic_row(work, epic) for epic in ranges[span]),
         ]
     return _body(lines)

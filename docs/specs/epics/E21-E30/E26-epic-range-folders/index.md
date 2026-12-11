@@ -2,15 +2,16 @@
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-12-11 |
+| **Closed Date** | 2026-12-11 |
 
 <!-- BEGIN derived features -->
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
 | [F26.1 — Epics live in range folders](F26.1-epics-live-in-range-folders.md) | Closed | release-1 | 2 Closed |
-| [F26.2 — The epic list shows open epics by status](F26.2-epic-list-by-status.md) | New | release-1 | 1 New |
+| [F26.2 — The epic list shows open epics by status](F26.2-epic-list-by-status.md) | Closed | release-1 | 1 Closed |
 
 <!-- END derived features -->
 
@@ -31,6 +32,10 @@ Every other repository moves when it next runs `kiln upgrade` or
 `task kiln:apply` on a kiln that carries F26.1. No adoption feature is needed:
 the move runs inside `apply`, and the gate `kiln upgrade` runs afterwards fails
 on a flat tree.
+
+Closed 2026-12-11: F26.1's acceptance block passed on `feature/v1` at `53753272`
+(3468 tests, strict docs build, idempotent `task kiln:apply`), and S26.2.1's
+gate passed.
 
 ## Context
 

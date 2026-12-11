@@ -355,26 +355,28 @@ def test_render_epics_puts_each_range_under_its_own_heading(
         },
     )
     body = render_epics(work)
-    assert body.startswith(
-        "\nJump to:\n\n- [E1\u2013E10](#e1e10)\n- [E11\u2013E20](#e11e20)\n\n## E1\u2013E10\n\n"
-    )
-    assert body.index("## E1\u2013E10") < body.index("## E11\u2013E20")
+    by_number = body.index("## By number")
+    assert body.index("### E1\u2013E10") > by_number
+    assert body.index("### E1\u2013E10") < body.index("### E11\u2013E20")
+    assert "(#e1e10)" not in body
     assert (
         "| [E12 \u2014 Twelve](E11-E20/E12-z/index.md) | New | \u2014 | \u2014 |"
-        in body
+        in body[by_number:]
     )
     _stable(EPICS_BLOCK, body)
 
 
-def test_one_epic_gives_one_range_and_one_jump_link(tmp_path: Path) -> None:
+def test_one_epic_gives_one_range_and_two_jump_links(tmp_path: Path) -> None:
     body = render_epics(_tree(tmp_path, VALID))
-    assert body.count("## E") == 1
-    assert body.count("](#") == 1
-    assert "Jump to:\n\n- [E1\u2013E10](#e1e10)\n\n" in body
+    assert body.count("### E") == 1
+    assert body.count("](#") == 2
+    assert (
+        "Jump to:\n\n- [By status](#by-status)\n- [By number](#by-number)\n\n" in body
+    )
     _stable(EPICS_BLOCK, body)
 
 
-def test_jump_links_are_one_list_item_per_range(tmp_path: Path) -> None:
+def test_the_jump_list_is_by_status_and_by_number_only(tmp_path: Path) -> None:
     work = _tree(
         tmp_path,
         {
@@ -387,9 +389,80 @@ def test_jump_links_are_one_list_item_per_range(tmp_path: Path) -> None:
     )
     body = render_epics(work)
     assert body.startswith(
-        "\nJump to:\n\n- [E1\u2013E10](#e1e10)\n- [E11\u2013E20](#e11e20)\n"
-        "- [E21\u2013E30](#e21e30)\n- [E31\u2013E40](#e31e40)\n\n## E1\u2013E10\n"
+        "\nJump to:\n\n- [By status](#by-status)\n- [By number](#by-number)\n\n"
+        "## By status\n"
     )
+    for label in ("E1\u2013E10", "E11\u2013E20", "E21\u2013E30", "E31\u2013E40"):
+        assert f"### {label}\n" in body
+    _stable(EPICS_BLOCK, body)
+
+
+def _status_tree(tmp_path: Path, states: dict[int, tuple[str, str]]):
+    files = {
+        f"specs/epics/{_range(n)}/E{n}-z/index.md": _epic(n, state, rest, title=f"E{n}")
+        for n, (state, rest) in states.items()
+    }
+    return _tree(
+        tmp_path, {k: v for k, v in VALID.items() if "epics/" not in k} | files
+    )
+
+
+def test_render_epics_lists_open_epics_by_status_before_by_number(
+    tmp_path: Path,
+) -> None:
+    work = _status_tree(
+        tmp_path,
+        {
+            1: ("Active", ""),
+            2: ("New", ""),
+            3: ("New", "| **Tags** | deferred |\n| **Entry criteria** | later |\n"),
+            4: ("Removed", ""),
+            5: ("Closed", ""),
+            12: ("Closed", ""),
+        },
+    )
+    body = render_epics(work)
+    assert body.startswith(
+        "\nJump to:\n\n- [By status](#by-status)\n- [By number](#by-number)\n\n"
+        "## By status\n"
+    )
+    by_number = body.index("## By number")
+    headings = [
+        body.index(f"### {name}\n") for name in ("Active", "New", "Deferred", "Removed")
+    ]
+    assert headings == sorted(headings)
+    assert all(h < by_number for h in headings)
+    status = body[:by_number]
+    for number in (1, 2, 3, 4):
+        assert status.count(f"[E{number} \u2014 E{number}]") == 1
+    assert "E5 " not in status
+    assert "E12 " not in status
+    for name, number in (("Active", 1), ("New", 2), ("Deferred", 3), ("Removed", 4)):
+        start = body.index(f"### {name}\n")
+        end = body.index("###", start + 3)
+        assert body[start:end].count("\n| [E") == 1
+        assert f"[E{number} " in body[start:end]
+    numbered = body[by_number:]
+    assert numbered.index("### E1\u2013E10") < numbered.index("### E11\u2013E20")
+    assert "[E5 " in numbered
+    assert "[E12 " in numbered.split("### E11\u2013E20")[1]
+    _stable(EPICS_BLOCK, body)
+
+
+def test_render_epics_says_every_epic_is_closed(tmp_path: Path) -> None:
+    work = _status_tree(tmp_path, {1: ("Closed", ""), 2: ("Closed", "")})
+    body = render_epics(work)
+    start = body.index("## By status") + len("## By status")
+    assert body[start : body.index("## By number")] == "\n\nEvery epic is Closed.\n\n"
+    _stable(EPICS_BLOCK, body)
+
+
+def test_render_epics_omits_a_status_with_no_epic(tmp_path: Path) -> None:
+    work = _status_tree(tmp_path, {1: ("Active", ""), 2: ("Closed", "")})
+    body = render_epics(work)
+    assert "### Active\n" in body
+    for name in ("New", "Deferred", "Removed"):
+        assert f"### {name}\n" not in body
     _stable(EPICS_BLOCK, body)
 
 
