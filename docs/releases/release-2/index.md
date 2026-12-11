@@ -34,7 +34,6 @@ Package-site deploys (F11.5) moved to [release-1](../release-1/index.md) on
 | [F23.10 — `kiln apply` refreshes config.toml's comments](../../specs/epics/E23-command-surface/F23.10-apply-refreshes-config-comments.md) | E23 | Closed |
 | [F24.1 — `task version` bumps a Python package](../../specs/epics/E24-releasing-runbook/F24.1-version-bumps-in-python.md) | E24 | Closed |
 | [F24.2 — The managed releasing runbook and its seeded companion](../../specs/epics/E24-releasing-runbook/F24.2-the-releasing-runbook.md) | E24 | Closed |
-| [F24.3 — pykit and ngkit adopt the runbook](../../specs/epics/E24-releasing-runbook/F24.3-pykit-and-ngkit-adopt.md) | E24 | New |
 | [F24.4 — `task version` writes the heading doctor checks](../../specs/epics/E24-releasing-runbook/F24.4-task-version-writes-the-heading-doctor-checks.md) | E24 | Closed |
 | [F24.5 — The runbook says how a release absorbs Dependabot updates](../../specs/epics/E24-releasing-runbook/F24.5-the-runbook-absorbs-dependabot-updates.md) | E24 | Closed |
 

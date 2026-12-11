@@ -19,6 +19,7 @@
 | [F23.8 — kiln's CLI takes root and subcommand options through the command context](F23.8-options-through-the-command-context.md) | Closed | release-2 | 1 Closed |
 | [F23.9 — Extension keys reach generated tools](F23.9-extension-keys-reach-generated-tools.md) | New | deferred | 3 New |
 | [F23.10 — `kiln apply` refreshes config.toml's comments](F23.10-apply-refreshes-config-comments.md) | Closed | release-2 | 2 Closed |
+| [F23.11 — The standard names every doctor check, without a count](F23.11-the-standard-names-every-check.md) | New | release-1 | 1 New |
 
 <!-- END derived features -->
 

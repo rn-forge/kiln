@@ -269,6 +269,7 @@ nav:
               - F23.8 — kiln's CLI takes root and subcommand options through the command context: specs/epics/E23-command-surface/F23.8-options-through-the-command-context.md
               - F23.9 — Extension keys reach generated tools: specs/epics/E23-command-surface/F23.9-extension-keys-reach-generated-tools.md
               - F23.10 — `kiln apply` refreshes config.toml's comments: specs/epics/E23-command-surface/F23.10-apply-refreshes-config-comments.md
+              - F23.11 — The standard names every doctor check, without a count: specs/epics/E23-command-surface/F23.11-the-standard-names-every-check.md
           - E24 — The releasing runbook:
               - specs/epics/E24-releasing-runbook/index.md
               - F24.1 — `task version` bumps a Python package: specs/epics/E24-releasing-runbook/F24.1-version-bumps-in-python.md
