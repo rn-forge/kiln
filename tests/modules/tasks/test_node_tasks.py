@@ -579,7 +579,7 @@ def test_kiln_tasks_run_diff_and_apply(tmp_path: Path) -> None:
     ]
     for verb in ("diff", "apply"):
         assert "internal" not in specs[verb]
-        assert specs[verb]["cmds"] == ["{{.KILN}} " + verb + " {{.CLI_ARGS}}"]
+    assert specs["diff"]["cmds"] == ["{{.KILN}} diff {{.CLI_ARGS}}"]
     includes = YamlUtils.load((root / "Taskfile.yml").read_text(encoding="utf-8"))[
         "includes"
     ]

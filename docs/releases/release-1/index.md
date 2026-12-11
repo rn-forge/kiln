@@ -150,7 +150,7 @@ CI, docs and tasks end to end. It also carries kiln's architecture baseline
 | [F23.2 — `kiln new` asks for what it needs](../../specs/epics/E23-command-surface/F23.2-new-asks.md) | E23 | Closed |
 | [F23.3 — `kiln configure` walks the config schema](../../specs/epics/E23-command-surface/F23.3-configure.md) | E23 | Closed |
 | [F23.4 — `--version` on kiln and the CLIs it generates](../../specs/epics/E23-command-surface/F23.4-version-flag.md) | E23 | Closed |
-| [F23.5 — `kiln apply` asks what to overwrite](../../specs/epics/E23-command-surface/F23.5-apply-asks-what-to-overwrite.md) | E23 | Active |
+| [F23.5 — `kiln apply` asks what to overwrite](../../specs/epics/E23-command-surface/F23.5-apply-asks-what-to-overwrite.md) | E23 | Closed |
 | [F23.6 — `kiln new` asks with menus](../../specs/epics/E23-command-surface/F23.6-new-asks-with-menus.md) | E23 | Closed |
 | [F23.7 — Doctor's JSON carries every finding field](../../specs/epics/E23-command-surface/F23.7-doctor-json-carries-every-finding-field.md) | E23 | Closed |
 | [F23.8 — kiln's CLI takes root and subcommand options through the command context](../../specs/epics/E23-command-surface/F23.8-options-through-the-command-context.md) | E23 | Closed |
