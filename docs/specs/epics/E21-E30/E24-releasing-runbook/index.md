@@ -11,7 +11,7 @@
 | -- | -- | -- | -- |
 | [F24.1 — `task version` bumps a Python package](F24.1-version-bumps-in-python.md) | Closed | release-1 | 1 Closed |
 | [F24.2 — The managed releasing runbook and its seeded companion](F24.2-the-releasing-runbook.md) | Closed | release-1 | 2 Closed |
-| [F24.3 — pykit and ngkit adopt the runbook](F24.3-pykit-and-ngkit-adopt.md) | New | release-1 | 2 New |
+| [F24.3 — pykit and ngkit adopt the runbook](F24.3-pykit-and-ngkit-adopt.md) | Active | release-1 | 1 Active · 1 Closed |
 | [F24.4 — `task version` writes the heading doctor checks](F24.4-task-version-writes-the-heading-doctor-checks.md) | Closed | release-1 | 2 Closed |
 | [F24.5 — The runbook says how a release absorbs Dependabot updates](F24.5-the-runbook-absorbs-dependabot-updates.md) | Closed | release-1 | 2 Closed |
 
