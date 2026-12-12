@@ -165,7 +165,7 @@ CI, docs and tasks end to end. It also carries kiln's architecture baseline
 | [F24.4 — `task version` writes the heading doctor checks](../../specs/epics/E21-E30/E24-releasing-runbook/F24.4-task-version-writes-the-heading-doctor-checks.md) | E24 | Closed |
 | [F24.5 — The runbook says how a release absorbs Dependabot updates](../../specs/epics/E21-E30/E24-releasing-runbook/F24.5-the-runbook-absorbs-dependabot-updates.md) | E24 | Closed |
 | [F25.1 — `sonar` skips a change that touches only `docs/`](../../specs/epics/E21-E30/E25-ci-run-time/F25.1-sonar-skips-docs-only-changes.md) | E25 | Closed |
-| [F25.2 — A change only to documentation runs no package tests, smoke or scan, on every archetype](../../specs/epics/E21-E30/E25-ci-run-time/F25.2-docs-only-changes-run-no-tests.md) | E25 | Active |
+| [F25.2 — A change only to documentation runs no package tests, smoke or scan, on every archetype](../../specs/epics/E21-E30/E25-ci-run-time/F25.2-docs-only-changes-run-no-tests.md) | E25 | Closed |
 | [F26.1 — Epics live in range folders](../../specs/epics/E21-E30/E26-epic-range-folders/F26.1-epics-live-in-range-folders.md) | E26 | Closed |
 | [F26.2 — The epic list shows open epics by status](../../specs/epics/E21-E30/E26-epic-range-folders/F26.2-epic-list-by-status.md) | E26 | Closed |
 | [F27.1 — `kiln new --archetype docs-site` renders a docs-only repository](../../specs/epics/E21-E30/E27-docs-site-archetype/F27.1-docs-site-archetype.md) | E27 | Closed |
@@ -218,10 +218,10 @@ CI, docs and tasks end to end. It also carries kiln's architecture baseline
 
 ## Progress
 
-As of 2026-12-11, every feature in scope is closed; F24.3 was the last. pykit
-and ngkit have cut over and are pinned to kiln by SHA. There is no tag (owner
-decision, 2026-11-19): release 1 ships when the owner lands `feature/v1` on
-`main`, and repositories then follow `main`
+As of 2026-12-12, every feature in scope is closed; F25.2, added that day, was
+the last. pykit and ngkit have cut over and are pinned to kiln by SHA. There is
+no tag (owner decision, 2026-11-19): release 1 ships when the owner lands
+`feature/v1` on `main`, and repositories then follow `main`
 ([F7.9](../../specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.9-repos-follow-main.md),
 release 2).
 

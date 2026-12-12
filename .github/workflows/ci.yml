@@ -292,8 +292,8 @@ jobs:
     uses: ./.github/workflows/_docs.yml # zizmor: ignore[self-repository] actionlint rejects the $/ form
 
   golden-render:
-    needs: validate
-    if: ${{ github.event_name == 'pull_request' }}
+    needs: [validate, plan]
+    if: ${{ needs.plan.outputs.packages != '[]' && (github.event_name == 'pull_request') }}
     permissions:
       contents: read
     uses: ./.github/workflows/golden-render.yml # zizmor: ignore[self-repository] actionlint rejects the $/ form

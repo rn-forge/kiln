@@ -670,8 +670,8 @@ jobs:
           path: security-evidence.json
 {% endif %}{% for job in jobs %}
   [[ job.name ]]:
-    needs: validate
-{% if job.events | length < 3 %}    if: ${{ {% for event in job.events %}github.event_name == '[[ event ]]'{% if not loop.last %} || {% endif %}{% endfor %} }}
+    needs: [[ "validate" if (not job.scoped or node_lib) else "[validate, plan]" ]]
+{% if job.scoped or job.events | length < 3 %}    if: ${{ {% if job.scoped %}[[ "needs.validate.outputs.docs-only != 'true'" if node_lib else "needs.plan.outputs.packages != '[]'" ]]{% if job.events | length < 3 %} && ({% endif %}{% endif %}{% if job.events | length < 3 %}{% for event in job.events %}github.event_name == '[[ event ]]'{% if not loop.last %} || {% endif %}{% endfor %}{% if job.scoped %}){% endif %}{% endif %} }}
 {% endif %}    permissions:
       contents: [[ job.contents ]]
     uses: [[ job.uses ]] # zizmor: ignore[self-repository] actionlint rejects the $/ form

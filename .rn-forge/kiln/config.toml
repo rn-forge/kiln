@@ -243,6 +243,11 @@ contents = "read"
 # Default: true.
 required = true
 
+# `True` skips the job on a change only to documentation. Not available for
+# `docs-site`.
+# Default: false.
+scoped = true
+
 # Switches for the configurable checks: a name from the check registry set to
 # a bool, or for `licenses` a table of its policy; `pip-audit` is always on and
 # takes a table only. Changing it re-renders

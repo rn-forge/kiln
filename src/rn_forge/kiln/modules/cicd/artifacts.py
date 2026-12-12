@@ -57,7 +57,7 @@ def render(config: KilnConfig) -> list[Artifact]:
 
     Raises:
         AppException: `ci.provider` is `ado`, which is reserved, or `ci.hooks.docs` is set without a docs site.
-        ValueError: `ci.release` does not fit the archetype.
+        ValueError: `ci.release` does not fit the archetype, or a `ci.jobs` job is `scoped` on `docs-site`.
     """
     ci = config.ci
     if ci.provider == "ado":
@@ -66,6 +66,12 @@ def render(config: KilnConfig) -> list[Artifact]:
         )
     docs = config.docs_profile == "mkdocs"
     release = config.release
+    if config.archetype == "docs-site":
+        for job in ci.jobs:
+            if job.scoped:
+                raise ValueError(
+                    f"ci.jobs '{job.name}' scoped = true is not available for docs-site"
+                )
     checks = registry.enabled_names(ci, config.archetype, len(config.packages))
     if "umbrella-release" in checks and ci.release == "none":
         raise AppException(

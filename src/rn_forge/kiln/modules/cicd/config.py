@@ -158,6 +158,9 @@ class CiJob(ConfigModel):
     Changing it rewrites the job's permissions in `ci.yml` on `kiln apply`."""
     required: bool = True
     """`False` keeps the job out of `ci-ok`'s `needs`."""
+    scoped: bool = False
+    """`True` skips the job on a change only to documentation. Not available for
+    `docs-site`."""
 
     @field_validator("uses")
     @classmethod

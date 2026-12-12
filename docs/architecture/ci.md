@@ -242,7 +242,8 @@ actions kiln pins.
 A `[[ci.jobs]]` entry has `name` (kebab-case, not a job kiln generates), `uses`
 (`./.github/workflows/<file>.yml`, not `ci.yml`), `events` (default all three of
 `pull_request`, `push`, `workflow_dispatch`) and `contents` (`read`, or `write`
-for a job that creates releases). Every entry gates `checks-ok` (hence
+for a job that creates releases) and `scoped` (skips the job on a change only to
+documentation; not for `docs-site`). Every entry gates `checks-ok` (hence
 `release`) unless `required = false`. `ci-hooks` checks that each hook and job
 names a file that exists and, for a job, can be called, and refuses a job whose
 `uses` is a `_<stage>.yml` kiln renders (`ci.hook-reserved`).

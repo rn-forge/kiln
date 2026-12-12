@@ -74,7 +74,7 @@
     },
     ".github/workflows/ci.yml": {
       "begin_marker": null,
-      "content_hash": "c637faf2f5882f0a54126d4b354689e2e95d9c61a2d95ee607872789ee97e142",
+      "content_hash": "c74a66f220fd8d6fbf0079246af88e9f2d7b906af091547fb93a453c16b460e8",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -458,7 +458,7 @@
     }
   },
   "metadata": {
-    "config_hash": "2d80f85efc7b0d75ae0b39a4b4d5a4b40fd63ad2f2d5080f6b0762796cbf64ea",
+    "config_hash": "b744769775c4468f0fd9dbba8450ca9614a84d05c621beb4751c1dd02e6a45c5",
     "config_provenance": {
       "archetype.python-app.module": {
         "layer": "repo",
@@ -488,6 +488,7 @@
             ],
             "name": "golden-render",
             "required": true,
+            "scoped": true,
             "uses": "./.github/workflows/golden-render.yml"
           }
         ]
