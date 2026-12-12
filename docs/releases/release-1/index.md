@@ -161,7 +161,7 @@ CI, docs and tasks end to end. It also carries kiln's architecture baseline
 | [F23.14 — `kiln upgrade` survives the epic relink](../../specs/epics/E21-E30/E23-command-surface/F23.14-upgrade-survives-the-epic-relink.md) | E23 | Closed |
 | [F24.1 — `task version` bumps a Python package](../../specs/epics/E21-E30/E24-releasing-runbook/F24.1-version-bumps-in-python.md) | E24 | Closed |
 | [F24.2 — The managed releasing runbook and its seeded companion](../../specs/epics/E21-E30/E24-releasing-runbook/F24.2-the-releasing-runbook.md) | E24 | Closed |
-| [F24.3 — pykit and ngkit adopt the runbook](../../specs/epics/E21-E30/E24-releasing-runbook/F24.3-pykit-and-ngkit-adopt.md) | E24 | Active |
+| [F24.3 — pykit and ngkit adopt the runbook](../../specs/epics/E21-E30/E24-releasing-runbook/F24.3-pykit-and-ngkit-adopt.md) | E24 | Closed |
 | [F24.4 — `task version` writes the heading doctor checks](../../specs/epics/E21-E30/E24-releasing-runbook/F24.4-task-version-writes-the-heading-doctor-checks.md) | E24 | Closed |
 | [F24.5 — The runbook says how a release absorbs Dependabot updates](../../specs/epics/E21-E30/E24-releasing-runbook/F24.5-the-runbook-absorbs-dependabot-updates.md) | E24 | Closed |
 | [F25.1 — `sonar` skips a change that touches only `docs/`](../../specs/epics/E21-E30/E25-ci-run-time/F25.1-sonar-skips-docs-only-changes.md) | E25 | Closed |
