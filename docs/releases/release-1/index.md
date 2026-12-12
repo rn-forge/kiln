@@ -216,6 +216,14 @@ CI, docs and tasks end to end. It also carries kiln's architecture baseline
   FastAPI or Starlette (F12.2).
 - A FastAPI `python-web-app` checks its generated API client in `task lint`;
   commit the client after `task web:client` (F5.5).
+- A change only to documentation (`docs/`, `mkdocs.yml` and top-level Markdown,
+  at the root or of a member) runs no package tests, smoke or scan (F25.2). A
+  test that reads one of those files no longer runs on such a change: mark it
+  and declare it as a `[tool.workspace-ci.suites]` suite, as kiln does with
+  `docs`.
+- `task kiln:upgrade` adds or raises `@angular/cdk` (22.0.4) and
+  `@angular/localize` (22.0.6) in a repository that takes
+  `@rn-forge/ng-bootstrap` (F9.12).
 
 ## Progress
 
