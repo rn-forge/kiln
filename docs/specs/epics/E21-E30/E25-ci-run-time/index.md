@@ -10,7 +10,7 @@
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
 | [F25.1 — `sonar` skips a change that touches only `docs/`](F25.1-sonar-skips-docs-only-changes.md) | Closed | release-1 | 1 Closed |
-| [F25.2 — A change only to documentation runs no package tests, smoke or scan, on every archetype](F25.2-docs-only-changes-run-no-tests.md) | Active | release-1 | 3 New · 1 Closed |
+| [F25.2 — A change only to documentation runs no package tests, smoke or scan, on every archetype](F25.2-docs-only-changes-run-no-tests.md) | Active | release-1 | 2 New · 2 Closed |
 
 <!-- END derived features -->
 

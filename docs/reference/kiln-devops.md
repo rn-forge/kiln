@@ -131,8 +131,9 @@ is missing, and 2 for an unknown `--cell`.
 - **Optional jobs:** `sonar` runs only if `sonar-project.properties` exists;
   `docs` only if `mkdocs.yml` exists.
 
-An empty, invalid or non-ancestor `BASE` selects every package. A change under
-`docs/` selects no package; any other change outside the members selects every
+An empty, invalid or non-ancestor `BASE` selects every package. A change only to
+documentation (`docs/`, `mkdocs.yml` and top-level Markdown, at the root or of a
+member) selects no package; any other change outside the members selects every
 package.
 
 ## What a repository declares

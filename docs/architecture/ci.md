@@ -76,7 +76,7 @@ or release.
 | `smoke` | one leg per selected package, plus one per declared extra: the wheel installs and imports | `task ci:smoke` |
 | `suites` | the root workspace-wide pytest suites | `task ci:suites` |
 | `test-cloud`, `test-local` | `nx affected` on Nx Cloud agents, or on the runner; one runs per `USE_NX_CLOUD` | `task ci:test` |
-| `sonar` | coverage, then the scan, waiting on the quality gate; skipped when `plan` selects no package (a change only under `docs/`) for the Python archetypes | `task ci:sonar:target`, `task test:coverage` (`python-lib`: after the check legs; `node-lib`: then `task ci:sonar:reports`) |
+| `sonar` | coverage, then the scan, waiting on the quality gate; skipped when `plan` selects no package (a change only to documentation: `docs/`, `mkdocs.yml` and top-level Markdown, at the root or of a member) for the Python archetypes | `task ci:sonar:target`, `task test:coverage` (`python-lib`: after the check legs; `node-lib`: then `task ci:sonar:reports`) |
 | `release` | publishes from the default branch only, after `sonar` | `python-lib`: `task ci:release:build`, `task ci:release:publish`; single-package Python: `task ci:release:state`, `task build`, `task ci:release:publish`; `node-lib`: `task ci:release:*` (see below) |
 | `verify-release` | installs what was published, from PyPI (`[ci] release = "pypi"`) or from its git tag, into a clean venv outside the repository and imports it; `python-lib` verifies every new tag, a single-package repository the tag `release` output | `task ci:verify-release` (`kiln-devops verify-release`) |
 | `smoke` (`node-lib`) | packs and verifies publishable tarballs | `task ci:smoke` |
@@ -301,8 +301,9 @@ project, so `plan` selects that member or nothing, and they run the same `test`,
   `task ci:adapters` and `task docs:build`.
 - `test` runs `task test` for a single-package repository, which for
   `python-web-app` includes the frontend (`task node:*`); `python-web-api` and
-  `python-web-app` keep the API package under `api_dir`. A change under
-  `docs/` alone selects nothing.
+  `python-web-app` keep the API package under `api_dir`. A change only to
+  documentation (`docs/`, `mkdocs.yml` and top-level Markdown, at the root or
+  of a member) selects nothing.
 - `release` waits for `plan` and `checks-ok`. A single-package repository builds
   with `task build` and publishes with `task ci:release:publish`, after
   `task ci:release:state` decides whether the version is new; `python-lib`
@@ -405,7 +406,8 @@ A newer push to the same pull request cancels the run in progress. Pushes to
 | Dispatch | nothing | every package |
 
 - A file under a member's directory selects that member, then its dependents.
-- A change only under `docs/` selects nothing.
+- A change only to documentation (`docs/`, `mkdocs.yml` and top-level Markdown,
+  at the root or of a member) selects nothing.
 - A change anywhere else (the root `pyproject.toml`, `uv.lock`, `.github/`)
   selects every package.
 - An empty base, or one that is not an ancestor of `HEAD` (a dispatch, the first

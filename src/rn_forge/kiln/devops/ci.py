@@ -14,8 +14,14 @@ from pathlib import Path
 from packaging.requirements import Requirement
 from packaging.utils import canonicalize_name
 
-# Changes under these paths select no package.
-UNSCOPED = ("docs/",)
+
+def unscoped(path: str) -> bool:
+    """Return whether `path` is documentation: `docs/`, `mkdocs.yml` or top-level Markdown."""
+    return (
+        path.startswith("docs/")
+        or path == "mkdocs.yml"
+        or (path.endswith(".md") and "/" not in path)
+    )
 
 
 def requirement_name(requirement: str) -> str:
@@ -178,28 +184,31 @@ def release_order(packages: dict[str, Package], names: set[str]) -> list[str]:
 def select(workspace: Workspace, changed: list[str] | None) -> set[str]:
     """Return the packages with changed files, plus every package that depends on one.
 
-    `None` for `changed`, or a change outside every package and `UNSCOPED`,
-    selects all.
+    A documentation file (see `unscoped`), at the root or at a member's root,
+    selects nothing. `None` for `changed`, or any other change outside every
+    package, selects all.
     """
     packages = workspace.packages
     if changed is None:
         return set(packages)
     selected: set[str] = set()
     for file in changed:
-        owner = next(
+        member = next(
             (
-                p.name
+                p
                 for p in packages.values()
                 if p.dir != "." and file.startswith(f"{p.dir}/")
             ),
             None,
         )
-        if owner is None and not file.startswith(UNSCOPED):
+        if unscoped(file.removeprefix(f"{member.dir}/") if member else file):
+            continue
+        if member is None:
             # A single-package repository: the root project owns everything else.
-            owner = next((p.name for p in packages.values() if p.dir == "."), None)
-        if owner:
-            selected.add(owner)
-        elif not file.startswith(UNSCOPED):
+            member = next((p for p in packages.values() if p.dir == "."), None)
+        if member:
+            selected.add(member.name)
+        else:
             return set(packages)
     grew = True
     while grew:

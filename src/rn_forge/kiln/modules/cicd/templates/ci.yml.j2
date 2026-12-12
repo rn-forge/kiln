@@ -468,7 +468,7 @@ jobs:
     # A fork's pull request cannot see SONAR_TOKEN, and SonarQube Cloud's free
     # plan keeps no readable result for any other branch, so the quality-gate
     # wait fails there. Validation stays required; the scan is skipped. It is also
-    # skipped when `plan` selects no package, that is, a change that touches only `docs/`.
+    # skipped when `plan` selects no package, that is, a change only to documentation.
     if: [[ sonar_guard("needs.plan.outputs.packages != '[]'") ]]
     permissions:
       contents: read

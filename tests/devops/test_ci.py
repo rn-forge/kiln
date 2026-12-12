@@ -18,6 +18,7 @@ from rn_forge.kiln.devops.ci import (
     releasable,
     release_order,
     select,
+    unscoped,
 )
 
 
@@ -249,3 +250,81 @@ def test_plan_has_none_of_the_retired_sonar_outputs(tmp_path: Path) -> None:
     outputs = plan(Workspace(root=tmp_path, packages=_packages()), None)
     for key in ("cov-args", "test-paths", "sonar-sources", "sonar-tests", "sonar"):
         assert key not in outputs
+
+
+_ROOT_DOCS = ["mkdocs.yml", "README.md", "AGENTS.md", "CHANGELOG.md", "docs/x.md"]
+_SINGLE = {"my-tool": Package("my-tool", ".", "my_tool")}
+
+
+@pytest.mark.parametrize(
+    ("path", "expected"),
+    [
+        ("docs/x.md", True),
+        ("mkdocs.yml", True),
+        ("README.md", True),
+        ("AGENTS.md", True),
+        ("CHANGELOG.md", True),
+        ("src/pkg/data.md", False),
+        ("tests/fixtures/x.md", False),
+        ("web/README.md", False),
+        ("LICENSE", False),
+        ("pyproject.toml", False),
+        (".github/workflows/ci.yml", False),
+        ("docsy/x.md", False),
+    ],
+)
+def test_unscoped_names_documentation_only(path: str, expected: bool) -> None:
+    assert unscoped(path) is expected
+
+
+def test_documentation_selects_nothing_in_a_single_package(tmp_path: Path) -> None:
+    workspace = Workspace(root=tmp_path, packages=_SINGLE)
+    for changed in [*([f] for f in _ROOT_DOCS), _ROOT_DOCS]:
+        assert select(workspace, changed) == set()
+
+
+def test_documentation_selects_nothing_in_a_workspace(tmp_path: Path) -> None:
+    workspace = Workspace(root=tmp_path, packages=_packages())
+    member_docs = [
+        "packages/base/README.md",
+        "packages/base/CHANGELOG.md",
+        "packages/base/mkdocs.yml",
+        "packages/base/docs/x.md",
+    ]
+    for changed in [
+        *([f] for f in [*_ROOT_DOCS, *member_docs]),
+        _ROOT_DOCS + member_docs,
+    ]:
+        assert select(workspace, changed) == set()
+
+
+def test_code_beside_documentation_still_selects(tmp_path: Path) -> None:
+    single = Workspace(root=tmp_path, packages=_SINGLE)
+    for file in [
+        "src/pkg/data.md",
+        "tests/fixtures/x.md",
+        "LICENSE",
+        "pyproject.toml",
+        ".github/workflows/ci.yml",
+    ]:
+        assert select(single, [file]) == {"my-tool"}
+    workspace = Workspace(root=tmp_path, packages=_packages())
+    for file in [
+        "LICENSE",
+        "pyproject.toml",
+        ".github/workflows/ci.yml",
+        "packages/base/src/base/data.md",
+    ]:
+        assert select(workspace, [file]) == {"base", "app"}
+
+
+def test_a_member_doc_and_source_select_the_member_and_dependents(
+    tmp_path: Path,
+) -> None:
+    workspace = Workspace(root=tmp_path, packages=_packages())
+    assert select(
+        workspace, ["packages/base/README.md", "packages/base/src/base/x.py"]
+    ) == {"base", "app"}
+    assert select(
+        workspace, ["packages/app/README.md", "packages/app/src/app/x.py"]
+    ) == {"app"}
