@@ -217,10 +217,10 @@ CI, docs and tasks end to end. It also carries kiln's architecture baseline
 
 ## Progress
 
-As of 2026-11-19, every feature in scope is closed except the open E18 features.
-pykit and ngkit have cut over and are pinned to kiln by SHA. There is no tag
-(owner decision, 2026-11-19): release 1 ships when the owner lands `feature/v1`
-on `main`, and repositories then follow `main`
+As of 2026-12-11, every feature in scope is closed; F24.3 was the last. pykit
+and ngkit have cut over and are pinned to kiln by SHA. There is no tag (owner
+decision, 2026-11-19): release 1 ships when the owner lands `feature/v1` on
+`main`, and repositories then follow `main`
 ([F7.9](../../specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.9-repos-follow-main.md),
 release 2).
 
