@@ -111,7 +111,10 @@ def test_caller_jobs_use_reusable_workflows(tmp_path: Path, archetype: str) -> N
     if "sonar" in jobs:
         assert jobs["sonar"]["secrets"] == {"SONAR_TOKEN": "${{ secrets.SONAR_TOKEN }}"}
         assert jobs["sonar"]["if"] == (
-            SONAR_IF.replace("needs.plan.outputs.packages != '[]' && ", "")
+            SONAR_IF.replace(
+                "needs.plan.outputs.packages != '[]'",
+                "needs.validate.outputs.docs-only != 'true'",
+            )
             if archetype == "node-lib"
             else SONAR_IF
         )

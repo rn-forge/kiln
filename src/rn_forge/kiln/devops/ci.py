@@ -24,6 +24,19 @@ def unscoped(path: str) -> bool:
     )
 
 
+def docs_only(changed: list[str], roots: list[str]) -> bool:
+    """Return whether files changed and each is documentation relative to its longest containing project root."""
+    return bool(changed) and all(_unscoped_in_project(path, roots) for path in changed)
+
+
+def _unscoped_in_project(path: str, roots: list[str]) -> bool:
+    owners = [root for root in roots if root != "." and path.startswith(root + "/")]
+    if not owners:
+        return unscoped(path)
+    root = max(owners, key=len)
+    return unscoped(path[len(root) + 1 :])
+
+
 def requirement_name(requirement: str) -> str:
     """Return the normalized package name of a requirement string."""
     return canonicalize_name(Requirement(requirement).name)

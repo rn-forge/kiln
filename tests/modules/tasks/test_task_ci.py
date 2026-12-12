@@ -397,6 +397,7 @@ def test_node_lib_taskfile_includes_no_python_or_api(
 CI_FIRST_LEVELS = (
     "validate",
     "plan",
+    "changes",
     "test",
     "integration",
     "smoke",

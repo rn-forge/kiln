@@ -14,6 +14,7 @@ subcommands load no workspace and run in any repository.
 | Subcommand | Does |
 | -- | -- |
 | `plan [BASE]` | Selects the packages a change affects, and writes every job's matrix and package list as `$GITHUB_OUTPUT` lines. |
+| `docs-only [BASE]` | Prints `docs-only=true` when every file changed since `BASE` is documentation, judged relative to its Nx project; `false` otherwise, or for an empty or unusable `BASE`. |
 | `releasable OK_DIR NAME...` | Prints, in dependency order, the selected packages whose checks all passed and whose selected prerequisites are releasable. |
 | `released` | Prints `name dir module version` for each `<name>-v<version>` tag at `HEAD`, for `verify-release` and `docs`. |
 | `smoke PACKAGE [EXTRA]` | Builds the package and its internal requirements as wheels, installs one extra into a clean venv from the wheels' metadata, and imports the configured modules, or the package's own module when it has no smoke table. |

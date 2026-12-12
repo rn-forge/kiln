@@ -610,3 +610,9 @@ def test_ten_root_verbs(tmp_path: Path, archetype: str) -> None:
         for f in module_findings("tasks", KilnConfig.load(root), root)
         if f.code.startswith("taskgraph")
     ]
+
+
+def test_node_lib_has_a_changes_task_and_python_has_none(tmp_path: Path) -> None:
+    node = _ci_tasks(_node_lib_root(tmp_path / "node"))["tasks"]["changes"]  # type: ignore[index]
+    assert node["cmds"][0].rstrip().endswith('{{.DEVOPS}} docs-only "$base"')
+    assert "changes" not in _ci_tasks(_root(tmp_path / "py", "python-tool"))["tasks"]  # type: ignore[arg-type]

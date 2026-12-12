@@ -14,6 +14,7 @@ from rn_forge.kiln.devops.ci import (
     Service,
     Smoke,
     Workspace,
+    docs_only,
     plan,
     releasable,
     release_order,
@@ -328,3 +329,25 @@ def test_a_member_doc_and_source_select_the_member_and_dependents(
     assert select(
         workspace, ["packages/app/README.md", "packages/app/src/app/x.py"]
     ) == {"app"}
+
+
+def test_docs_only_is_true_for_documentation_in_any_project() -> None:
+    changed = ["README.md", "mkdocs.yml", "docs/x.md", "libs/a/README.md"]
+    assert docs_only(changed, [".", "libs/a"]) is True
+
+
+@pytest.mark.parametrize(
+    "changed",
+    [
+        ["README.md", "libs/a/src/x.ts"],
+        ["package.json"],
+        ["pnpm-lock.yaml"],
+        ["libs/a/src/notes.md"],
+    ],
+)
+def test_docs_only_is_false_for_code_or_manifests(changed: list[str]) -> None:
+    assert docs_only(changed, [".", "libs/a"]) is False
+
+
+def test_docs_only_is_false_for_no_change() -> None:
+    assert docs_only([], ["."]) is False

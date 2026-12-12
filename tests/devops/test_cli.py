@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from rn_forge.kiln.devops import cli, github
+from rn_forge.kiln.devops import cli, git, github, nx
 from rn_forge.kiln.devops.github import ReleaseStatus
 
 
@@ -666,3 +666,36 @@ def test_changelog_invalid_version_exits_2(
     monkeypatch.chdir(tmp_path)
     assert cli.main(["changelog", "CHANGELOG.md", "v1.0"]) == 2
     assert capsys.readouterr().err == "kiln-devops: invalid version 'v1.0'\n"
+
+
+@pytest.mark.parametrize("argv", [["docs-only"], ["docs-only", "nope"]])
+def test_docs_only_prints_false_for_an_empty_or_unusable_base(
+    argv: list[str],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    def refuse(*_: object) -> list[str]:
+        raise AssertionError("nx.projects must not be called")
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(git, "usable_base", lambda *_: False)
+    monkeypatch.setattr(nx, "projects", refuse)
+    assert cli.main(argv) == 0
+    assert capsys.readouterr().out == "docs-only=false\n"
+
+
+def test_docs_only_prints_true_for_a_documentation_change(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(git, "usable_base", lambda *_: True)
+    monkeypatch.setattr(git, "changed_files", lambda *_: ["libs/a/README.md"])
+    monkeypatch.setattr(nx, "projects", lambda *_: ["a", "root"])
+    monkeypatch.setattr(
+        nx, "project_root", lambda _root, name: {"a": "libs/a", "root": "."}[name]
+    )
+    assert cli.main(["docs-only", "abc"]) == 0
+    assert capsys.readouterr().out == "docs-only=true\n"

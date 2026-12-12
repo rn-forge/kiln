@@ -116,13 +116,18 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    permissions:
-      contents: read
+{% if node_lib %}    outputs:
+      docs-only: ${{ steps.changes.outputs.docs-only }}
+{% endif %}    permissions:
+{% if node_lib %}      actions: read
+{% endif %}      contents: read
     steps:
       - name: Checkout
         uses: [[ pins["checkout"].uses ]]@[[ pins["checkout"].sha ]] # [[ pins["checkout"].version ]]
         with:
-          persist-credentials: false
+{% if node_lib %}          filter: tree:0
+          fetch-depth: 0
+{% endif %}          persist-credentials: false
 
       - name: Set up the toolchain
         uses: ./.github/actions/setup # zizmor: ignore[self-repository] actionlint rejects the $/ form
@@ -137,7 +142,15 @@ jobs:
         run: {% if workspace %}task lint{% else %}task ci:validate{% endif %}
         env:
           KILN_DOCTOR_FULL: {% if doctor_full == "every-run" %}"1"{% else %}${{ ((github.event_name == 'push' && github.ref_name == github.event.repository.default_branch) || github.event_name == 'workflow_dispatch') && '1' || '' }}{% endif %}
-{% if workspace %}
+{% if node_lib %}
+      - name: Changes
+        id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
+        run: task ci:changes >> "$GITHUB_OUTPUT"
+{% endif %}{% if workspace %}
       - name: Check adapters
         run: task ci:adapters
 {% if docs %}
@@ -200,7 +213,7 @@ jobs:
   # This job excludes playwright as they are managed by Nx Cloud agents
   test-cloud:
     needs: validate
-    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.use-nx-cloud) || (github.event_name != 'workflow_dispatch' && vars.USE_NX_CLOUD == 'true') }}
+    if: ${{ needs.validate.outputs.docs-only != 'true' && ((github.event_name == 'workflow_dispatch' && inputs.use-nx-cloud) || (github.event_name != 'workflow_dispatch' && vars.USE_NX_CLOUD == 'true')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -232,7 +245,7 @@ jobs:
   # The default path: the pipeline on a GitHub runner, for a repository not on Nx Cloud.
   test-local:
     needs: validate
-    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.use-nx-cloud == false) || (github.event_name != 'workflow_dispatch' && vars.USE_NX_CLOUD != 'true') }}
+    if: ${{ needs.validate.outputs.docs-only != 'true' && ((github.event_name == 'workflow_dispatch' && inputs.use-nx-cloud == false) || (github.event_name != 'workflow_dispatch' && vars.USE_NX_CLOUD != 'true')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -276,7 +289,7 @@ jobs:
   # not available there; the next push to main still scans the merged code.
   sonar:
     needs: [validate, test-cloud, test-local, smoke]
-    if: [[ sonar_guard() ]]
+    if: [[ sonar_guard("needs.validate.outputs.docs-only != 'true'") ]]
     permissions:
       contents: read
       pull-requests: read

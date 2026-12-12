@@ -46,6 +46,12 @@ def _parser() -> argparse.ArgumentParser:
     plan = commands.add_parser("plan", help="print `$GITHUB_OUTPUT` lines for the run")
     plan.set_defaults(func=_plan)
     plan.add_argument("base", nargs="?", default="", metavar="BASE")
+    docs_only = commands.add_parser(
+        "docs-only",
+        help="print whether a change touches only documentation, as a `$GITHUB_OUTPUT` line",
+    )
+    docs_only.set_defaults(func=_docs_only)
+    docs_only.add_argument("base", nargs="?", default="", metavar="BASE")
     releasable = commands.add_parser(
         "releasable", help="print the NAMEs whose checks all passed"
     )
@@ -488,6 +494,17 @@ def _plan(args: argparse.Namespace) -> int:
             )
     for line in github.output_lines(ci.plan(workspace, changed)):
         print(line)
+    return 0
+
+
+def _docs_only(args: argparse.Namespace) -> int:
+    root = Path.cwd()
+    base: str = args.base
+    result = False
+    if base and git.usable_base(root, base):
+        roots = [nx.project_root(root, name) for name in nx.projects(root)]
+        result = ci.docs_only(git.changed_files(root, base), roots)
+    print(f"docs-only={'true' if result else 'false'}")
     return 0
 
 

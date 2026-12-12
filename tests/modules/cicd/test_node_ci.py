@@ -135,7 +135,27 @@ def test_node_lib_jobs_are_the_affected_set(tmp_path: Path) -> None:
     assert jobs["test-local"]["needs"] == "validate"  # type: ignore[index]
     python = _ci_jobs(_root(tmp_path / "py", "python-tool"))
     node_validate = jobs["validate"]  # type: ignore[index]
+    assert node_validate.pop("outputs") == {
+        "docs-only": "${{ steps.changes.outputs.docs-only }}"
+    }
+    assert node_validate["permissions"].pop("actions") == "read"  # type: ignore[union-attr]
     node_steps = node_validate.pop("steps")
+    changes = [s for s in node_steps if s.get("name") == "Changes"]
+    assert changes == [
+        {
+            "name": "Changes",
+            "id": "changes",
+            "env": {
+                "GH_TOKEN": "${{ github.token }}",
+                "EVENT_NAME": "${{ github.event_name }}",
+                "BASE": "${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}",
+            },
+            "run": 'task ci:changes >> "$GITHUB_OUTPUT"',
+        }
+    ]
+    node_steps = [s for s in node_steps if s.get("name") != "Changes"]
+    assert node_steps[0]["with"].pop("filter") == "tree:0"
+    assert node_steps[0]["with"].pop("fetch-depth") == 0
     python_validate = python["validate"]  # type: ignore[index]
     python_steps = python_validate.pop("steps")
     assert node_validate == python_validate
@@ -144,6 +164,38 @@ def test_node_lib_jobs_are_the_affected_set(tmp_path: Path) -> None:
         s for s in python_steps if s.get("name") != "Validate"
     ]
     assert jobs["dependency-review"] == python["dependency-review"]  # type: ignore[index]
+
+
+def test_node_lib_validate_checks_out_full_history(tmp_path: Path) -> None:
+    checkout = _node_lib_ci(tmp_path)["jobs"]["validate"]["steps"][0]  # type: ignore[index]
+    assert checkout["with"] == {
+        "filter": "tree:0",
+        "fetch-depth": 0,
+        "persist-credentials": False,
+    }
+
+
+@pytest.mark.parametrize(
+    ("archetype", "extra"),
+    [
+        ("python-tool", ""),
+        ("python-lib", ""),
+        ("python-web-app", 'frontend = "angular"'),
+        ("docs-site", ""),
+    ],
+)
+def test_python_and_docs_site_validate_is_unchanged(
+    tmp_path: Path, archetype: str, extra: str
+) -> None:
+    root = (
+        _root(tmp_path, archetype, sonar=False, release="none")
+        if archetype == "docs-site"
+        else _cell_root(tmp_path, archetype, extra)
+    )
+    validate = _ci_jobs(root)["validate"]
+    assert "outputs" not in validate
+    assert "Changes" not in [s.get("name") for s in validate["steps"]]  # type: ignore[union-attr]
+    assert validate["steps"][0]["with"] == {"persist-credentials": False}  # type: ignore[index]
 
 
 def test_triggers_and_concurrency(tmp_path: Path) -> None:
@@ -177,8 +229,9 @@ def test_ci_cloud_matches_ngkit(tmp_path: Path) -> None:
     job = _node_lib_ci(tmp_path)["jobs"]["test-cloud"]  # type: ignore[index]
     pins = load_pins()
     assert job["if"] == (
-        "${{ (github.event_name == 'workflow_dispatch' && inputs.use-nx-cloud) "
-        "|| (github.event_name != 'workflow_dispatch' && vars.USE_NX_CLOUD == 'true') }}"
+        "${{ needs.validate.outputs.docs-only != 'true' "
+        "&& ((github.event_name == 'workflow_dispatch' && inputs.use-nx-cloud) "
+        "|| (github.event_name != 'workflow_dispatch' && vars.USE_NX_CLOUD == 'true')) }}"
     )
     assert job["env"] == {
         "NX_CLOUD_ACCESS_TOKEN": "${{ secrets.NX_CLOUD_ACCESS_TOKEN }}"
@@ -204,8 +257,9 @@ def test_ci_local_matches_ngkit(tmp_path: Path) -> None:
     job = _node_lib_ci(tmp_path)["jobs"]["test-local"]  # type: ignore[index]
     pins = load_pins()
     assert job["if"] == (
-        "${{ (github.event_name == 'workflow_dispatch' && inputs.use-nx-cloud == false) "
-        "|| (github.event_name != 'workflow_dispatch' && vars.USE_NX_CLOUD != 'true') }}"
+        "${{ needs.validate.outputs.docs-only != 'true' "
+        "&& ((github.event_name == 'workflow_dispatch' && inputs.use-nx-cloud == false) "
+        "|| (github.event_name != 'workflow_dispatch' && vars.USE_NX_CLOUD != 'true')) }}"
     )
     assert "env" not in job
     checkout, setup, e2e, cache, install, deps, shas, affected = job["steps"]
@@ -317,14 +371,16 @@ def test_other_archetypes_render_no_node_lib_ci(
 
 
 CLOUD_IF = (
-    "${{ (github.event_name == 'workflow_dispatch' && inputs.use-nx-cloud) "
-    "|| (github.event_name != 'workflow_dispatch' && vars.USE_NX_CLOUD == 'true') }}"
+    "${{ needs.validate.outputs.docs-only != 'true' "
+    "&& ((github.event_name == 'workflow_dispatch' && inputs.use-nx-cloud) "
+    "|| (github.event_name != 'workflow_dispatch' && vars.USE_NX_CLOUD == 'true')) }}"
 )
 
 
 LOCAL_IF = (
-    "${{ (github.event_name == 'workflow_dispatch' && inputs.use-nx-cloud == false) "
-    "|| (github.event_name != 'workflow_dispatch' && vars.USE_NX_CLOUD != 'true') }}"
+    "${{ needs.validate.outputs.docs-only != 'true' "
+    "&& ((github.event_name == 'workflow_dispatch' && inputs.use-nx-cloud == false) "
+    "|| (github.event_name != 'workflow_dispatch' && vars.USE_NX_CLOUD != 'true')) }}"
 )
 
 
@@ -351,6 +407,7 @@ def _evaluate(expression: str, event: str, use_nx_cloud: bool | None, var: str) 
         .removesuffix("}}")
         .replace("&&", " and ")
         .replace("||", " or ")
+        .replace("needs.validate.outputs.docs-only", "''")
         .replace("github.event_name", "event")
         .replace("inputs.use-nx-cloud", "use_nx_cloud")
         .replace("vars.USE_NX_CLOUD", "var")

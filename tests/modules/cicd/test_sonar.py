@@ -28,7 +28,8 @@ def test_sonar_job_matches_ngkit(tmp_path: Path) -> None:
     pins = load_pins()
     assert job["needs"] == ["validate", "test-cloud", "test-local", "smoke"]
     assert job["if"] == (
-        "${{ !cancelled() && !contains(needs.*.result, 'failure') "
+        "${{ !cancelled() && needs.validate.outputs.docs-only != 'true' "
+        "&& !contains(needs.*.result, 'failure') "
         "&& github.actor != 'dependabot[bot]' "
         "&& ((github.event_name == 'pull_request' "
         "&& github.event.pull_request.head.repo.full_name == github.repository) "
@@ -51,6 +52,16 @@ def test_sonar_job_matches_ngkit(tmp_path: Path) -> None:
         "-Dsonar.qualitygate.wait=true\n"
     )
     assert scan["env"] == {"SONAR_TOKEN": "${{ secrets.SONAR_TOKEN }}"}
+
+
+def test_node_lib_sonar_is_skipped_on_a_documentation_only_change(
+    tmp_path: Path,
+) -> None:
+    job = _node_lib_ci(tmp_path)["jobs"]["sonar"]  # type: ignore[index]
+    assert str(job["if"]).startswith(
+        "${{ !cancelled() && needs.validate.outputs.docs-only != 'true' "
+        "&& !contains(needs.*.result, 'failure')"
+    )
 
 
 @pytest.mark.parametrize(

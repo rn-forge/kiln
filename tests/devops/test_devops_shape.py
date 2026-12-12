@@ -23,6 +23,7 @@ ARGV = {
     "release-state": ["v1"],
     "release-source": ["v1"],
     "release-publish": ["v1", "--title", "T", "--target", "abc1234", "a.whl"],
+    "docs-only": [],
     "notes": ["CHANGELOG.md", "1.0.0"],
     "changelog": ["CHANGELOG.md", "0.2.0"],
     "dist-resolve": ["dist"],

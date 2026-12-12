@@ -627,7 +627,8 @@ def test_same_guard(tmp_path: Path, archetype: str) -> None:
     jobs = workflows.jobs(_docs_render(tmp_path, archetype, release))
     if archetype == "node-lib":
         assert jobs["sonar"]["if"] == SONAR_IF.replace(
-            "needs.plan.outputs.packages != '[]' && ", ""
+            "needs.plan.outputs.packages != '[]'",
+            "needs.validate.outputs.docs-only != 'true'",
         )
     else:
         assert jobs["sonar"]["if"] == SONAR_IF
