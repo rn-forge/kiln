@@ -255,5 +255,5 @@ def test_new_records_seeded(rendered) -> None:
         assert entries[path]["kind"] == "seeded"
 
 
-def test_ngkit_pin_is_0_8_0() -> None:
+def test_ngkit_range_carets_the_pinned_release() -> None:
     assert NGKIT_RANGE == "^0.9.0"
