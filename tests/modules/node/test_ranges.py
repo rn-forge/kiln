@@ -69,7 +69,12 @@ def test_an_older_npm_range_moves_to_kiln_release(tmp_path: Path) -> None:
 def test_a_current_range_and_a_workspace_link_are_left_alone(tmp_path: Path) -> None:
     _package(
         tmp_path,
-        {"@rn-forge/ng": NGKIT_RANGE, "@rn-forge/ng-bootstrap": "workspace:^"},
+        {
+            "@angular/cdk": "~22.0.4",
+            "@angular/localize": "^22.0.6",
+            "@rn-forge/ng": NGKIT_RANGE,
+            "@rn-forge/ng-bootstrap": "workspace:^",
+        },
     )
 
     assert ranges.plan(tmp_path) == []
@@ -98,6 +103,35 @@ def test_a_peer_at_or_above_its_floor_is_left_alone(tmp_path: Path) -> None:
             "@angular/aria": "~22.2.7",
             "@angular/cdk": "^23.0.0",
             "@rn-forge/ng-tailwind": NGKIT_RANGE,
+        },
+    )
+
+    assert ranges.plan(tmp_path) == []
+
+
+def test_bootstrap_adds_missing_peers_and_raises_low_ones(tmp_path: Path) -> None:
+    _package(
+        tmp_path,
+        {"@angular/cdk": "~22.0.0", "@rn-forge/ng-bootstrap": NGKIT_RANGE},
+    )
+
+    moves = ranges.plan(tmp_path)
+
+    assert [(m.package, m.old, m.new) for m in moves] == [
+        ("@angular/cdk", "~22.0.0", "~22.0.4"),
+        ("@angular/localize", None, "^22.0.6"),
+    ]
+
+
+def test_bootstrap_peers_at_or_above_their_floors_are_left_alone(
+    tmp_path: Path,
+) -> None:
+    _package(
+        tmp_path,
+        {
+            "@angular/cdk": "~22.2.0",
+            "@angular/localize": "^22.0.6",
+            "@rn-forge/ng-bootstrap": NGKIT_RANGE,
         },
     )
 

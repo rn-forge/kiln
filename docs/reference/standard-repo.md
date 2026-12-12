@@ -287,8 +287,9 @@ at `^` the release kiln pins. `task kiln:upgrade` moves each `@rn-forge/ng*`
 dependency in the root `package.json` that is a release tarball, or an npm range
 below that release, to it, and raises (or adds to `dependencies`) the peers an
 ngkit package needs above the scaffold — `@rn-forge/ng-tailwind` needs
-`@angular/aria` and `@angular/cdk` at 22.2.6 or later — then refreshes
-`pnpm-lock.yaml`:
+`@angular/aria` and `@angular/cdk` at 22.2.6 or later, and
+`@rn-forge/ng-bootstrap` needs `@angular/cdk` at 22.0.4 and `@angular/localize`
+at 22.0.6 or later — then refreshes `pnpm-lock.yaml`:
 
 | Package | Taken |
 | -- | -- |

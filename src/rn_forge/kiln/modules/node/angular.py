@@ -49,6 +49,7 @@ NGKIT_PACKAGES = ("@rn-forge/ng", "@rn-forge/ng-tailwind", "@rn-forge/ng-bootstr
 
 NGKIT_PEER_FLOORS = {
     "@rn-forge/ng-tailwind": {"@angular/aria": "22.2.6", "@angular/cdk": "22.2.6"},
+    "@rn-forge/ng-bootstrap": {"@angular/cdk": "22.0.4", "@angular/localize": "22.0.6"},
 }
 """The peers an ngkit package needs above what the scaffold already holds, read
 from ngkit `v0.9.0`'s `libs/*/package.json` `peerDependencies`."""
