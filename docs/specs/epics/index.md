@@ -20,7 +20,7 @@ Jump to:
 | [E5 — The web archetypes](E1-E10/E5-web-archetypes/index.md) | Active | 1 New · 5 Closed | release-1 |
 | [E6 — Rebuild the repos, retire the old](E1-E10/E6-rebuild-the-repos/index.md) | Active | 10 Closed · 1 Removed | release-1 |
 | [E7 — pykit releases, and the pin flip](E1-E10/E7-pykit-release-pin-flip/index.md) | Active | 1 New · 11 Closed | release-1 |
-| [E9 — The node archetypes](E1-E10/E9-node-archetypes/index.md) | Active | 11 Closed | release-1 |
+| [E9 — The node archetypes](E1-E10/E9-node-archetypes/index.md) | Active | 1 New · 11 Closed | release-1 |
 | [E12 — The architecture baseline](E11-E20/E12-architecture-baseline/index.md) | Active | 2 Closed | release-1 |
 | [E15 — One CI standard for every archetype](E11-E20/E15-ci-standard/index.md) | Active | 10 Closed | release-1 |
 | [E16 — `init` adopts by overwrite](E11-E20/E16-init-adopts-by-overwrite/index.md) | Active | 11 Closed | release-1 |
@@ -52,7 +52,7 @@ Jump to:
 | [E6 — Rebuild the repos, retire the old](E1-E10/E6-rebuild-the-repos/index.md) | Active | 10 Closed · 1 Removed | release-1 |
 | [E7 — pykit releases, and the pin flip](E1-E10/E7-pykit-release-pin-flip/index.md) | Active | 1 New · 11 Closed | release-1 |
 | [E8 — The Azure DevOps CI provider](E1-E10/E8-ado-provider/index.md) | New (deferred) | — | — |
-| [E9 — The node archetypes](E1-E10/E9-node-archetypes/index.md) | Active | 11 Closed | release-1 |
+| [E9 — The node archetypes](E1-E10/E9-node-archetypes/index.md) | Active | 1 New · 11 Closed | release-1 |
 | [E10 — kiln generators](E1-E10/E10-kiln-generators/index.md) | New (deferred) | — | — |
 
 ### E11–E20

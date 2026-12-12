@@ -162,6 +162,7 @@ nav:
               - F9.9 — Only a web app's standard names ngkit tarballs: specs/epics/E1-E10/E9-node-archetypes/F9.9-ngkit-tarballs-only-in-web-apps.md
               - F9.10 — A web app takes ngkit 0.8.0 from npm: specs/epics/E1-E10/E9-node-archetypes/F9.10-ngkit-from-npm.md
               - F9.11 — The consumer runner resolves workspace peers to the current build: specs/epics/E1-E10/E9-node-archetypes/F9.11-consumer-resolves-workspace-peers.md
+              - F9.12 — `kiln upgrade` floors `@rn-forge/ng-bootstrap`'s Angular peers: specs/epics/E1-E10/E9-node-archetypes/F9.12-ng-bootstrap-peer-floors.md
           - E10 — kiln generators:
               - specs/epics/E1-E10/E10-kiln-generators/index.md
       - E11–E20:

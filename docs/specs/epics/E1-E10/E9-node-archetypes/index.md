@@ -20,6 +20,7 @@
 | [F9.9 — Only a web app's standard names ngkit tarballs](F9.9-ngkit-tarballs-only-in-web-apps.md) | Closed | release-1 | 1 Closed |
 | [F9.10 — A web app takes ngkit 0.8.0 from npm](F9.10-ngkit-from-npm.md) | Closed | release-1 | 1 Closed |
 | [F9.11 — The consumer runner resolves workspace peers to the current build](F9.11-consumer-resolves-workspace-peers.md) | Closed | release-1 | 2 Closed |
+| [F9.12 — `kiln upgrade` floors `@rn-forge/ng-bootstrap`'s Angular peers](F9.12-ng-bootstrap-peer-floors.md) | New | release-1 | 1 New |
 
 <!-- END derived features -->
 
