@@ -283,6 +283,7 @@ nav:
           - E25 — CI run time:
               - specs/epics/E21-E30/E25-ci-run-time/index.md
               - F25.1 — `sonar` skips a change that touches only `docs/`: specs/epics/E21-E30/E25-ci-run-time/F25.1-sonar-skips-docs-only-changes.md
+              - F25.2 — A change only to documentation runs no package tests, smoke or scan, on every archetype: specs/epics/E21-E30/E25-ci-run-time/F25.2-docs-only-changes-run-no-tests.md
           - E26 — Epic range folders:
               - specs/epics/E21-E30/E26-epic-range-folders/index.md
               - F26.1 — Epics live in range folders: specs/epics/E21-E30/E26-epic-range-folders/F26.1-epics-live-in-range-folders.md
