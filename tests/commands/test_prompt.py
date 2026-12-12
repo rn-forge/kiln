@@ -67,6 +67,7 @@ def test_the_wheel_contains_the_prompts(tmp_path: Path) -> None:
     assert "rn_forge/kiln/prompts/port-docs.md" in zipfile.ZipFile(wheel).namelist()
 
 
+@pytest.mark.docs
 def test_the_runbook_is_gone_and_unlinked() -> None:
     assert not (ROOT / "docs/runbooks/carrying-specs-and-decisions.md").exists()
     for page in (ROOT / "docs").rglob("*.md"):

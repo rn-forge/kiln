@@ -1,6 +1,7 @@
 """One Pages site."""
 
 from __future__ import annotations
+import pytest
 import subprocess
 from pathlib import Path
 from rn_forge.kiln.modules.core.pins import load_pins
@@ -166,6 +167,7 @@ def test_actionlint_passes(tmp_path: Path) -> None:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+@pytest.mark.docs
 def test_the_idea_row_is_gone() -> None:
     ideas = (SITE_ROOT / "docs" / "specs" / "ideas" / "index.md").read_text(
         encoding="utf-8"

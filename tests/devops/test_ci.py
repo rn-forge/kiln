@@ -233,6 +233,7 @@ def test_changed_files_rejects_option_like_base(tmp_path: Path) -> None:
         git_adapter.changed_files(tmp_path, "--output=x")
 
 
+@pytest.mark.docs
 def test_plan_outputs_match_documented_keys(tmp_path: Path) -> None:
     page = Path(__file__).parents[2] / "docs" / "reference" / "kiln-devops.md"
     text = page.read_text(encoding="utf-8")

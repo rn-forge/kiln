@@ -276,6 +276,7 @@ def test_web_app_appends_to_its_own_exclusions(tmp_path: Path) -> None:
     ) in _sonar(root)
 
 
+@pytest.mark.docs
 def test_standard_names_both_keys_in_its_ci_example() -> None:
     standard = (
         Path(__file__).resolve().parents[3] / "docs/reference/standard-repo.md"

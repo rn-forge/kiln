@@ -3,7 +3,11 @@
 import re
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
+
+pytestmark = pytest.mark.docs
 FEATURE = (
     ROOT / "docs/specs/epics/E11-E20/E19-formatting-standard/F19.1-yaml-formatter.md"
 )

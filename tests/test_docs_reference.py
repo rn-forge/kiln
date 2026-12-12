@@ -5,9 +5,13 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import pytest
+
 from rn_forge.kiln import archetypes, checks
 
 ROOT = Path(__file__).resolve().parents[1]
+
+pytestmark = pytest.mark.docs
 REFERENCE = ROOT / "docs/reference/standard-repo.md"
 
 

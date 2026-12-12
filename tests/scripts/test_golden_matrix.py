@@ -793,6 +793,7 @@ def test_task_golden_parity_calls_the_command() -> None:
     assert task["cmds"] == ["uv run python scripts/golden_matrix.py parity"]
 
 
+@pytest.mark.docs
 def test_the_policy_names_the_parity_check() -> None:
     page = (
         ROOT / "docs/specs/epics/E1-E10/E4-generator/F4.4-render-matrix.md"
@@ -962,6 +963,7 @@ def test_main_parity_errors_when_a_python_cell_is_missing(
     )
 
 
+@pytest.mark.docs
 def test_the_policy_names_the_python_check() -> None:
     page = (
         ROOT / "docs/specs/epics/E1-E10/E4-generator/F4.4-render-matrix.md"

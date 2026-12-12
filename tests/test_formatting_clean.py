@@ -102,6 +102,7 @@ def test_rendered_toml_is_taplo_clean(
     assert done.returncode == 0, done.stdout + done.stderr
 
 
+@pytest.mark.docs
 @pytest.mark.parametrize("archetype", ARCHETYPES)
 def test_rendered_yaml_is_clean_under_its_own_config(
     archetype: str, rendered: Callable[[str], Path]
@@ -130,6 +131,7 @@ def _version_key(version: str) -> tuple[int, ...]:
     return tuple(int(part) for part in version.split("."))
 
 
+@pytest.mark.docs
 def test_the_tools_are_locked() -> None:
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     entries = [
@@ -153,6 +155,7 @@ def test_this_repository_runs_the_yaml_check() -> None:
     assert (ROOT / ".yamlfmt.yaml").is_file()
 
 
+@pytest.mark.docs
 def test_this_repositorys_yaml_is_clean() -> None:
     config = YamlUtils.load((ROOT / ".yamlfmt.yaml").read_text(encoding="utf-8"))
     excluded = {Path(p).name for p in config["exclude"]}
@@ -169,6 +172,7 @@ def test_this_repositorys_yaml_is_clean() -> None:
     assert done.returncode == 0, done.stdout + done.stderr
 
 
+@pytest.mark.docs
 def test_the_formatter_runs_on_a_dirty_file(tmp_path: Path) -> None:
     (tmp_path / ".yamlfmt.yaml").write_text(
         (ROOT / ".yamlfmt.yaml").read_text(encoding="utf-8"), encoding="utf-8"

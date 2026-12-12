@@ -68,7 +68,11 @@ markers = [
     "requires_task: needs `task` on PATH",
     "requires_pnpm: needs `pnpm` on PATH (a missing pnpm fails in CI)",
     "requires_tool: needs another binary on PATH (actionlint, zizmor, jq, node, git, bash, taplo, uv)",
+    "docs: reads this repository's own docs/, mkdocs.yml or top-level Markdown",
 ]
+
+[tool.workspace-ci.suites]
+docs = ["-m", "docs"]
 
 [tool.ruff]
 extend-exclude = ["tests/fixtures"]
