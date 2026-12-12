@@ -241,7 +241,7 @@ def test_add_ngkit_adds_the_ngkit_dependency(tmp_path: Path) -> None:
         add_ngkit(tmp_path)
 
     assert calls == [
-        ("ngkit-core", ("pnpm", "add", "@rn-forge/ng@^0.8.0"), str(tmp_path))
+        ("ngkit-core", ("pnpm", "add", "@rn-forge/ng@^0.9.0"), str(tmp_path))
     ]
 
 
@@ -256,4 +256,4 @@ def test_new_records_seeded(rendered) -> None:
 
 
 def test_ngkit_pin_is_0_8_0() -> None:
-    assert NGKIT_RANGE == "^0.8.0"
+    assert NGKIT_RANGE == "^0.9.0"

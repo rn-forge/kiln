@@ -274,7 +274,7 @@ def test_target_moves_ngkit_and_relocks_before_setup(
     _old_ngkit(repo.root)
     commands.upgrade(target_ref=kiln_remote_sha)
     package = json.loads((repo.root / "package.json").read_text(encoding="utf-8"))
-    assert package["dependencies"]["@rn-forge/ng"] == "^0.8.0"
+    assert package["dependencies"]["@rn-forge/ng"] == "^0.9.0"
     assert repo.calls == [
         RELOCK,
         ("task", "setup"),

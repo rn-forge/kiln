@@ -38,21 +38,21 @@ def test_an_old_ngkit_tarball_moves_to_kiln_release(tmp_path: Path) -> None:
     (move,) = ranges.plan(tmp_path)
 
     assert move == ranges.Move(
-        "package.json", "@rn-forge/ng", OLD_NG, "^0.8.0", "0.4.0", True
+        "package.json", "@rn-forge/ng", OLD_NG, "^0.9.0", "0.4.0", True
     )
 
 
 def test_a_current_tarball_moves_to_npm(tmp_path: Path) -> None:
     current = (
-        "https://github.com/rn-forge/ngkit/releases/download/v0.8.0/"
-        "rn-forge-ng-0.8.0.tgz"
+        "https://github.com/rn-forge/ngkit/releases/download/v0.9.0/"
+        "rn-forge-ng-0.9.0.tgz"
     )
     _package(tmp_path, {"@rn-forge/ng": current})
 
     (move,) = ranges.plan(tmp_path)
 
-    assert move.new == "^0.8.0"
-    assert move.old_floor == "0.8.0"
+    assert move.new == "^0.9.0"
+    assert move.old_floor == "0.9.0"
     assert move.breaking is False
 
 
@@ -62,7 +62,7 @@ def test_an_older_npm_range_moves_to_kiln_release(tmp_path: Path) -> None:
     (move,) = ranges.plan(tmp_path)
 
     assert move == ranges.Move(
-        "package.json", "@rn-forge/ng", "^0.7.0", "^0.8.0", "0.7.0", True
+        "package.json", "@rn-forge/ng", "^0.7.0", "^0.9.0", "0.7.0", True
     )
 
 
@@ -148,4 +148,4 @@ def test_unreachable_release_notes_give_the_url(
 
     notes = ranges.release_notes(ranges.plan(tmp_path))
 
-    assert notes.endswith("/rn-forge/ngkit/v0.8.0/CHANGELOG.md")
+    assert notes.endswith("/rn-forge/ngkit/v0.9.0/CHANGELOG.md")

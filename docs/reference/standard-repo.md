@@ -292,7 +292,7 @@ ngkit package needs above the scaffold — `@rn-forge/ng-tailwind` needs
 
 | Package | Taken |
 | -- | -- |
-| `@rn-forge/ng` | seeded from npm at kiln's pinned release, `^0.8.0` |
+| `@rn-forge/ng` | seeded from npm at kiln's pinned release, `^0.9.0` |
 | `@rn-forge/ng-tailwind` · `@rn-forge/ng-bootstrap` | the repository's choice, at the same release |
 
 The library roles below describe pykit, not architectural decisions owned by

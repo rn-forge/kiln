@@ -38,7 +38,7 @@ NX_VERSION = "24.0.4"
 """`create-nx-workspace`/`@nx/angular`'s pinned release (recorded 2026-11-06,
 `tests/fixtures/scaffold/nx-angular/COMMAND.md`)."""
 
-NGKIT_VERSION = "0.8.0"
+NGKIT_VERSION = "0.9.0"
 """ngkit's release kiln seeds and `kiln upgrade` moves repositories to."""
 
 NGKIT_RANGE = f"^{NGKIT_VERSION}"
@@ -51,7 +51,7 @@ NGKIT_PEER_FLOORS = {
     "@rn-forge/ng-tailwind": {"@angular/aria": "22.2.6", "@angular/cdk": "22.2.6"},
 }
 """The peers an ngkit package needs above what the scaffold already holds, read
-from ngkit `v0.8.0`'s `libs/*/package.json` `peerDependencies`."""
+from ngkit `v0.9.0`'s `libs/*/package.json` `peerDependencies`."""
 
 
 WEB_PROJECT = "web"
