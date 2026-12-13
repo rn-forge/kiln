@@ -180,6 +180,7 @@ CI, docs and tasks end to end. It also carries kiln's architecture baseline
 | [F28.8 — Templates composed from parts](../../specs/epics/E21-E30/E28-release-1-reset/F28.8-templates-from-parts.md) | E28 | New |
 | [F28.9 — Options no repository sets, removed](../../specs/epics/E21-E30/E28-release-1-reset/F28.9-unused-options-removed.md) | E28 | New |
 | [F28.10 — A test suite that follows the code](../../specs/epics/E21-E30/E28-release-1-reset/F28.10-tests-follow-the-code.md) | E28 | New |
+| [F28.11 — One version, on the package that ships](../../specs/epics/E21-E30/E28-release-1-reset/F28.11-one-version-per-shipped-package.md) | E28 | New |
 
 <!-- END derived scope -->
 

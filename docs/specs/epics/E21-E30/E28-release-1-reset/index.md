@@ -19,6 +19,7 @@
 | [F28.8 — Templates composed from parts](F28.8-templates-from-parts.md) | New | release-1 | 4 New |
 | [F28.9 — Options no repository sets, removed](F28.9-unused-options-removed.md) | New | release-1 | 2 New |
 | [F28.10 — A test suite that follows the code](F28.10-tests-follow-the-code.md) | New | release-1 | 4 New |
+| [F28.11 — One version, on the package that ships](F28.11-one-version-per-shipped-package.md) | New | release-1 | 1 New |
 
 <!-- END derived features -->
 
@@ -38,6 +39,9 @@ F28.1 snapshots ─→ F28.2 migrations package ─→ F28.3 constants and utili
   ─→ F28.8 templates from parts ─→ F28.9 unused options removed
   ─→ F28.10 a test suite that follows the code
 ```
+
+[F28.11](F28.11-one-version-per-shipped-package.md) needs only F28.1 and can
+land anywhere after it.
 
 F28.1 comes first, so every later refactor is proved byte-identical, or shows
 its change as a reviewed snapshot diff. F28.2 comes before the config changes,
