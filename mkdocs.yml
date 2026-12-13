@@ -292,6 +292,18 @@ nav:
           - E27 — The `docs-site` archetype:
               - specs/epics/E21-E30/E27-docs-site-archetype/index.md
               - F27.1 — `kiln new --archetype docs-site` renders a docs-only repository: specs/epics/E21-E30/E27-docs-site-archetype/F27.1-docs-site-archetype.md
+          - E28 — The release-1 reset:
+              - specs/epics/E21-E30/E28-release-1-reset/index.md
+              - F28.1 — Committed render snapshots: specs/epics/E21-E30/E28-release-1-reset/F28.1-render-snapshots.md
+              - F28.2 — Migrations in one package: specs/epics/E21-E30/E28-release-1-reset/F28.2-migrations-package.md
+              - F28.3 — Shared constants and utilities: specs/epics/E21-E30/E28-release-1-reset/F28.3-constants-and-utilities.md
+              - F28.4 — A static config schema and a sparse `config.toml`: specs/epics/E21-E30/E28-release-1-reset/F28.4-static-schema-sparse-config.md
+              - F28.5 — The `[archetype]` table, flattened: specs/epics/E21-E30/E28-release-1-reset/F28.5-flat-archetype-table.md
+              - F28.6 — Archetype capabilities in the manifest: specs/epics/E21-E30/E28-release-1-reset/F28.6-archetype-capabilities.md
+              - F28.7 — Each module owns the tooling it needs: specs/epics/E21-E30/E28-release-1-reset/F28.7-module-tooling.md
+              - F28.8 — Templates composed from parts: specs/epics/E21-E30/E28-release-1-reset/F28.8-templates-from-parts.md
+              - F28.9 — Options no repository sets, removed: specs/epics/E21-E30/E28-release-1-reset/F28.9-unused-options-removed.md
+              - F28.10 — A test suite that follows the code: specs/epics/E21-E30/E28-release-1-reset/F28.10-tests-follow-the-code.md
       - Ideas:
           - specs/ideas/index.md
           - kiln simplification: specs/ideas/kiln-simplification.md

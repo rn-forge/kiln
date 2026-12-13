@@ -170,6 +170,16 @@ CI, docs and tasks end to end. It also carries kiln's architecture baseline
 | [F26.1 — Epics live in range folders](../../specs/epics/E21-E30/E26-epic-range-folders/F26.1-epics-live-in-range-folders.md) | E26 | Closed |
 | [F26.2 — The epic list shows open epics by status](../../specs/epics/E21-E30/E26-epic-range-folders/F26.2-epic-list-by-status.md) | E26 | Closed |
 | [F27.1 — `kiln new --archetype docs-site` renders a docs-only repository](../../specs/epics/E21-E30/E27-docs-site-archetype/F27.1-docs-site-archetype.md) | E27 | Closed |
+| [F28.1 — Committed render snapshots](../../specs/epics/E21-E30/E28-release-1-reset/F28.1-render-snapshots.md) | E28 | New |
+| [F28.2 — Migrations in one package](../../specs/epics/E21-E30/E28-release-1-reset/F28.2-migrations-package.md) | E28 | New |
+| [F28.3 — Shared constants and utilities](../../specs/epics/E21-E30/E28-release-1-reset/F28.3-constants-and-utilities.md) | E28 | New |
+| [F28.4 — A static config schema and a sparse `config.toml`](../../specs/epics/E21-E30/E28-release-1-reset/F28.4-static-schema-sparse-config.md) | E28 | New |
+| [F28.5 — The `[archetype]` table, flattened](../../specs/epics/E21-E30/E28-release-1-reset/F28.5-flat-archetype-table.md) | E28 | New |
+| [F28.6 — Archetype capabilities in the manifest](../../specs/epics/E21-E30/E28-release-1-reset/F28.6-archetype-capabilities.md) | E28 | New |
+| [F28.7 — Each module owns the tooling it needs](../../specs/epics/E21-E30/E28-release-1-reset/F28.7-module-tooling.md) | E28 | New |
+| [F28.8 — Templates composed from parts](../../specs/epics/E21-E30/E28-release-1-reset/F28.8-templates-from-parts.md) | E28 | New |
+| [F28.9 — Options no repository sets, removed](../../specs/epics/E21-E30/E28-release-1-reset/F28.9-unused-options-removed.md) | E28 | New |
+| [F28.10 — A test suite that follows the code](../../specs/epics/E21-E30/E28-release-1-reset/F28.10-tests-follow-the-code.md) | E28 | New |
 
 <!-- END derived scope -->
 
