@@ -8,7 +8,7 @@ committed one from its recorded source, keeping every repo override.
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, cast
 
@@ -228,7 +228,12 @@ class ConfigManager:
         if fetched:
             layers.append((SOURCE_LAYER, fetched.document))
         layers.append((FLAGS_LAYER, flags))
-        return self._merge(layers, fetched)
+        resolution = self._merge(layers, fetched)
+        sparse = resolution.config.document.model_dump(
+            by_alias=True, exclude_defaults=True, mode="json"
+        )
+        config = self.validate(sparse, source="the resolved config")
+        return replace(resolution, config=config)
 
     def reresolve(
         self, root: Path, *, allow_schema_upgrade: bool = False

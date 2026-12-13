@@ -2,15 +2,17 @@
 
 from __future__ import annotations
 
-import tomllib
 from pathlib import Path
 
 import pytest
 
 from rn_forge.kiln import archetypes
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.config import ConfigDocument, KilnConfig
 from rn_forge.kiln.modules.core.config import catalog
 from rn_forge.kiln.modules.core.config.manager import ConfigManager
+from rn_forge.kiln.modules.docs.config import DocsConfig
+from tests.conftest import write_config
+from tests.test_config_owners import CELLS
 
 CONFIG = Path(".rn-forge") / "kiln" / "config.toml"
 
@@ -81,10 +83,10 @@ def test_commented_render(tmp_path: Path) -> None:
     expected += [
         '# One of: "default-branch", "every-run".',
         '# Default: "default-branch".',
-        'doctor_full = "default-branch"',
+        '# doctor_full = "default-branch"',
     ]
     lines = text.splitlines()
-    at = lines.index('doctor_full = "default-branch"')
+    at = lines.index('# doctor_full = "default-branch"')
     assert lines[at - len(expected) + 1 : at + 1] == expected
 
 
@@ -115,8 +117,7 @@ def test_catalog_config_round_trips_through_load(tmp_path: Path) -> None:
 
     loaded = KilnConfig.load(tmp_path)
 
-    assert tomllib.loads(first) == loaded.to_document()
-    # Model equality also compares which fields were set; the file sets them all.
+    assert catalog.set_paths(loaded.document) == catalog.set_paths(config.document)
     assert loaded.document.model_dump() == config.document.model_dump()
     again = tmp_path / "again"
     assert _written(again, loaded) == first
@@ -144,3 +145,81 @@ def test_render_puts_a_tables_scalars_first_whatever_the_key_order() -> None:
 
     assert first == last
     assert '[cli]\nname = "demo"\n\n[[cli.commands]]' in first
+
+
+def _render(root: Path) -> str:
+    return catalog.render(KilnConfig.load(root), header=catalog.CONFIG_HEADER)
+
+
+def test_set_paths_names_leaves_not_tables(tmp_path: Path) -> None:
+    write_config(
+        tmp_path,
+        docs="mkdocs",
+        tail=(
+            '\n[tasks]\nincludes = [{ namespace = "self", taskfile = "t.yml" }]\n'
+            'extra_refs = { test = ["self:check"] }\n'
+        ),
+    )
+
+    paths = catalog.set_paths(KilnConfig.load(tmp_path).document)
+
+    assert {"docs.profile", "tasks.extra_refs"} <= paths
+    assert paths.isdisjoint({"docs", "docs.site_dir", "tasks.extra_refs.test"})
+
+
+def test_an_unset_key_is_written_commented_with_its_default(tmp_path: Path) -> None:
+    text = _render(write_config(tmp_path))
+
+    assert '# site_dir = ".docs-site"' in text
+    assert '# Default: ".docs-site".' in text
+    assert "\nsite_dir =" not in text
+
+
+def test_a_hand_set_default_stays_active(tmp_path: Path) -> None:
+    text = _render(write_config(tmp_path, docs_extra='site_dir = ".docs-site"\n'))
+
+    assert '\nsite_dir = ".docs-site"' in text
+
+
+def test_an_unset_dict_table_is_written_commented(tmp_path: Path) -> None:
+    text = _render(write_config(tmp_path))
+
+    assert "# [tasks.extra_refs]" in text
+    assert "\n[tasks.extra_refs]" not in text
+
+
+@pytest.mark.parametrize(("archetype", "extra", "expected"), CELLS)
+def test_a_sparse_render_round_trips(
+    tmp_path: Path,
+    archetype: str,
+    extra: dict[str, object],
+    expected: tuple[object, ...],
+) -> None:
+    del expected
+    root = write_config(tmp_path, archetype, name="demo", **extra)  # type: ignore[arg-type]
+    loaded = KilnConfig.load(root)
+    (root / CONFIG).write_text(
+        catalog.render(loaded, header=catalog.CONFIG_HEADER), encoding="utf-8"
+    )
+
+    again = KilnConfig.load(root)
+
+    assert again.document.model_dump() == loaded.document.model_dump()
+    assert catalog.set_paths(again.document) == catalog.set_paths(loaded.document)
+
+
+def test_a_commented_key_follows_a_changed_default(tmp_path: Path) -> None:
+    root = write_config(tmp_path)
+    field = DocsConfig.model_fields["site_dir"]
+    original = field.default
+    try:
+        field.default = ".site-next"
+        DocsConfig.model_rebuild(force=True)
+        ConfigDocument.model_rebuild(force=True)
+
+        assert KilnConfig.load(root).docs_site_dir == ".site-next"
+        assert '# site_dir = ".site-next"' in _render(root)
+    finally:
+        field.default = original
+        DocsConfig.model_rebuild(force=True)
+        ConfigDocument.model_rebuild(force=True)

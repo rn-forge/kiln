@@ -14,6 +14,7 @@ from rn_forge.commons.lang.models import ModelValidationError
 
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.modules.core.config import manager as manager_module
+from rn_forge.kiln.modules.core.config.catalog import set_paths
 from rn_forge.kiln.modules.core.config.manager import ConfigManager
 from rn_forge.kiln.modules.core.config.sources import Source
 
@@ -368,3 +369,20 @@ raw_imports = "src/demo/process.py"
     with pytest.raises(ModelValidationError) as caught:
         ConfigManager().load(root)
     assert "raw_imports" in caught.value.message
+
+
+def test_new_writes_only_values_that_differ_from_the_default() -> None:
+    flags = {
+        "repository": {"name": "demo", "owner": "rn-forge", "archetype": "python-app"},
+        "docs": {"profile": "mkdocs"},
+    }
+
+    resolution = ConfigManager().resolve(flags=flags)
+
+    assert set_paths(resolution.config.document) == {
+        "schema_version",
+        "repository.name",
+        "repository.owner",
+        "repository.archetype",
+        "docs.profile",
+    }

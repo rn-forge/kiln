@@ -24,7 +24,14 @@ from rn_forge.kiln import archetypes
 from rn_forge.kiln.config import SECTION_OWNERS, ConfigDocument, KilnConfig
 from rn_forge.kiln.constants import CONFIG_PATH, UMBRELLA
 
-__all__ = ["CONFIG_HEADER", "OptionSpec", "for_archetype", "render", "write"]
+__all__ = [
+    "CONFIG_HEADER",
+    "OptionSpec",
+    "for_archetype",
+    "render",
+    "set_paths",
+    "write",
+]
 
 CONFIG_HEADER = (
     "The one hand-authored input kiln reads (kiln ADR-0004). Edit this, then run\n"
@@ -67,25 +74,56 @@ def for_archetype(name: str) -> tuple[OptionSpec, ...]:
 def render(config: KilnConfig, *, header: str) -> str:
     """*config* as TOML text: *header*, then each key under its description.
 
-    `ci.release` and the archetype's `module`, when unset, are written
-    commented out with the value they resolve to, so they keep following their
-    default.
+    Only the keys the config's source document set are active; every other key
+    is commented out with its default, so it keeps following the running kiln.
+    `ci.release` and the archetype's `module`, when unset, are commented out
+    with the value they resolve to.
     """
     resolved: dict[str, Callable[[], str]] = {
         "ci.release": lambda: config.release,
         f"archetype.{config.archetype}.module": lambda: config.module,
     }
-    commented: set[str] = set()
     document = _prune(
-        config.document.model_dump(by_alias=True, mode="json"),
-        "",
-        resolved,
-        commented,
+        config.document.model_dump(by_alias=True, mode="json"), "", resolved
     )
     body = DocumentUtils.dumps(document, ConfigFormat.TOML, multiline_arrays=True)
     index = {spec.path: spec for spec in for_archetype(config.archetype)}
     head = DocumentUtils.dumps({}, ConfigFormat.TOML, header=header)
-    return f"{head}\n{_annotate(body, index, commented)}"
+    active = set_paths(config.document)
+    tables = _model_paths(config.document)
+    return f"{head}\n{_annotate(body, index, active, tables)}"
+
+
+def set_paths(model: BaseModel, prefix: str = "") -> set[str]:
+    """The dotted paths of the leaf keys *model*'s source document set."""
+    paths: set[str] = set()
+    for name in model.model_fields_set:
+        field = type(model).model_fields[name]
+        path = prefix + (field.alias or name)
+        value = getattr(model, name)
+        if isinstance(value, BaseModel):
+            paths |= set_paths(value, f"{path}.")
+        else:
+            paths.add(path)
+    return paths
+
+
+def _model_paths(model: BaseModel, prefix: str = "") -> set[str]:
+    paths: set[str] = set()
+    for name, field in type(model).model_fields.items():
+        value = getattr(model, name)
+        if isinstance(value, BaseModel):
+            path = prefix + (field.alias or name)
+            paths.add(path)
+            paths |= _model_paths(value, f"{path}.")
+    return paths
+
+
+def _is_active(path: str, active: set[str]) -> bool:
+    if "[]" in path or path in active:
+        return True
+    parts = path.split(".")
+    return any(".".join(parts[:i]) in active for i in range(1, len(parts)))
 
 
 def _walk(
@@ -197,7 +235,6 @@ def _prune(
     value: Any,
     path: str,
     resolved: Mapping[str, Callable[[], str]],
-    commented: set[str],
 ) -> Any:
     """*value* without its `None` keys, except those *resolved* fills in."""
     if isinstance(value, dict):
@@ -207,16 +244,12 @@ def _prune(
             if child is None:
                 if child_path in resolved:
                     out[key] = resolved[child_path]()
-                    commented.add(child_path)
                 continue
-            out[key] = _prune(child, child_path, resolved, commented)
+            out[key] = _prune(child, child_path, resolved)
         # Scalars before tables, so the text does not depend on key order.
         return dict(sorted(out.items(), key=lambda item: _is_table(item[1])))
     if isinstance(value, list):
-        return [
-            _prune(item, f"{path}[]", resolved, commented)
-            for item in cast(list[Any], value)
-        ]
+        return [_prune(item, f"{path}[]", resolved) for item in cast(list[Any], value)]
     return value
 
 
@@ -227,7 +260,12 @@ def _is_table(value: Any) -> bool:
     return isinstance(value, dict)
 
 
-def _annotate(body: str, index: Mapping[str, OptionSpec], commented: set[str]) -> str:
+def _annotate(
+    body: str,
+    index: Mapping[str, OptionSpec],
+    active: set[str],
+    tables: set[str],
+) -> str:
     """Put each key's description above it in the TOML *body*."""
     lines: list[str] = []
     table = ""
@@ -243,7 +281,8 @@ def _annotate(body: str, index: Mapping[str, OptionSpec], commented: set[str]) -
             spec = index.get(table)
             if spec is not None and first:
                 lines.extend(_comment(spec))
-            lines.append(line)
+            live = in_list or table in tables or _is_active(table, active)
+            lines.append(line if live else f"# {line}")
             continue
         key = _KEY_LINE.match(line)
         if key is None:
@@ -255,7 +294,7 @@ def _annotate(body: str, index: Mapping[str, OptionSpec], commented: set[str]) -
             if lines and lines[-1] and not lines[-1].startswith("["):
                 lines.append("")
             lines.extend(_comment(spec))
-        lines.append(f"# {line}" if path in commented else line)
+        lines.append(line if _is_active(path, active) else f"# {line}")
     return "\n".join(lines) + "\n"
 
 

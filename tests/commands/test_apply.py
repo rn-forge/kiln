@@ -177,9 +177,9 @@ def test_force_naming_an_unreported_path_is_refused(repo: Path) -> None:
 def _flip_sonar(repo: Path) -> None:
     config_path = repo / ".rn-forge" / "kiln" / "config.toml"
     text = config_path.read_text(encoding="utf-8")
-    assert "sonar = true" in text
+    assert "# sonar = true" in text
     config_path.write_text(
-        text.replace("sonar = true", "sonar = false"), encoding="utf-8"
+        text.replace("# sonar = true", "sonar = false"), encoding="utf-8"
     )
 
 

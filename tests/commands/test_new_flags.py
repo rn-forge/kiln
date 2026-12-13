@@ -374,7 +374,9 @@ def test_git_config_merges_beneath_flags_and_records_source(
         (directory / ".rn-forge" / "kiln" / "config.toml").read_text(encoding="utf-8")
     )
     assert written["ci"]["sonar"] is False  # from the layer, no flag sets it
-    assert written["docs"]["profile"] == "none"  # the flag wins over the layer
+    assert (
+        "profile" not in written["docs"]
+    )  # the flag wins over the layer, and is the default
     assert written["source"]["location"] == location
     assert written["source"]["ref"] == "main"
     assert written["source"]["commit"] == sha

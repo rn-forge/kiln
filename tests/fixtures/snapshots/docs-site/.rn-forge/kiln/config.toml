@@ -29,7 +29,7 @@ archetype = "docs-site"
 # `python-tool` always does. Changing it adds or removes the lifecycle files
 # on `kiln apply`.
 # Default: false.
-lifecycle = false
+# lifecycle = false
 
 # The kiln this repository pins. Absent until the first kiln release.
 [kiln]
@@ -59,28 +59,28 @@ profile = "mkdocs"
 # `task clean`; changing it rewrites `.gitignore`, the docs tasks and the CI
 # workflows on `kiln apply`. `mkdocs` only.
 # Default: ".docs-site".
-site_dir = ".docs-site"
+# site_dir = ".docs-site"
 
 # Where the docs live, linked from the generated `AGENTS.md` block. Changing
 # it rewrites that block on `kiln apply`. `external` only.
 # Default: "".
-external_url = ""
+# external_url = ""
 
 # What the repo adds to the generated task surface.
 [tasks]
 # Repo-owned taskfiles the generated `Taskfile.yml` includes. Changing
 # the list rewrites `Taskfile.yml` on `kiln apply`.
-includes = []
+# includes = []
 
 # Extra tasks a root verb calls, keyed by that verb (`validate`, `test`, ...).
 # Changing it rewrites the root verb in `Taskfile.yml` on `kiln apply`.
 # Default: {}.
-[tasks.extra_refs]
+# [tasks.extra_refs]
 
 # A replacement command for an inner task, keyed by the task's name.
 # Changing it rewrites that task in `tasks/*.yml` on `kiln apply`.
 # Default: {}.
-[tasks.command_overrides]
+# [tasks.command_overrides]
 
 # Which CI provider the workflows target, and what they run.
 [ci]
@@ -88,7 +88,7 @@ includes = []
 # rendered; changing it re-renders the CI files on `kiln apply`.
 # One of: "github", "ado".
 # Default: "github".
-provider = "github"
+# provider = "github"
 
 # Whether CI runs a Sonar analysis. Turning it off removes the Sonar job and
 # its properties file on `kiln apply`.
@@ -109,38 +109,38 @@ release = "none"
 # `ci.yml` on `kiln apply`.
 # One of: "default-branch", "every-run".
 # Default: "default-branch".
-doctor_full = "default-branch"
+# doctor_full = "default-branch"
 
 # Paths Sonar skips, added to the archetype's own. Changing the list rewrites
 # the Sonar properties on `kiln apply`.
 # Default: [].
-sonar_exclusions = []
+# sonar_exclusions = []
 
 # Paths Sonar counts but does not expect to have coverage. Changing the list
 # rewrites the Sonar properties on `kiln apply`.
 # Default: [].
-sonar_coverage_exclusions = []
+# sonar_coverage_exclusions = []
 
 # Extra jobs, each calling one reusable workflow after `validate`. Changing
 # the list rewrites `ci.yml` on `kiln apply`.
-jobs = []
+# jobs = []
 
 # Local actions the generated CI runs at its extension points.
 [ci.hooks]
 # Local composite actions the generated setup action runs as its last steps.
 # Changing the list rewrites the setup action on `kiln apply`.
 # Default: [].
-setup = []
+# setup = []
 
 # Local composite actions every Pages-uploading job runs before the upload,
 # with `SITE_DIR` set. Changing the list rewrites the workflows on
 # `kiln apply`.
 # Default: [].
-docs = []
+# docs = []
 
 # Switches for the configurable checks: a name from the check registry set to
 # a bool, or for `licenses` a table of its policy; `pip-audit` is always on and
 # takes a table only. Changing it re-renders
 # `ci.yml` and the check tasks on `kiln apply`.
 # Default: {}.
-[ci.checks]
+# [ci.checks]

@@ -88,7 +88,7 @@ def _break_layout(root: Path) -> None:
         root,
         ".rn-forge/kiln/config.toml",
         lambda text: text.replace(
-            "includes = []",
+            "# includes = []",
             'includes = [{ namespace = "own", taskfile = "tasks/own.yml" }]',
             1,
         ),
@@ -123,7 +123,7 @@ def _break_hooks(root: Path) -> None:
         root,
         ".rn-forge/kiln/config.toml",
         lambda text: text.replace(
-            "setup = []", 'setup = ["./.github/actions/ghost"]', 1
+            "# setup = []", 'setup = ["./.github/actions/ghost"]', 1
         ),
     )
     _canonical(root)
@@ -243,7 +243,7 @@ def test_full_reports_a_stale_artifact(copy: Path) -> None:
     _edit(
         copy,
         ".rn-forge/kiln/config.toml",
-        lambda text: text.replace("sonar = true", "sonar = false"),
+        lambda text: text.replace("# sonar = true", "sonar = false"),
     )
     stale = [f for f in doctor_full(copy) if f.code == "artifact.stale"]
     changed = {c.path for c in cycle.plan(copy).changes if c.action.value == "update"}
@@ -585,7 +585,7 @@ def test_full_includes_them_and_the_render_findings(
     _edit(
         copy,
         ".rn-forge/kiln/config.toml",
-        lambda text: text.replace("sonar = true", "sonar = false"),
+        lambda text: text.replace("# sonar = true", "sonar = false"),
     )
     _break_quality(copy)
     with pytest.raises(AppException):

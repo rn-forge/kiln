@@ -222,7 +222,7 @@ def _corrupt_ci_provider(root: Path) -> None:
     text = config_path.read_text(encoding="utf-8")
     assert 'provider = "github"' in text
     config_path.write_text(
-        text.replace('provider = "github"', 'provider = "bogus"'),
+        text.replace('# provider = "github"', 'provider = "bogus"'),
         encoding="utf-8",
     )
 
