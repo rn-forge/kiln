@@ -7,7 +7,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from rn_forge.kiln.modules.base import Option
-from rn_forge.kiln.modules.docs.config import DocsConfig
 
 if TYPE_CHECKING:
     from rn_forge.commons.generation import Artifact
@@ -21,8 +20,6 @@ class DocsModule:
     """The `docs` module."""
 
     name = "docs"
-    section: str | None = "docs"
-    config_model = DocsConfig
 
     def options(self) -> Sequence[Option]:
         """The `kiln new` flags this module adds."""

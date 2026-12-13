@@ -7,7 +7,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from rn_forge.kiln.modules.base import Option
-from rn_forge.kiln.modules.tasks.config import TasksConfig
 
 if TYPE_CHECKING:
     from rn_forge.commons.generation import Artifact
@@ -21,8 +20,6 @@ class TasksModule:
     """The `tasks` module."""
 
     name = "tasks"
-    section: str | None = "tasks"
-    config_model = TasksConfig
 
     def options(self) -> Sequence[Option]:
         """The `kiln new` flags this module adds."""

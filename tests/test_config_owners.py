@@ -6,10 +6,11 @@ from pathlib import Path
 
 import pytest
 from rn_forge.commons.exceptions import AppException
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.config import SECTION_OWNERS, ConfigDocument, KilnConfig
 from rn_forge.kiln.modules.cicd.config import CiConfig
-from rn_forge.kiln.modules.core.config.schema import KilnPin
+from rn_forge.kiln.modules.core.config.schema import KilnPin, RootConfig
 from rn_forge.kiln.modules.docs.config import DocsConfig
+from rn_forge.kiln.modules.registry import builtin
 from rn_forge.kiln.modules.tasks.config import TasksConfig
 from tests.conftest import write_config
 
@@ -27,6 +28,20 @@ def test_only_config_reads_the_document_by_getattr() -> None:
         )
     )
     assert offenders == []
+
+
+def test_the_document_declares_every_module_section() -> None:
+    declared = [
+        k for k in ConfigDocument.model_fields if k not in RootConfig.model_fields
+    ]
+    assert declared == list(SECTION_OWNERS)
+    assert set(SECTION_OWNERS.values()) <= {m.name for m in builtin().modules}
+
+
+def test_config_reads_sections_without_getattr() -> None:
+    text = (SRC / "config.py").read_text(encoding="utf-8")
+    assert "getattr(" not in text
+    assert "isinstance(section" not in text
 
 
 def test_sections_default_as_today(tmp_path: Path) -> None:
@@ -83,6 +98,18 @@ def test_archetype_properties_answer_per_archetype(
         config.api_package,
         config.api_module,
     ) == expected
+
+
+@pytest.mark.parametrize(("archetype", "extra", "expected"), CELLS)
+def test_every_archetype_validates_against_one_schema(
+    tmp_path: Path,
+    archetype: str,
+    extra: dict[str, object],
+    expected: tuple[object, ...],
+) -> None:
+    del expected
+    write_config(tmp_path, archetype, name="demo", **extra)  # type: ignore[arg-type]
+    assert type(KilnConfig.load(tmp_path).document) is ConfigDocument
 
 
 def test_module_name_is_the_one_conversion() -> None:

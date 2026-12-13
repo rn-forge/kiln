@@ -132,22 +132,6 @@ def test_a_config_from_a_newer_schema_is_refused_naming_the_version_it_needs(
     assert "schema_version 2 needs a newer kiln" in caught.value.message
 
 
-def test_a_section_for_a_module_the_archetype_does_not_enable_is_rejected(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    without_docs = archetypes.load("python-app").model_copy(
-        update={"modules": ["core", "python", "tasks", "cicd", "instructions"]}
-    )
-    monkeypatch.setattr(archetypes, "load", lambda name: without_docs)
-    base = '\nschema_version = 1\n[repository]\nname = "x"\nowner = "rn-forge"\narchetype = "python-app"\n'
-
-    assert ConfigManager().load(write_config(tmp_path, base)).docs_profile == "none"
-    with pytest.raises(AppException, match=r"\[docs\] belongs to module 'docs'"):
-        ConfigManager().load(
-            write_config(tmp_path, base + '[docs]\nprofile = "none"\n')
-        )
-
-
 def test_a_path_source_resolves_and_is_not_recorded(
     tmp_path: Path,
 ) -> None:

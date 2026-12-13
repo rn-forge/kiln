@@ -10,7 +10,6 @@ from rn_forge.kiln.modules.base import Option
 
 if TYPE_CHECKING:
     from rn_forge.commons.generation import Artifact
-    from rn_forge.commons.lang.models import StrictModel
 
     from rn_forge.kiln.config import KilnConfig
 
@@ -28,8 +27,6 @@ class NodeModule:
     """
 
     name = "node"
-    section: str | None = None
-    config_model: type[StrictModel] | None = None
 
     def options(self) -> Sequence[Option]:
         """The `kiln new` flags this module adds."""

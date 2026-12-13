@@ -20,8 +20,6 @@ class InstructionsModule:
     """The `instructions` module."""
 
     name = "instructions"
-    section: str | None = None
-    config_model = None
 
     def options(self) -> Sequence[Option]:
         """The `kiln new` flags this module adds."""

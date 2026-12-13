@@ -204,15 +204,14 @@ def _reconcile_tree(root: Path, config: KilnConfig) -> None:
 
 def declared_modules(config: KilnConfig) -> dict[str, str]:
     """A `python-lib` config's `modules` table; empty for any other archetype."""
-    section = config.archetype_section
-    lib = section.python_lib if section is not None else None
+    lib = config.archetype_section.python_lib
     return dict(lib.modules) if config.is_workspace and lib else {}
 
 
 def without_members(config: KilnConfig) -> KilnConfig:
     """*config* with a `python-lib`'s `packages` and `modules` emptied."""
     section = config.archetype_section
-    if section is None or section.python_lib is None:
+    if section.python_lib is None:
         return config
     lib = section.python_lib.model_copy(update={"packages": [], "modules": {}})
     bare = config.document.model_copy(

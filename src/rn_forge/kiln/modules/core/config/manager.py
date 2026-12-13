@@ -7,11 +7,12 @@ committed one from its recorded source, keeping every repo override.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
 
+from pydantic import BaseModel
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import DocumentError, DocumentUtils
 from rn_forge.commons.lang.collections import DictUtils
@@ -19,14 +20,13 @@ from rn_forge.commons.lang.types import JsonValue
 from rn_forge.commons.runtime.console import console
 
 from rn_forge.kiln import archetypes
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.config import SECTION_OWNERS, ConfigDocument, KilnConfig
 from rn_forge.kiln.constants import CONFIG_PATH, STATE_PATH, ArchetypeName
 from rn_forge.kiln.modules.base import KilnModule, ModuleRegistry
 from rn_forge.kiln.modules.core.config.schema import (
     SCHEMA_VERSION,
     RepositoryConfig,
     SourceConfig,
-    compose,
 )
 from rn_forge.kiln.modules.core.config.sources import Fetched, Source, fetch
 from rn_forge.kiln.modules.registry import builtin
@@ -143,8 +143,7 @@ class ConfigManager:
         Raises:
             AppException: *document* declares a schema version other than this
                 kiln's (unless *allow_schema_upgrade* and it is older), names
-                an unknown archetype, carries a section for a module its
-                archetype does not enable, sets a `ci.release` its archetype
+                an unknown archetype, sets a `ci.release` its archetype
                 cannot take, or fails the schema — in which case
                 every failing key is named by its dotted path.
         """
@@ -169,28 +168,10 @@ class ConfigManager:
 
         name = DictUtils.get(dict(document), "repository.archetype")
         if not isinstance(name, str):
-            # No archetype to compose for; every module's section is allowed so
-            # the report names what is actually wrong.
-            compose(self._registry.modules).parse(document, source=source)
+            ConfigDocument.parse(document, source=source)
             raise AppException("{}: [repository] declares no archetype", source)
 
-        archetype = archetypes.load(name)
-        enabled = self._registry.for_archetype(archetype)
-        disabled = [
-            module
-            for module in self._registry.modules
-            if module not in enabled and module.section in document
-        ]
-        if disabled:
-            raise AppException(
-                "{}: {}",
-                source,
-                "; ".join(
-                    f"[{module.section}] belongs to module {module.name!r}, "
-                    f"which archetype {name!r} does not enable"
-                    for module in disabled
-                ),
-            )
+        archetypes.load(name)
         foreign = [
             key for key in DictUtils.get_mapping(document, "archetype") if key != name
         ]
@@ -201,7 +182,7 @@ class ConfigManager:
                 foreign[0],
                 name,
             )
-        config = KilnConfig(compose(enabled).parse(document, source=source))
+        config = KilnConfig(ConfigDocument.parse(document, source=source))
         if config.is_docs_site:
             refused = [
                 key
@@ -350,11 +331,11 @@ class ConfigManager:
             return defaults  # validation reports the archetype
         if name == ArchetypeName.PYTHON_TOOL:
             defaults["repository"]["lifecycle"] = True
-        for module in self._registry.for_archetype(archetypes.load(name)):
-            if module.section is not None and module.config_model is not None:
-                defaults[module.section] = module.config_model().model_dump(
-                    by_alias=True, exclude_none=True, mode="json"
-                )
+        for section in SECTION_OWNERS:
+            factory = ConfigDocument.model_fields[section].default_factory
+            defaults[section] = cast(Callable[[], BaseModel], factory)().model_dump(
+                by_alias=True, exclude_none=True, mode="json"
+            )
         if name in {ArchetypeName.PYTHON_WEB_API, ArchetypeName.PYTHON_WEB_APP}:
             from rn_forge.kiln.modules.python.config import WebApiConfig, WebAppConfig
 

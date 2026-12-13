@@ -21,10 +21,8 @@ from rn_forge.commons.fs.documents import ConfigFormat, DocumentUtils
 from rn_forge.commons.lang.types import JsonValue
 
 from rn_forge.kiln import archetypes
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.config import SECTION_OWNERS, ConfigDocument, KilnConfig
 from rn_forge.kiln.constants import CONFIG_PATH, UMBRELLA
-from rn_forge.kiln.modules.core.config.schema import compose
-from rn_forge.kiln.modules.registry import builtin
 
 __all__ = ["CONFIG_HEADER", "OptionSpec", "for_archetype", "render", "write"]
 
@@ -60,12 +58,9 @@ class OptionSpec:
 
 def for_archetype(name: str) -> tuple[OptionSpec, ...]:
     """Every option an *name* archetype's `config.toml` takes, in file order."""
-    modules = builtin().for_archetype(archetypes.load(name))
-    owners = {
-        module.section: module.name for module in modules if module.section is not None
-    }
+    archetypes.load(name)
     specs: list[OptionSpec] = []
-    _walk(compose(modules), "", "core", owners, name, specs)
+    _walk(ConfigDocument, "", "core", SECTION_OWNERS, name, specs)
     return tuple(specs)
 
 

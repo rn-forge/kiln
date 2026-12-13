@@ -11,7 +11,7 @@ import pytest
 
 from rn_forge.commons.exceptions import AppException
 
-from rn_forge.kiln.modules.base import ModuleRegistry, Option
+from rn_forge.kiln.modules.base import KilnModule, ModuleRegistry, Option
 from rn_forge.kiln.modules.registry import builtin
 
 PYRIGHT = Path(sys.executable).parent / "pyright"
@@ -29,9 +29,6 @@ from rn_forge.kiln.modules.base import ModuleRegistry, Option
 
 class Stub:
     name = "stub"
-    section: str | None = None
-    config_model = None
-
     def options(self) -> Sequence[Option]:
         return ()
 {artifacts}
@@ -49,10 +46,8 @@ ARTIFACTS = """
 
 
 class Stub:
-    def __init__(self, name: str, *flags: str, section: str | None = None) -> None:
+    def __init__(self, name: str, *flags: str) -> None:
         self.name = name
-        self.section = section
-        self.config_model = None
         self._flags = flags
 
     def options(self) -> Sequence[Option]:
@@ -100,9 +95,10 @@ def test_two_modules_declaring_one_option_fail_naming_both_and_the_option() -> N
     assert "'left'" in message and "'right'" in message and "--shared" in message
 
 
-def test_two_modules_claiming_one_section_fail() -> None:
-    with pytest.raises(AppException, match=r"\[docs\]"):
-        ModuleRegistry([Stub("left", section="docs"), Stub("right", section="docs")])
+def test_the_module_contract_declares_no_config_section() -> None:
+    assert "section" not in KilnModule.__dict__
+    assert "config_model" not in KilnModule.__dict__
+    assert not any(hasattr(module, "section") for module in builtin().modules)
 
 
 def test_every_shipped_module_registers_without_a_collision() -> None:

@@ -7,7 +7,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from rn_forge.kiln.modules.base import Option
-from rn_forge.kiln.modules.python.config import ArchetypeConfig
 
 if TYPE_CHECKING:
     from rn_forge.commons.generation import Artifact
@@ -21,8 +20,6 @@ class PythonModule:
     """The `python` module."""
 
     name = "python"
-    section: str | None = "archetype"
-    config_model = ArchetypeConfig
 
     def options(self) -> Sequence[Option]:
         """The `kiln new` flags this module adds."""

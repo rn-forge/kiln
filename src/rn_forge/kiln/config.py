@@ -11,6 +11,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from pydantic import Field
+
 from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.cicd import controls, registry
 from rn_forge.kiln.modules.cicd.config import CiConfig, resolve_release
@@ -28,16 +30,32 @@ from rn_forge.kiln.modules.tasks.config import TasksConfig
 if TYPE_CHECKING:
     from rn_forge.kiln.modules.tasks.surface import PublicTask
 
-__all__ = ["KilnConfig"]
+__all__ = ["SECTION_OWNERS", "ConfigDocument", "KilnConfig"]
 
-"""Where a kiln repo's one committed input lives."""
+
+class ConfigDocument(RootConfig):
+    """A whole `config.toml`: the root sections and every module's section."""
+
+    archetype: ArchetypeConfig = Field(default_factory=ArchetypeConfig)
+    docs: DocsConfig = Field(default_factory=DocsConfig)
+    tasks: TasksConfig = Field(default_factory=TasksConfig)
+    ci: CiConfig = Field(default_factory=CiConfig)
+
+
+SECTION_OWNERS: dict[str, str] = {
+    "archetype": "python",
+    "docs": "docs",
+    "tasks": "tasks",
+    "ci": "cicd",
+}
+"""Each module section's table, and the module whose rules it configures."""
 
 
 @dataclass(frozen=True, slots=True)
 class KilnConfig:
     """A validated config: the composed document, and typed reads of it."""
 
-    document: RootConfig
+    document: ConfigDocument
 
     @classmethod
     def load(cls, root: Path) -> KilnConfig:
@@ -77,32 +95,28 @@ class KilnConfig:
 
     @property
     def ci(self) -> CiConfig:
-        """The `[ci]` section, or its defaults."""
-        section = getattr(self.document, "ci", None)
-        return section if isinstance(section, CiConfig) else CiConfig()
+        """The `[ci]` section."""
+        return self.document.ci
 
     @property
     def docs(self) -> DocsConfig:
-        """The `[docs]` section, or its defaults."""
-        section = getattr(self.document, "docs", None)
-        return section if isinstance(section, DocsConfig) else DocsConfig()
+        """The `[docs]` section."""
+        return self.document.docs
 
     @property
     def tasks(self) -> TasksConfig:
-        """The `[tasks]` section, or its defaults."""
-        section = getattr(self.document, "tasks", None)
-        return section if isinstance(section, TasksConfig) else TasksConfig()
+        """The `[tasks]` section."""
+        return self.document.tasks
 
     @property
     def kiln_pin(self) -> KilnPin | None:
         """The `[kiln]` pin, or `None` when the repository declares none."""
-        return getattr(self.document, "kiln", None)
+        return self.document.kiln
 
     @property
-    def archetype_section(self) -> ArchetypeConfig | None:
-        """The `[archetype]` section, or `None` when the repository declares none."""
-        section = getattr(self.document, "archetype", None)
-        return section if isinstance(section, ArchetypeConfig) else None
+    def archetype_section(self) -> ArchetypeConfig:
+        """The `[archetype]` section."""
+        return self.document.archetype
 
     @property
     def docs_profile(self) -> str:
@@ -192,8 +206,6 @@ class KilnConfig:
         for a web archetype, empty otherwise — so every per-member code path
         that already exists applies to a web archetype's one member."""
         section = self.archetype_section
-        if section is None:
-            return ()
         api_dir = self.api_dir
         if api_dir is not None:
             return (api_dir,)
@@ -201,58 +213,44 @@ class KilnConfig:
 
     def module_for(self, package: str) -> str:
         """The import module of workspace member *package* (a path in `packages`)."""
-        section = self.archetype_section
-        if section is None:
-            return module_name(Path(package).name)
-        return section.module_for(self.archetype, package)
+        return self.archetype_section.module_for(self.archetype, package)
 
     @property
     def raw_imports(self) -> tuple[str, ...]:
         """File globs the archetype's table lets import a replaced module."""
-        section = self.archetype_section
-        if section is None:
-            return ()
-        return tuple(section.raw_imports_for(self.archetype))
+        return tuple(self.archetype_section.raw_imports_for(self.archetype))
 
     @property
     def module(self) -> str:
         """The import module of a single-package repository: the declared one,
         else the repository name with `-` as `_`."""
-        section = self.archetype_section
-        declared = section.module_of(self.archetype) if section is not None else None
+        declared = self.archetype_section.module_of(self.archetype)
         return declared or module_name(self.name)
 
     @property
     def import_contracts(self) -> str:
         """`own` when a `python-lib` repo writes its own import contracts, else `kiln`."""
-        section = self.archetype_section
-        if section is None:
-            return "kiln"
-        return section.import_contracts_for(self.archetype)
+        return self.archetype_section.import_contracts_for(self.archetype)
 
     def _web_section(self) -> Any:
-        section = self.archetype_section
-        if section is None:
-            return None
-        return section.web_for(self.archetype)
+        return self.archetype_section.web_for(self.archetype)
 
     @property
     def backend(self) -> str | None:
         """The chosen backend framework, for a web archetype. `None` otherwise."""
-        section = self._web_section()
-        return section.backend if section is not None else None
+        web = self._web_section()
+        return web.backend if web is not None else None
 
     @property
     def frontend(self) -> str | None:
         """The chosen frontend, for `python-web-app`. `None` otherwise."""
-        section = self._web_section()
-        return section.frontend if isinstance(section, WebAppConfig) else None
+        web = self._web_section()
+        return web.frontend if isinstance(web, WebAppConfig) else None
 
     @property
     def release_group(self) -> str:
         """`independent` when a `node-lib` releases each project on its own, else `fixed`."""
-        section = self.archetype_section
-        node_lib = section.node_lib if section is not None else None
+        node_lib = self.archetype_section.node_lib
         if self.is_node_lib and isinstance(node_lib, NodeLibConfig):
             return node_lib.release_group
         return "fixed"
@@ -260,14 +258,14 @@ class KilnConfig:
     @property
     def api_dir(self) -> str | None:
         """The API member's directory, for a web archetype. `None` otherwise."""
-        section = self._web_section()
-        return section.api_dir if section is not None else None
+        web = self._web_section()
+        return web.api_dir if web is not None else None
 
     @property
     def web_dir(self) -> str | None:
         """The frontend's directory, for `python-web-app`. `None` otherwise."""
-        section = self._web_section()
-        return section.web_dir if isinstance(section, WebAppConfig) else None
+        web = self._web_section()
+        return web.web_dir if isinstance(web, WebAppConfig) else None
 
     @property
     def api_package(self) -> str | None:

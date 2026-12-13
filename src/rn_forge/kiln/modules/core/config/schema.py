@@ -1,21 +1,18 @@
-"""The composed `config.toml` schema.
+"""The root of the `config.toml` schema.
 
 The root is `schema_version`, `[source]`, `[repository]` and the `[cli]` and
-`[lifecycle]` tables rn-forge-cli and rn-forge-tooling read; every enabled module adds its own section.
+`[lifecycle]` tables rn-forge-cli and rn-forge-tooling read.
+`rn_forge.kiln.config.ConfigDocument` adds every module's section.
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import Any, ClassVar
 
-from pydantic import ConfigDict, Field, create_model, model_validator
+from pydantic import ConfigDict, model_validator
 from rn_forge.commons.lang.models import StrictModel
 
 from rn_forge.kiln.modules.core import kiln_ref
-
-if TYPE_CHECKING:
-    from rn_forge.kiln.modules.base import KilnModule
 
 __all__ = [
     "SCHEMA_VERSION",
@@ -24,7 +21,6 @@ __all__ = [
     "RepositoryConfig",
     "RootConfig",
     "SourceConfig",
-    "compose",
 ]
 
 SCHEMA_VERSION = 1
@@ -120,13 +116,3 @@ class RootConfig(ConfigModel):
     lifecycle: dict[str, Any] | None = None
     """The lifecycle verbs mounted under the CLI, read by rn-forge-tooling's
     `build_tool_app` and carried as written. `kiln apply` does not read it."""
-
-
-def compose(modules: Sequence[KilnModule]) -> type[RootConfig]:
-    """The schema of a config whose archetype enables *modules*."""
-    sections: dict[str, Any] = {
-        module.section: (model, Field(default_factory=model))
-        for module in modules
-        if module.section is not None and (model := module.config_model) is not None
-    }
-    return create_model("KilnConfigDocument", __base__=RootConfig, **sections)

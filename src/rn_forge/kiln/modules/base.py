@@ -1,7 +1,7 @@
 """The module contract, and the registry that composes modules.
 
-A module owns one config section, the `kiln new` options that set it, the
-artifacts it renders and the checks over what it rendered — and nothing else.
+A module owns the `kiln new` options it adds, the artifacts it renders and
+the checks over what it rendered — and nothing else.
 kiln owns the composition: which modules an archetype enables, the union of
 their options, and the order they run in.
 """
@@ -14,7 +14,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 from rn_forge.commons.exceptions import AppException
-from rn_forge.commons.lang.models import StrictModel
 
 if TYPE_CHECKING:
     from rn_forge.commons.generation import Artifact
@@ -48,16 +47,6 @@ class KilnModule(Protocol):
         """The module's name, as `archetype.toml` lists it."""
         ...
 
-    @property
-    def section(self) -> str | None:
-        """The top-level config table this module owns, or None for none."""
-        ...
-
-    @property
-    def config_model(self) -> type[StrictModel] | None:
-        """The section's schema; its defaults are kiln's defaults layer."""
-        ...
-
     def options(self) -> Sequence[Option]:
         """The `kiln new` flags this module adds."""
         ...
@@ -81,7 +70,7 @@ class ModuleRegistry:
 
     Raises:
         AppException: From the constructor or :meth:`register`, when a module's
-            name, section or option is already claimed by another module.
+            name or option is already claimed by another module.
     """
 
     def __init__(self, modules: Iterable[KilnModule] = ()) -> None:
@@ -90,17 +79,10 @@ class ModuleRegistry:
             self.register(module)
 
     def register(self, module: KilnModule) -> None:
-        """Add *module*, refusing any name, section or option it would share."""
+        """Add *module*, refusing any name or option it would share."""
         if module.name in self._modules:
             raise AppException("Module {!r} is registered twice", module.name)
         for other in self._modules.values():
-            if module.section is not None and module.section == other.section:
-                raise AppException(
-                    "Modules {!r} and {!r} both claim the [{}] config section",
-                    other.name,
-                    module.name,
-                    module.section,
-                )
             shared = {o.flag for o in other.options()} & {
                 o.flag for o in module.options()
             }

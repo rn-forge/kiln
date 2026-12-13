@@ -7,7 +7,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from rn_forge.kiln.modules.base import Option
-from rn_forge.kiln.modules.cicd.config import CiConfig
 
 if TYPE_CHECKING:
     from rn_forge.commons.generation import Artifact
@@ -21,8 +20,6 @@ class CicdModule:
     """The `cicd` module."""
 
     name = "cicd"
-    section: str | None = "ci"
-    config_model = CiConfig
 
     def options(self) -> Sequence[Option]:
         """The `kiln new` flags this module adds."""
