@@ -30,7 +30,7 @@ from rn_forge.kiln.modules.python import scaffold as python_scaffold
 from rn_forge.kiln.modules.python import starter as python_starter
 from rn_forge.kiln.modules.registry import builtin
 
-__all__ = ["FLAG_NAMES", "STAGING", "flag_layer", "new"]
+__all__ = ["FLAG_NAMES", "STAGING", "flag_layer", "new", "resolve_config"]
 
 
 def new(
@@ -100,7 +100,7 @@ def new(
         raise AppException("--archetype is required")
     docs = docs or "mkdocs"
 
-    resolution = _resolve_config(
+    resolution = resolve_config(
         directory.name,
         archetype=archetype,
         docs=docs,
@@ -182,7 +182,7 @@ def new(
     console.detail("task setup")
 
 
-def _resolve_config(
+def resolve_config(
     name: str,
     *,
     archetype: str,

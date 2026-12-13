@@ -4,6 +4,7 @@ Usage: golden_matrix.py {render,validate} [REF]
        golden_matrix.py compare BASE [REF]
        golden_matrix.py ngkit CHECKOUT
        golden_matrix.py parity
+       golden_matrix.py snapshots
 
 Cells land in `.goldens/<ref_dir>/<cell name>/`, beneath the repository root.
 `compare` diffs the kiln-owned files of every cell between two rendered refs.
@@ -11,6 +12,8 @@ Cells land in `.goldens/<ref_dir>/<cell name>/`, beneath the repository root.
 and leaves `before-ngkit/` and `after-kiln/` under `scratch/ngkit-review/` to read.
 `parity` compares the working `node-lib` and web-app cells' shared files, and the
 Python cells' task names and tool tables against `python-tool`.
+`snapshots` renders every cell in process, with no subprocess and no network, and
+replaces `tests/fixtures/snapshots/<cell name>/` with the files it leaves.
 """
 
 from __future__ import annotations
@@ -27,11 +30,22 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 from rn_forge.commons.fs.documents import YamlUtils
 
 ROOT = Path(__file__).resolve().parent.parent
 GOLDENS = ROOT / ".goldens"
+SNAPSHOTS = ROOT / "tests" / "fixtures" / "snapshots"
+SNAPSHOT_REF = "0" * 40
+"""The `kiln.ref` a snapshot pins: resolving a real one runs `git ls-remote` against GitHub."""
+SNAPSHOT_EXCLUDED = (
+    ".rn-forge/kiln/state.json",
+    ".rn-forge/kiln/state.lock",
+    ".rn-forge/kiln/backups/",
+    ".rn-forge/kiln/rendered/",
+)
+"""Run state, not artifacts; an entry ending in `/` excludes everything beneath it."""
 LIB_ORIGIN = "https://github.com/rn-forge/golden-lib"
 LIB_PACKAGES = ("golden-alpha", "golden-beta")
 NGKIT_REF = "0c2cd2a"
@@ -404,6 +418,84 @@ def ngkit(checkout: Path, out_root: Path) -> int:
     return 0
 
 
+def _snapshot_kept(relative: str) -> bool:
+    return not any(
+        relative.startswith(entry) if entry.endswith("/") else relative == entry
+        for entry in SNAPSHOT_EXCLUDED
+    )
+
+
+def snapshot_files(cell: Cell) -> dict[str, bytes]:
+    """Render *cell* in process and return its files, POSIX path to bytes, sorted by path.
+
+    This is `kiln new --yes` without its subprocess steps (`uv init`, Nx, pnpm,
+    `git init`) and with `kiln.ref` pinned to `SNAPSHOT_REF`; a `python-lib`
+    cell is the bare workspace, with no member packages. The `kiln` modules are
+    imported here, at call time, so the other commands never load them.
+    """
+    from rn_forge.kiln.commands.new import resolve_config
+    from rn_forge.kiln.config import KilnConfig
+    from rn_forge.kiln.modules.core import cycle, kiln_ref
+    from rn_forge.kiln.modules.core.config import catalog
+    from rn_forge.kiln.modules.docs import generate as docs_generator
+    from rn_forge.kiln.modules.docs.scaffold import scaffold_adr_index
+    from rn_forge.kiln.modules.instructions import scaffold as instructions_scaffold
+    from rn_forge.kiln.modules.python import bans
+    from rn_forge.kiln.modules.python import scaffold as python_scaffold
+
+    options = dict(cell.flags)
+    with tempfile.TemporaryDirectory(prefix="kiln-snapshot-") as temp:
+        # The directory name becomes the repository name, which cannot hold `=`.
+        workspace = Path(temp) / cell.name.replace("=", "-")
+        workspace.mkdir()
+        with mock.patch.object(kiln_ref, "resolve", lambda _ref: SNAPSHOT_REF):
+            resolution = resolve_config(
+                workspace.name,
+                archetype=cell.archetype,
+                docs="mkdocs",
+                backend=options.get("backend"),
+                frontend=options.get("frontend"),
+                module=None,
+                config=None,
+                owner="rn-forge",
+                allow_untested=False,
+            )
+        resolved = resolution.config
+        bare = python_scaffold.without_members(resolved)
+        catalog.write(workspace, bare)
+        instructions_scaffold.scaffold(workspace, bare)
+        scaffold_adr_index(workspace, bare)
+        cycle.apply(workspace, provenance=resolution.provenance_metadata(), starters="")
+        bans.reconcile(workspace, KilnConfig.load(workspace))
+        if resolved.docs_profile == "mkdocs":
+            packages = (
+                KilnConfig.load(workspace).packages if resolved.is_workspace else ()
+            )
+            docs_generator.generate(
+                workspace,
+                packages,
+                ci_matrix=resolved.ci_matrix(every_archetype=True),
+            )
+        files = {
+            path.relative_to(workspace).as_posix(): path.read_bytes()
+            for path in workspace.rglob("*")
+            if path.is_file()
+        }
+    return {k: files[k] for k in sorted(files) if _snapshot_kept(k)}
+
+
+def write_snapshots(root: Path = SNAPSHOTS) -> None:
+    """Replace `root / <cell name>` with `snapshot_files` for every cell."""
+    for cell in CELLS:
+        target = root / cell.name
+        if target.exists():
+            shutil.rmtree(target)
+        for relative, data in snapshot_files(cell).items():
+            file = target / relative
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(data)
+
+
 def _without_groups(text: str) -> str:
     """*text* without each `WEB_ONLY_GITIGNORE_GROUPS` group: its comment line through the next blank line."""
     lines = text.splitlines(keepends=True)
@@ -589,15 +681,21 @@ def parity(out_root: Path) -> int:
 
 
 def main(argv: list[str]) -> int:
-    """Run `render`, `validate`, `compare`, `ngkit` or `parity` with the refs it takes."""
+    """Run `render`, `validate`, `compare`, `ngkit`, `parity` or `snapshots` with the refs it takes."""
     usage = (
         "usage: golden_matrix.py {render,validate} [REF] | compare BASE [REF]"
-        " | ngkit CHECKOUT | parity"
+        " | ngkit CHECKOUT | parity | snapshots"
     )
-    commands = ("render", "validate", "compare", "ngkit", "parity")
+    commands = ("render", "validate", "compare", "ngkit", "parity", "snapshots")
     if not argv or argv[0] not in commands or len(argv) > 3:
         print(usage, file=sys.stderr)
         return 2
+    if argv[0] == "snapshots":
+        if len(argv) != 1:
+            print(usage, file=sys.stderr)
+            return 2
+        write_snapshots()
+        return 0
     if argv[0] == "parity":
         if len(argv) != 1:
             print(usage, file=sys.stderr)

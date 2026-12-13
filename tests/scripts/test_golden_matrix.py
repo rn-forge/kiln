@@ -1004,3 +1004,99 @@ def test_parity_ignores_the_root_name_but_checks_it(
     # No name at all is not reported for it.
     lib_dir, web_dir = _cells(tmp_path / "none", _parity_files(), _parity_files())
     assert matrix.parity_cells(lib_dir, web_dir) == []
+
+
+@pytest.fixture(scope="module")
+def snapshots(matrix: ModuleType) -> dict[str, dict[str, bytes]]:
+    return {cell.name: matrix.snapshot_files(cell) for cell in matrix.CELLS}
+
+
+def _cell(matrix: ModuleType, name: str) -> object:
+    return next(c for c in matrix.CELLS if c.name == name)
+
+
+def test_snapshot_render_starts_no_subprocess(
+    matrix: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def refuse(*args: object, **kwargs: object) -> None:
+        raise AssertionError("a subprocess was started")
+
+    monkeypatch.setattr(subprocess, "run", refuse)
+    monkeypatch.setattr(subprocess, "Popen", refuse)
+    for cell in matrix.CELLS:
+        assert matrix.snapshot_files(cell)
+
+
+def test_snapshot_files_exclude_run_state(
+    matrix: ModuleType, snapshots: dict[str, dict[str, bytes]]
+) -> None:
+    files = snapshots["python-tool"]
+    for key in files:
+        for entry in matrix.SNAPSHOT_EXCLUDED:
+            assert key != entry and not key.startswith(entry)
+    for kept in (
+        ".rn-forge/kiln/config.toml",
+        "Taskfile.yml",
+        ".github/workflows/ci.yml",
+    ):
+        assert kept in files
+
+
+def test_snapshot_pins_the_kiln_ref(
+    matrix: ModuleType, snapshots: dict[str, dict[str, bytes]]
+) -> None:
+    config = snapshots["python-tool"][".rn-forge/kiln/config.toml"].decode()
+    assert f'ref = "{matrix.SNAPSHOT_REF}"' in config
+
+
+def test_snapshot_render_is_repeatable(
+    matrix: ModuleType, snapshots: dict[str, dict[str, bytes]]
+) -> None:
+    assert matrix.snapshot_files(_cell(matrix, "node-lib")) == snapshots["node-lib"]
+
+
+def test_write_snapshots_replaces_each_cell(
+    matrix: ModuleType, snapshots: dict[str, dict[str, bytes]], tmp_path: Path
+) -> None:
+    stale = tmp_path / "python-app" / "stale.txt"
+    stale.parent.mkdir(parents=True)
+    stale.write_text("old")
+    matrix.write_snapshots(tmp_path)
+    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(NAMES)
+    assert not stale.exists()
+    for name in NAMES:
+        written = {
+            p.relative_to(tmp_path / name).as_posix(): p.read_bytes()
+            for p in (tmp_path / name).rglob("*")
+            if p.is_file()
+        }
+        assert written == snapshots[name]
+
+
+def test_snapshots_main_takes_no_argument(
+    matrix: ModuleType, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert matrix.main(["snapshots", "x"]) == 2
+    assert "snapshots" in capsys.readouterr().err
+
+
+def test_committed_snapshot_files_are_tracked(matrix: ModuleType) -> None:
+    assert matrix.SNAPSHOTS.is_dir()
+    # Tracked or untracked-but-not-ignored: only an ignored file is a failure.
+    listed = set(
+        git(
+            ROOT,
+            "ls-files",
+            "--cached",
+            "--others",
+            "--exclude-standard",
+            str(matrix.SNAPSHOTS),
+        ).splitlines()
+    )
+    on_disk = {
+        p.relative_to(ROOT).as_posix()
+        for p in matrix.SNAPSHOTS.rglob("*")
+        if p.is_file()
+    }
+    assert on_disk
+    assert on_disk <= listed
