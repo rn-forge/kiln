@@ -129,3 +129,18 @@ def test_repository_name_description_says_which_files_follow_it() -> None:
     assert "generated files follow" in description
     assert "seeded files keep" in description
     assert "renames them" not in description
+
+
+def test_render_puts_a_tables_scalars_first_whatever_the_key_order() -> None:
+    commands = [{"name": "hello", "target": "demo.commands:hello"}]
+    last = catalog.render(
+        _config(cli={"name": "demo", "commands": commands}),
+        header=catalog.CONFIG_HEADER,
+    )
+    first = catalog.render(
+        _config(cli={"commands": commands, "name": "demo"}),
+        header=catalog.CONFIG_HEADER,
+    )
+
+    assert first == last
+    assert '[cli]\nname = "demo"\n\n[[cli.commands]]' in first

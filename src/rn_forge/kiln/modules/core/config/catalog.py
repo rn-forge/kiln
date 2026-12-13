@@ -214,13 +214,21 @@ def _prune(
                     commented.add(child_path)
                 continue
             out[key] = _prune(child, child_path, resolved, commented)
-        return out
+        # Scalars before tables, so the text does not depend on key order.
+        return dict(sorted(out.items(), key=lambda item: _is_table(item[1])))
     if isinstance(value, list):
         return [
             _prune(item, f"{path}[]", resolved, commented)
             for item in cast(list[Any], value)
         ]
     return value
+
+
+def _is_table(value: Any) -> bool:
+    if isinstance(value, list):
+        items = cast(list[Any], value)
+        return bool(items) and all(isinstance(item, dict) for item in items)
+    return isinstance(value, dict)
 
 
 def _annotate(body: str, index: Mapping[str, OptionSpec], commented: set[str]) -> str:
