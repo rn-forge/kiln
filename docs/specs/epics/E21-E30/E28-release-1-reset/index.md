@@ -9,7 +9,7 @@
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F28.1 — Committed render snapshots](F28.1-render-snapshots.md) | Active | release-1 | 2 Closed |
+| [F28.1 — Committed render snapshots](F28.1-render-snapshots.md) | Closed | release-1 | 2 Closed |
 | [F28.2 — Migrations in one package](F28.2-migrations-package.md) | New | release-1 | 2 New |
 | [F28.3 — Shared constants and utilities](F28.3-constants-and-utilities.md) | New | release-1 | 4 New |
 | [F28.4 — A static config schema and a sparse `config.toml`](F28.4-static-schema-sparse-config.md) | New | release-1 | 4 New |
