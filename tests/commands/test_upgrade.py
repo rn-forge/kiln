@@ -19,13 +19,13 @@ from rn_forge.commons.runtime.subprocess import Process
 
 from rn_forge.kiln import commands
 from rn_forge.kiln.commands import output
-from rn_forge.kiln.config import CONFIG_PATH
+from rn_forge.kiln.config import CONFIG_PATH, KilnConfig
 from rn_forge.kiln.main import app
 from rn_forge.kiln.modules.core import cycle, process, umbrella
 from rn_forge.kiln.modules.core.config.manager import ConfigManager
 from rn_forge.kiln.modules.core.config.sources import Source
 from rn_forge.kiln.modules.node import ranges as node_ranges
-from rn_forge.kiln.modules.python import ranges
+from rn_forge.kiln.modules.python import bans, ranges
 
 from tests.conftest import git
 
@@ -248,6 +248,32 @@ def test_target_applies_pins_moves_and_validates(
         ("task", "format"),
         ("task", "validate"),
     ]
+
+
+def test_target_rewrites_the_bans_a_raised_floor_unlocks(
+    repo: Repo, kiln_remote_sha: str
+) -> None:
+    def observe_bans() -> None:
+        assert bans.reconcile(repo.root, KilnConfig.load(repo.root), write=False) == []
+
+    repo.before_validate = observe_bans
+    commands.upgrade(target_ref=kiln_remote_sha)
+    assert repo.dependencies == [NEW_RANGE]
+    assert "SubprocessRunner" in (repo.root / "pyproject.toml").read_text(
+        encoding="utf-8"
+    )
+
+
+def test_target_that_changes_nothing_skips_the_gate(
+    repo: Repo, kiln_remote_sha: str
+) -> None:
+    commands.upgrade(target_ref=kiln_remote_sha)
+    _commit(repo.root, "upgraded")
+    repo.calls.clear()
+    before = _files(repo.root)
+    commands.upgrade(target_ref=kiln_remote_sha)
+    assert repo.task_calls == []
+    assert _files(repo.root) == before
 
 
 def test_target_with_no_moves_still_validates(repo: Repo, kiln_remote_sha: str) -> None:

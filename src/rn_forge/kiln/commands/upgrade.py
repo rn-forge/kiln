@@ -17,7 +17,7 @@ from rn_forge.kiln.config import CONFIG_PATH
 from rn_forge.kiln.modules.core import cycle, kiln_ref, process, umbrella
 from rn_forge.kiln.modules.core.config.manager import ConfigManager
 from rn_forge.kiln.modules.node import ranges as node_ranges
-from rn_forge.kiln.modules.python import ranges
+from rn_forge.kiln.modules.python import bans, ranges
 
 __all__ = ["upgrade"]
 
@@ -140,7 +140,7 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
             cycle.Footprint(
                 root,
                 {Path(move.path) for move in [*moves, *node_moves]}
-                | {Path("uv.lock"), Path("pnpm-lock.yaml")},
+                | {Path("pyproject.toml"), Path("uv.lock"), Path("pnpm-lock.yaml")},
             )
         )
         reconciled = reconcile(
@@ -162,12 +162,20 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
                 "{} {}: {} → {}{}", move.path, move.package, old, move.new, breaking
             )
         ranges.write(root, moves)
+        # A raised floor makes more of the replacement map apply.
+        bans.reconcile(root, resolution.config)
         node_ranges.write(root, node_moves)
         if node_moves:
             _lock_node(root)
     except BaseException:
         _restore(footprints, pinned)
         raise
+
+    # The tree was clean before the apply, so a clean tree now means nothing
+    # changed and the committed state has already been validated.
+    if not _status(root):
+        console.info("already up to date at {}; nothing to validate", target_ref)
+        return
 
     for move in moves:
         console.info("{}:", move.distribution)
