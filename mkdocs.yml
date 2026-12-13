@@ -220,6 +220,7 @@ nav:
               - F17.1 — The task surface says what it is: specs/epics/E11-E20/E17-task-standard/F17.1-task-surface.md
               - F17.2 — One grammar for the CI surface, and one home for check policy: specs/epics/E11-E20/E17-task-standard/F17.2-ci-task-grammar.md
               - F17.3 — A faster gate: specs/epics/E11-E20/E17-task-standard/F17.3-a-faster-gate.md
+              - F17.4 — `task sync` trims the environments, and `task clean` removes everything regenerable: specs/epics/E11-E20/E17-task-standard/F17.4-sync-and-clean.md
           - E18 — kiln simplification:
               - specs/epics/E11-E20/E18-kiln-simplification/index.md
               - F18.1 — Tests named by behaviour: specs/epics/E11-E20/E18-kiln-simplification/F18.1-tests-named-by-behaviour.md

@@ -12,6 +12,7 @@
 | [F17.1 — The task surface says what it is](F17.1-task-surface.md) | Closed | release-1 | 6 Closed |
 | [F17.2 — One grammar for the CI surface, and one home for check policy](F17.2-ci-task-grammar.md) | Closed | release-1 | 5 Closed |
 | [F17.3 — A faster gate](F17.3-a-faster-gate.md) | Closed | release-1 | 8 Closed |
+| [F17.4 — `task sync` trims the environments, and `task clean` removes everything regenerable](F17.4-sync-and-clean.md) | New | release-1 | 3 New |
 
 <!-- END derived features -->
 
@@ -41,3 +42,9 @@ is built on `feature/v1` after F17.1 lands.
 takes minutes, and the owner wants the gate faster before the cutovers rely on
 it. F17.1 and F17.2 stay closed and keep their text. F17.3 changes no public
 task name.
+
+**Reopened 2026-12-13** for [F17.4](F17.4-sync-and-clean.md): `task clean`
+deletes the uv cache outright and leaves the environments to grow. The owner
+wants a `sync` verb that trims them and a `clean` that removes everything
+regenerable, after asking ([ADR-0026](../../../../adr/ADR-0026.md)). It adds one
+root verb and renames none.
