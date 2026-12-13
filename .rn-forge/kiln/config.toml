@@ -130,7 +130,7 @@ site_dir = ".docs-site"
 # Where the docs live, linked from the generated `AGENTS.md` block. Changing
 # it rewrites that block on `kiln apply`. `external` only.
 # Default: "".
-external_url = ""
+# external_url = ""
 
 # Settings added to the rendered `mkdocs.yml`. `mkdocs` only.
 [docs.mkdocs]
@@ -192,12 +192,12 @@ doctor_full = "every-run"
 # Paths Sonar skips, added to the archetype's own. Changing the list rewrites
 # the Sonar properties on `kiln apply`.
 # Default: [].
-sonar_exclusions = []
+# sonar_exclusions = []
 
 # Paths Sonar counts but does not expect to have coverage. Changing the list
 # rewrites the Sonar properties on `kiln apply`.
 # Default: [].
-sonar_coverage_exclusions = []
+# sonar_coverage_exclusions = []
 
 # Local actions the generated CI runs at its extension points.
 [ci.hooks]
@@ -212,7 +212,7 @@ setup = [
 # with `SITE_DIR` set. Changing the list rewrites the workflows on
 # `kiln apply`.
 # Default: [].
-docs = []
+# docs = []
 
 # Extra jobs, each calling one reusable workflow after `validate`. Changing
 # the list rewrites `ci.yml` on `kiln apply`.

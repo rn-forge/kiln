@@ -19,6 +19,7 @@ from rn_forge.kiln.migrations import (
     derived_fences,
     epic_ranges,
     legacy_tree,
+    sparse_config,
 )
 from rn_forge.kiln.migrations.base import Context, Migrated, Move
 
@@ -29,6 +30,7 @@ MIGRATIONS: tuple[ModuleType, ...] = (
     epic_ranges,
     derived_fences,
     block_entries,
+    sparse_config,
 )
 
 

@@ -36,6 +36,10 @@ class Migrated:
     relinked: tuple[str, ...] = ()
     written: frozenset[Path] = frozenset()
     """Repository-relative paths the migration writes."""
+    config: KilnConfig | None = None
+    """The config to render in place of the one the migrations were given."""
+    commented: tuple[str, ...] = ()
+    """Config keys a migration turned back into defaults."""
 
     def merged(self, other: Migrated) -> Migrated:
         """This outcome followed by *other*'s."""
@@ -43,4 +47,6 @@ class Migrated:
             self.moves + other.moves,
             self.relinked + other.relinked,
             self.written | other.written,
+            other.config if other.config is not None else self.config,
+            self.commented + other.commented,
         )

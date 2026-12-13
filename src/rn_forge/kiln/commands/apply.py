@@ -120,6 +120,9 @@ def reconcile(
         console.info("moved {} -> {}", move.old, move.new)
     if migration.moves:
         console.info("relinked {} file(s)", len(migration.relinked))
+    for path in migration.commented:
+        console.info("commented {} (kiln's default)", path)
+    config = migration.config or config
     prepared = cycle.prepare(root, config=config, force=force)
     prepared = dataclasses.replace(
         prepared,

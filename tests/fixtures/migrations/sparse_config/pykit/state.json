@@ -1,0 +1,154 @@
+{
+  "metadata": {
+    "config_hash": "87aa5910181a2b885e8c32fca17e8afe076c46c09e6bc08c39fe9da3bb69ed47",
+    "config_provenance": {
+      "archetype.python-lib.import_contracts": {
+        "layer": "repo",
+        "value": "own"
+      },
+      "archetype.python-lib.modules.packages/rn-forge-auth": {
+        "layer": "repo",
+        "value": "rn_forge.auth"
+      },
+      "archetype.python-lib.modules.packages/rn-forge-cli": {
+        "layer": "repo",
+        "value": "rn_forge.cli"
+      },
+      "archetype.python-lib.modules.packages/rn-forge-commons": {
+        "layer": "repo",
+        "value": "rn_forge.commons"
+      },
+      "archetype.python-lib.modules.packages/rn-forge-data": {
+        "layer": "repo",
+        "value": "rn_forge.data"
+      },
+      "archetype.python-lib.modules.packages/rn-forge-django": {
+        "layer": "repo",
+        "value": "rn_forge.django"
+      },
+      "archetype.python-lib.modules.packages/rn-forge-fastapi": {
+        "layer": "repo",
+        "value": "rn_forge.fastapi"
+      },
+      "archetype.python-lib.modules.packages/rn-forge-sqlalchemy": {
+        "layer": "repo",
+        "value": "rn_forge.sqlalchemy"
+      },
+      "archetype.python-lib.modules.packages/rn-forge-tooling": {
+        "layer": "repo",
+        "value": "rn_forge.tooling"
+      },
+      "archetype.python-lib.modules.packages/rn-forge-web": {
+        "layer": "repo",
+        "value": "rn_forge.web"
+      },
+      "archetype.python-lib.packages": {
+        "layer": "repo",
+        "value": [
+          "packages/rn-forge-commons",
+          "packages/rn-forge-cli",
+          "packages/rn-forge-django",
+          "packages/rn-forge-fastapi",
+          "packages/rn-forge-sqlalchemy",
+          "packages/rn-forge-tooling",
+          "packages/rn-forge-web",
+          "packages/rn-forge-data",
+          "packages/rn-forge-auth"
+        ]
+      },
+      "archetype.python-lib.raw_imports": {
+        "layer": "repo",
+        "value": []
+      },
+      "ci.checks.scorecard": {
+        "layer": "repo",
+        "value": true
+      },
+      "ci.checks.umbrella-release": {
+        "layer": "repo",
+        "value": true
+      },
+      "ci.doctor_full": {
+        "layer": "defaults",
+        "value": "default-branch"
+      },
+      "ci.hooks.docs": {
+        "layer": "defaults",
+        "value": []
+      },
+      "ci.hooks.setup": {
+        "layer": "defaults",
+        "value": []
+      },
+      "ci.jobs": {
+        "layer": "defaults",
+        "value": []
+      },
+      "ci.provider": {
+        "layer": "defaults",
+        "value": "github"
+      },
+      "ci.release": {
+        "layer": "repo",
+        "value": "pypi"
+      },
+      "ci.sonar": {
+        "layer": "defaults",
+        "value": true
+      },
+      "ci.sonar_coverage_exclusions": {
+        "layer": "defaults",
+        "value": []
+      },
+      "ci.sonar_exclusions": {
+        "layer": "defaults",
+        "value": []
+      },
+      "docs.external_url": {
+        "layer": "defaults",
+        "value": ""
+      },
+      "docs.profile": {
+        "layer": "flags",
+        "value": "mkdocs"
+      },
+      "docs.site_dir": {
+        "layer": "defaults",
+        "value": ".docs-site"
+      },
+      "kiln.ref": {
+        "layer": "repo",
+        "value": "356c962bb5750571af9f751f48048f94dd7bbc9e"
+      },
+      "kiln.track": {
+        "layer": "repo",
+        "value": "feature/v1"
+      },
+      "repository.archetype": {
+        "layer": "flags",
+        "value": "python-lib"
+      },
+      "repository.lifecycle": {
+        "layer": "defaults",
+        "value": false
+      },
+      "repository.name": {
+        "layer": "flags",
+        "value": "pykit"
+      },
+      "repository.owner": {
+        "layer": "flags",
+        "value": "rn-forge"
+      },
+      "schema_version": {
+        "layer": "defaults",
+        "value": 1
+      },
+      "tasks.includes": {
+        "layer": "defaults",
+        "value": []
+      }
+    },
+    "kiln_version": "0.1.0"
+  }
+}
