@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 import dataclasses
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from pathlib import Path
 
 from rn_forge.cli import CliOptions
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.generation import Action, ApplyResult
-from rn_forge.commons.lang.types import JsonValue
 from rn_forge.commons.runtime.console import console
 from rn_forge.tooling.cli.approval import approve_blocking
 
@@ -91,7 +90,6 @@ def reconcile(
     root: Path,
     config: KilnConfig,
     *,
-    provenance: Mapping[str, JsonValue] | None = None,
     force: tuple[str, ...] = (),
     force_all: bool = False,
     ask: bool = False,
@@ -103,7 +101,6 @@ def reconcile(
     Args:
         root: The repository root.
         config: The configuration to render.
-        provenance: Where each config value came from, recorded in the state.
         force: Blocking changes approved by path.
         force_all: Approve every blocking change.
         ask: Ask about each blocking change.
@@ -123,7 +120,7 @@ def reconcile(
         console.info("moved {} -> {}", move.old, move.new)
     if migration.moves:
         console.info("relinked {} file(s)", len(migration.relinked))
-    prepared = cycle.prepare(root, config=config, force=force, provenance=provenance)
+    prepared = cycle.prepare(root, config=config, force=force)
     prepared = dataclasses.replace(
         prepared,
         plan=approve_blocking(

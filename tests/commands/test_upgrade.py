@@ -24,7 +24,8 @@ from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.main import app
 from rn_forge.kiln.modules.core import cycle, process
 from rn_forge.kiln.modules.core.config.manager import ConfigManager
-from rn_forge.kiln.modules.core.config.sources import Source
+from rn_forge.kiln.modules.core.config import catalog
+from rn_forge.kiln.modules.core.config.catalog import set_paths
 from rn_forge.kiln.modules.node import ranges as node_ranges
 from rn_forge.kiln.modules.python import bans, ranges
 
@@ -152,29 +153,13 @@ def repo(
 
 
 @pytest.fixture
-def layer(tmp_path: Path) -> Path:
-    return _write_layer(
-        tmp_path / "profile" / "config.toml",
-        {"docs": {"profile": "none"}, "ci": {"sonar": False}},
-    )
-
-
-@pytest.fixture
-def sourced(
-    tmp_path: Path, layer: Path, monkeypatch: pytest.MonkeyPatch
-) -> Iterator[Repo]:
+def sparse(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Repo]:
     root = tmp_path / "repo"
     root.mkdir()
-    resolution = ConfigManager().resolve(
-        flags=FLAGS, source=Source(str(layer)), base=root
-    )
-    document = resolution.config.to_document()
-    document["source"] = {"location": str(layer)}
-    (root / CONFIG_PATH).parent.mkdir(parents=True, exist_ok=True)
-    (root / CONFIG_PATH).write_text(
-        DocumentUtils.dumps(document, ConfigFormat.TOML), encoding="utf-8"
-    )
-    cycle.apply(root, provenance=resolution.provenance_metadata())
+    flags = {**FLAGS, "ci": {"sonar": False}}
+    config = ConfigManager().resolve(flags=flags)
+    catalog.write(root, config)
+    cycle.apply(root)
     monkeypatch.chdir(root)
     git(root, "init", "-q")
     _commit(root, "base")
@@ -579,65 +564,6 @@ def test_the_hidden_repo_upgrade_runs_the_target_path(
     ]
 
 
-def _sonar(root: Path) -> Any:
-    return DocumentUtils.read(root / CONFIG_PATH)["ci"]["sonar"]
-
-
-def _recorded(root: Path) -> dict[str, Any]:
-    return DocumentUtils.read(root / STATE)["metadata"]["config_provenance"]
-
-
-def test_target_takes_the_new_defaults(
-    sourced: Repo, layer: Path, kiln_remote_sha: str
-) -> None:
-    assert _sonar(sourced.root) is False
-    _write_layer(layer, {"docs": {"profile": "none"}, "ci": {"sonar": True}})
-    expected = ConfigManager().reresolve(sourced.root).provenance_metadata()
-    commands.upgrade(target_ref=kiln_remote_sha)
-    assert _sonar(sourced.root) is True
-    pin = {"kiln.ref": {"layer": "repo", "value": kiln_remote_sha}}
-    assert _recorded(sourced.root) == expected | pin
-
-
-def test_target_keeps_a_repository_override(
-    sourced: Repo,
-    layer: Path,
-    kiln_remote_sha: str,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    path = sourced.root / CONFIG_PATH
-    text = path.read_text(encoding="utf-8")
-    assert "sonar = false" in text
-    path.write_text(text.replace("sonar = false", "sonar = true"), encoding="utf-8")
-    _commit(sourced.root, "hand edit")
-    commands.upgrade(target_ref=kiln_remote_sha)
-    assert _sonar(sourced.root) is True
-    captured = capsys.readouterr()
-    assert "override ci.sonar" in captured.out + captured.err
-
-
-def test_target_migrates_an_older_schema(sourced: Repo, kiln_remote_sha: str) -> None:
-    path = sourced.root / CONFIG_PATH
-    text = path.read_text(encoding="utf-8")
-    assert "schema_version = 1" in text
-    path.write_text(
-        text.replace("schema_version = 1", "schema_version = 0"), encoding="utf-8"
-    )
-    _commit(sourced.root, "older schema")
-    commands.upgrade(target_ref=kiln_remote_sha)
-    assert "schema_version = 1" in path.read_text(encoding="utf-8")
-
-
-def test_target_restores_after_an_unreadable_source(
-    sourced: Repo, layer: Path, kiln_remote_sha: str
-) -> None:
-    layer.unlink()
-    before = _files(sourced.root)
-    with pytest.raises(AppException):
-        commands.upgrade(target_ref=kiln_remote_sha)
-    assert _files(sourced.root) == before
-
-
 def _last_json(capsys: pytest.CaptureFixture[str]) -> dict[str, Any]:
     return json.loads(capsys.readouterr().out.strip().splitlines()[-1])
 
@@ -648,68 +574,50 @@ def _assert_apply_is_clean(capsys: pytest.CaptureFixture[str]) -> None:
     assert all(row["action"] in ("unchanged", "skip") for row in payload["artifacts"])
 
 
-def _delete_source(root: Path) -> None:
-    path = root / CONFIG_PATH
-    document = DocumentUtils.read_document(path)
-    del document["source"]
-    DocumentUtils.write_document(path, document)
-    _commit(root, "source deleted")
+def test_target_migrates_an_older_schema(sparse: Repo, kiln_remote_sha: str) -> None:
+    path = sparse.root / CONFIG_PATH
+    text = path.read_text(encoding="utf-8")
+    assert "schema_version = 1" in text
+    path.write_text(
+        text.replace("schema_version = 1", "schema_version = 0"), encoding="utf-8"
+    )
+    _commit(sparse.root, "older schema")
+    commands.upgrade(target_ref=kiln_remote_sha)
+    assert "schema_version = 1" in path.read_text(encoding="utf-8")
 
 
-def test_target_writes_the_remerged_config_then_apply_dry_run_is_clean(
-    sourced: Repo, kiln_remote_sha: str, capsys: pytest.CaptureFixture[str]
+def test_target_writes_the_commented_form(sparse: Repo, kiln_remote_sha: str) -> None:
+    commands.upgrade(target_ref=kiln_remote_sha)
+    text = (sparse.root / CONFIG_PATH).read_text(encoding="utf-8")
+    assert '# One of: "default-branch", "every-run".' in text
+
+
+def test_target_keeps_a_hand_set_key_then_apply_dry_run_is_clean(
+    sparse: Repo, kiln_remote_sha: str, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    path = sourced.root / CONFIG_PATH
+    path = sparse.root / CONFIG_PATH
     path.write_text(
         path.read_text(encoding="utf-8").replace("sonar = false", "sonar = true"),
         encoding="utf-8",
     )
-    _commit(sourced.root, "hand edit")
+    _commit(sparse.root, "hand edit")
     commands.upgrade(target_ref=kiln_remote_sha)
     assert "sonar = true" in path.read_text(encoding="utf-8")
     _assert_apply_is_clean(capsys)
 
 
-def test_target_keeps_the_values_of_a_deleted_source(
-    sourced: Repo, kiln_remote_sha: str, capsys: pytest.CaptureFixture[str]
+def test_target_keeps_the_active_keys(sparse: Repo, kiln_remote_sha: str) -> None:
+    before = set_paths(KilnConfig.load(sparse.root).document)
+    commands.upgrade(target_ref=kiln_remote_sha)
+    after = set_paths(KilnConfig.load(sparse.root).document)
+    pin = {"kiln.ref", "kiln.track"}
+    assert after - pin == before - pin
+
+
+def test_target_takes_a_changed_default_for_a_commented_key(
+    sparse: Repo, kiln_remote_sha: str, changed_site_dir: str
 ) -> None:
-    _delete_source(sourced.root)
     commands.upgrade(target_ref=kiln_remote_sha)
-    kept = DocumentUtils.read(sourced.root / CONFIG_PATH)
-    assert kept["docs"]["profile"] == "none"
-    assert kept["ci"]["sonar"] is False
-    _assert_apply_is_clean(capsys)
-
-
-def test_deleted_source_values_become_overrides(
-    sourced: Repo, kiln_remote_sha: str, capsys: pytest.CaptureFixture[str]
-) -> None:
-    _delete_source(sourced.root)
-    commands.upgrade(target_ref=kiln_remote_sha)
-    captured = capsys.readouterr()
-    output = captured.out + captured.err
-    assert "override docs.profile" in output
-    assert "override ci.sonar" in output
-
-
-def test_an_applied_edit_is_still_an_override(
-    sourced: Repo, kiln_remote_sha: str, capsys: pytest.CaptureFixture[str]
-) -> None:
-    path = sourced.root / CONFIG_PATH
-    path.write_text(
-        path.read_text(encoding="utf-8").replace(
-            'owner = "rn-forge"', 'owner = "rn-apps"'
-        ),
-        encoding="utf-8",
-    )
-    cycle.apply(sourced.root)
-    _commit(sourced.root, "owner edited and applied")
-    commands.upgrade(target_ref=kiln_remote_sha)
-    captured = capsys.readouterr()
-    assert "override repository.owner" in captured.out + captured.err
-
-
-def test_target_writes_the_commented_form(sourced: Repo, kiln_remote_sha: str) -> None:
-    commands.upgrade(target_ref=kiln_remote_sha)
-    text = (sourced.root / CONFIG_PATH).read_text(encoding="utf-8")
-    assert '# One of: "default-branch", "every-run".' in text
+    text = (sparse.root / CONFIG_PATH).read_text(encoding="utf-8")
+    assert f'# site_dir = "{changed_site_dir}"' in text
+    assert not any(line.startswith("site_dir") for line in text.splitlines())

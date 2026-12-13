@@ -265,13 +265,12 @@ nothing checks them.
 ## 8. Configuration
 
 `.rn-forge/kiln/config.toml` is the one committed input. Kiln owns only its
-`.rn-forge/kiln/` namespace and ignores sibling directories. Configuration is
-resolved once: `kiln new --config <path|git-url[@ref]>` deep-merges kiln
-defaults, each source layer and flags — lists replace — and records a `git+`
-source in a `[source]` table; a local file is read and not recorded.
-`kiln apply` and `kiln doctor` read only the committed file. `task kiln:upgrade`
-re-resolves the source with the kiln it moves to, and keeps a key edited here as
-a repo override.
+`.rn-forge/kiln/` namespace and ignores sibling directories. It is sparse: a key
+set here is active, and every other key is commented out with kiln's current
+default, which it follows. `kiln new --config <path>` reads a local file as the
+starting choices and does not record it. `kiln apply` and `kiln doctor` read
+only the committed file. `task kiln:upgrade` re-renders it with the kiln it
+moves to, keeping the keys set here.
 
 ## 9. kiln's architecture baseline
 

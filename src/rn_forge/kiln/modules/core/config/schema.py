@@ -1,6 +1,6 @@
 """The root of the `config.toml` schema.
 
-The root is `schema_version`, `[source]`, `[repository]` and the `[cli]` and
+The root is `schema_version`, `[repository]` and the `[cli]` and
 `[lifecycle]` tables rn-forge-cli and rn-forge-tooling read.
 `rn_forge.kiln.config.ConfigDocument` adds every module's section.
 """
@@ -20,7 +20,6 @@ __all__ = [
     "KilnPin",
     "RepositoryConfig",
     "RootConfig",
-    "SourceConfig",
 ]
 
 SCHEMA_VERSION = 1
@@ -83,30 +82,12 @@ class KilnPin(ConfigModel):
         return self
 
 
-class SourceConfig(ConfigModel):
-    """The layer the config was resolved from, as last resolved."""
-
-    location: str
-    """A local path or a `git+` URL. `kiln upgrade` re-reads the config
-    from here and keeps this repository's own overrides."""
-    ref: str | None = None
-    """The branch or tag fetched from `location`. Default: the remote's default
-    branch."""
-    commit: str | None = None
-    """The commit `ref` resolved to, recorded by `kiln upgrade`. Default:
-    none until a source has been fetched."""
-
-
 class RootConfig(ConfigModel):
     """The sections every kiln config has, whatever its modules."""
 
     schema_version: int
     """The config schema this file was written for. `kiln upgrade`
     raises it; do not edit it by hand."""
-    source: SourceConfig | None = None
-    """Where this config was resolved from: a `git+` source. Absent for a
-    hand-written config and for a local `--config` file, whose path is
-    machine-local."""
     repository: RepositoryConfig
     kiln: KilnPin | None = None
     """The kiln this repository pins. Absent until the first kiln release."""

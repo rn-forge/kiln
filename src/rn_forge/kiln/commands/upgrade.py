@@ -131,10 +131,8 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
     old = kiln_ref.write_pin(root / CONFIG_PATH, target_ref, target_track)
     footprints: list[cycle.Footprint] = []
     try:
-        resolution = ConfigManager().reresolve(root, allow_schema_upgrade=True)
-        for path in resolution.overrides:
-            console.info("override {}", path)
-        moves = ranges.plan(resolution.config, root)
+        config = ConfigManager().load(root, allow_schema_upgrade=True)
+        moves = ranges.plan(config, root)
         node_moves = node_ranges.plan(root)
         footprints.append(
             cycle.Footprint(
@@ -145,8 +143,7 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
         )
         reconciled = reconcile(
             root,
-            resolution.config,
-            provenance=resolution.provenance_metadata(),
+            config,
             protect=lambda paths: footprints.append(cycle.Footprint(root, paths)),
         )
         console.info("kiln ref {} → {}", old, target_ref)
@@ -163,7 +160,7 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
             )
         ranges.write(root, moves)
         # A raised floor makes more of the replacement map apply.
-        bans.reconcile(root, resolution.config)
+        bans.reconcile(root, config)
         node_ranges.write(root, node_moves)
         if node_moves:
             _lock_node(root)

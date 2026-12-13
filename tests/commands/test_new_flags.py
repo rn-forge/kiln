@@ -6,8 +6,8 @@ either, so none are marked here.
 """
 
 from __future__ import annotations
+import json
 import pytest
-import subprocess
 import tomllib
 from pathlib import Path
 from rn_forge.commons.exceptions import AppException
@@ -174,7 +174,7 @@ def test_web_defaults_select_fastapi(archetype: str) -> None:
     )
     flags["repository"]["name"] = "demo"
     flags["repository"]["owner"] = "rn-forge"
-    resolved = ConfigManager().resolve(flags=flags).config
+    resolved = ConfigManager().resolve(flags=flags)
     assert resolved.backend == "fastapi"
     assert resolved.frontend == ("angular" if archetype == "python-web-app" else None)
 
@@ -199,7 +199,7 @@ def test_explicit_selectors_override_web_defaults(
     )
     flags["repository"]["name"] = "demo"
     flags["repository"]["owner"] = "rn-forge"
-    resolved = ConfigManager().resolve(flags=flags).config
+    resolved = ConfigManager().resolve(flags=flags)
     assert getattr(resolved, selector) == value
 
 
@@ -332,81 +332,35 @@ def test_new_takes_the_name_from_config(tmp_path: Path) -> None:
     assert written["repository"]["name"] == "repo-name"
 
 
-def _bare_layer_repo(tmp_path: Path, layer: str) -> tuple[str, str]:
-    """A bare repo whose `main` holds *layer* as `config.toml`; (git+ URL, commit)."""
-    work = tmp_path / "layer-work"
-    work.mkdir()
-    (work / "config.toml").write_text(layer, encoding="utf-8")
-    git = ["git", "-c", "user.name=kiln", "-c", "user.email=kiln@example.com"]
-    subprocess.run([*git, "init", "--quiet", "-b", "main", str(work)], check=True)
-    subprocess.run([*git, "-C", str(work), "add", "."], check=True)
-    subprocess.run([*git, "-C", str(work), "commit", "--quiet", "-m", "l"], check=True)
-    sha = subprocess.run(
-        ["git", "-C", str(work), "rev-parse", "HEAD"],
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout.strip()
-    bare = tmp_path / "layer.git"
-    subprocess.run(
-        ["git", "clone", "--quiet", "--bare", str(work), str(bare)], check=True
+def test_new_refuses_a_git_config(tmp_path: Path) -> None:
+    with pytest.raises(AppException, match="new.config-local"):
+        new_repo(
+            tmp_path / "git",
+            archetype="python-tool",
+            docs="none",
+            config="git+https://example.com/x",
+        )
+
+
+def test_new_reads_a_local_config_and_records_nothing(tmp_path: Path) -> None:
+    layer_dir = tmp_path / "layer"
+    layer_dir.mkdir()
+    (layer_dir / "config.toml").write_text(
+        '[docs]\nprofile = "mkdocs"\n', encoding="utf-8"
     )
-    return f"git+file://{bare}", sha
-
-
-def test_git_config_merges_beneath_flags_and_records_source(
-    tmp_path: Path,
-) -> None:
-    location, sha = _bare_layer_repo(
-        tmp_path, '[ci]\nsonar = false\n\n[docs]\nprofile = "mkdocs"\n'
-    )
-
-    directory = tmp_path / "demo-git"
+    directory = tmp_path / "demo-start"
     new_repo(
         directory,
         archetype="python-tool",
-        docs="none",
-        config=f"{location}@main",
+        config=str(layer_dir),
         yes=True,
     )
-
-    written = tomllib.loads(
-        (directory / ".rn-forge" / "kiln" / "config.toml").read_text(encoding="utf-8")
-    )
-    assert written["ci"]["sonar"] is False  # from the layer, no flag sets it
-    assert (
-        "profile" not in written["docs"]
-    )  # the flag wins over the layer, and is the default
-    assert written["source"]["location"] == location
-    assert written["source"]["ref"] == "main"
-    assert written["source"]["commit"] == sha
-    assert len(sha) == 40
-
-
-def test_unreachable_url_and_missing_ref_name_the_url(
-    tmp_path: Path,
-) -> None:
-    missing = f"git+file://{tmp_path / 'nope.git'}"
-    with pytest.raises(AppException) as unreachable:
-        new_repo(
-            tmp_path / "a",
-            archetype="python-tool",
-            docs="none",
-            config=f"{missing}@main",
-        )
-    assert missing in str(unreachable.value)
-
-    location, _ = _bare_layer_repo(tmp_path, "[ci]\nsonar = false\n")
-    with pytest.raises(AppException) as no_ref:
-        new_repo(
-            tmp_path / "b",
-            archetype="python-tool",
-            docs="none",
-            config=f"{location}@nope",
-        )
-    assert location in str(no_ref.value)
-    assert not (tmp_path / "a").exists()
-    assert not (tmp_path / "b").exists()
+    root = directory / ".rn-forge" / "kiln"
+    written = tomllib.loads((root / "config.toml").read_text(encoding="utf-8"))
+    assert written["docs"]["profile"] == "mkdocs"
+    assert "source" not in written
+    state = json.loads((root / "state.json").read_text(encoding="utf-8"))
+    assert "config_provenance" not in state["metadata"]
 
 
 def test_new_pins_the_branch_head(tmp_path: Path, kiln_remote_sha: str) -> None:

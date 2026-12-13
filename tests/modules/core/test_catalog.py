@@ -2,15 +2,16 @@
 
 from __future__ import annotations
 
+from importlib.util import find_spec
 from pathlib import Path
 
 import pytest
 
 from rn_forge.kiln import archetypes
-from rn_forge.kiln.config import ConfigDocument, KilnConfig
+from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core.config import catalog
 from rn_forge.kiln.modules.core.config.manager import ConfigManager
-from rn_forge.kiln.modules.docs.config import DocsConfig
+from rn_forge.kiln.modules.core.config.schema import RootConfig
 from tests.conftest import write_config
 from tests.test_config_owners import CELLS
 
@@ -22,7 +23,7 @@ def _config(name: str = "python-tool", **sections: dict[str, object]) -> KilnCon
         "repository": {"name": "demo", "owner": "rn-forge", "archetype": name},
         **sections,
     }
-    return ConfigManager().resolve(flags=flags).config
+    return ConfigManager().resolve(flags=flags)
 
 
 def _written(tmp_path: Path, config: KilnConfig) -> str:
@@ -208,18 +209,15 @@ def test_a_sparse_render_round_trips(
     assert catalog.set_paths(again.document) == catalog.set_paths(loaded.document)
 
 
-def test_a_commented_key_follows_a_changed_default(tmp_path: Path) -> None:
+def test_a_commented_key_follows_a_changed_default(
+    tmp_path: Path, changed_site_dir: str
+) -> None:
     root = write_config(tmp_path)
-    field = DocsConfig.model_fields["site_dir"]
-    original = field.default
-    try:
-        field.default = ".site-next"
-        DocsConfig.model_rebuild(force=True)
-        ConfigDocument.model_rebuild(force=True)
 
-        assert KilnConfig.load(root).docs_site_dir == ".site-next"
-        assert '# site_dir = ".site-next"' in _render(root)
-    finally:
-        field.default = original
-        DocsConfig.model_rebuild(force=True)
-        ConfigDocument.model_rebuild(force=True)
+    assert KilnConfig.load(root).docs_site_dir == changed_site_dir
+    assert f'# site_dir = "{changed_site_dir}"' in _render(root)
+
+
+def test_the_source_layer_is_gone() -> None:
+    assert "source" not in RootConfig.model_fields
+    assert find_spec("rn_forge.kiln.modules.core.config.sources") is None

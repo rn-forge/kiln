@@ -17,8 +17,7 @@ from rn_forge.kiln.commands.generate import add_package
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core import cycle, kiln_ref
 from rn_forge.kiln.modules.core.config import catalog
-from rn_forge.kiln.modules.core.config.manager import ConfigManager, Resolution
-from rn_forge.kiln.modules.core.config.sources import Source, fetch
+from rn_forge.kiln.modules.core.config.manager import ConfigManager, read_start
 from rn_forge.kiln.modules.core.names import module_name
 from rn_forge.kiln.modules.core.process import run
 from rn_forge.kiln.modules.docs import generate as docs_generator
@@ -52,6 +51,7 @@ def new(
     The repository's name is `--config`'s `[repository] name`, else the
     directory's. Its GitHub owner is `--owner`, else `--config`'s
     `[repository] owner`; there is no default (`new.owner-required`).
+    `--config` takes a local `config.toml`.
 
     On a terminal, without `--yes` or `--json`, each value no flag and no
     `--config` gave is asked for: the archetype, the owner, the docs profile,
@@ -100,7 +100,7 @@ def new(
         raise AppException("--archetype is required")
     docs = docs or "mkdocs"
 
-    resolution = resolve_config(
+    resolved = resolve_config(
         directory.name,
         archetype=archetype,
         docs=docs,
@@ -111,7 +111,6 @@ def new(
         owner=owner,
         allow_untested=allow_untested,
     )
-    resolved = resolution.config
     members = resolved.docs_packages
     declared = python_scaffold.declared_modules(resolved)
     bare = python_scaffold.without_members(resolved)
@@ -152,9 +151,7 @@ def new(
     instructions_scaffold.scaffold(workspace, bare)
     scaffold_adr_index(workspace, bare)
 
-    result = cycle.apply(
-        workspace, provenance=resolution.provenance_metadata(), starters=""
-    )
+    result = cycle.apply(workspace, starters="")
     for member in members:
         add_package(workspace, Path(member).name, declared.get(member))
     bans.reconcile(workspace, KilnConfig.load(workspace))
@@ -193,10 +190,10 @@ def resolve_config(
     config: str | None,
     owner: str | None,
     allow_untested: bool,
-) -> Resolution:
-    """Merge defaults, the `--config` layer and the flags for a repository called *name*.
+) -> KilnConfig:
+    """Merge defaults, the `--config` file and the flags for a repository called *name*.
 
-    The owner is *owner* (`--owner`), else the `--config` layer's.
+    The owner is *owner* (`--owner`), else the `--config` file's.
 
     Raises:
         AppException: The archetype is unknown, no owner is given
@@ -205,12 +202,11 @@ def resolve_config(
     """
     layer_pins_kiln = False
     layer_owner: object = None
-    source = Source.parse(config) if config else None
-    if source is not None:
-        fetched = fetch(source, Path.cwd())
-        layer_pins_kiln = bool(DictUtils.get(fetched.document, "kiln.ref"))
-        layer_owner = DictUtils.get(fetched.document, "repository.owner")
-        configured = DictUtils.get(fetched.document, "repository.name")
+    start = read_start(config) if config else None
+    if start is not None:
+        layer_pins_kiln = bool(DictUtils.get(start, "kiln.ref"))
+        layer_owner = DictUtils.get(start, "repository.owner")
+        configured = DictUtils.get(start, "repository.name")
         if isinstance(configured, str):
             if configured != name:
                 console.info(
@@ -246,7 +242,7 @@ def resolve_config(
     for key, value in python_starter.starter_flags(archetype, name, package).items():
         DictUtils.set(flags, key, value)
 
-    return ConfigManager().resolve(flags=flags, source=source)
+    return ConfigManager().resolve(flags=flags, start=start)
 
 
 def _summary(directory: Path, rows: list[tuple[str, str | None]]) -> None:

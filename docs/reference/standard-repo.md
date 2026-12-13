@@ -629,11 +629,6 @@ tools and are ignored by kiln.
 ```toml
 schema_version = 1
 
-[source]                         # written by kiln new; absent without --config
-location = "git+https://github.com/my-org/kiln-profile"  # or a local path
-ref = "main"                     # a branch is allowed
-commit = "…"                     # the resolved commit
-
 [repository]
 name = "my-tool"
 owner = "my-org"            # the GitHub owner; required, no default
@@ -740,28 +735,30 @@ turn a web app into an API-only repo. There is no `framework` alias,
 `web_runner`, `stack`, or separate `runtime` selector. Additional ecosystems
 such as Java require new archetypes; they are outside E5's scope.
 
-### Layered configuration
+### A sparse configuration
 
-Configuration is resolved once and committed.
-`kiln new --config <path|git-url[@ref]>` deep-merges kiln defaults → each source
-layer → flags, and writes the merged result with a `[source]` table recording
-the location, the ref and the resolved commit of a `git+` source; a local file
-is read and not recorded. **Lists replace**: a layer that sets a list owns the
-whole list, so removing an inherited entry needs no second syntax.
+`config.toml` holds the repository's choices as active keys. Every other key is
+written commented out, with its description and kiln's current default, and
+follows the running kiln: a kiln upgrade that changes a default reaches it with
+no config change. `kiln new` makes active only the values that differ from the
+defaults; a key set by hand stays active even when it equals the default. A key
+whose default is resolved from other keys, such as `ci.release`, is written
+commented with the value it resolves to.
+
+`kiln new --config <path>` reads a local `config.toml` as the repository's
+starting choices, under the flags, and does not record it. **Lists replace**: a
+flag that sets a list owns the whole list.
 
 | Command | Reads | Writes |
 | -- | -- | -- |
-| `kiln apply`, `kiln doctor`, `kiln diff` | only the committed `config.toml`; never the source | — |
-| `kiln upgrade [REF]` (`task kiln:upgrade`) | the recorded source, with the target kiln's defaults and schema | migrated and re-merged `config.toml`, then applies, formats and validates; a failure restores the previous pin, files and locks |
+| `kiln apply`, `kiln doctor`, `kiln diff` | only the committed `config.toml` | — |
+| `kiln upgrade [REF]` (`task kiln:upgrade`) | the committed `config.toml`, with the target kiln's schema and defaults | `config.toml` re-rendered with the same keys active, at the target's `schema_version`; then applies, formats and validates; a failure restores the previous pin, files and locks |
 
 `kiln configure [PREFIX]` asks for each key on a terminal, previews the change
 and applies it; it writes nothing a hand edit and `kiln apply` could not.
 
 Every load validates against the running kiln's schema; a config written by a
-newer kiln is refused with the version it needs. Local edits survive
-re-resolution: `state.json` records per-key provenance, and a key whose
-committed value differs from what its layer last supplied is a repo override
-that `update` and `upgrade` keep and list.
+newer kiln is refused with the version it needs.
 
 ## 10. kiln's architecture baseline
 

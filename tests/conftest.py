@@ -505,3 +505,22 @@ def fake_install(
         return version
 
     return install
+
+
+@pytest.fixture
+def changed_site_dir() -> Iterator[str]:
+    """`docs.site_dir`'s default, changed for the test and restored after it."""
+    from rn_forge.kiln.config import ConfigDocument
+    from rn_forge.kiln.modules.docs.config import DocsConfig
+
+    field = DocsConfig.model_fields["site_dir"]
+    original = field.default
+    try:
+        field.default = ".site-next"
+        DocsConfig.model_rebuild(force=True)
+        ConfigDocument.model_rebuild(force=True)
+        yield ".site-next"
+    finally:
+        field.default = original
+        DocsConfig.model_rebuild(force=True)
+        ConfigDocument.model_rebuild(force=True)

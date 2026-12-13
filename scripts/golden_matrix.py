@@ -455,7 +455,7 @@ def snapshot_files(cell: Cell) -> dict[str, bytes]:
         workspace = Path(temp) / cell.name.replace("=", "-")
         workspace.mkdir()
         with mock.patch.object(kiln_ref, "resolve", lambda _ref: SNAPSHOT_REF):
-            resolution = resolve_config(
+            resolved = resolve_config(
                 workspace.name,
                 archetype=cell.archetype,
                 docs="mkdocs",
@@ -466,12 +466,11 @@ def snapshot_files(cell: Cell) -> dict[str, bytes]:
                 owner="rn-forge",
                 allow_untested=False,
             )
-        resolved = resolution.config
         bare = python_scaffold.without_members(resolved)
         catalog.write(workspace, bare)
         instructions_scaffold.scaffold(workspace, bare)
         scaffold_adr_index(workspace, bare)
-        cycle.apply(workspace, provenance=resolution.provenance_metadata(), starters="")
+        cycle.apply(workspace, starters="")
         bans.reconcile(workspace, KilnConfig.load(workspace))
         if resolved.docs_profile == "mkdocs":
             packages = (

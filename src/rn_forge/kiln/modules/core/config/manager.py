@@ -1,14 +1,13 @@
-"""Loading, validating and resolving `config.toml`.
+"""Loading and validating `config.toml`, and building a new one.
 
-`load` reads only the committed file. `resolve` builds a config from layers —
-kiln's defaults, then a source, then flags — and `reresolve` rebuilds a
-committed one from its recorded source, keeping every repo override.
+`load` reads only the committed file. `resolve` builds a new config from kiln's
+defaults, a starting file and flags, and keeps only the values that differ from
+the defaults.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, cast
 
@@ -16,68 +15,16 @@ from pydantic import BaseModel
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import DocumentError, DocumentUtils
 from rn_forge.commons.lang.collections import DictUtils
-from rn_forge.commons.lang.types import JsonValue
 from rn_forge.commons.runtime.console import console
 
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.config import SECTION_OWNERS, ConfigDocument, KilnConfig
-from rn_forge.kiln.constants import CONFIG_PATH, STATE_PATH, ArchetypeName
+from rn_forge.kiln.constants import CONFIG_PATH, ArchetypeName
 from rn_forge.kiln.modules.base import KilnModule, ModuleRegistry
-from rn_forge.kiln.modules.core.config.schema import (
-    SCHEMA_VERSION,
-    RepositoryConfig,
-    SourceConfig,
-)
-from rn_forge.kiln.modules.core.config.sources import Fetched, Source, fetch
+from rn_forge.kiln.modules.core.config.schema import SCHEMA_VERSION, RepositoryConfig
 from rn_forge.kiln.modules.registry import builtin
 
-__all__ = [
-    "DEFAULTS_LAYER",
-    "FLAGS_LAYER",
-    "PROVENANCE_KEY",
-    "REPO_LAYER",
-    "SOURCE_LAYER",
-    "ConfigManager",
-    "Provenance",
-    "Resolution",
-]
-
-DEFAULTS_LAYER = "defaults"
-SOURCE_LAYER = "source"
-FLAGS_LAYER = "flags"
-REPO_LAYER = "repo"
-"""The layer a repo override is attributed to."""
-
-PROVENANCE_KEY = "config_provenance"
-"""The `state.json` metadata key per-key provenance is recorded under."""
-
-_UNLAYERED = ("schema_version", "source")
-
-
-@dataclass(frozen=True, slots=True)
-class Provenance:
-    """Which layer last supplied a config key, and the value it supplied."""
-
-    layer: str
-    value: JsonValue
-
-
-@dataclass(frozen=True, slots=True)
-class Resolution:
-    """A resolved config, where each key came from, and what the repo overrode."""
-
-    config: KilnConfig
-    provenance: dict[str, Provenance]
-    """Every leaf key, by dotted path."""
-    overrides: tuple[str, ...] = ()
-    """Dotted paths whose committed value was kept over a layer's."""
-
-    def provenance_metadata(self) -> dict[str, JsonValue]:
-        """:attr:`provenance`, in the shape `state.json` records it."""
-        return {
-            path: {"layer": entry.layer, "value": entry.value}
-            for path, entry in sorted(self.provenance.items())
-        }
+__all__ = ["ConfigManager", "read_start"]
 
 
 class ConfigManager:
@@ -90,15 +37,16 @@ class ConfigManager:
         """The modules *config*'s archetype enables, in apply order."""
         return self._registry.for_archetype(archetypes.load(config.archetype))
 
-    def load(self, root: Path) -> KilnConfig:
+    def load(self, root: Path, *, allow_schema_upgrade: bool = False) -> KilnConfig:
         """Read and validate *root*'s committed config.
 
         A `schema_version` older than this kiln's is not refused outright —
         `kiln upgrade`'s own contract (the config lifecycle) is that the
         *next* load only **warns**, so long as the document still validates.
         Only a document that no longer validates is refused. Either way the
-        message names `task kiln:upgrade`, which re-resolves with
-        `allow_schema_upgrade=True`.
+        message names `task kiln:upgrade`, which loads with
+        `allow_schema_upgrade=True`: an older document is then validated
+        without a warning and carries this kiln's `schema_version`.
 
         Raises:
             AppException: The file is missing or unparseable, needs a newer
@@ -108,6 +56,14 @@ class ConfigManager:
         label = CONFIG_PATH.as_posix()
         document = _read_config(root)
         declared = document.get("schema_version")
+        if allow_schema_upgrade:
+            config = self.validate(document, source=label, allow_schema_upgrade=True)
+            if isinstance(declared, int) and declared < SCHEMA_VERSION:
+                upgraded = config.document.model_copy(
+                    update={"schema_version": SCHEMA_VERSION}
+                )
+                return KilnConfig(upgraded)
+            return config
         if isinstance(declared, int) and declared < SCHEMA_VERSION:
             try:
                 config = self.validate(
@@ -136,8 +92,8 @@ class ConfigManager:
 
         Args:
             allow_schema_upgrade: Skip the refusal for a document written for
-                an older `schema_version` than this kiln's — `reresolve`
-                passes this for `kiln upgrade`. A newer schema is
+                an older `schema_version` than this kiln's — `kiln upgrade`
+                passes this through :meth:`load`. A newer schema is
                 always refused: there is no downgrading.
 
         Raises:
@@ -206,115 +162,27 @@ class ConfigManager:
         return config
 
     def resolve(
-        self,
-        *,
-        flags: Mapping[str, Any],
-        source: Source | None = None,
-        base: Path | None = None,
-    ) -> Resolution:
-        """Resolve a new config: kiln's defaults, then *source*, then *flags*.
+        self, *, flags: Mapping[str, Any], start: Mapping[str, Any] | None = None
+    ) -> KilnConfig:
+        """Resolve a new config: kiln's defaults, then *start*, then *flags*.
 
         Args:
             flags: Values given on the command line, as a nested mapping.
-            source: The layer to resolve from, if any.
-            base: What a relative source path resolves against; the working
-                directory by default.
+            start: The starting choices from a local file, if any.
 
         Raises:
-            AppException: The source cannot be read, or the result is invalid.
+            AppException: The result is invalid.
         """
         layers: list[tuple[str, Mapping[str, Any]]] = []
-        fetched = fetch(source, base or Path.cwd()) if source else None
-        if fetched:
-            layers.append((SOURCE_LAYER, fetched.document))
-        layers.append((FLAGS_LAYER, flags))
-        resolution = self._merge(layers, fetched)
-        sparse = resolution.config.document.model_dump(
+        if start is not None:
+            layers.append(("start", start))
+        layers.append(("flags", flags))
+        merged = DictUtils.merge_layers(("defaults", self._defaults(layers)), *layers)
+        config = self.validate(merged.config, source="the resolved config")
+        sparse = config.document.model_dump(
             by_alias=True, exclude_defaults=True, mode="json"
         )
-        config = self.validate(sparse, source="the resolved config")
-        return replace(resolution, config=config)
-
-    def reresolve(
-        self, root: Path, *, allow_schema_upgrade: bool = False
-    ) -> Resolution:
-        """Re-resolve *root*'s committed config from its recorded source.
-
-        Values given as flags when the config was created are kept. A key whose
-        committed value differs from what its layer last supplied — or that no
-        layer supplied — is a repo override: its committed value wins, and it
-        is listed in :attr:`Resolution.overrides`. Deleting `[source]` keeps
-        its values as repository overrides.
-
-        Args:
-            allow_schema_upgrade: `kiln upgrade` passes this to re-merge a config
-                written for an older `schema_version`; left `False`, a stale
-                schema is refused (:meth:`validate`'s own message names
-                `task kiln:upgrade`). The re-merged document always carries
-                this kiln's current `schema_version` (:meth:`_defaults`), so
-                no migration step is needed beyond re-resolving.
-
-        Raises:
-            AppException: The committed config is invalid, or its source cannot
-                be read.
-        """
-        committed = _read_config(root)
-        self.validate(
-            committed,
-            source=CONFIG_PATH.as_posix(),
-            allow_schema_upgrade=allow_schema_upgrade,
-        )
-        recorded = _recorded_provenance(root)
-
-        layers: list[tuple[str, Mapping[str, Any]]] = []
-        fetched: Fetched | None = None
-        if "source" in committed:
-            record = SourceConfig.parse(committed["source"], source="[source]")
-            fetched = fetch(Source(record.location, record.ref), root)
-            layers.append((SOURCE_LAYER, fetched.document))
-
-        flags: dict[str, Any] = {}
-        for path, entry in recorded.items():
-            if entry.layer == FLAGS_LAYER:
-                DictUtils.set(flags, path, entry.value)
-        layers.append((FLAGS_LAYER, flags))
-
-        body = {k: v for k, v in committed.items() if k not in _UNLAYERED}
-        overrides: dict[str, Any] = {}
-        names: list[str] = []
-        orphaned = "source" not in committed
-        for path, value in DictUtils.flatten(body).items():
-            was = recorded.get(path)
-            if (
-                was is None
-                or was.layer == REPO_LAYER
-                or was.value != value
-                or (orphaned and was.layer == SOURCE_LAYER)
-            ):
-                DictUtils.set(overrides, path, value)
-                names.append(path)
-        layers.append((REPO_LAYER, overrides))
-        return self._merge(layers, fetched, tuple(names))
-
-    def _merge(
-        self,
-        layers: Sequence[tuple[str, Mapping[str, Any]]],
-        fetched: Fetched | None,
-        overrides: tuple[str, ...] = (),
-    ) -> Resolution:
-        merged = DictUtils.merge_layers(
-            (DEFAULTS_LAYER, self._defaults(layers)), *layers
-        )
-        document = merged.config
-        if fetched and fetched.record is not None:
-            document["source"] = fetched.record.model_dump(exclude_none=True)
-        config = self.validate(document, source="the resolved config")
-        provenance = {
-            path: Provenance(merged.provenance[path], cast(JsonValue, value))
-            for path, value in DictUtils.flatten(document).items()
-            if path in merged.provenance
-        }
-        return Resolution(config, provenance, overrides)
+        return self.validate(sparse, source="the resolved config")
 
     def _defaults(
         self, layers: Sequence[tuple[str, Mapping[str, Any]]]
@@ -353,6 +221,24 @@ class ConfigManager:
         return defaults
 
 
+def read_start(config: str) -> dict[str, Any]:
+    """Read the local `config.toml` (or the directory holding one) *config* names.
+
+    Raises:
+        AppException: *config* is a git source, or cannot be read.
+    """
+    if config.startswith("git+"):
+        raise AppException(
+            "new.config-local: --config takes a local config.toml; {} is a git source",
+            config,
+        )
+    path = Path.cwd() / config
+    try:
+        return DocumentUtils.read(path / "config.toml" if path.is_dir() else path)
+    except (OSError, DocumentError) as error:
+        raise AppException("new.config: {}: {}", config, error) from error
+
+
 def _read_config(root: Path) -> dict[str, Any]:
     path = root / CONFIG_PATH
     label = CONFIG_PATH.as_posix()
@@ -362,15 +248,3 @@ def _read_config(root: Path) -> dict[str, Any]:
         return DocumentUtils.read(path)
     except DocumentError as invalid:
         raise AppException("{}: is not valid TOML — {}", label, invalid) from invalid
-
-
-def _recorded_provenance(root: Path) -> dict[str, Provenance]:
-    path = root / STATE_PATH
-    if not path.is_file():
-        return {}
-    state = DocumentUtils.read(path)
-    recorded = DictUtils.get_mapping(state, f"metadata.{PROVENANCE_KEY}")
-    return {
-        key: Provenance(str(entry.get("layer")), cast(JsonValue, entry.get("value")))
-        for key, entry in ((k, DictUtils.as_mapping(v)) for k, v in recorded.items())
-    }
