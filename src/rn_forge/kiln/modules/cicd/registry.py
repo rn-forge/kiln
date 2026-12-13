@@ -8,6 +8,7 @@ from enum import StrEnum
 
 from rn_forge.commons.lang.models import StrictModel
 
+from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.cicd.config import AuditPolicy, CiConfig, LicensePolicy
 
 __all__ = [
@@ -51,19 +52,19 @@ class CiCheck:
 
 
 COLUMNS: tuple[tuple[str, str], ...] = (
-    ("lib", "python-lib"),
-    ("tool", "python-tool"),
-    ("app", "python-app"),
-    ("web-api", "python-web-api"),
-    ("web-app", "python-web-app"),
-    ("node-lib", "node-lib"),
-    ("docs-site", "docs-site"),
+    ("lib", ArchetypeName.PYTHON_LIB),
+    ("tool", ArchetypeName.PYTHON_TOOL),
+    ("app", ArchetypeName.PYTHON_APP),
+    ("web-api", ArchetypeName.PYTHON_WEB_API),
+    ("web-app", ArchetypeName.PYTHON_WEB_APP),
+    (ArchetypeName.NODE_LIB, ArchetypeName.NODE_LIB),
+    (ArchetypeName.DOCS_SITE, ArchetypeName.DOCS_SITE),
 )
 """The matrix's archetype columns: heading, archetype name."""
 
 _ALL = frozenset(archetype for _, archetype in COLUMNS)
-_PY = _ALL - {"node-lib", "docs-site"}
-_CODE = _ALL - {"docs-site"}
+_PY = _ALL - {ArchetypeName.NODE_LIB, ArchetypeName.DOCS_SITE}
+_CODE = _ALL - {ArchetypeName.DOCS_SITE}
 _CODE_NAMES = frozenset(
     {
         "lint-imports",
@@ -85,7 +86,7 @@ _PLAIN_VERBS = frozenset({"action", "none"})
 
 
 def _lib(*extra: str) -> frozenset[str]:
-    return frozenset({"python-lib", *extra})
+    return frozenset({ArchetypeName.PYTHON_LIB, *extra})
 
 
 def _std(
@@ -122,7 +123,7 @@ CHECKS: tuple[CiCheck, ...] = (
         _std(
             "pnpm-audit",
             "`task node:lint:audit`",
-            frozenset({"python-web-app", "node-lib"}),
+            frozenset({ArchetypeName.PYTHON_WEB_APP, ArchetypeName.NODE_LIB}),
         ),
         security=True,
     ),
@@ -130,7 +131,7 @@ CHECKS: tuple[CiCheck, ...] = (
         _std(
             "Nx lint, typecheck, test, build",
             "`task node:*`, `task ci:test`",
-            frozenset({"python-web-app", "node-lib"}),
+            frozenset({ArchetypeName.PYTHON_WEB_APP, ArchetypeName.NODE_LIB}),
         ),
         security=True,
     ),
@@ -180,7 +181,7 @@ CHECKS: tuple[CiCheck, ...] = (
         Switch.STANDARD,
         'D: `[docs] profile = "mkdocs"`',
     ),
-    _std("Package tarballs", "ci:smoke", frozenset({"node-lib"})),
+    _std("Package tarballs", "ci:smoke", frozenset({ArchetypeName.NODE_LIB})),
     _std("ci-ok", None, _ALL),
     CiCheck(
         "licenses",
@@ -204,7 +205,7 @@ CHECKS: tuple[CiCheck, ...] = (
     CiCheck(
         "internal-ranges",
         "ci:internal-ranges",
-        frozenset({"python-lib", "node-lib"}),
+        frozenset({ArchetypeName.PYTHON_LIB, ArchetypeName.NODE_LIB}),
         Switch.DERIVED,
         "D: two or more workspace members",
     ),
@@ -258,7 +259,9 @@ def enabled(check: CiCheck, ci: CiConfig, archetype: str, members: int) -> bool:
         value = ci.checks.get(check.name, check.default)
         return True if isinstance(value, dict) else bool(value)
     if check.name == "internal-ranges":
-        return archetype == "node-lib" or (archetype == "python-lib" and members >= 2)
+        return archetype == ArchetypeName.NODE_LIB or (
+            archetype == ArchetypeName.PYTHON_LIB and members >= 2
+        )
     return True
 
 
@@ -283,7 +286,9 @@ def _verb_cell(verb: str | None, stack: str) -> str:
 def _verb_cell_all(check: CiCheck) -> str:
     if check.verb is None or "{stack}" not in check.verb:
         return _verb_cell(check.verb, "python")
-    stacks = {"node" if a == "node-lib" else "python" for a in check.archetypes}
+    stacks = {
+        "node" if a == ArchetypeName.NODE_LIB else "python" for a in check.archetypes
+    }
     if stacks == {"node"}:
         return _verb_cell(check.verb, "node")
     if stacks == {"python"}:
@@ -326,7 +331,7 @@ def render_matrix(archetype: str | None) -> str:
         ]
         header = ["Check", "Verb", *(h for h, _ in COLUMNS), "Switch and key"]
         return table(header, rows)
-    stack = "node" if archetype == "node-lib" else "python"
+    stack = "node" if archetype == ArchetypeName.NODE_LIB else "python"
     rows = [
         [name_cell(c.name), _verb_cell(c.verb, stack), c.key_note]
         for c in for_archetype(archetype)

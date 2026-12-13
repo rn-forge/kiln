@@ -12,6 +12,7 @@ from rn_forge.commons.lang.collections import DictUtils
 
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.constants import PYKIT_RAW
 from rn_forge.kiln.modules.python.checks.rn_forge_deps import (
     distribution,
     governed,
@@ -104,7 +105,7 @@ def release_notes(move: Move) -> str:
     """Return the changelog sections for a move, or the URL if unavailable."""
     name = move.name
     tag = archetypes.RN_FORGE_TAGS[name]
-    url = f"https://raw.githubusercontent.com/rn-forge/pykit/{tag}/packages/{name}/CHANGELOG.md"
+    url = f"{PYKIT_RAW}/{tag}/packages/{name}/CHANGELOG.md"
     changelog = _fetch(url)
     if changelog is None:
         return f"release notes: {url}"

@@ -8,6 +8,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
+from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.core.config.schema import ConfigModel
 from rn_forge.kiln.modules.core.names import module_name
 
@@ -134,17 +135,29 @@ class NodeLibConfig(ConfigModel):
 class ArchetypeConfig(ConfigModel):
     """Settings of the repository's archetype, in one table named for it."""
 
-    python_app: AppConfig | None = Field(default=None, alias="python-app")
+    python_app: AppConfig | None = Field(
+        default=None, alias=ArchetypeName.PYTHON_APP.value
+    )
     """The `python-app` archetype's settings."""
-    python_tool: AppConfig | None = Field(default=None, alias="python-tool")
+    python_tool: AppConfig | None = Field(
+        default=None, alias=ArchetypeName.PYTHON_TOOL.value
+    )
     """The `python-tool` archetype's settings."""
-    python_lib: LibConfig | None = Field(default=None, alias="python-lib")
+    python_lib: LibConfig | None = Field(
+        default=None, alias=ArchetypeName.PYTHON_LIB.value
+    )
     """The `python-lib` archetype's settings."""
-    python_web_api: WebApiConfig | None = Field(default=None, alias="python-web-api")
+    python_web_api: WebApiConfig | None = Field(
+        default=None, alias=ArchetypeName.PYTHON_WEB_API.value
+    )
     """The `python-web-api` archetype's settings."""
-    python_web_app: WebAppConfig | None = Field(default=None, alias="python-web-app")
+    python_web_app: WebAppConfig | None = Field(
+        default=None, alias=ArchetypeName.PYTHON_WEB_APP.value
+    )
     """The `python-web-app` archetype's settings."""
-    node_lib: NodeLibConfig | None = Field(default=None, alias="node-lib")
+    node_lib: NodeLibConfig | None = Field(
+        default=None, alias=ArchetypeName.NODE_LIB.value
+    )
     """The `node-lib` archetype's settings."""
 
     def _section(self, archetype: str) -> ConfigModel | None:

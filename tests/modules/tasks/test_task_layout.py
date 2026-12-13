@@ -10,11 +10,11 @@ from pathlib import Path
 
 import pytest
 from rn_forge.commons.fs.documents import DocumentUtils
+from rn_forge.kiln.constants import ROOT_VERBS, STATE_PATH, WEB_APP_VERBS
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core import cycle, umbrella
+from rn_forge.kiln.modules.core import cycle
 from rn_forge.kiln.modules.core.steps import step_commands
-from rn_forge.kiln.modules.tasks.config import ROOT_VERBS, WEB_APP_VERBS
 from rn_forge.kiln.modules.tasks.taskfile import include_map, task_refs, task_specs
 from tests.modules.tasks import graph as taskgraph
 from tests.modules.tasks.support import (
@@ -145,7 +145,7 @@ def test_managed_workflows_and_blocks_call_existing_tasks(
 ) -> None:
     root = _applied(tmp_path, archetype, extra)
     graph, _ = taskgraph.load_graph(root)
-    entries = DocumentUtils.read(root / umbrella.STATE_PATH)["entries"]
+    entries = DocumentUtils.read(root / STATE_PATH)["entries"]
     missing: list[str] = []
     for entry in entries.values():
         relative = str(entry.get("path", ""))

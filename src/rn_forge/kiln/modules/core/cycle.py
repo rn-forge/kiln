@@ -26,7 +26,8 @@ from rn_forge.commons.lang.collections import DictUtils
 from rn_forge.commons.lang.types import JsonValue
 
 from rn_forge.kiln import __version__
-from rn_forge.kiln.config import CONFIG_PATH, KilnConfig
+from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.constants import BACKUPS, CONFIG_PATH, RENDERED, STATE_PATH
 from rn_forge.kiln.modules.base import ModuleRegistry, StarterModule
 from rn_forge.kiln.modules.core import settle, umbrella
 from rn_forge.kiln.modules.core.config import catalog
@@ -71,7 +72,7 @@ class Prepared:
     def write_paths(self) -> set[Path]:
         """Return the repository-relative footprint of this apply."""
         paths = {Path(change.path) for change in self.plan.changes}
-        paths.add(umbrella.STATE_PATH)
+        paths.add(STATE_PATH)
         if self.candidate:
             paths.add(CONFIG_PATH)
         if self.config.docs_profile == "mkdocs":
@@ -210,8 +211,8 @@ def execute(
             root,
             prepared.plan,
             prepared.store,
-            staging_dir=root / umbrella.RENDERED,
-            backup_dir=root / umbrella.BACKUPS,
+            staging_dir=root / RENDERED,
+            backup_dir=root / BACKUPS,
             verify=finalize,
             dry_run=dry_run,
         )
@@ -279,7 +280,7 @@ def prepare(
     if unfenced:
         raise CycleRefused(unfenced)
 
-    state_path = root / umbrella.STATE_PATH
+    state_path = root / STATE_PATH
     metadata: dict[str, JsonValue] = {
         "kiln_version": __version__,
         "config_hash": ContentHash.of(
@@ -406,7 +407,7 @@ def record_scaffolded(directory: Path) -> None:
         "--exclude-standard",
         "-z",
     ).stdout
-    state_path = directory / umbrella.STATE_PATH
+    state_path = directory / STATE_PATH
     state = DocumentUtils.read(state_path)
     owned = {entry["path"] for entry in state["entries"].values()}
     state["metadata"][SCAFFOLDED_KEY] = sorted(

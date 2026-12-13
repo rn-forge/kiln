@@ -12,7 +12,8 @@ from pathlib import Path
 from rn_forge.commons.findings import Finding, Severity
 
 from rn_forge.kiln import __version__
-from rn_forge.kiln.config import CONFIG_PATH, KilnConfig
+from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.constants import CONFIG_PATH
 from rn_forge.kiln.modules.core import kiln_ref
 from rn_forge.kiln.product import running_install
 

@@ -13,7 +13,7 @@ from rn_forge.commons.runtime.console import console
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.commands import output
 from rn_forge.kiln.commands.apply import reconcile
-from rn_forge.kiln.config import CONFIG_PATH
+from rn_forge.kiln.constants import CONFIG_PATH, KILN_GIT
 from rn_forge.kiln.modules.core import cycle, kiln_ref, process, umbrella
 from rn_forge.kiln.modules.core.config.manager import ConfigManager
 from rn_forge.kiln.modules.node import ranges as node_ranges
@@ -74,7 +74,7 @@ def upgrade(
         "kiln-upgrade",
         "uvx",
         "--from",
-        f"rn-forge-kiln @ {archetypes.KILN_GIT}@{new}",
+        f"rn-forge-kiln @ {KILN_GIT}@{new}",
         "kiln",
         "repo-upgrade",
         "--target-ref",

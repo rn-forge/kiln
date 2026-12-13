@@ -17,11 +17,12 @@ from rn_forge.commons.fs.documents import ConfigFormat, DocumentUtils
 from rn_forge.commons.runtime.console import OutputMode, console
 from rn_forge.commons.runtime.subprocess import Process
 
+from rn_forge.kiln.constants import CONFIG_PATH, STATE_PATH
 from rn_forge.kiln import commands
 from rn_forge.kiln.commands import output
-from rn_forge.kiln.config import CONFIG_PATH, KilnConfig
+from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.main import app
-from rn_forge.kiln.modules.core import cycle, process, umbrella
+from rn_forge.kiln.modules.core import cycle, process
 from rn_forge.kiln.modules.core.config.manager import ConfigManager
 from rn_forge.kiln.modules.core.config.sources import Source
 from rn_forge.kiln.modules.node import ranges as node_ranges
@@ -29,7 +30,7 @@ from rn_forge.kiln.modules.python import bans, ranges
 
 from tests.conftest import git
 
-STATE = umbrella.STATE_PATH
+STATE = STATE_PATH
 OLD_RANGE = "rn-forge-commons>=0.9.0,<0.10"
 NEW_RANGE = "rn-forge-commons>=0.10.8,<0.11"
 LOCK = Path("uv.lock")
@@ -421,7 +422,7 @@ def _comparable(name: str, content: bytes) -> object:
     if name == "src/python_tool/cli.toml":
         # The re-resolve writes this section with different blank lines.
         return tomllib.loads(content.decode("utf-8"))
-    if name == str(umbrella.STATE_PATH):
+    if name == str(STATE_PATH):
         state = json.loads(content)
         # The config hash follows the dropped `track`; the `cli.toml` entry
         # hashes the bytes compared above.

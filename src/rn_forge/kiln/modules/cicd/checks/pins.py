@@ -19,7 +19,7 @@ from rn_forge.commons.fs.documents import DocumentUtils, YamlUtils
 from rn_forge.commons.lang.collections import DictUtils
 
 from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core import umbrella
+from rn_forge.kiln.constants import STATE_PATH
 
 __all__ = ["NAME", "check", "scan"]
 
@@ -76,7 +76,7 @@ def scan(label: str, text: str) -> list[Finding]:
 
 
 def _managed_paths(root: Path) -> set[str]:
-    state_path = root / umbrella.STATE_PATH
+    state_path = root / STATE_PATH
     if not state_path.exists():
         return set()
     entries = DictUtils.get_mapping(DocumentUtils.read(state_path), "entries")

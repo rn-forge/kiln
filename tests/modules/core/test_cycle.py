@@ -17,6 +17,7 @@ from rn_forge.commons.fs.paths import PathUtils
 from rn_forge.commons.generation import Action, ArtifactKind, StateEntry
 from rn_forge.commons.fs.state import StateStore
 
+from rn_forge.kiln.constants import BACKUPS, RENDERED
 from rn_forge.kiln import checks
 from rn_forge.kiln.modules.core.checks import generated, pin
 from rn_forge.kiln.config import KilnConfig
@@ -52,8 +53,8 @@ def snapshot(root: Path) -> dict[str, bytes]:
         str(path.relative_to(root)): path.read_bytes()
         for path in sorted(root.rglob("*"))
         if path.is_file()
-        and umbrella.BACKUPS not in path.relative_to(root).parents
-        and umbrella.RENDERED not in path.relative_to(root).parents
+        and BACKUPS not in path.relative_to(root).parents
+        and RENDERED not in path.relative_to(root).parents
     }
 
 

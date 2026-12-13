@@ -16,6 +16,7 @@ from pathlib import Path
 from rn_forge.commons.fs.state import StateStore
 from rn_forge.commons.generation import ArtifactKind, StateEntry
 
+from rn_forge.kiln.constants import STATE_PATH
 from rn_forge.kiln.migrations.base import Context, Migrated
 from rn_forge.kiln.modules.core import umbrella
 
@@ -32,7 +33,7 @@ BLOCK_PATHS = (
 
 def migrate(context: Context) -> Migrated:
     """Drop the non-block entries of every path kiln owns a block of."""
-    state_path = context.root / umbrella.STATE_PATH
+    state_path = context.root / STATE_PATH
     if not state_path.is_file():
         return Migrated()
     store = StateStore(
@@ -56,4 +57,4 @@ def migrate(context: Context) -> Migrated:
         return Migrated()
     if not context.dry_run:
         store.replace_all(kept)
-    return Migrated(written=frozenset({Path(umbrella.STATE_PATH)}))
+    return Migrated(written=frozenset({Path(STATE_PATH)}))

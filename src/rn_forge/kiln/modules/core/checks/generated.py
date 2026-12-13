@@ -24,6 +24,7 @@ from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.fs.hashing import ContentHash
 
 from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.constants import STATE_PATH
 from rn_forge.kiln.modules.core import umbrella
 from rn_forge.kiln.modules.core.derived import managed_digest
 
@@ -146,8 +147,8 @@ def _read(path: Path) -> str:
 def check(config: KilnConfig, root: Path) -> list[Finding]:
     """Compare every recorded artifact against the tree."""
     del config  # the baseline is state.json's business, not config's
-    state_path = root / umbrella.STATE_PATH
-    label = umbrella.STATE_PATH.as_posix()
+    state_path = root / STATE_PATH
+    label = STATE_PATH.as_posix()
 
     if not state_path.exists():
         return [
@@ -187,7 +188,7 @@ def check(config: KilnConfig, root: Path) -> list[Finding]:
                 )
             )
             continue
-        if Path(str(entry["path"])) == umbrella.STATE_PATH:
+        if Path(str(entry["path"])) == STATE_PATH:
             findings.append(
                 Finding(
                     "state.self-hash",

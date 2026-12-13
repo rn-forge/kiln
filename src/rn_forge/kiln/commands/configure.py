@@ -17,7 +17,7 @@ from rn_forge.commons.runtime.console import Choice, console
 
 from rn_forge.kiln.commands import ask, output
 from rn_forge.kiln.commands.finalize import finalizer
-from rn_forge.kiln.config import CONFIG_PATH
+from rn_forge.kiln.constants import CONFIG_PATH
 from rn_forge.kiln.modules.core import cycle, umbrella
 from rn_forge.kiln.modules.core.config import catalog
 from rn_forge.kiln.modules.core.config.manager import ConfigManager
@@ -45,7 +45,7 @@ def configure(
     root = umbrella.find_root(Path.cwd())
     if not sys.stdin.isatty():
         raise AppException(
-            "configure.needs-terminal: edit .rn-forge/kiln/config.toml "
+            f"configure.needs-terminal: edit {CONFIG_PATH.as_posix()} "
             "and run `kiln apply` instead"
         )
     config = ConfigManager().load(root)

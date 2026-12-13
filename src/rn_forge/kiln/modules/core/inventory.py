@@ -8,7 +8,7 @@ from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import DocumentUtils
 
-from rn_forge.kiln.modules.core import umbrella
+from rn_forge.kiln.constants import STATE_PATH, UMBRELLA
 from rn_forge.kiln.modules.core.cycle import SCAFFOLDED_KEY
 from rn_forge.kiln.modules.core.process import run
 
@@ -39,7 +39,7 @@ def inventory(reference: Path, old: Path) -> list[Row]:
     Raises:
         AppException: *old* is not a git repository.
     """
-    state = DocumentUtils.read(reference / umbrella.STATE_PATH)
+    state = DocumentUtils.read(reference / STATE_PATH)
     known = {entry["path"]: entry["kind"] for entry in state["entries"].values()}
     for path in state["metadata"].get(SCAFFOLDED_KEY, []):
         known.setdefault(path, "scaffolded")
@@ -47,7 +47,7 @@ def inventory(reference: Path, old: Path) -> list[Row]:
     if listed.return_code != 0:
         raise AppException("inventory.not-a-git-repo: {}", old)
 
-    prefix = f"{umbrella.UMBRELLA}/"
+    prefix = f"{UMBRELLA}/"
     in_old = {
         p for p in (listed.stdout or "").split("\0") if p and not p.startswith(prefix)
     }

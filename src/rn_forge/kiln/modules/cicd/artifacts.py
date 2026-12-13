@@ -12,6 +12,7 @@ from rn_forge.commons.text.templates import TemplateEngine
 
 from rn_forge.kiln import __version__
 from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.constants import UMBRELLA, ArchetypeName
 from rn_forge.kiln.modules.cicd import controls, registry
 from rn_forge.kiln.modules.cicd.config import STAGES
 from rn_forge.kiln.modules.core.pins import load_pins
@@ -66,7 +67,7 @@ def render(config: KilnConfig) -> list[Artifact]:
         )
     docs = config.docs_profile == "mkdocs"
     release = config.release
-    if config.archetype == "docs-site":
+    if config.archetype == ArchetypeName.DOCS_SITE:
         for job in ci.jobs:
             if job.scoped:
                 raise ValueError(
@@ -185,7 +186,7 @@ def render(config: KilnConfig) -> list[Artifact]:
         )
         artifacts.append(
             Artifact(
-                ".rn-forge/kiln/security-controls.json",
+                (UMBRELLA / "security-controls.json").as_posix(),
                 ArtifactKind.MANAGED,
                 text + "\n",
             )

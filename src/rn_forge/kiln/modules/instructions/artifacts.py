@@ -13,6 +13,7 @@ from rn_forge.commons.text.templates import TemplateEngine
 
 from rn_forge.kiln import __version__, archetypes
 from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.constants import UMBRELLA, ArchetypeName
 from rn_forge.kiln.modules.core.architecture import records_for
 
 __all__ = ["KILN_BLOCK", "context", "md_cell", "render"]
@@ -138,8 +139,8 @@ _API_SEEDED = (
 
 
 def _display_archetype(config: KilnConfig) -> str:
-    if config.archetype == "python-app" and config.lifecycle:
-        return "python-tool"
+    if config.archetype == ArchetypeName.PYTHON_APP and config.lifecycle:
+        return ArchetypeName.PYTHON_TOOL
     return config.archetype
 
 
@@ -286,12 +287,14 @@ def render(config: KilnConfig) -> list[Artifact]:
                 template="block.md.j2",
                 block=KILN_BLOCK,
             ),
-            TemplateArtifact(".rn-forge/kiln/standard.md", template="standard.md.j2"),
+            TemplateArtifact(
+                (UMBRELLA / "standard.md").as_posix(), template="standard.md.j2"
+            ),
         ],
     )
     return [
         dataclasses.replace(artifact, content=_refill(artifact.content))
-        if artifact.path == ".rn-forge/kiln/standard.md"
+        if artifact.path == (UMBRELLA / "standard.md").as_posix()
         else artifact
         for artifact in artifacts
     ]

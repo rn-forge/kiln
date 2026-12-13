@@ -9,6 +9,7 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import DocumentUtils
 
 from rn_forge.kiln import archetypes
+from rn_forge.kiln.constants import KILN_GIT
 from rn_forge.kiln.modules.core import process
 
 __all__ = ["REMOTE", "SHA", "TAG", "resolve", "target", "write_pin"]
@@ -16,7 +17,7 @@ __all__ = ["REMOTE", "SHA", "TAG", "resolve", "target", "write_pin"]
 TAG = re.compile(r"^v\d+\.\d+\.\d+$")
 SHA = re.compile(r"^[0-9a-f]{40}$")
 
-REMOTE = archetypes.KILN_GIT.removeprefix("git+")
+REMOTE = KILN_GIT.removeprefix("git+")
 """The URL `git ls-remote` reads. Read it as `kiln_ref.REMOTE`, never import it by name."""
 
 

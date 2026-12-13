@@ -12,8 +12,8 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import OutputMode, console
 from tests.conftest import snapshot
 
+from rn_forge.kiln.constants import CONFIG_PATH
 from rn_forge.kiln import commands
-from rn_forge.kiln.config import CONFIG_PATH
 from rn_forge.kiln.modules.core import cycle
 
 WRITE = "Write config.toml and apply?"

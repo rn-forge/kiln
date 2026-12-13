@@ -14,6 +14,7 @@ from rn_forge.commons.text.templates import TemplateEngine
 
 from rn_forge.kiln import __version__
 from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.core.architecture import records_for
 from rn_forge.kiln.modules.core.derived import NAV_BLOCK
 from rn_forge.kiln.modules.core.settle import DerivedArtifact
@@ -59,10 +60,10 @@ _PYTHON_API = "docs/reference/python-api.md"
 _RELEASING = "docs/runbooks/releasing.md"
 _RELEASING_REPO = "docs/runbooks/releasing-repo.md"
 
-_EXCLUDED = {
-    "python-lib": ("docs/reference/",),
-    "python-app": (_ADD_PACKAGE,),
-    "python-tool": (_ADD_PACKAGE,),
+_EXCLUDED: dict[str, tuple[str, ...]] = {
+    ArchetypeName.PYTHON_LIB: ("docs/reference/",),
+    ArchetypeName.PYTHON_APP: (_ADD_PACKAGE,),
+    ArchetypeName.PYTHON_TOOL: (_ADD_PACKAGE,),
 }
 """The seed prefixes each archetype does not carry; any other skips both
 the add-a-package runbook and the Python API reference."""

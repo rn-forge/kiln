@@ -16,6 +16,7 @@ from tests.conftest import MISSING_REQUIRED, run_check
 
 from rn_forge.commons.findings import Severity
 
+from rn_forge.kiln.constants import PYKIT_GIT
 from rn_forge.kiln import archetypes, checks, commands
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.python import bans, replacements
@@ -25,10 +26,7 @@ from rn_forge.kiln.modules.python.replacements import Replacement
 
 def pinned(distribution: str) -> str:
     tag = archetypes.RN_FORGE_TAGS[distribution]
-    return (
-        f"{distribution} @ {archetypes.PYKIT_GIT}@{tag}"
-        f"#subdirectory=packages/{distribution}"
-    )
+    return f"{distribution} @ {PYKIT_GIT}@{tag}#subdirectory=packages/{distribution}"
 
 
 # The python-tool archetype's whole required set — the fixtures below are

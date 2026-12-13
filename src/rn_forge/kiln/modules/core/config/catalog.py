@@ -21,7 +21,8 @@ from rn_forge.commons.fs.documents import ConfigFormat, DocumentUtils
 from rn_forge.commons.lang.types import JsonValue
 
 from rn_forge.kiln import archetypes
-from rn_forge.kiln.config import CONFIG_PATH, KilnConfig
+from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.constants import CONFIG_PATH, UMBRELLA
 from rn_forge.kiln.modules.core.config.schema import compose
 from rn_forge.kiln.modules.registry import builtin
 
@@ -29,7 +30,7 @@ __all__ = ["CONFIG_HEADER", "OptionSpec", "for_archetype", "render", "write"]
 
 CONFIG_HEADER = (
     "The one hand-authored input kiln reads (kiln ADR-0004). Edit this, then run\n"
-    "`kiln apply`. Everything else under .rn-forge/kiln/ is kiln's."
+    f"`kiln apply`. Everything else under {UMBRELLA.as_posix()}/ is kiln's."
 )
 _UNTYPED = ("cli", "lifecycle")
 _DEFAULT_SENTENCE = re.compile(r"(?:^|(?<=\s))Default:\s*(.*)\Z", re.DOTALL)

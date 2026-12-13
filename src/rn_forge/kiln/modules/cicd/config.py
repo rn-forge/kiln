@@ -7,6 +7,7 @@ from typing import Literal
 
 from pydantic import Field, ValidationInfo, field_validator
 
+from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.core.config.schema import ConfigModel
 
 __all__ = [
@@ -289,14 +290,14 @@ def resolve_release(ci: CiConfig, archetype: str) -> str:
         ValueError: the mode does not fit the archetype. `pypi` needs `python-lib`;
             `nx-dispatch` and `npm` need `node-lib`, which takes neither `tag-exists` nor `pypi`.
     """
-    node_lib = archetype == "node-lib"
-    docs_site = archetype == "docs-site"
+    node_lib = archetype == ArchetypeName.NODE_LIB
+    docs_site = archetype == ArchetypeName.DOCS_SITE
     release = ci.release or (
         "nx-dispatch" if node_lib else "none" if docs_site else "tag-exists"
     )
     if docs_site and release != "none":
         raise ValueError(f"ci.release = '{release}' is not available for docs-site")
-    if release == "pypi" and archetype != "python-lib":
+    if release == "pypi" and archetype != ArchetypeName.PYTHON_LIB:
         raise ValueError("ci.release = 'pypi' needs a library workspace")
     if release in ("nx-dispatch", "npm") and not node_lib:
         raise ValueError(f"ci.release = '{release}' needs the node-lib archetype")

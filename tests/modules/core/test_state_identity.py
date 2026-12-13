@@ -1,4 +1,4 @@
-"""State file identity is declared once, in `umbrella`."""
+"""State file identity is declared once, in `constants`."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ def test_state_json_is_named_once() -> None:
             and id(node) not in docs
         )
     assert len(found) == 1, found
-    assert found[0].startswith("modules/core/umbrella.py:"), found
+    assert found[0].startswith("constants.py:"), found
 
 
 def test_one_state_schema_version() -> None:

@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any
 
 from pydantic import Field, field_validator, model_validator
 
+from rn_forge.kiln.constants import DOCS_SITE_VERBS, ROOT_VERBS, WEB_APP_VERBS
 from rn_forge.kiln.modules.core.config.schema import ConfigModel
 
 if TYPE_CHECKING:
@@ -13,33 +14,10 @@ if TYPE_CHECKING:
 
 __all__ = [
     "GENERATED_NAMESPACES",
-    "ROOT_VERBS",
-    "WEB_APP_VERBS",
     "TaskInclude",
     "TasksConfig",
     "root_verbs",
 ]
-
-ROOT_VERBS = (
-    "setup",
-    "validate",
-    "lint",
-    "format",
-    "typecheck",
-    "test",
-    "test:coverage",
-    "build",
-    "version",
-    "clean",
-)
-"""The root Taskfile's fixed vocabulary."""
-
-WEB_APP_VERBS = ("dev",)
-"""The root verbs a `python-web-app` adds: `dev` serves the API and the frontend
-together. They wrap a dev server, so `tasks.extra_refs` cannot extend them."""
-
-DOCS_SITE_VERBS = ("setup", "validate", "lint", "format", "build", "clean")
-"""The root verbs a `docs-site` renders: the rest have no code to act on."""
 
 
 def root_verbs(config: KilnConfig) -> tuple[str, ...]:

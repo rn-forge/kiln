@@ -22,6 +22,7 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import DocumentUtils
 
 from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.core import gitignore
 from rn_forge.kiln.modules.core.process import run
 from rn_forge.kiln.modules.node import starter
@@ -120,10 +121,10 @@ def scaffold_node(raw: Path, config: KilnConfig) -> Path | None:
         AppException: the frontend has no scaffolder, a scaffold command is
             not on `PATH`, or `pnpm install` fails after builds are approved.
     """
-    if config.archetype not in ("node-lib", "python-web-app"):
+    if config.archetype not in (ArchetypeName.NODE_LIB, ArchetypeName.PYTHON_WEB_APP):
         return None
 
-    lib = config.archetype == "node-lib"
+    lib = config.archetype == ArchetypeName.NODE_LIB
     if (config.frontend or "angular") != "angular":
         raise AppException(
             "no scaffolder for frontend {!r}; kiln implements {}",
@@ -174,7 +175,7 @@ def reconcile_node(root: Path, workspace: Path, config: KilnConfig) -> None:
     """
     _fold_workspace(root, workspace)
     _stamp_root(root, config)
-    if config.archetype == "node-lib":
+    if config.archetype == ArchetypeName.NODE_LIB:
         # sonar-scanner fails on a sonar.sources folder that does not exist.
         for directory in ("libs", "apps"):
             (root / directory).mkdir(exist_ok=True)
@@ -214,7 +215,7 @@ def _stamp_root(root: Path, config: KilnConfig) -> None:
     _configure_nx(root, config)
     changelog = root / "CHANGELOG.md"
     if (
-        config.archetype == "node-lib"
+        config.archetype == ArchetypeName.NODE_LIB
         and config.release_group != "independent"
         and not changelog.exists()
     ):
@@ -242,7 +243,7 @@ def generate_client(workspace: Path, config: KilnConfig) -> None:
     Raises:
         AppException: `task web:client` fails.
     """
-    if config.archetype == "python-web-app" and config.backend == "fastapi":
+    if config.archetype == ArchetypeName.PYTHON_WEB_APP and config.backend == "fastapi":
         run("web-client", "task", "web:client", cwd=workspace, env=scaffold_env())
 
 

@@ -8,6 +8,7 @@ from rn_forge.commons.fs.state import StateStore
 from rn_forge.commons.generation import Action, ArtifactKind, StateEntry
 from tests.migrations.support import context
 
+from rn_forge.kiln.constants import STATE_PATH
 from rn_forge.kiln import migrations
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.migrations import block_entries
@@ -18,7 +19,7 @@ IMPORTLINTER_KEY = ".importlinter#rn-forge kiln"
 
 def _store(root: Path) -> StateStore[StateEntry]:
     return StateStore(
-        root / umbrella.STATE_PATH,
+        root / STATE_PATH,
         entry_type=StateEntry,
         schema_version=umbrella.STATE_SCHEMA_VERSION,
     )
@@ -40,7 +41,7 @@ def test_a_converted_entry_is_forgotten(tmp_path: Path) -> None:
         }
     )
     done = block_entries.migrate(context(tmp_path, tmp_path))
-    assert done.written == {umbrella.STATE_PATH}
+    assert done.written == {STATE_PATH}
     assert store.load() == {".gitignore#rn-forge kiln": block, "Taskfile.yml": taskfile}
 
 
@@ -48,10 +49,10 @@ def test_a_dry_run_leaves_the_state_alone(tmp_path: Path) -> None:
     _store(tmp_path).replace_all(
         {".importlinter": _entry(".importlinter", ArtifactKind.MANAGED)}
     )
-    before = (tmp_path / umbrella.STATE_PATH).read_bytes()
+    before = (tmp_path / STATE_PATH).read_bytes()
     done = block_entries.migrate(context(tmp_path, tmp_path, dry_run=True))
-    assert done.written == {umbrella.STATE_PATH}
-    assert (tmp_path / umbrella.STATE_PATH).read_bytes() == before
+    assert done.written == {STATE_PATH}
+    assert (tmp_path / STATE_PATH).read_bytes() == before
 
 
 def test_nothing_to_forget_writes_nothing(tmp_path: Path) -> None:
@@ -63,7 +64,7 @@ def test_nothing_to_forget_writes_nothing(tmp_path: Path) -> None:
 
 
 def test_the_state_metadata_is_kept(tmp_path: Path) -> None:
-    path = tmp_path / umbrella.STATE_PATH
+    path = tmp_path / STATE_PATH
     StateStore(
         path,
         entry_type=StateEntry,

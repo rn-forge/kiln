@@ -16,15 +16,14 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.lang.models import StrictModel
 
+from rn_forge.kiln.constants import KILN_GIT, ArchetypeName
 from rn_forge.kiln.utils import versions
 
 if TYPE_CHECKING:
     from rn_forge.kiln.config import KilnConfig
 
 __all__ = [
-    "KILN_GIT",
     "KILN_REF",
-    "PYKIT_GIT",
     "RN_FORGE_PREFIX",
     "RN_FORGE_TAGS",
     "Archetype",
@@ -39,8 +38,6 @@ __all__ = [
 RN_FORGE_PREFIX = "rn-forge-"
 """Every distribution the dependency contract governs starts with this."""
 
-PYKIT_GIT = "git+https://github.com/rn-forge/pykit"
-"""pykit's git source, without a ref."""
 RN_FORGE_TAGS = {
     "rn-forge-commons": "rn-forge-commons-v0.10.8",
     "rn-forge-cli": "rn-forge-cli-v0.2.6",
@@ -55,7 +52,6 @@ RN_FORGE_TAGS = {
 """pykit's release tags, read from pykit on 2026-12-09
 (`release-17`). A requirement's floor is its tag's version
 ([ADR-0018](https://github.com/rn-forge/kiln/blob/main/docs/adr/ADR-0018.md))."""
-KILN_GIT = "git+https://github.com/rn-forge/kiln"
 KILN_REF = "feature/v1"
 """The ref `kiln new` pins, until a kiln release is tagged."""
 
@@ -152,7 +148,7 @@ def for_config(config: KilnConfig) -> Archetype:
     if config.docs_profile == "mkdocs":
         required_validate += _MKDOCS_VALIDATE
     if config.licenses_enabled:
-        stack = "node" if config.archetype == "node-lib" else "python"
+        stack = "node" if config.archetype == ArchetypeName.NODE_LIB else "python"
         required_validate.append(f"{stack}:lint:licenses")
 
     return archetype.model_copy(

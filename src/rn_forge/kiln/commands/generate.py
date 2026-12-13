@@ -11,7 +11,7 @@ from rn_forge.commons.generation import ApplyResult
 from rn_forge.commons.runtime.console import console
 
 from rn_forge.kiln.commands import output
-from rn_forge.kiln.config import CONFIG_PATH
+from rn_forge.kiln.constants import CONFIG_PATH, ArchetypeName
 from rn_forge.kiln.modules.core import cycle, umbrella
 from rn_forge.kiln.modules.core.config import catalog
 from rn_forge.kiln.modules.core.config.manager import ConfigManager
@@ -79,7 +79,9 @@ def add_package(root: Path, name: str, module: str | None) -> ApplyResult:
     section: dict[str, object] = {"packages": [*config.packages, relative]}
     if module is not None and module != module_name(name):
         section["modules"] = {relative: module}
-    DocumentUtils.update(root / CONFIG_PATH, {"archetype": {"python-lib": section}})
+    DocumentUtils.update(
+        root / CONFIG_PATH, {"archetype": {ArchetypeName.PYTHON_LIB.value: section}}
+    )
     config = ConfigManager().load(root)
     catalog.write(root, config)
     python_scaffold.add_package(root, config, name, config.owner, config.name)

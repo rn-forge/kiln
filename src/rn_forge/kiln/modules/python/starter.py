@@ -10,6 +10,7 @@ from rn_forge.commons.generation.templated import TemplateArtifact, render_artif
 from rn_forge.commons.text.templates import TemplateEngine
 
 from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.constants import ArchetypeName
 
 __all__ = ["render", "seedable", "starter_flags"]
 
@@ -55,7 +56,7 @@ def render(config: KilnConfig, root: Path) -> list[Artifact]:
     package that already holds product code.
     """
     engine = TemplateEngine.cached(package="rn_forge.kiln.modules.python")
-    if config.archetype in {"python-tool", "python-app"}:
+    if config.archetype in {ArchetypeName.PYTHON_TOOL, ArchetypeName.PYTHON_APP}:
         tool = config.lifecycle
         package = config.module
         return _render(
@@ -126,15 +127,15 @@ def _render(
 def starter_flags(archetype: str, name: str, package: str) -> dict[str, object]:
     """The `cli`, `lifecycle` and `ci` config a new *archetype* repository starts with."""
     flags: dict[str, object] = {}
-    if archetype == "docs-site":
+    if archetype == ArchetypeName.DOCS_SITE:
         flags["ci"] = {"sonar": False, "release": "none"}
-    if archetype in {"python-tool", "python-app"}:
+    if archetype in {ArchetypeName.PYTHON_TOOL, ArchetypeName.PYTHON_APP}:
         flags["cli"] = {
             "name": name,
             "help": f"The {name} command line.",
             "distribution": name,
             "commands": [{"name": "hello", "target": f"{package}.commands:hello"}],
         }
-    if archetype == "python-tool":
+    if archetype == ArchetypeName.PYTHON_TOOL:
         flags["lifecycle"] = {"product": f"{package}.product:PRODUCT"}
     return flags

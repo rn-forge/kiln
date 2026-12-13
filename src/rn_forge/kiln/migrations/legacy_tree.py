@@ -14,8 +14,9 @@ from pathlib import Path
 from rn_forge.commons.findings import Finding, Severity
 from rn_forge.commons.fs.documents import DocumentError, DocumentUtils
 
+from rn_forge.kiln.constants import STATE_PATH, UMBRELLA
 from rn_forge.kiln.migrations.base import Context, Migrated
-from rn_forge.kiln.modules.core import cycle, umbrella
+from rn_forge.kiln.modules.core import cycle
 
 __all__ = ["LEGACY_CODE", "migrate"]
 
@@ -28,7 +29,7 @@ def migrate(context: Context) -> Migrated:
     Raises:
         CycleRefused: A legacy kiln tree is present.
     """
-    refused = _legacy(context.root / umbrella.UMBRELLA, context.home / "kiln")
+    refused = _legacy(context.root / UMBRELLA, context.home / "kiln")
     if refused:
         raise cycle.CycleRefused(refused)
     return Migrated()
@@ -50,7 +51,7 @@ def _legacy(*trees: Path) -> list[Finding]:
 
 def _declares_schema_version(tree: Path) -> bool:
     config = tree / "config.toml"
-    state = tree / umbrella.STATE_PATH.name
+    state = tree / STATE_PATH.name
     try:
         if config.is_file() and "schema_version" in DocumentUtils.read(config):
             return True

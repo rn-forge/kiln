@@ -19,9 +19,9 @@ from rn_forge.commons.lang.types import JsonValue
 from rn_forge.commons.runtime.console import console
 
 from rn_forge.kiln import archetypes
-from rn_forge.kiln.config import CONFIG_PATH, KilnConfig
+from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.constants import CONFIG_PATH, STATE_PATH, ArchetypeName
 from rn_forge.kiln.modules.base import KilnModule, ModuleRegistry
-from rn_forge.kiln.modules.core import umbrella
 from rn_forge.kiln.modules.core.config.schema import (
     SCHEMA_VERSION,
     RepositoryConfig,
@@ -348,17 +348,19 @@ class ConfigManager:
         name = next((n for n in reversed(names) if isinstance(n, str)), None)
         if name not in archetypes.shipped():
             return defaults  # validation reports the archetype
-        if name == "python-tool":
+        if name == ArchetypeName.PYTHON_TOOL:
             defaults["repository"]["lifecycle"] = True
         for module in self._registry.for_archetype(archetypes.load(name)):
             if module.section is not None and module.config_model is not None:
                 defaults[module.section] = module.config_model().model_dump(
                     by_alias=True, exclude_none=True, mode="json"
                 )
-        if name in {"python-web-api", "python-web-app"}:
+        if name in {ArchetypeName.PYTHON_WEB_API, ArchetypeName.PYTHON_WEB_APP}:
             from rn_forge.kiln.modules.python.config import WebApiConfig, WebAppConfig
 
-            model = WebApiConfig if name == "python-web-api" else WebAppConfig
+            model = (
+                WebApiConfig if name == ArchetypeName.PYTHON_WEB_API else WebAppConfig
+            )
             defaults["archetype"] = {
                 name: model().model_dump(by_alias=True, exclude_none=True, mode="json")
             }
@@ -377,7 +379,7 @@ def _read_config(root: Path) -> dict[str, Any]:
 
 
 def _recorded_provenance(root: Path) -> dict[str, Provenance]:
-    path = root / umbrella.STATE_PATH
+    path = root / STATE_PATH
     if not path.is_file():
         return {}
     state = DocumentUtils.read(path)

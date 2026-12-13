@@ -16,8 +16,8 @@ from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import DocumentUtils
 
+from rn_forge.kiln.constants import STATE_PATH
 from rn_forge.kiln.migrations.base import Context, Migrated, Move
-from rn_forge.kiln.modules.core import umbrella
 from rn_forge.kiln.modules.core.process import run
 from rn_forge.kiln.modules.docs import layout, links
 
@@ -102,7 +102,7 @@ def _epic_key(folder: Path) -> tuple[int, str]:
 
 
 def _managed_paths(root: Path) -> set[str]:
-    state_path = root / umbrella.STATE_PATH
+    state_path = root / STATE_PATH
     if not state_path.is_file():
         return set()
     entries = DocumentUtils.read(state_path).get("entries", {})

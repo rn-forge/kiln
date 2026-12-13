@@ -25,8 +25,9 @@ from rn_forge.commons.runtime.console import OutputMode, console
 
 from tests.conftest import new_repo, snapshot
 
+from rn_forge.kiln.constants import CONFIG_PATH
 from rn_forge.kiln import checks, commands
-from rn_forge.kiln.config import CONFIG_PATH, KilnConfig
+from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core.config import catalog
 from rn_forge.kiln.modules.core import cycle
 from rn_forge.kiln.modules.instructions.artifacts import KILN_BLOCK

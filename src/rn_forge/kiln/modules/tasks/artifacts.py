@@ -11,8 +11,9 @@ from rn_forge.commons.generation.templated import TemplateArtifact, render_artif
 from rn_forge.commons.text.templates import TemplateEngine
 
 from rn_forge.kiln import __version__
-from rn_forge.kiln.archetypes import KILN_GIT, KILN_REF, kiln_command
+from rn_forge.kiln.archetypes import KILN_REF, kiln_command
 from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.constants import DOCS_VERBS, KILN_GIT
 from rn_forge.kiln.modules.core.pins import load_pins
 
 __all__ = ["OVERRIDABLE", "render"]
@@ -36,9 +37,7 @@ OVERRIDABLE = (
     "python:build",
     "python:version",
     "ci:lint:workflows",
-    "docs:build",
-    "docs:serve",
-    "docs:generate",
+    *DOCS_VERBS,
     "node:install",
     "node:lint",
     "node:test",

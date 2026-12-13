@@ -9,6 +9,7 @@ from rn_forge.commons.text.templates import TemplateEngine
 
 from rn_forge.kiln import __version__
 from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.constants import ArchetypeName
 
 __all__ = ["GITIGNORE_BLOCK", "render"]
 
@@ -21,7 +22,7 @@ def render(config: KilnConfig) -> list[Artifact]:
     engine = TemplateEngine.cached(package="rn_forge.kiln.modules.core")
     context = {
         "kiln_version": __version__,
-        "python": config.archetype != "node-lib",
+        "python": config.archetype != ArchetypeName.NODE_LIB,
         "docs": config.docs_profile == "mkdocs",
         "site_dir": config.docs_site_dir,
     }

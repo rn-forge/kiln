@@ -11,6 +11,7 @@ from typing import Any
 from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.lang.collections import DictUtils
 
+from rn_forge.kiln.constants import NGKIT_RAW, NGKIT_REPO, NODE_DEPENDENCY_FIELDS
 from rn_forge.kiln.modules.node.angular import (
     NGKIT_PACKAGES,
     NGKIT_PEER_FLOORS,
@@ -25,15 +26,12 @@ __all__ = ["PACKAGE_JSON", "Move", "plan", "release_notes", "write"]
 PACKAGE_JSON = "package.json"
 """The root `package.json` that holds the application's dependencies."""
 
-_SECTIONS = ("dependencies", "devDependencies")
-_TARBALL = re.compile(
-    r"^https://github\.com/rn-forge/ngkit/releases/download/v(\d+\.\d+\.\d+)/"
-)
+_TARBALL = re.compile(rf"^{re.escape(NGKIT_REPO)}/releases/download/v(\d+\.\d+\.\d+)/")
 
 
 def _dependencies(document: Mapping[str, Any]) -> dict[str, str]:
     found: dict[str, str] = {}
-    for section in _SECTIONS:
+    for section in NODE_DEPENDENCY_FIELDS:
         for name, spec in DictUtils.get_mapping(document, section).items():
             found[name] = str(spec)
     return found
@@ -92,7 +90,11 @@ def write(root: Path, moves: list[Move]) -> None:
     document = DocumentUtils.read(path)
     for move in moves:
         section = next(
-            (name for name in _SECTIONS if move.name in (document.get(name) or {})),
+            (
+                name
+                for name in NODE_DEPENDENCY_FIELDS
+                if move.name in (document.get(name) or {})
+            ),
             "dependencies",
         )
         entries = document.setdefault(section, {})
@@ -118,7 +120,7 @@ def release_notes(moves: list[Move]) -> str:
     ]
     if not floors:
         return ""
-    url = f"https://raw.githubusercontent.com/rn-forge/ngkit/v{NGKIT_VERSION}/CHANGELOG.md"
+    url = f"{NGKIT_RAW}/v{NGKIT_VERSION}/CHANGELOG.md"
     changelog = _fetch(url)
     if changelog is None:
         return f"release notes: {url}"

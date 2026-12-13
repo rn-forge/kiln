@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.cicd import controls, registry
 from rn_forge.kiln.modules.cicd.config import CiConfig, resolve_release
 from rn_forge.kiln.modules.core.config.schema import KilnPin, RootConfig
@@ -27,9 +28,8 @@ from rn_forge.kiln.modules.tasks.config import TasksConfig
 if TYPE_CHECKING:
     from rn_forge.kiln.modules.tasks.surface import PublicTask
 
-__all__ = ["CONFIG_PATH", "KilnConfig"]
+__all__ = ["KilnConfig"]
 
-CONFIG_PATH = Path(".rn-forge/kiln/config.toml")
 """Where a kiln repo's one committed input lives."""
 
 
@@ -60,7 +60,10 @@ class KilnConfig:
     @property
     def lifecycle(self) -> bool:
         """Whether the repo installs itself; the python-tool archetype always does."""
-        return self.document.repository.lifecycle or self.archetype == "python-tool"
+        return (
+            self.document.repository.lifecycle
+            or self.archetype == ArchetypeName.PYTHON_TOOL
+        )
 
     @property
     def name(self) -> str:
@@ -153,27 +156,30 @@ class KilnConfig:
     @property
     def is_workspace(self) -> bool:
         """Whether the repository is a `python-lib` workspace."""
-        return self.archetype == "python-lib"
+        return self.archetype == ArchetypeName.PYTHON_LIB
 
     @property
     def is_web(self) -> bool:
         """Whether the repository has an API member: `python-web-api` or `python-web-app`."""
-        return self.archetype in {"python-web-api", "python-web-app"}
+        return self.archetype in {
+            ArchetypeName.PYTHON_WEB_API,
+            ArchetypeName.PYTHON_WEB_APP,
+        }
 
     @property
     def is_web_app(self) -> bool:
         """Whether the repository is a `python-web-app`."""
-        return self.archetype == "python-web-app"
+        return self.archetype == ArchetypeName.PYTHON_WEB_APP
 
     @property
     def is_node_lib(self) -> bool:
         """Whether the repository is a `node-lib`."""
-        return self.archetype == "node-lib"
+        return self.archetype == ArchetypeName.NODE_LIB
 
     @property
     def is_docs_site(self) -> bool:
         """Whether the repository is a `docs-site`."""
-        return self.archetype == "docs-site"
+        return self.archetype == ArchetypeName.DOCS_SITE
 
     @property
     def docs_packages(self) -> tuple[str, ...]:

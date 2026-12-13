@@ -11,8 +11,9 @@ import pytest
 from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.lang.collections import DictUtils
 
+from rn_forge.kiln.constants import CONFIG_PATH
 from rn_forge.kiln import commands
-from rn_forge.kiln.config import CONFIG_PATH, KilnConfig
+from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.python import bans, replacements
 from rn_forge.kiln.modules.python.replacements import Replacement
 

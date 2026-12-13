@@ -19,6 +19,7 @@ from rn_forge.commons.lang.collections import DictUtils
 
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.core.names import module_name
 from rn_forge.kiln.modules.core.versions import PYTHON_VERSION
 from rn_forge.kiln.modules.python.checks.rn_forge_deps import distribution
@@ -126,7 +127,7 @@ def reconcile_pyproject(root: Path, config: KilnConfig, relative: Path) -> None:
     """Reconcile the `pyproject.toml` at *relative* under *root*."""
     workspace = config.is_workspace
     web = config.is_web
-    scripted = config.archetype in {"python-tool", "python-app"}
+    scripted = config.archetype in {ArchetypeName.PYTHON_TOOL, ArchetypeName.PYTHON_APP}
     path = root / relative
     is_root = path.parent == root
     is_member = not is_root

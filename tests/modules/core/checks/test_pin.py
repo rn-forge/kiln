@@ -9,8 +9,9 @@ from rn_forge.commons.findings import Severity
 
 from tests.conftest import INSTALLED_COMMIT, run_check
 
+from rn_forge.kiln.constants import CONFIG_PATH
 from rn_forge.kiln import __version__
-from rn_forge.kiln.config import CONFIG_PATH, KilnConfig
+from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core.checks import pin
 
 

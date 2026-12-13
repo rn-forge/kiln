@@ -9,11 +9,11 @@ import subprocess
 from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import YamlUtils
+from rn_forge.kiln.constants import ROOT_VERBS
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core import cycle
 from rn_forge.kiln.modules.tasks import TASKS
-from rn_forge.kiln.modules.tasks.config import ROOT_VERBS
 from tests.conftest import module_findings, git, requires
 from tests.modules.tasks.support import (
     ALL_CELLS,

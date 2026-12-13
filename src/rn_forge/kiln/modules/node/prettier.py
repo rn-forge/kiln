@@ -9,6 +9,7 @@ from rn_forge.commons.text.templates import TemplateEngine
 
 from rn_forge.kiln import __version__
 from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.constants import ArchetypeName
 
 __all__ = ["PRETTIERIGNORE_BLOCK", "render"]
 
@@ -23,7 +24,7 @@ def render(config: KilnConfig) -> list[Artifact]:
         The two artifacts for `node-lib` and `python-web-app`, plus the seeded
         `openapi-ts.config.ts` for a FastAPI `python-web-app`; `[]` otherwise.
     """
-    if config.archetype not in {"node-lib", "python-web-app"}:
+    if config.archetype not in {ArchetypeName.NODE_LIB, ArchetypeName.PYTHON_WEB_APP}:
         return []
     engine = TemplateEngine.cached(package="rn_forge.kiln.modules.node")
     client = config.is_web_app and config.backend == "fastapi"

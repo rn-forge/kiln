@@ -15,6 +15,7 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import DocumentUtils
 
 from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.core import gitignore
 from rn_forge.kiln.modules.python.config import MODULE_PATTERN
 from rn_forge.kiln.modules.python.pyproject import (
@@ -120,7 +121,7 @@ def package_preflight(
             dotted import module (`generate.invalid-module`), or the package
             already exists (`generate.package-exists`).
     """
-    if config.archetype != "python-lib":
+    if config.archetype != ArchetypeName.PYTHON_LIB:
         raise AppException(
             "generate.unsupported-archetype: kiln generate package supports "
             "python-lib only, not {}",
