@@ -46,6 +46,7 @@ SNAPSHOT_EXCLUDED = (
     ".rn-forge/kiln/rendered/",
 )
 """Run state, not artifacts; an entry ending in `/` excludes everything beneath it."""
+SNAPSHOT_UPDATE = "run task self:snapshots:update, then review and commit the snapshot diff"
 LIB_ORIGIN = "https://github.com/rn-forge/golden-lib"
 LIB_PACKAGES = ("golden-alpha", "golden-beta")
 NGKIT_REF = "0c2cd2a"
@@ -494,6 +495,33 @@ def write_snapshots(root: Path = SNAPSHOTS) -> None:
             file = target / relative
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_bytes(data)
+
+
+def snapshot_diff(cell: Cell, root: Path = SNAPSHOTS) -> list[str]:
+    """One sorted line per file where `root / <cell name>` differs from a fresh render.
+
+    Each line is `changed|added|removed: <cell name>/<path>`; a missing cell
+    directory reports every rendered file as `added`.
+    """
+    fresh = snapshot_files(cell)
+    base = root / cell.name
+    committed = (
+        {
+            path.relative_to(base).as_posix(): path.read_bytes()
+            for path in base.rglob("*")
+            if path.is_file()
+        }
+        if base.is_dir()
+        else {}
+    )
+    lines = [f"added: {cell.name}/{k}" for k in fresh.keys() - committed.keys()]
+    lines += [f"removed: {cell.name}/{k}" for k in committed.keys() - fresh.keys()]
+    lines += [
+        f"changed: {cell.name}/{k}"
+        for k in fresh.keys() & committed.keys()
+        if fresh[k] != committed[k]
+    ]
+    return sorted(lines, key=lambda line: line.split(": ", 1)[1])
 
 
 def _without_groups(text: str) -> str:

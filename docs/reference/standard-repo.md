@@ -218,7 +218,11 @@ source. A rendered repo is reviewed whole but never committed:
    gitignored `.goldens/<ref>/`; `task self:golden:validate` runs each cell's
    gate (`uv sync && task validate`, `actionlint`, `mkdocs build --strict`).
 1. The owner reviews and approves the rendered output before a template change
-   is done. kiln's CI renders every cell on every pull request.
+   is done. kiln's CI renders every cell on every pull request. Each cell's
+   kiln-rendered files (no subprocess output) are also committed under
+   `tests/fixtures/snapshots/`; `task test` fails when they are stale, and
+   `task self:snapshots:update` rewrites them. The full rendered repos under
+   `.goldens/` stay uncommitted.
 1. The hand-authored goldens under `tests/fixtures/golden/` are the bootstrap
    reference for the first templates. Until the rendered cells reproduce them
    they are the only runnable standard, and a standard change starts there;

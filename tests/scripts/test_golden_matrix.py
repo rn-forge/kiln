@@ -1100,3 +1100,46 @@ def test_committed_snapshot_files_are_tracked(matrix: ModuleType) -> None:
     }
     assert on_disk
     assert on_disk <= listed
+
+
+def test_snapshot_diff_names_changed_added_and_removed_files(
+    matrix: ModuleType, snapshots: dict[str, dict[str, bytes]], tmp_path: Path
+) -> None:
+    files = snapshots["python-app"]
+    for relative, data in files.items():
+        target = tmp_path / "python-app" / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+    first, second = sorted(files)[:2]
+    (tmp_path / "python-app" / first).write_bytes(files[first] + b"x")
+    (tmp_path / "python-app" / second).unlink()
+    (tmp_path / "python-app" / "extra.txt").write_text("extra")
+    assert matrix.snapshot_diff(_cell(matrix, "python-app"), tmp_path) == [
+        f"changed: python-app/{first}",
+        f"added: python-app/{second}",
+        "removed: python-app/extra.txt",
+    ]
+
+
+def test_snapshot_diff_is_empty_after_an_update(
+    matrix: ModuleType, tmp_path: Path
+) -> None:
+    matrix.write_snapshots(tmp_path)
+    for cell in matrix.CELLS:
+        assert matrix.snapshot_diff(cell, tmp_path) == []
+    before = {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
+    matrix.write_snapshots(tmp_path)
+    after = {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
+    assert after == before
+
+
+def test_committed_snapshots_match_a_fresh_render(matrix: ModuleType) -> None:
+    lines = [line for cell in matrix.CELLS for line in matrix.snapshot_diff(cell)]
+    assert not lines, "\n".join([*lines, matrix.SNAPSHOT_UPDATE])
+
+
+def test_snapshots_update_task_runs_the_snapshots_command() -> None:
+    tasks = YamlUtils.load((ROOT / "tasks" / "self.yml").read_text(encoding="utf-8"))
+    assert tasks["tasks"]["snapshots:update"]["cmds"] == [
+        "uv run python scripts/golden_matrix.py snapshots"
+    ]

@@ -42,8 +42,8 @@ text.
 
 ## Examples
 
-Changing a template: edit the template, run `task kiln:apply`, then run
-`task lint KILN_DOCTOR_FULL=1`.
+Changing a template: edit the template, run `task kiln:apply`, run
+`task self:snapshots:update`, then run `task lint KILN_DOCTOR_FULL=1`.
 
 ## Story workflow
 
