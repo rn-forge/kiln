@@ -11,6 +11,7 @@
 | -- | -- | -- | -- |
 | [F12.1 — The catalogue, and the Python records](F12.1-python-baseline.md) | Closed | release-1 | 4 Closed |
 | [F12.2 — The web records, and a starter that follows them](F12.2-web-baseline.md) | Closed | release-1 | 5 Closed |
+| [F12.3 — The commands record](F12.3-commands-record.md) | Active | release-1 | 4 New · 1 Closed |
 
 <!-- END derived features -->
 
@@ -37,6 +38,9 @@ The earlier text is in git history.
 `python` modules as they stand. F12.2 needs F12.1; its S12.2.5 needs F5.5. Each
 feature starts with an owner's story that accepts the record texts; no build
 story starts before it.
+
+[F12.3](F12.3-commands-record.md) adds ARCH-0006 from macsetup's review of
+2026-12-13; it needs F12.1 only.
 
 **Review.** The goldens are no longer in git
 ([F4.4](../../E1-E10/E4-generator/F4.4-render-matrix.md)), so every build

@@ -177,6 +177,7 @@ nav:
               - specs/epics/E11-E20/E12-architecture-baseline/index.md
               - F12.1 — The catalogue, and the Python records: specs/epics/E11-E20/E12-architecture-baseline/F12.1-python-baseline.md
               - F12.2 — The web records, and a starter that follows them: specs/epics/E11-E20/E12-architecture-baseline/F12.2-web-baseline.md
+              - F12.3 — The commands record: specs/epics/E11-E20/E12-architecture-baseline/F12.3-commands-record.md
               - E12 design — kiln's architecture baseline: specs/epics/E11-E20/E12-architecture-baseline/design.md
           - E13 — The docs work model and derived regions:
               - specs/epics/E11-E20/E13-docs-work-model/index.md
