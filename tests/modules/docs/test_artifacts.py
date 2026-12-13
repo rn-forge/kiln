@@ -96,7 +96,7 @@ def _new(tmp_path: Path, archetype: str = "python-tool", origin: str = "") -> Pa
     config = KilnConfig.load(root)
     instructions_scaffold(root, config)
     scaffold_adr_index(root, config)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     generate.generate(root, config.packages if archetype == "python-lib" else ())
     return root
 
@@ -209,7 +209,7 @@ def test_non_mkdocs_profiles_render_no_docs_artifacts(
     root = _root(tmp_path, profile=profile)
     config = KilnConfig.load(root)
     assert DOCS.artifacts(config, root) == []
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert not (root / "mkdocs.yml").exists()
 
 
@@ -258,7 +258,7 @@ def test_an_edited_areas_yml_survives_and_is_what_the_check_reads(
     areas.write_text(edited, encoding="utf-8")
 
     assert _actions(root, tmp_path)["docs/_areas.yml"] is Action.SKIP
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert areas.read_text(encoding="utf-8") == edited
     findings = module_findings("docs", KilnConfig.load(root), root)
     assert any(
@@ -566,7 +566,7 @@ def _new_with(tmp_path: Path, docs_extra: str, archetype: str = "python-tool") -
         text.replace('profile = "mkdocs"\n', 'profile = "mkdocs"\n' + docs_extra),
         encoding="utf-8",
     )
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     generate.generate(root)
     return root
 
@@ -723,7 +723,7 @@ def test_add_page_cycle(tmp_path: Path, archetype: str) -> None:
             for k, a in _actions(root, tmp_path).items()
             if a not in (Action.UNCHANGED, Action.SKIP)
         } == {}
-        cycle.apply(root, home=tmp_path / "home")
+        cycle.apply(root)
         assert (root / STATE).read_bytes() == state
         assert (root / "mkdocs.yml").read_bytes() == mkdocs
 
@@ -737,7 +737,7 @@ def _mkdocs_origin(tmp_path: Path, origin: str, archetype: str = "python-tool") 
     root = _config_root(tmp_path, archetype, "")
     if origin:
         _origin(root, origin)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     return _mkdocs_text(root)
 
 
@@ -758,7 +758,7 @@ def test_mkdocs_urls_need_no_git(tmp_path: Path) -> None:
     root = _config_root(tmp_path, "python-tool", "")
     assert not (root / ".git").exists()
 
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
 
     assert "site_url: https://rn-forge.github.io/demo/\n" in _mkdocs_text(root)
 
@@ -771,7 +771,7 @@ def test_owner_is_the_configured_one(tmp_path: Path) -> None:
         encoding="utf-8",
     )
 
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
 
     text = _mkdocs_text(root)
     assert "site_url: https://some-owner.github.io/demo/\n" in text

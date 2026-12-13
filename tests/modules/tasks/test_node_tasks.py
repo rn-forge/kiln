@@ -36,8 +36,8 @@ from tests.modules.tasks.support import (
 def test_node_yml_is_byte_identical_in_both_cells(tmp_path: Path) -> None:
     lib = _node_lib_root(tmp_path / "lib")
     app = _node_root(tmp_path / "app")
-    cycle.apply(lib, home=tmp_path / "home")
-    cycle.apply(app, home=tmp_path / "home")
+    cycle.apply(lib)
+    cycle.apply(app)
     # Only a library publishes, so the lib file adds exactly `version`.
     lib_doc = YamlUtils.load((lib / "tasks/node.yml").read_text(encoding="utf-8"))
     text = (app / "tasks/node.yml").read_text(encoding="utf-8")
@@ -49,7 +49,7 @@ def test_node_yml_is_byte_identical_in_both_cells(tmp_path: Path) -> None:
 @pytest.mark.parametrize("cell", ["lib", "app"])
 def test_typecheck_is_the_angular_build(tmp_path: Path, cell: str) -> None:
     root = (_node_lib_root if cell == "lib" else _node_root)(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     task = _load(root, "tasks/node.yml")["tasks"]["typecheck"]
     assert task["cmds"] == ["pnpm nx run-many -t build"]
     assert task["desc"] == "Type-check every project through its Angular build."
@@ -58,8 +58,8 @@ def test_typecheck_is_the_angular_build(tmp_path: Path, cell: str) -> None:
 def test_root_typecheck_per_archetype(tmp_path: Path) -> None:
     lib = _node_lib_root(tmp_path / "lib")
     app = _node_root(tmp_path / "app")
-    cycle.apply(lib, home=tmp_path / "home")
-    cycle.apply(app, home=tmp_path / "home")
+    cycle.apply(lib)
+    cycle.apply(app)
     assert _load(lib, "Taskfile.yml")["tasks"]["typecheck"]["cmds"] == [
         {"task": "node:typecheck"}
     ]
@@ -71,7 +71,7 @@ def test_root_typecheck_per_archetype(tmp_path: Path) -> None:
 
 def test_python_archetypes_typecheck_calls_no_node(tmp_path: Path) -> None:
     root = _root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert _load(root, "Taskfile.yml")["tasks"]["typecheck"]["cmds"] == [
         {"task": "python:typecheck"}
     ]
@@ -80,8 +80,8 @@ def test_python_archetypes_typecheck_calls_no_node(tmp_path: Path) -> None:
 def test_clean_removes_the_nx_cache_and_the_web_dist(tmp_path: Path) -> None:
     lib = _node_lib_root(tmp_path / "lib")
     app = _node_root(tmp_path / "app")
-    cycle.apply(lib, home=tmp_path / "home")
-    cycle.apply(app, home=tmp_path / "home")
+    cycle.apply(lib)
+    cycle.apply(app)
     lib_cmds = _load(lib, "tasks/workspace.yml")["tasks"]["clean"]["cmds"]
     app_cmds = _load(app, "tasks/workspace.yml")["tasks"]["clean"]["cmds"]
     assert "rm -rf .nx" in lib_cmds
@@ -97,7 +97,7 @@ def test_python_web_app_overrides_take_the_merged_keys(
         tmp_path,
         extra=f'\n[tasks]\n[tasks.command_overrides]\n"node:{name}" = "echo hi"\n',
     )
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert _load(root, "tasks/node.yml")["tasks"][name]["cmds"] == ["echo hi"]
 
 
@@ -121,7 +121,7 @@ def test_node_test_turns_off_web_storage(
         if cell == "lib"
         else _node_root(tmp_path, extra=extra)
     )
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     task = _load(root, "tasks/node.yml")["tasks"]["test"]
     command = override or "pnpm nx run-many -t test"
     assert task["cmds"] == [f"{WEBSTORAGE_EXPORT}\n{command}\n"]
@@ -135,7 +135,7 @@ def test_node_test_keeps_the_callers_node_options(tmp_path: Path) -> None:
         "node-lib",
         extra=f'\n[tasks]\n[tasks.command_overrides]\n"node:test" = "{command}"\n',
     )
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     env = {k: v for k, v in os.environ.items() if k != "NODE_OPTIONS"}
     for given, printed in (
         (
@@ -208,7 +208,7 @@ def test_python_yml_holds_the_toolchain(
     tmp_path: Path, archetype: str, extra: str
 ) -> None:
     root = _ci_root(tmp_path, archetype, extra)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     tasks = _load(root, "tasks/python.yml")["tasks"]
     assert set(tasks) == set(PYTHON_TASKS)
     for name, task in tasks.items():
@@ -218,7 +218,7 @@ def test_python_yml_holds_the_toolchain(
 
 def test_the_bodies_moved_unchanged(tmp_path: Path) -> None:
     root = _root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     tasks = _load(root, "tasks/python.yml")["tasks"]
     assert tasks["install"]["cmds"] == ["uv sync --group dev --group docs"]
     assert tasks["lint"]["cmds"] == [
@@ -233,7 +233,7 @@ def test_the_bodies_moved_unchanged(tmp_path: Path) -> None:
 @pytest.mark.parametrize(("archetype", "extra"), ALL_CELLS)
 def test_quality_is_repository_wide(tmp_path: Path, archetype: str, extra: str) -> None:
     root = _ci_root(tmp_path, archetype, extra)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     quality = _load(root, "tasks/quality.yml")
     assert set(quality["tasks"]) == QUALITY_STAYS
     assert set(quality["vars"]) == {"FILES"}
@@ -242,7 +242,7 @@ def test_quality_is_repository_wide(tmp_path: Path, archetype: str, extra: str) 
 @pytest.mark.parametrize(("archetype", "extra"), ALL_CELLS)
 def test_workspace_is_clean_only(tmp_path: Path, archetype: str, extra: str) -> None:
     root = _ci_root(tmp_path, archetype, extra)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     workspace = _load(root, "tasks/workspace.yml")
     assert set(workspace["tasks"]) == {"banner", "step", "clean"}
     assert "vars" not in workspace
@@ -250,7 +250,7 @@ def test_workspace_is_clean_only(tmp_path: Path, archetype: str, extra: str) -> 
 
 def test_python_lib_vars_move_with_the_tasks(tmp_path: Path) -> None:
     root = _root(tmp_path, "python-lib")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert set(_load(root, "tasks/python.yml")["vars"]) == {
         "PACKAGE_DIRS",
         "PACKAGES",
@@ -262,7 +262,7 @@ def test_the_wrappers_call_python_in_place(
     tmp_path: Path, archetype: str, extra: str
 ) -> None:
     root = _ci_root(tmp_path, archetype, extra)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     tasks = _load(root, "Taskfile.yml")["tasks"]
 
     def refs(verb: str) -> list[str]:
@@ -302,7 +302,7 @@ def test_overrides_take_the_new_keys(tmp_path: Path, new: str) -> None:
         tmp_path,
         extra=f'\n[tasks]\n[tasks.command_overrides]\n"{new}" = "echo hi"\n',
     )
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     task = _load(root, "tasks/python.yml")["tasks"][new.removeprefix("python:")]
     assert task["cmds"] == ["echo hi"]
 
@@ -333,7 +333,7 @@ def test_task_layout_accepts_the_rendered_files(
     tmp_path: Path, archetype: str, extra: str
 ) -> None:
     root = _ci_root(tmp_path, archetype, extra)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert _codes(root) == []
 
 
@@ -391,7 +391,7 @@ def test_changed_file_rule(
 @requires("task", "jq")
 def test_affected_selects_run_many_or_affected(tmp_path: Path) -> None:
     root = _node_lib_root(tmp_path / "cell")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     stub = tmp_path / "bin"
     stub.mkdir()
     pnpm = stub / "pnpm"
@@ -506,7 +506,7 @@ def test_dry_run_prints_doctor_with_full_only_when_asked(
     tmp_path: Path,
 ) -> None:
     root = _node_lib_root(tmp_path / "cell")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     env = {k: v for k, v in os.environ.items() if k != "KILN_DOCTOR_FULL"}
 
     def dry(extra: dict[str, str]) -> str:
@@ -575,7 +575,7 @@ def _load_from_render(root: Path) -> dict[str, object]:
 
 def test_kiln_tasks_run_diff_and_apply(tmp_path: Path) -> None:
     root = _root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     specs = YamlUtils.load((root / "tasks" / "kiln.yml").read_text(encoding="utf-8"))[
         "tasks"
     ]
@@ -592,7 +592,7 @@ def test_kiln_tasks_run_diff_and_apply(tmp_path: Path) -> None:
 @pytest.mark.parametrize("archetype", ARCHETYPES)
 def test_ten_root_verbs(tmp_path: Path, archetype: str) -> None:
     root = _root(tmp_path, archetype, profile="none")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     result = _run_task(root, "--list", "--json")
     assert result.returncode == 0, result.stderr
     names = {entry["name"] for entry in json.loads(result.stdout)["tasks"]}

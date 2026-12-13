@@ -44,10 +44,7 @@ def home(tmp_path: Path) -> Path:
 
 
 def actions(root: Path, home: Path, **kwargs) -> dict[str, Action]:
-    return {
-        change.key: change.action
-        for change in cycle.plan(root, home=home, **kwargs).changes
-    }
+    return {change.key: change.action for change in cycle.plan(root, **kwargs).changes}
 
 
 def snapshot(root: Path) -> dict[str, bytes]:
@@ -90,7 +87,7 @@ def test_applying_core_into_an_empty_directory_only_creates_and_inserts(
         "AGENTS.md#rn-forge kiln": Action.INSERT,
         ".rn-forge/kiln/standard.md": Action.CREATE,
     }
-    cycle.apply(root, home=home)
+    cycle.apply(root)
     for path in (
         ".editorconfig",
         ".mdformat.toml",
@@ -123,7 +120,7 @@ def test_mdformat_config_is_seeded_once(tmp_path: Path, home: Path) -> None:
     config = root / ".rn-forge" / "kiln" / "config.toml"
     config.parent.mkdir(parents=True)
     config.write_text(CONFIG, encoding="utf-8")
-    cycle.apply(root, home=home)
+    cycle.apply(root)
     seeded = root / ".mdformat.toml"
     assert seeded.is_file()
     assert "standard.md" not in seeded.read_text(encoding="utf-8")
@@ -135,7 +132,7 @@ def test_mdformat_config_is_seeded_once(tmp_path: Path, home: Path) -> None:
     expected = "wrap = 100\n"
     existing_file = existing / ".mdformat.toml"
     existing_file.write_text(expected, encoding="utf-8")
-    cycle.apply(existing, home=home)
+    cycle.apply(existing)
     assert existing_file.read_text(encoding="utf-8") == expected
 
 
@@ -144,7 +141,7 @@ def test_taplo_config_is_seeded_once(tmp_path: Path, home: Path) -> None:
     config = root / ".rn-forge" / "kiln" / "config.toml"
     config.parent.mkdir(parents=True)
     config.write_text(CONFIG, encoding="utf-8")
-    cycle.apply(root, home=home)
+    cycle.apply(root)
     seeded = root / ".taplo.toml"
     assert seeded.is_file()
     assert 'include = ["**/*.toml"]' in seeded.read_text(encoding="utf-8")
@@ -156,12 +153,12 @@ def test_taplo_config_is_seeded_once(tmp_path: Path, home: Path) -> None:
     expected = "include = []\n"
     existing_file = existing / ".taplo.toml"
     existing_file.write_text(expected, encoding="utf-8")
-    cycle.apply(existing, home=home)
+    cycle.apply(existing)
     assert existing_file.read_text(encoding="utf-8") == expected
 
 
 def test_seeded_toml_is_taplo_clean(root: Path, home: Path) -> None:
-    cycle.apply(root, home=home)
+    cycle.apply(root)
     for relative in (".mdformat.toml", ".taplo.toml"):
         result = subprocess.run(
             [str(TAPLO), "fmt", "--check", "--diff", relative],
@@ -178,7 +175,7 @@ def test_the_yaml_config_is_seeded_once(tmp_path: Path, home: Path) -> None:
     config = root / ".rn-forge" / "kiln" / "config.toml"
     config.parent.mkdir(parents=True)
     config.write_text(CONFIG, encoding="utf-8")
-    cycle.apply(root, home=home)
+    cycle.apply(root)
     seeded = root / ".yamlfmt.yaml"
     assert seeded.is_file()
     assert "**/pnpm-lock.yaml" in seeded.read_text(encoding="utf-8")
@@ -190,12 +187,12 @@ def test_the_yaml_config_is_seeded_once(tmp_path: Path, home: Path) -> None:
     expected = "formatter:\n  type: basic\n"
     existing_file = existing / ".yamlfmt.yaml"
     existing_file.write_text(expected, encoding="utf-8")
-    cycle.apply(existing, home=home)
+    cycle.apply(existing)
     assert existing_file.read_text(encoding="utf-8") == expected
 
 
 def test_the_seeded_config_is_a_clean_yaml_file(root: Path, home: Path) -> None:
-    cycle.apply(root, home=home)
+    cycle.apply(root)
     result = subprocess.run(
         [str(Path(sys.executable).parent / "yamlfmt"), "-lint", ".yamlfmt.yaml"],
         cwd=root,
@@ -209,7 +206,7 @@ def test_the_seeded_config_is_a_clean_yaml_file(root: Path, home: Path) -> None:
 def test_workspace_file_is_one_relative_folder(
     root: Path, home: Path, tmp_path: Path
 ) -> None:
-    cycle.apply(root, home=home)
+    cycle.apply(root)
     text = (root / "demo.code-workspace").read_text(encoding="utf-8")
     assert json.loads(text) == {"folders": [{"path": "."}]}
     assert str(root) not in text
@@ -225,35 +222,35 @@ def test_workspace_file_is_one_relative_folder(
 def test_apply_preserves_user_edits_to_the_workspace_file(
     root: Path, home: Path
 ) -> None:
-    cycle.apply(root, home=home)
+    cycle.apply(root)
     workspace = root / "demo.code-workspace"
     edited = '{"folders": [{"path": "."}], "settings": {"editor.tabSize": 2}}\n'
     workspace.write_text(edited, encoding="utf-8")
 
-    cycle.apply(root, home=home)
+    cycle.apply(root)
     assert workspace.read_text(encoding="utf-8") == edited
 
 
 def test_a_freshly_applied_repo_passes_the_generated_check(
     root: Path, home: Path
 ) -> None:
-    cycle.apply(root, home=home)
+    cycle.apply(root)
     assert generated.check(KilnConfig.load(root), root) == []
 
 
 def test_a_second_apply_is_unchanged_and_leaves_state_byte_identical(
     root: Path, home: Path
 ) -> None:
-    cycle.apply(root, home=home)
+    cycle.apply(root)
     before = (root / STATE).read_bytes()
 
     assert set(actions(root, home).values()) <= {Action.UNCHANGED, Action.SKIP}
-    cycle.apply(root, home=home)
+    cycle.apply(root)
     assert (root / STATE).read_bytes() == before
 
 
 def test_config_hash_ignores_comments_and_layout(root: Path, home: Path) -> None:
-    cycle.apply(root, home=home)
+    cycle.apply(root)
     before = (root / STATE).read_bytes()
 
     config = root / ".rn-forge" / "kiln" / "config.toml"
@@ -263,20 +260,20 @@ def test_config_hash_ignores_comments_and_layout(root: Path, home: Path) -> None
         + "\n",
         encoding="utf-8",
     )
-    cycle.apply(root, home=home)
+    cycle.apply(root)
 
     assert (root / STATE).read_bytes() == before
 
 
 def test_config_hash_follows_a_value(root: Path, home: Path) -> None:
-    cycle.apply(root, home=home)
+    cycle.apply(root)
     first = json.loads((root / STATE).read_text(encoding="utf-8"))["metadata"]
 
     config = root / ".rn-forge" / "kiln" / "config.toml"
     config.write_text(
         CONFIG.replace('owner = "rn-forge"', 'owner = "other"'), encoding="utf-8"
     )
-    cycle.apply(root, home=home)
+    cycle.apply(root)
     second = json.loads((root / STATE).read_text(encoding="utf-8"))["metadata"]
 
     assert first["config_hash"] != second["config_hash"]
@@ -285,54 +282,31 @@ def test_config_hash_follows_a_value(root: Path, home: Path) -> None:
 def test_a_hand_edited_artifact_is_drift_and_nothing_is_written(
     root: Path, home: Path
 ) -> None:
-    cycle.apply(root, home=home)
+    cycle.apply(root)
     editorconfig = root / ".editorconfig"
     editorconfig.write_text("root = false\n", encoding="utf-8")
     before = snapshot(root)
 
     assert actions(root, home)[".editorconfig"] is Action.DRIFT
     with pytest.raises(AppException, match="unapproved"):
-        cycle.apply(root, home=home)
+        cycle.apply(root)
     assert snapshot(root) == before
 
 
 def test_forcing_a_drifted_path_rewrites_only_it(root: Path, home: Path) -> None:
-    cycle.apply(root, home=home)
+    cycle.apply(root)
     rendered = (root / ".editorconfig").read_bytes()
     (root / ".editorconfig").write_text("root = false\n", encoding="utf-8")
     before = snapshot(root)
 
-    planned = cycle.plan(root, force=[".editorconfig"], home=home)
+    planned = cycle.plan(root, force=[".editorconfig"])
     assert [change.path for change in planned.writes] == [".editorconfig"]
-    cycle.apply(root, force=[".editorconfig"], home=home)
+    cycle.apply(root, force=[".editorconfig"])
 
     after = snapshot(root)
     assert after.pop(".editorconfig") == rendered
     before.pop(".editorconfig")
     assert after == before
-
-
-def test_a_legacy_kiln_tree_is_refused_and_nothing_is_written(
-    tmp_path: Path, home: Path
-) -> None:
-    repo = tmp_path / "legacy"
-    tree = repo / ".rn-forge" / "kiln"
-    tree.mkdir(parents=True)
-    (tree / "state.json").write_text(json.dumps({"entries": {}}), encoding="utf-8")
-    before = snapshot(repo)
-
-    with pytest.raises(CycleRefused) as caught:
-        cycle.apply(repo, home=home)
-    assert [finding.code for finding in caught.value.findings] == ["legacy.kiln-state"]
-    assert snapshot(repo) == before
-
-
-def test_a_legacy_tree_under_rnf_home_is_refused(root: Path, home: Path) -> None:
-    (home / "kiln").mkdir(parents=True)
-    (home / "kiln" / "config.toml").write_text("[kiln]\n", encoding="utf-8")
-    with pytest.raises(CycleRefused, match="legacy.kiln-state"):
-        cycle.apply(root, home=home)
-    assert not (root / ".editorconfig").exists()
 
 
 def test_find_root_from_a_nested_directory_returns_the_repo_root(
@@ -369,7 +343,7 @@ def test_a_write_failure_mid_transaction_rolls_everything_back(
 
     monkeypatch.setattr(PathUtils, "atomic_write", staticmethod(failing))
     with pytest.raises(AppException, match="rolled back"):
-        cycle.apply(root, home=home)
+        cycle.apply(root)
 
     assert root / ".editorconfig" in written  # the failure really was mid-transaction
     assert snapshot(root) == before
@@ -378,7 +352,7 @@ def test_a_write_failure_mid_transaction_rolls_everything_back(
 def test_core_checks_report_what_doctor_only_generated_reports(
     root: Path, home: Path
 ) -> None:
-    cycle.apply(root, home=home)
+    cycle.apply(root)
     (root / ".editorconfig").write_text("root = false\n", encoding="utf-8")
     (root / ".gitignore").write_text("", encoding="utf-8")
 
@@ -399,21 +373,21 @@ END_MARKER = "# END rn-forge kiln"
 
 
 def test_new_repo_gets_a_fenced_importlinter(root: Path, home: Path) -> None:
-    cycle.apply(root, home=home)
+    cycle.apply(root)
     first = (root / ".importlinter").read_text(encoding="utf-8").splitlines()[0]
     assert first == "# BEGIN rn-forge kiln"
     assert actions(root, home)[IMPORTLINTER_KEY] is Action.UNCHANGED
 
 
 def test_own_contract_below_the_block_survives(root: Path, home: Path) -> None:
-    cycle.apply(root, home=home)
+    cycle.apply(root)
     path = root / ".importlinter"
     own = "\n[importlinter:contract:mine]\nname = mine\ntype = forbidden\n"
     path.write_text(path.read_text(encoding="utf-8") + own, encoding="utf-8")
     before = path.read_bytes()
 
     assert actions(root, home)[IMPORTLINTER_KEY] is Action.UNCHANGED
-    cycle.apply(root, home=home)
+    cycle.apply(root)
     assert path.read_bytes() == before
     assert actions(root, home)[IMPORTLINTER_KEY] is Action.UNCHANGED
 
@@ -424,62 +398,11 @@ def test_unfenced_importlinter_is_refused(root: Path, home: Path) -> None:
     before = snapshot(root)
 
     with pytest.raises(CycleRefused) as refused:
-        cycle.plan(root, home=home)
+        cycle.plan(root)
     (finding,) = refused.value.findings
     assert finding.code == "core.block-unfenced"
     assert finding.path == ".importlinter"
     assert snapshot(root) == before
-
-
-def test_converted_entry_is_forgotten(root: Path) -> None:
-    config = KilnConfig.load(root)
-    artifacts = PYTHON.artifacts(config, root) + CORE.artifacts(config, root)
-    managed = StateEntry(
-        path=".importlinter", kind=ArtifactKind.MANAGED, content_hash="x"
-    )
-    block = next(a for a in artifacts if a.path == ".gitignore")
-    block_entry = StateEntry(
-        path=".gitignore", kind=ArtifactKind.BLOCK, content_hash="y"
-    )
-    taskfile = StateEntry(
-        path="Taskfile.yml", kind=ArtifactKind.MANAGED, content_hash="z"
-    )
-    assert block.block is not None
-    entries = {
-        ".importlinter": managed,
-        ".gitignore#rn-forge kiln": block_entry,
-        "Taskfile.yml": taskfile,
-    }
-    assert cycle._without_converted(entries, artifacts) == {
-        ".gitignore#rn-forge kiln": block_entry,
-        "Taskfile.yml": taskfile,
-    }
-
-
-def test_fenced_file_with_old_state_converts_under_force(
-    root: Path, home: Path
-) -> None:
-    cycle.apply(root, home=home)
-    store = StateStore(
-        root / STATE,
-        entry_type=StateEntry,
-        schema_version=umbrella.STATE_SCHEMA_VERSION,
-    )
-    entries = store.load()
-    del entries[IMPORTLINTER_KEY]
-    entries[".importlinter"] = StateEntry(
-        path=".importlinter", kind=ArtifactKind.MANAGED, content_hash="x"
-    )
-    store.replace_all(entries)
-
-    planned = cycle.plan(root, home=home)
-    by_key = {change.key: change.action for change in planned.changes}
-    assert by_key[IMPORTLINTER_KEY] is Action.CONFLICT
-    assert ".importlinter" not in by_key
-
-    cycle.apply(root, home=home, force=[".importlinter"])
-    text = (root / ".importlinter").read_text(encoding="utf-8")
-    assert text.startswith("# BEGIN rn-forge kiln")
 
 
 def test_cycle_has_no_adoption_api() -> None:

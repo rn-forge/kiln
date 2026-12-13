@@ -371,7 +371,7 @@ def test_actionlint_passes_on_the_libs_fixture(tmp_path: Path) -> None:
         ),
         encoding="utf-8",
     )
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     result = subprocess.run(
         ["actionlint", ".github/workflows/ci.yml"],
         cwd=root,
@@ -464,7 +464,7 @@ def test_other_archetypes_deploy_docs_from_ci(
 @requires("actionlint")
 def test_actionlint_passes_on_the_docs_job(tmp_path: Path) -> None:
     root = _root(tmp_path, "python-lib")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     result = subprocess.run(
         ["actionlint", ".github/workflows/ci.yml"],
         cwd=root,
@@ -563,7 +563,7 @@ def test_actionlint_passes_on_the_python_lib_workflows(
 ) -> None:
     for name, kwargs in (("on", {}), ("off", {"sonar": False})):
         root = _root(tmp_path / name, "python-lib", release=release, **kwargs)  # type: ignore[arg-type]
-        cycle.apply(root, home=tmp_path / name / "home")
+        cycle.apply(root)
         result = subprocess.run(
             ["actionlint", ".github/workflows/ci.yml"],
             cwd=root,

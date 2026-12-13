@@ -13,12 +13,12 @@ from rn_forge.commons.lang.types import JsonValue
 from rn_forge.commons.runtime.console import console
 from rn_forge.tooling.cli.approval import approve_blocking
 
+from rn_forge.kiln import migrations
 from rn_forge.kiln.commands import ask, output
 from rn_forge.kiln.commands.finalize import finalizer
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core import cycle, umbrella
 from rn_forge.kiln.modules.core.checks import pin
-from rn_forge.kiln.modules.docs.work.ranges import RangeMigration, migrate_epic_ranges
 
 __all__ = ["Reconciled", "apply", "reconcile"]
 
@@ -83,7 +83,7 @@ class Reconciled:
     """What one reconcile did: the prepared plan, the epic moves and the result."""
 
     prepared: cycle.Prepared
-    migration: RangeMigration
+    migration: migrations.Migrated
     result: ApplyResult
 
 
@@ -98,7 +98,7 @@ def reconcile(
     dry_run: bool = False,
     protect: Callable[[set[Path]], None] | None = None,
 ) -> Reconciled:
-    """Move epic folders, prepare, approve, execute and run the checks.
+    """Run the migrations, prepare, approve, execute and run the checks.
 
     Args:
         root: The repository root.
@@ -118,13 +118,7 @@ def reconcile(
         AppException: A blocking change is left unapproved, or a check after
             the apply reports an error.
     """
-    if config.docs_profile == "mkdocs":
-        if protect is not None:
-            planned = migrate_epic_ranges(root, dry_run=True)
-            protect({Path("docs/specs/epics"), *map(Path, planned.relinked)})
-        migration = migrate_epic_ranges(root, dry_run=dry_run)
-    else:
-        migration = RangeMigration((), ())
+    migration = migrations.run(root, config, dry_run=dry_run, protect=protect)
     for move in migration.moves:
         console.info("moved {} -> {}", move.old, move.new)
     if migration.moves:

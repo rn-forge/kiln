@@ -72,7 +72,7 @@ def test_into_an_empty_directory_only_creates(tmp_path: Path, archetype: str) ->
 @pytest.mark.parametrize("archetype", ARCHETYPES)
 def test_a_second_apply_is_unchanged(tmp_path: Path, archetype: str) -> None:
     root = _root(tmp_path, archetype)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     actions = _actions(root, tmp_path)
     assert {actions[key] for key in _keys(archetype)} == {Action.UNCHANGED}
 
@@ -80,13 +80,13 @@ def test_a_second_apply_is_unchanged(tmp_path: Path, archetype: str) -> None:
 @pytest.mark.parametrize("archetype", ARCHETYPES)
 def test_checks_pass_on_the_rendered_output(tmp_path: Path, archetype: str) -> None:
     root = _root(tmp_path, archetype)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert _codes(root) == []
 
 
 def test_entrypoint_fails_on_a_direct_uv_call(tmp_path: Path) -> None:
     root = _root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     ci = root / ".github" / "workflows" / "ci.yml"
     ci.write_text(
         ci.read_text(encoding="utf-8").replace("run: task setup", "run: uv sync"),
@@ -102,7 +102,7 @@ def test_actionlint_passes_on_every_rendered_workflow(
     tmp_path: Path, archetype: str, sonar: bool
 ) -> None:
     root = _root(tmp_path, archetype, sonar=sonar)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     result = subprocess.run(
         ["actionlint", *_keys(archetype, WORKFLOWS)],
         cwd=root,
@@ -115,7 +115,7 @@ def test_actionlint_passes_on_every_rendered_workflow(
 
 def test_ci_pins_passes_on_the_rendered_output(tmp_path: Path) -> None:
     root = _root(tmp_path, "python-lib")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert not [c for c in _codes(root) if c.startswith("ci.")]
 
 
@@ -176,7 +176,7 @@ def test_ci_entrypoint_passes_on_the_rendered_workflows(
     tmp_path: Path,
 ) -> None:
     root = _root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert "ci.entrypoint" not in _codes(root)
 
 
@@ -227,7 +227,7 @@ def test_sonar_properties_web_app_adds_web_dir_to_sources(
 
 def test_ci_pins_passes_on_the_web_app_setup_action(tmp_path: Path) -> None:
     root = _web_root(tmp_path, "python-web-app", extra='frontend = "angular"')
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert not [c for c in _codes(root) if c.startswith("ci.")]
 
 
@@ -240,7 +240,7 @@ def test_actionlint_passes_on_web_app_workflows(tmp_path: Path, sonar: bool) -> 
         "[repository]", f"[ci]\nsonar = {str(sonar).lower()}\n\n[repository]"
     )
     root.joinpath(".rn-forge/kiln/config.toml").write_text(text, encoding="utf-8")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     result = subprocess.run(
         ["actionlint", ".github/workflows/ci.yml"],
         cwd=root,

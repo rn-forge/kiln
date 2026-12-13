@@ -53,9 +53,7 @@ def test_renders_exactly_the_module_s_template_inventory_row(
 def test_into_an_empty_directory_only_creates(tmp_path: Path, archetype: str) -> None:
     root = _root(tmp_path, archetype)
     home = tmp_path / "home"
-    actions = {
-        change.key: change.action for change in cycle.plan(root, home=home).changes
-    }
+    actions = {change.key: change.action for change in cycle.plan(root).changes}
     assert set(actions.values()) <= {Action.CREATE, Action.INSERT, Action.SKIP}
     assert actions[".importlinter#rn-forge kiln"] is Action.INSERT
 
@@ -64,10 +62,8 @@ def test_into_an_empty_directory_only_creates(tmp_path: Path, archetype: str) ->
 def test_a_second_apply_is_unchanged(tmp_path: Path, archetype: str) -> None:
     root = _root(tmp_path, archetype)
     home = tmp_path / "home"
-    cycle.apply(root, home=home)
-    actions = {
-        change.key: change.action for change in cycle.plan(root, home=home).changes
-    }
+    cycle.apply(root)
+    actions = {change.key: change.action for change in cycle.plan(root).changes}
     assert set(actions.values()) <= {Action.UNCHANGED, Action.SKIP}
 
 

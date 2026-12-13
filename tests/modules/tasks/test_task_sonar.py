@@ -26,7 +26,7 @@ def _reports_run(
     tmp_path: Path, lcov: tuple[str, ...]
 ) -> subprocess.CompletedProcess[str]:
     root = _node_lib_root(tmp_path / "cell")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     stub = tmp_path / "bin"
     stub.mkdir()
     pnpm = stub / "pnpm"
@@ -72,7 +72,7 @@ def _reports_run_with_projects(
     tmp_path: Path, projects: str, lcov: tuple[str, ...]
 ) -> subprocess.CompletedProcess[str]:
     root = _node_lib_root(tmp_path / "cell")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     stub = tmp_path / "bin"
     stub.mkdir()
     pnpm = stub / "pnpm"
@@ -180,7 +180,7 @@ def test_ignored_ids_render(tmp_path: Path) -> None:
             'reason = "a" }] }\n'
         ),
     )
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     _, python = _rendered_yaml(root)
     assert "--ignore-vuln PYSEC-2026-1" in YamlUtils.serialize(python["lint:audit"])
 

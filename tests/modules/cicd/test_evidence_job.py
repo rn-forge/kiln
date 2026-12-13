@@ -148,7 +148,7 @@ def test_actionlint_and_zizmor_accept_the_evidence_job(
     tmp_path: Path, archetype: str
 ) -> None:
     root = _evidence_root(tmp_path, archetype, True)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     for command in (
         ["zizmor", "--offline", str(root / ".github")],
         ["actionlint", ".github/workflows/ci.yml"],

@@ -90,7 +90,7 @@ def test_into_an_empty_directory_only_creates(tmp_path: Path, archetype: str) ->
 @pytest.mark.parametrize("archetype", ARCHETYPES)
 def test_a_second_apply_is_unchanged(tmp_path: Path, archetype: str) -> None:
     root = _root(tmp_path, archetype)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     actions = _actions(root, tmp_path)
     assert all(
         actions[key] is Action.UNCHANGED for key in (*TASK_KEYS, CI_KEY, SONAR_KEY)
@@ -99,7 +99,7 @@ def test_a_second_apply_is_unchanged(tmp_path: Path, archetype: str) -> None:
 
 def test_an_include_reports_skip_once_present(tmp_path: Path) -> None:
     root = _root(tmp_path, extra=INCLUDE_EXTRA)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert _actions(root, tmp_path)["tasks/extra.yml"] is Action.SKIP
 
 
@@ -108,14 +108,14 @@ def test_task_layout_passes_on_the_rendered_output(
     tmp_path: Path, archetype: str
 ) -> None:
     root = _root(tmp_path, archetype)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert _codes(root) == []
 
 
 @pytest.mark.parametrize("archetype", ARCHETYPES)
 def test_lint_and_format_run_taplo(tmp_path: Path, archetype: str) -> None:
     root = _root(tmp_path, archetype)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     quality = YamlUtils.load((root / "tasks/quality.yml").read_text(encoding="utf-8"))
     assert quality["tasks"]["lint:toml"]["cmds"] == [
         "{{.FILES}} '*.toml' | xargs -0 -r uv run taplo fmt --check"
@@ -136,7 +136,7 @@ def _graph_roots(tmp_path: Path) -> list[Path]:
 def test_markdown_tasks_run_in_batches(tmp_path: Path) -> None:
     batch = "{{.FILES}} '*.md' | xargs -0 -r -n 20 -P 4 uv run --group docs mdformat"
     for root in _graph_roots(tmp_path):
-        cycle.apply(root, home=tmp_path / "home")
+        cycle.apply(root)
         tasks = _load(root, "tasks/quality.yml")["tasks"]
         assert tasks["lint:markdown"]["cmds"] == [f"{batch} --check"]
         assert tasks["format:markdown"]["cmds"] == [batch]
@@ -144,7 +144,7 @@ def test_markdown_tasks_run_in_batches(tmp_path: Path) -> None:
 
 def test_toml_tasks_stay_serial(tmp_path: Path) -> None:
     for root in _graph_roots(tmp_path):
-        cycle.apply(root, home=tmp_path / "home")
+        cycle.apply(root)
         tasks = _load(root, "tasks/quality.yml")["tasks"]
         assert tasks["lint:toml"]["cmds"] == [
             "{{.FILES}} '*.toml' | xargs -0 -r uv run taplo fmt --check"
@@ -159,7 +159,7 @@ def test_an_override_still_replaces_the_batch(tmp_path: Path) -> None:
         tmp_path,
         extra='\n[tasks]\n[tasks.command_overrides]\n"quality:lint:markdown" = "echo hi"\n',
     )
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     tasks = _load(root, "tasks/quality.yml")["tasks"]
     assert tasks["lint:markdown"]["cmds"] == ["echo hi"]
     assert "-n 20 -P 4" in tasks["format:markdown"]["cmds"][0]
@@ -173,7 +173,7 @@ YAML_FORMAT = "{{.FILES}} '*.yml' '*.yaml' | xargs -0 -r uv run yamlfmt"
 
 def test_lint_and_format_run_the_yaml_formatter(tmp_path: Path) -> None:
     for root in _graph_roots(tmp_path):
-        cycle.apply(root, home=tmp_path / "home")
+        cycle.apply(root)
         tasks = _load(root, "tasks/quality.yml")["tasks"]
         assert tasks["lint:yaml"]["cmds"] == [YAML_LINT]
         assert tasks["format:yaml"]["cmds"] == [YAML_FORMAT]
@@ -184,7 +184,7 @@ def test_lint_and_format_run_the_yaml_formatter(tmp_path: Path) -> None:
 
 def test_the_root_verbs_call_the_pair(tmp_path: Path) -> None:
     for root in _graph_roots(tmp_path):
-        cycle.apply(root, home=tmp_path / "home")
+        cycle.apply(root)
         tasks = _load(root, "Taskfile.yml")["tasks"]
         for verb, kind in (("lint", "lint"), ("format", "format")):
             cmds = _unmarked(tasks[verb]["cmds"])
@@ -199,7 +199,7 @@ def test_an_override_replaces_one_task(tmp_path: Path) -> None:
             tmp_path / replaced,
             extra=f'\n[tasks]\n[tasks.command_overrides]\n"quality:{replaced}:yaml" = "echo hi"\n',
         )
-        cycle.apply(root, home=tmp_path / "home")
+        cycle.apply(root)
         tasks = _load(root, "tasks/quality.yml")["tasks"]
         assert tasks[f"{replaced}:yaml"]["cmds"] == ["echo hi"]
         assert tasks[f"{kept}:yaml"]["cmds"] == [
@@ -221,7 +221,7 @@ RULE = "=" * 72
 
 def test_validate_prints_a_banner_before_each_step(tmp_path: Path) -> None:
     for root in _graph_roots(tmp_path):
-        cycle.apply(root, home=tmp_path / "home")
+        cycle.apply(root)
         cmds = _load(root, "Taskfile.yml")["tasks"]["validate"]["cmds"]
         steps = [c["task"] for c in cmds if c["task"] != BANNER]
         assert cmds == [
@@ -237,7 +237,7 @@ def test_validate_prints_a_banner_before_each_step(tmp_path: Path) -> None:
 
 def test_the_banner_task(tmp_path: Path) -> None:
     for root in _graph_roots(tmp_path):
-        cycle.apply(root, home=tmp_path / "home")
+        cycle.apply(root)
         assert _load(root, "tasks/workspace.yml")["tasks"]["banner"] == {
             "desc": "Print a banner naming the step that follows (STEP), numbered N of OF.",
             "internal": True,
@@ -252,7 +252,7 @@ def test_the_banner_task(tmp_path: Path) -> None:
 
 def test_the_step_task(tmp_path: Path) -> None:
     for root in _graph_roots(tmp_path):
-        cycle.apply(root, home=tmp_path / "home")
+        cycle.apply(root)
         assert _load(root, "tasks/workspace.yml")["tasks"]["step"] == {
             "desc": "Print a one-line marker naming the sub-step that follows (STEP), numbered N of OF.",
             "internal": True,
@@ -264,7 +264,7 @@ def test_the_step_task(tmp_path: Path) -> None:
 
 def test_lint_prints_a_marker_before_each_step(tmp_path: Path) -> None:
     for root in _graph_roots(tmp_path):
-        cycle.apply(root, home=tmp_path / "home")
+        cycle.apply(root)
         cmds = _load(root, "Taskfile.yml")["tasks"]["lint"]["cmds"]
         steps = [c["task"] for c in cmds if c["task"] != STEP]
         assert cmds == [
@@ -282,7 +282,7 @@ def test_extra_steps_get_a_banner(tmp_path: Path) -> None:
         tmp_path,
         extra='\n[tasks]\n[tasks.extra_refs]\nvalidate = ["workspace:clean"]\n',
     )
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     cmds = _load(root, "Taskfile.yml")["tasks"]["validate"]["cmds"]
     assert cmds[-2:] == [
         {"task": BANNER, "vars": {"STEP": "workspace:clean", "N": 5, "OF": 5}},
@@ -292,7 +292,7 @@ def test_extra_steps_get_a_banner(tmp_path: Path) -> None:
 
 def test_the_gate_still_passes_the_layout_check(tmp_path: Path) -> None:
     for root in _graph_roots(tmp_path):
-        cycle.apply(root, home=tmp_path / "home")
+        cycle.apply(root)
         assert _codes(root) == []
         tasks_graph, namespaces = graph.load_graph(root)
         assert BANNER in graph.reachable_from("validate", tasks_graph, namespaces)
@@ -300,7 +300,7 @@ def test_the_gate_still_passes_the_layout_check(tmp_path: Path) -> None:
 
 def test_ci_validate_is_unchanged(tmp_path: Path) -> None:
     root = _root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     validate = _ci_tasks(root)["tasks"]["validate"]
     assert all(entry.get("task") != BANNER for entry in validate["cmds"])
 
@@ -315,7 +315,7 @@ def test_task_list_json_lists_exactly_the_ten_root_verbs(
     tmp_path: Path, archetype: str
 ) -> None:
     root = _root(tmp_path, archetype, profile="none")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     result = _run_task(root, "--list", "--json")
     assert result.returncode == 0, result.stderr
     names = {
@@ -341,7 +341,7 @@ def test_an_mkdocs_repo_also_lists_the_three_docs_verbs(
     tmp_path: Path,
 ) -> None:
     root = _root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     result = _run_task(root, "--list", "--json")
     assert result.returncode == 0, result.stderr
     names = {entry["name"] for entry in json.loads(result.stdout)["tasks"]}
@@ -357,7 +357,7 @@ def test_a_repo_owned_include_is_seeded_once_and_list_all_succeeds(
     tmp_path: Path,
 ) -> None:
     root = _root(tmp_path, extra=INCLUDE_EXTRA)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     include = root / "tasks" / "extra.yml"
     assert include.is_file()
     result = _run_task(root, "--list-all")
@@ -366,12 +366,12 @@ def test_a_repo_owned_include_is_seeded_once_and_list_all_succeeds(
 
 def test_an_edit_to_an_include_survives_apply(tmp_path: Path) -> None:
     root = _root(tmp_path, extra=INCLUDE_EXTRA)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     include = root / "tasks" / "extra.yml"
     edited = include.read_text(encoding="utf-8") + "  hand-written: true\n"
     include.write_text(edited, encoding="utf-8")
     assert _actions(root, tmp_path)["tasks/extra.yml"] is Action.SKIP
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert include.read_text(encoding="utf-8") == edited
 
 
@@ -380,7 +380,7 @@ def test_an_extra_ref_is_reachable_from_validate(tmp_path: Path) -> None:
         tmp_path,
         extra='\n[tasks]\n[tasks.extra_refs]\nvalidate = ["workspace:clean"]\n',
     )
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     tasks_graph, namespaces = graph.load_graph(root)
     assert "workspace:clean" in graph.reachable_from(
         "validate", tasks_graph, namespaces

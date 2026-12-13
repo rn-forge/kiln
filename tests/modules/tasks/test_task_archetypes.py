@@ -124,7 +124,7 @@ def test_task_list_json_shows_api_and_web_verbs(tmp_path: Path) -> None:
     root = _web_root(
         tmp_path, "python-web-app", "fastapi", extra='frontend = "angular"'
     )
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     result = _run_task(root, "--list", "--json")
     assert result.returncode == 0, result.stderr
     names = {entry["name"] for entry in json.loads(result.stdout)["tasks"]}
@@ -139,7 +139,7 @@ def test_task_list_json_shows_api_and_web_verbs(tmp_path: Path) -> None:
 
 def test_only_a_web_app_has_the_dev_verb(tmp_path: Path) -> None:
     root = _web_root(tmp_path, "python-web-api", "fastapi")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     result = _run_task(root, "--list", "--json")
     assert result.returncode == 0, result.stderr
     names = {entry["name"] for entry in json.loads(result.stdout)["tasks"]}
@@ -148,7 +148,7 @@ def test_only_a_web_app_has_the_dev_verb(tmp_path: Path) -> None:
 
 def test_django_backend_also_lists_api_migrate(tmp_path: Path) -> None:
     root = _web_root(tmp_path, "python-web-app", "django", extra='frontend = "angular"')
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     result = _run_task(root, "--list", "--json")
     assert result.returncode == 0, result.stderr
     names = {entry["name"] for entry in json.loads(result.stdout)["tasks"]}
@@ -161,7 +161,7 @@ def test_task_layout_passes_on_both_web_archetypes(tmp_path: Path) -> None:
         ("python-web-app", 'frontend = "angular"'),
     ):
         root = _web_root(tmp_path / archetype, archetype, "fastapi", extra=extra)
-        cycle.apply(root, home=tmp_path / "home")
+        cycle.apply(root)
         assert _codes(root) == [], archetype
 
 
@@ -173,7 +173,7 @@ def test_a_workflow_calling_pnpm_directly_fails_ci_entrypoint(
     root = _web_root(
         tmp_path, "python-web-app", "fastapi", extra='frontend = "angular"'
     )
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     workflow = root / ".github" / "workflows" / "ci.yml"
     text = workflow.read_text(encoding="utf-8")
     text = text.replace(
@@ -219,7 +219,7 @@ def test_without_mkdocs_the_rendered_files_carry_no_docs_reference(
     tmp_path: Path,
 ) -> None:
     root = _root(tmp_path, profile="none")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     taskfile = (root / "Taskfile.yml").read_text(encoding="utf-8")
     quality = (root / "tasks" / "quality.yml").read_text(encoding="utf-8")
     assert "docs:build" not in taskfile
@@ -242,7 +242,7 @@ def test_api_dev_names_the_missing_app_file_and_export(
     tmp_path: Path, extra: str, app_path: str
 ) -> None:
     root = _web_root(tmp_path, "python-web-api", "fastapi", extra=extra)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
 
     result = _run_task(root, "api:dev")
     assert result.returncode != 0
@@ -260,7 +260,7 @@ def test_api_dev_names_the_missing_app_file_and_export(
 
 def test_kiln_writes_nothing_under_src_or_tests(tmp_path: Path) -> None:
     root = _web_root(tmp_path, "python-web-api", "fastapi")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     written = [p.relative_to(root).parts for p in root.rglob("*") if p.is_file()]
     assert [p for p in written if "src" in p or "tests" in p] == []
 
@@ -362,7 +362,7 @@ def test_lint_runs_full_only_when_asked(
         root = _web_root(tmp_path, archetype, "fastapi", extra=extra)
     else:
         root = _root(tmp_path, archetype)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     without = _run_task(root, "--dry", "lint")
     assert without.returncode == 0, without.stderr
     assert "kiln doctor . --full" not in without.stdout + without.stderr
@@ -430,7 +430,7 @@ def test_sonar_target_is_a_public_task_everywhere(tmp_path: Path) -> None:
 
 def test_ci_tasks_pass_task_layout_and_list(tmp_path: Path) -> None:
     root = _root(tmp_path, "python-lib")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert _codes(root) == []
     listed = _run_task(root, "--list-all", "--json")
     assert listed.returncode == 0, listed.stderr
@@ -464,7 +464,7 @@ def test_ci_tasks_pass_test_arguments_as_separate_words(
     tmp_path: Path, name: str, var: str, cli: list[str]
 ) -> None:
     root = _root(tmp_path, "python-lib")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     argv = tmp_path / "argv"
@@ -562,7 +562,7 @@ def test_quality_loops_use_the_configured_paths(tmp_path: Path) -> None:
 @requires("task")
 def test_the_libs_fixture_renders_and_validates(tmp_path: Path) -> None:
     root = _libs_root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert _codes(root) == []
     assert _ruff_commands(root, "typecheck", "libs/alpha") == [
         "uv run --directory libs/alpha --package alpha pyright src"
@@ -640,7 +640,7 @@ def test_task_layout_accepts_the_rendered_files(
         root = _root(tmp_path, archetype)
     else:
         root = _web_root(tmp_path, archetype, "fastapi", extra=extra)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert _codes(root) == []
 
 
@@ -661,14 +661,14 @@ def _assert_workflows_lint(root: Path) -> None:
 @pytest.mark.parametrize("archetype", ARCHETYPES)
 def test_lint_runs_workflows_after_kiln_doctor(tmp_path: Path, archetype: str) -> None:
     root = _root(tmp_path, archetype)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     _assert_workflows_lint(root)
 
 
 @pytest.mark.parametrize(("archetype", "extra"), WEB_CELLS)
 def test_web_archetypes_run_it_too(tmp_path: Path, archetype: str, extra: str) -> None:
     root = _web_root(tmp_path, archetype, "fastapi", extra=extra)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     _assert_workflows_lint(root)
 
 
@@ -676,7 +676,7 @@ def test_the_workspace_variant_runs_it_once_at_the_root(
     tmp_path: Path,
 ) -> None:
     root = _root(tmp_path, "python-lib")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     task_text = YamlUtils.serialize(_ci_rendered(root)["lint:workflows"])
     assert "for:" not in task_text
     assert "PACKAGE_DIRS" not in task_text
@@ -689,7 +689,7 @@ def test_command_override_is_accepted(tmp_path: Path) -> None:
             '\n[tasks]\n[tasks.command_overrides]\n"ci:lint:workflows" = "echo hi"\n'
         ),
     )
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert _ci_rendered(root)["lint:workflows"]["cmds"] == ["echo hi"]
 
 

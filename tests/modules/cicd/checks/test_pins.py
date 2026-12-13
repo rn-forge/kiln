@@ -72,7 +72,7 @@ def test_yml_and_yaml_are_both_read(repo) -> None:
 
 def test_a_managed_workflow_is_not_scanned(tmp_path: Path) -> None:
     root = _root(tmp_path, "python-app")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     ci = root / ".github/workflows/ci.yml"
     ci.write_text(
         re.sub(r"@[0-9a-f]{40}", "@v4", ci.read_text(encoding="utf-8"), count=1),
@@ -83,7 +83,7 @@ def test_a_managed_workflow_is_not_scanned(tmp_path: Path) -> None:
 
 def test_a_repository_workflow_beside_managed_ones_is_scanned(tmp_path: Path) -> None:
     root = _root(tmp_path, "python-app")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     extra = root / ".github/workflows/extra.yml"
     extra.write_text(
         "jobs:\n  a:\n    permissions: {}\n    steps:\n      - uses: actions/checkout@v4 # v4\n",

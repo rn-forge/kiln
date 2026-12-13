@@ -349,7 +349,7 @@ def test_apply_does_not_reformat_repo_owned_toml(tmp_path: Path) -> None:
     dense = pyproject.read_text(encoding="utf-8") + '\n[tool.demo]\nx = ["a", "b"]\n'
     pyproject.write_text(dense, encoding="utf-8")
 
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert pyproject.read_text(encoding="utf-8") == dense
 
 
@@ -735,7 +735,7 @@ def test_other_archetypes_keep_theirs(tmp_path: Path) -> None:
 
 def test_kiln_new_packages_keep_their_starter(tmp_path: Path) -> None:
     root, config = _scaffolded(tmp_path, "python-lib")
-    cycle.apply(root, home=tmp_path / "home", starters="")
+    cycle.apply(root, starters="")
     for package in ("demo-alpha", "demo-beta"):
         module = package.replace("-", "_")
         member = root / "packages" / package

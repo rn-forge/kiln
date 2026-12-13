@@ -120,7 +120,7 @@ def test_ci_yml_holds_the_workflows_check(
     tmp_path: Path, archetype: str, extra: str
 ) -> None:
     root = _ci_root(tmp_path, archetype, extra)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     tasks = _load(root, "tasks/ci.yml")["tasks"]
     for name, cmds in CI_LINT_CHECKS.items():
         assert tasks[name]["internal"] is True
@@ -133,7 +133,7 @@ def test_only_python_lib_has_the_pipeline_tasks(
     tmp_path: Path, archetype: str, extra: str
 ) -> None:
     root = _ci_root(tmp_path, archetype, extra)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     document = _load(root, "tasks/ci.yml")
     assert "sonar:target" in document["tasks"]
     single = {"release:state", "release:source", "release:publish"}
@@ -165,7 +165,7 @@ def test_overrides_take_the_new_keys(tmp_path: Path, key: str) -> None:
         tmp_path,
         extra=f'\n[tasks]\n[tasks.command_overrides]\n"{key}" = "echo hi"\n',
     )
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     tasks = _load(root, "tasks/ci.yml")["tasks"]
     assert tasks[key.removeprefix("ci:")]["cmds"] == ["echo hi"]
 
@@ -199,7 +199,7 @@ def test_task_layout_accepts_the_rendered_files(
     tmp_path: Path, archetype: str, extra: str
 ) -> None:
     root = _ci_root(tmp_path, archetype, extra)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert _codes(root) == []
 
 
@@ -208,7 +208,7 @@ def test_an_include_cannot_take_a_generated_namespace(
     tmp_path: Path, namespace: str
 ) -> None:
     root = _root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     config = root / ".rn-forge" / "kiln" / "config.toml"
     config.write_text(
         config.read_text(encoding="utf-8")
@@ -221,7 +221,7 @@ def test_an_include_cannot_take_a_generated_namespace(
 
 def test_node_yml_holds_the_toolchain(tmp_path: Path) -> None:
     root = _node_root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     tasks = _load(root, "tasks/node.yml")["tasks"]
     assert set(tasks) == {*NODE_CHECKS, *NODE_AUDITS}
     for name, cmds in NODE_CHECKS.items():
@@ -236,7 +236,7 @@ def test_node_yml_holds_the_toolchain(tmp_path: Path) -> None:
 
 def test_web_yml_holds_the_dev_and_client_tasks(tmp_path: Path) -> None:
     root = _node_root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     tasks = _load(root, "tasks/web.yml")["tasks"]
     assert set(tasks) == {"dev", "client", "client:check"}
     assert tasks["dev"]["desc"] == "Run the frontend dev server."
@@ -246,7 +246,7 @@ def test_web_yml_holds_the_dev_and_client_tasks(tmp_path: Path) -> None:
 
 def test_the_wrappers_call_node(tmp_path: Path) -> None:
     root = _node_root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     tasks = _load(root, "Taskfile.yml")["tasks"]
     setup = tasks["setup"]["cmds"]
     assert setup == [{"task": "python:install"}, {"task": "node:install"}]
@@ -267,7 +267,7 @@ def test_the_wrappers_call_node(tmp_path: Path) -> None:
 
 def test_workspace_install_has_no_pnpm(tmp_path: Path) -> None:
     root = _node_root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     tasks = _load(root, "tasks/workspace.yml")["tasks"]
     assert "pnpm" not in YamlUtils.serialize(tasks)
     assert any(".nx" in c for c in tasks["clean"]["cmds"])
@@ -292,7 +292,7 @@ def test_overrides_take_the_node_keys(tmp_path: Path, name: str) -> None:
         tmp_path,
         extra=f'\n[tasks]\n[tasks.command_overrides]\n"node:{name}" = "echo hi"\n',
     )
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     cmds = _load(root, "tasks/node.yml")["tasks"][name]["cmds"]
     assert len(cmds) == 1
     assert cmds[0].splitlines()[-1] == "echo hi"
@@ -312,7 +312,7 @@ def test_node_yml_adds_typecheck_and_e2e_for_node_lib(
     tmp_path: Path,
 ) -> None:
     root = _node_lib_root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     tasks = _load(root, "tasks/node.yml")["tasks"]
     assert set(tasks) == {*NODE_CHECKS, *NODE_AUDITS, "version"}
     for name, cmds in NODE_CHECKS.items():
@@ -327,13 +327,13 @@ def test_node_yml_adds_typecheck_and_e2e_for_node_lib(
 def test_node_lib_overrides_take_the_new_keys(tmp_path: Path, name: str) -> None:
     config = '\n[tasks]\n[tasks.command_overrides]\n"node:{}" = "echo hi"\n'
     root = _root(tmp_path, "node-lib", extra=config.format(name))
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert _load(root, "tasks/node.yml")["tasks"][name]["cmds"] == ["echo hi"]
 
 
 def test_node_lib_root_verbs_wrap_node(tmp_path: Path) -> None:
     root = _node_lib_root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     tasks = _load(root, "Taskfile.yml")["tasks"]
     assert {"task": "node:install"} in tasks["setup"]["cmds"]
     assert {"task": "node:lint"} in tasks["lint"]["cmds"]
@@ -348,7 +348,7 @@ def test_node_lib_calls_no_python_task_that_needs_a_package(
     tmp_path: Path,
 ) -> None:
     root = _node_lib_root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     tasks = _load(root, "Taskfile.yml")["tasks"]
     called = {
         cmd["task"]
@@ -362,7 +362,7 @@ def test_node_lib_calls_no_python_task_that_needs_a_package(
 
 def test_web_app_coverage_runs_python_then_node(tmp_path: Path) -> None:
     root = _node_root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     tasks = _load(root, "Taskfile.yml")["tasks"]
     assert tasks["test:coverage"]["cmds"] == [
         {"task": "python:test:coverage"},
@@ -372,14 +372,14 @@ def test_web_app_coverage_runs_python_then_node(tmp_path: Path) -> None:
 
 def test_node_lib_coverage_stays_node_only(tmp_path: Path) -> None:
     root = _node_lib_root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     tasks = _load(root, "Taskfile.yml")["tasks"]
     assert tasks["test:coverage"]["cmds"] == [{"task": "node:test"}]
 
 
 def test_python_web_api_coverage_calls_no_node(tmp_path: Path) -> None:
     root = _root(tmp_path, "python-web-api")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     tasks = _load(root, "Taskfile.yml")["tasks"]
     assert tasks["test:coverage"]["cmds"] == [{"task": "python:test:coverage"}]
 
@@ -388,7 +388,7 @@ def test_node_lib_taskfile_includes_no_python_or_api(
     tmp_path: Path,
 ) -> None:
     root = _node_lib_root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     includes = _load(root, "Taskfile.yml")["includes"]
     assert "api" not in includes
     assert "node" in includes

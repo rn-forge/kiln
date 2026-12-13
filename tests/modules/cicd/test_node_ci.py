@@ -53,7 +53,7 @@ def test_no_rendered_file_names_tools_ci(
     tmp_path: Path, archetype: str, extra: str
 ) -> None:
     root = _cell_root(tmp_path, archetype, extra)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     leaks = [
         path.relative_to(root).as_posix()
         for path in sorted(root.rglob("*"))
@@ -66,7 +66,7 @@ def test_no_rendered_file_names_tools_ci(
 
 def test_apply_deletes_the_retired_helpers(tmp_path: Path) -> None:
     root = _root(tmp_path, "node-lib")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     state_path = root / ".rn-forge" / "kiln" / "state.json"
     state = json.loads(state_path.read_text(encoding="utf-8"))
     for path in RETIRED_HELPERS:
@@ -82,7 +82,7 @@ def test_apply_deletes_the_retired_helpers(tmp_path: Path) -> None:
             "path": path,
         }
     state_path.write_text(json.dumps(state), encoding="utf-8")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert not any((root / path).exists() for path in RETIRED_HELPERS)
     after = json.loads(state_path.read_text(encoding="utf-8"))["entries"]
     assert not set(RETIRED_HELPERS) & set(after)

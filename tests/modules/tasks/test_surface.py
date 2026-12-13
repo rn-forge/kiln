@@ -49,7 +49,7 @@ def test_surface_is_what_task_lists(
     tmp_path: Path, archetype: str, frontend: str
 ) -> None:
     root = _root(tmp_path, archetype, frontend)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     result = _run_task(root, "--list", "--json")
     assert result.returncode == 0, result.stderr
     listed = {

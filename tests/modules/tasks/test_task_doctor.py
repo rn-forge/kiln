@@ -62,7 +62,7 @@ def test_kiln_yml_holds_one_internal_doctor_task(
     tmp_path: Path, archetype: str, extra: str
 ) -> None:
     root = _ci_root(tmp_path, archetype, extra)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     document = _load(root, "tasks/kiln.yml")
     assert set(document["tasks"]) == {"doctor", "diff", "apply", "pin", "upgrade"}
     assert not [n for n in ("diff", "apply") if "internal" in document["tasks"][n]]
@@ -90,7 +90,7 @@ def test_root_lint_runs_in_the_exact_order(
             re.sub(r'profile = "\w+"', f'profile = "{profile}"', text),
             encoding="utf-8",
         )
-        cycle.apply(root, home=tmp_path / "home")
+        cycle.apply(root)
         cmds = _unmarked(_load(root, "Taskfile.yml")["tasks"]["lint"]["cmds"])
         assert cmds == [{"task": name} for name in expected]
 
@@ -99,7 +99,7 @@ def test_root_lint_runs_in_the_exact_order(
 @requires("task")
 def test_doctor_runs_once(tmp_path: Path, archetype: str, extra: str) -> None:
     root = _ci_root(tmp_path, archetype, extra)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     without = _run_task(root, "--dry", "lint")
     assert without.returncode == 0, without.stderr
     out = without.stdout + without.stderr
@@ -114,7 +114,7 @@ def test_doctor_runs_once(tmp_path: Path, archetype: str, extra: str) -> None:
 
 def test_kiln_yml_runs_the_pinned_kiln(tmp_path: Path) -> None:
     root = _root(tmp_path, extra='\n[kiln]\nref = "v9.9.9"\n')
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert _root_vars(root)["KILN"] == (
         'uvx --from "rn-forge-kiln @ git+https://github.com/rn-forge/kiln@v9.9.9" kiln'
     )
@@ -124,13 +124,13 @@ def test_kiln_itself_runs_its_working_tree(tmp_path: Path) -> None:
     root = _root(
         tmp_path, extra='\n[archetype."python-tool"]\nmodule = "rn_forge.kiln"\n'
     )
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert _root_vars(root)["KILN"] == "uv run kiln"
 
 
 def test_task_order(tmp_path: Path) -> None:
     root = _root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     pin = _load(root, "tasks/kiln.yml")["tasks"]["pin"]
     assert "internal" not in pin
     assert pin["desc"].strip()
@@ -143,7 +143,7 @@ def test_task_order(tmp_path: Path) -> None:
 
 def test_the_pin_task_runs_upgrade_pin_only(tmp_path: Path) -> None:
     root = _root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     sha = "0123456789abcdef0123456789abcdef01234567"
     run = _run_task(root, "--dry", "kiln:pin", "--", sha)
     assert run.returncode == 0, run.stderr
@@ -154,7 +154,7 @@ def test_namespace_tasks_inherit_the_pinned_kiln_from_the_root(
     tmp_path: Path,
 ) -> None:
     root = _root(tmp_path, extra='\n[kiln]\nref = "v9.9.9"\n')
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     run = _run_task(root, "--dry", "kiln:diff")
     assert run.returncode == 0, run.stderr
     assert archetypes.kiln_command("v9.9.9") + " diff" in run.stdout + run.stderr
@@ -165,7 +165,7 @@ def test_only_the_root_names_the_kiln_commands(
     tmp_path: Path, archetype: str, extra: str
 ) -> None:
     root = _ci_root(tmp_path, archetype, extra)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert {"KILN", "DEVOPS"} <= set(_load(root, "Taskfile.yml")["vars"])
     for path in sorted((root / "tasks").glob("*.yml")):
         declared = set(_load(root, f"tasks/{path.name}").get("vars") or {})
@@ -174,7 +174,7 @@ def test_only_the_root_names_the_kiln_commands(
 
 def test_the_pin_task_with_no_ref_runs_a_bare_pin_only(tmp_path: Path) -> None:
     root = _root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     run = _run_task(root, "--dry", "kiln:pin")
     assert run.returncode == 0, run.stderr
     first = next(
@@ -185,7 +185,7 @@ def test_the_pin_task_with_no_ref_runs_a_bare_pin_only(tmp_path: Path) -> None:
 
 def test_the_pin_task_takes_no_argument(tmp_path: Path) -> None:
     root = _root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     pin = _load(root, "tasks/kiln.yml")["tasks"]["pin"]
     assert "preconditions" not in pin
     assert pin["cmds"][-1].endswith('@$({{.KILN}} upgrade --show)" kiln apply')
@@ -195,13 +195,13 @@ def test_not_in_kiln(tmp_path: Path) -> None:
     root = _root(
         tmp_path, extra='\n[archetype."python-tool"]\nmodule = "rn_forge.kiln"\n'
     )
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert "pin" not in _load(root, "tasks/kiln.yml")["tasks"]
 
 
 def test_the_upgrade_task_runs_the_upgrade_command(tmp_path: Path) -> None:
     root = _root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     upgrade = _load(root, "tasks/kiln.yml")["tasks"]["upgrade"]
     assert "internal" not in upgrade
     assert upgrade["desc"].strip()
@@ -215,7 +215,7 @@ def test_the_upgrade_task_runs_the_upgrade_command(tmp_path: Path) -> None:
 @requires("task")
 def test_the_upgrade_task_passes_the_ref_and_force(tmp_path: Path) -> None:
     root = _root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     sha = "0123456789abcdef0123456789abcdef01234567"
     run = _run_task(root, "--dry", "kiln:upgrade", "FORCE=1", "--", sha)
     assert run.returncode == 0, run.stderr
@@ -228,21 +228,21 @@ def test_kiln_itself_has_no_upgrade_task(tmp_path: Path) -> None:
         tmp_path / "kiln",
         extra='\n[archetype."python-tool"]\nmodule = "rn_forge.kiln"\n',
     )
-    cycle.apply(consumer, home=tmp_path / "home")
-    cycle.apply(kiln, home=tmp_path / "home")
+    cycle.apply(consumer)
+    cycle.apply(kiln)
     assert "upgrade" in _load(consumer, "tasks/kiln.yml")["tasks"]
     assert "upgrade" not in _load(kiln, "tasks/kiln.yml")["tasks"]
 
 
 def test_an_unpinned_config_runs_kilns_own_ref(tmp_path: Path) -> None:
     root = _root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert _root_vars(root)["KILN"] == archetypes.kiln_command(archetypes.KILN_REF)
 
 
 def test_docs_generate_runs_the_pinned_kiln(tmp_path: Path) -> None:
     root = _root(tmp_path, extra='\n[kiln]\nref = "v9.9.9"\n')
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     docs = _load(root, "tasks/docs.yml")
     assert "vars" not in docs
     assert docs["tasks"]["generate"]["cmds"] == ["{{.KILN}} generate docs ."]
@@ -250,7 +250,7 @@ def test_docs_generate_runs_the_pinned_kiln(tmp_path: Path) -> None:
 
 def test_docs_yml_holds_the_three_verbs(tmp_path: Path) -> None:
     root = _root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     tasks = _load(root, "tasks/docs.yml")["tasks"]
     assert set(tasks) == {"build", "serve", "generate"}
     assert not any("internal" in task for task in tasks.values())
@@ -271,7 +271,7 @@ def test_task_layout_accepts_the_rendered_files(
     tmp_path: Path, archetype: str, extra: str
 ) -> None:
     root = _ci_root(tmp_path, archetype, extra)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert _codes(root) == []
 
 
@@ -294,7 +294,7 @@ def test_required_validate_names_kiln_doctor(name: str) -> None:
 
 def test_without_mkdocs_kiln_yml_still_renders(tmp_path: Path) -> None:
     root = _root(tmp_path, profile="none")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert (root / "tasks/kiln.yml").is_file()
     cmds = _unmarked(_load(root, "Taskfile.yml")["tasks"]["lint"]["cmds"])
     assert {"task": "kiln:doctor"} in cmds

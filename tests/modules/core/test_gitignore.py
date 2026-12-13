@@ -46,7 +46,7 @@ def _sections(uv: str, nx: str | None = None) -> str:
 
 def test_composition_is_uv_then_nx_then_kiln(root: Path) -> None:
     _compose(root, UV_BODY, NX_BODY)
-    cycle.apply(root, home=root.parent / "home")
+    cycle.apply(root)
 
     text = (root / ".gitignore").read_text(encoding="utf-8")
     expected = GITIGNORE_BLOCK.render(_sections(UV_BODY, NX_BODY), _kiln_body(root))
@@ -57,7 +57,7 @@ def test_composition_is_uv_then_nx_then_kiln(root: Path) -> None:
 
 def test_without_a_frontend_it_is_uv_then_kiln(root: Path) -> None:
     _compose(root, UV_BODY)
-    cycle.apply(root, home=root.parent / "home")
+    cycle.apply(root)
 
     text = (root / ".gitignore").read_text(encoding="utf-8")
     assert text == GITIGNORE_BLOCK.render(_sections(UV_BODY), _kiln_body(root))
@@ -102,14 +102,14 @@ def test_two_applies_keep_bodies_and_user_rules_with_one_block(
 ) -> None:
     home = root.parent / "home"
     _compose(root, UV_BODY, NX_BODY)
-    cycle.apply(root, home=home)
+    cycle.apply(root)
     path = root / ".gitignore"
     path.write_text(path.read_text(encoding="utf-8") + "\nsecrets.env\n", "utf-8")
     before = path.read_text(encoding="utf-8")
 
-    cycle.apply(root, home=home)
+    cycle.apply(root)
     after_first = path.read_text(encoding="utf-8")
-    cycle.apply(root, home=home)
+    cycle.apply(root)
 
     assert after_first == before
     assert path.read_text(encoding="utf-8") == before
@@ -165,7 +165,7 @@ def test_check_ignore_covers_outputs_and_leaves_sources(
     root: Path, bodies: tuple[str, ...]
 ) -> None:
     _compose(root, *bodies)
-    cycle.apply(root, home=root.parent / "home")
+    cycle.apply(root)
     subprocess.run(["git", "init", "-q"], cwd=root, check=True)
 
     def ignored(path: str) -> bool:
@@ -202,7 +202,7 @@ def test_blank_body_adds_no_header(root: Path) -> None:
 def test_kiln_block_stays_after_the_tool_sections(root: Path) -> None:
     home = root.parent / "home"
     _compose(root, UV_BODY, NX_BODY)
-    cycle.apply(root, home=home)
+    cycle.apply(root)
     path = root / ".gitignore"
     text = path.read_text(encoding="utf-8")
 
@@ -212,7 +212,7 @@ def test_kiln_block_stays_after_the_tool_sections(root: Path) -> None:
     assert text.index("## nx ##") < text.index("# BEGIN rn-forge kiln")
     assert "## uv ##" not in text.split("# BEGIN rn-forge kiln")[1]
 
-    cycle.apply(root, home=home)
+    cycle.apply(root)
     assert path.read_text(encoding="utf-8") == text
 
 
@@ -329,7 +329,7 @@ def test_gitignore_has_one_build_line(root: Path) -> None:
 def test_the_block_lists_the_scratch_root(root: Path, archetype: str) -> None:
     body = _block(root, archetype, "mkdocs")
     assert ".tmp/" in body.splitlines()
-    cycle.apply(root, home=root.parent / "home")
+    cycle.apply(root)
     subprocess.run(["git", "init", "-q"], cwd=root, check=True)
     result = subprocess.run(
         ["git", "check-ignore", "-q", "--no-index", ".tmp/x"], cwd=root, check=False

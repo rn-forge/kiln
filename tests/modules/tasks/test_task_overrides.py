@@ -18,7 +18,7 @@ def _apply_override(tmp_path: Path, text: str) -> Path:
         "python-tool",
         extra=f'\n[tasks]\n[tasks.command_overrides]\n"workspace:clean" = {_toml(text)}\n',
     )
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     return root
 
 

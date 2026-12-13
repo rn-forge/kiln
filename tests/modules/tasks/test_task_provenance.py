@@ -36,7 +36,7 @@ def _build_text(root: Path) -> str:
 @pytest.mark.parametrize(("archetype", "extra"), SBOM_CELLS)
 def test_build_writes_an_sbom(tmp_path: Path, archetype: str, extra: str) -> None:
     root = _audit_root(tmp_path, archetype, extra)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     text = _build_text(root)
     (line,) = [ln for ln in text.splitlines() if "uv export" in ln]
     assert text.index("uv build") < text.index("uv export")
@@ -57,7 +57,7 @@ def test_build_writes_an_sbom(tmp_path: Path, archetype: str, extra: str) -> Non
 def test_build_override_is_untouched(tmp_path: Path) -> None:
     extra = '\n[tasks]\n[tasks.command_overrides]\n"python:build" = "echo hi"\n'
     root = _root(tmp_path, extra=extra)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     python = YamlUtils.load((root / "tasks/python.yml").read_text("utf-8"))
     assert python["tasks"]["build"]["cmds"] == ["echo hi"]
     assert "uv export" not in YamlUtils.serialize(python["tasks"]["build"])
@@ -147,14 +147,14 @@ def test_lib_publish_uploads_the_sbom(tmp_path: Path) -> None:
 
 def test_quality_yml_has_no_docs_task(tmp_path: Path) -> None:
     root = _root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     quality = _load(root, "tasks/quality.yml")["tasks"]
     assert not [key for key in quality if key.startswith("lint:docs")]
 
 
 def test_without_mkdocs_lint_has_no_docs_ref(tmp_path: Path) -> None:
     root = _root(tmp_path, profile="none")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     cmds = _unmarked(_load(root, "Taskfile.yml")["tasks"]["lint"]["cmds"])
     assert not any(c["task"].startswith("docs:") for c in cmds)
     assert not (root / "tasks" / "docs.yml").exists()
@@ -186,5 +186,5 @@ def test_task_layout_accepts_the_rendered_files(
     tmp_path: Path, archetype: str, extra: str
 ) -> None:
     root = _ci_root(tmp_path, archetype, extra)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert _codes(root) == []

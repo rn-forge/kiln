@@ -24,7 +24,7 @@ LICENSES_DENY = " ".join(
 
 def test_python_lint_licenses_task(tmp_path: Path) -> None:
     root = _root(tmp_path, "python-lib")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     root_tasks, python = _rendered_yaml(root)
     cmds = _unmarked(root_tasks["lint"]["cmds"])
     assert cmds[cmds.index(AUDIT_REF) + 1] == LICENSES_REF
@@ -43,7 +43,7 @@ def test_policy_reaches_the_task(tmp_path: Path) -> None:
         tmp_path,
         extra='\n[ci.checks]\nlicenses = { deny = ["GPL-*"], ignore = ["foo"] }\n',
     )
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     _, python = _rendered_yaml(root)
     (cmd,) = python["lint:licenses"]["cmds"]
     assert cmd.endswith(
@@ -55,7 +55,7 @@ def test_policy_reaches_the_task(tmp_path: Path) -> None:
 
 def test_python_licenses_off_removes_lint_task(tmp_path: Path) -> None:
     root = _root(tmp_path, extra="\n[ci.checks]\nlicenses = false\n")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     root_tasks, python = _rendered_yaml(root)
     assert "lint:licenses" not in python
     assert LICENSES_REF not in root_tasks["lint"]["cmds"]
@@ -72,7 +72,7 @@ def _node_lib_rendered(root: Path) -> tuple[dict[str, dict], dict[str, dict]]:
 
 def test_node_lint_licenses_task(tmp_path: Path) -> None:
     root = _node_lib_root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     root_tasks, node = _node_lib_rendered(root)
     assert NODE_LICENSES_REF in root_tasks["lint"]["cmds"]
     task = node["lint:licenses"]
@@ -90,7 +90,7 @@ def test_node_lint_licenses_task(tmp_path: Path) -> None:
 
 def test_node_licenses_off_removes_lint_task(tmp_path: Path) -> None:
     root = _root(tmp_path, "node-lib", extra="\n[ci.checks]\nlicenses = false\n")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     root_tasks, node = _node_lib_rendered(root)
     assert "lint:licenses" not in node
     assert NODE_LICENSES_REF not in root_tasks["lint"]["cmds"]
@@ -101,7 +101,7 @@ def test_node_licenses_off_removes_lint_task(tmp_path: Path) -> None:
 
 def test_node_lint_audit_task(tmp_path: Path) -> None:
     root = _node_lib_root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     root_tasks, node = _node_lib_rendered(root)
     assert {"task": "node:lint:audit"} in root_tasks["lint"]["cmds"]
     task = node["lint:audit"]
@@ -115,7 +115,7 @@ def test_python_archetypes_have_none(tmp_path: Path) -> None:
         sub = tmp_path / archetype
         sub.mkdir()
         root = _root(sub, archetype)
-        cycle.apply(root, home=sub / "home")
+        cycle.apply(root)
         for path in (root / "Taskfile.yml", *(root / "tasks").glob("*.yml")):
             text = path.read_text(encoding="utf-8")
             assert "pnpm audit" not in text, path
@@ -134,8 +134,8 @@ WEB_LINT_TAIL = [
 def test_web_app_audits_its_frontend(tmp_path: Path) -> None:
     lib = _node_lib_root(tmp_path / "lib")
     app = _node_root(tmp_path / "app")
-    cycle.apply(lib, home=tmp_path / "home")
-    cycle.apply(app, home=tmp_path / "home")
+    cycle.apply(lib)
+    cycle.apply(app)
     root_tasks, node = _node_lib_rendered(app)
     audit = node["lint:audit"]
     assert audit["internal"] is True
@@ -154,7 +154,7 @@ def test_web_app_audits_its_frontend(tmp_path: Path) -> None:
 
 def test_licences_off_drops_only_the_licences_task(tmp_path: Path) -> None:
     app = _node_root(tmp_path, "\n[ci.checks]\nlicenses = false\n")
-    cycle.apply(app, home=tmp_path / "home")
+    cycle.apply(app)
     root_tasks, node = _node_lib_rendered(app)
     assert "lint:audit" in node
     assert "lint:licenses" not in node

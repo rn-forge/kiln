@@ -10,7 +10,7 @@ from tests.modules.tasks.support import _load, _root
 
 def test_kiln_apply_task_runs_the_pinned_kiln(tmp_path: Path) -> None:
     root = _root(tmp_path, "python-tool")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     cmds = _load(root, "tasks/kiln.yml")["tasks"]["apply"]["cmds"]
     assert cmds == [
         f'uvx --from "rn-forge-kiln @ {KILN_GIT}@$({{{{.KILN}}}} upgrade --show)"'
@@ -26,6 +26,6 @@ def test_kiln_own_apply_task_runs_its_working_tree(tmp_path: Path) -> None:
         docs="mkdocs",
         tail='\n[archetype."python-tool"]\nmodule = "rn_forge.kiln"\n',
     )
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     cmds = _load(root, "tasks/kiln.yml")["tasks"]["apply"]["cmds"]
     assert cmds == ["{{.KILN}} apply {{.CLI_ARGS}}"]

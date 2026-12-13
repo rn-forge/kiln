@@ -124,7 +124,12 @@ def _require(cmd: list[str], cwd: Path) -> None:
 
 
 def _takes_owner(kiln_cmd: list[str], cwd: Path) -> bool:
-    """Whether this kiln's `new` has `--owner`: a ref from before S16.6.8 does not."""
+    """Whether this kiln's `new` has `--owner`: a ref from before S16.6.8 does not.
+
+    It adapts to an older kiln command line, not an older repository, so it is
+    not a migration. Removable once `task self:golden:compare` no longer
+    compares against a ref without `kiln new --owner`.
+    """
     done = subprocess.run(
         [*kiln_cmd, "new", "--help"], cwd=cwd, capture_output=True, text=True
     )

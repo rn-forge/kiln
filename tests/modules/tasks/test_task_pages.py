@@ -24,7 +24,7 @@ def test_docs_site_runs_both_commands_with_no_environment(
         "{{.DEVOPS}} site-assemble .docs-site",
     ]
     root = _node_lib_root(tmp_path / "cell")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     stub = tmp_path / "bin"
     stub.mkdir()
     for tool in ("pnpm", "uvx"):

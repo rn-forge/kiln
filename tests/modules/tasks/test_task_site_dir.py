@@ -60,7 +60,7 @@ def test_no_default_literal_with_a_custom_site_dir(
     tmp_path: Path, archetype: str
 ) -> None:
     root = _site_dir_root(tmp_path, archetype, "out/site")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     leaks = []
     for path in sorted(root.rglob("*")):
         rel = path.relative_to(root).as_posix()
@@ -86,7 +86,7 @@ def test_no_default_literal_with_a_custom_site_dir(
 
 def test_empty_site_dir_means_mkdocs_default(tmp_path: Path) -> None:
     root = _site_dir_root(tmp_path, "node-lib", "")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert (
         "{{.DEVOPS}} site-assemble site"
         in _load(root, "tasks/ci.yml")["tasks"]["docs:site"]["cmds"]
@@ -101,7 +101,7 @@ def test_empty_site_dir_means_mkdocs_default(tmp_path: Path) -> None:
 
 def test_clean_removes_the_scratch_root(tmp_path: Path) -> None:
     root = _root(tmp_path / "default")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     cmds = _load(root, "tasks/workspace.yml")["tasks"]["clean"]["cmds"]
     assert any(c.startswith("rm -rf ") and ".tmp" in c.split() for c in cmds)
 
@@ -109,6 +109,6 @@ def test_clean_removes_the_scratch_root(tmp_path: Path) -> None:
         tmp_path / "custom",
         extra='\n[tasks]\n[tasks.command_overrides]\n"workspace:clean" = "echo hi"\n',
     )
-    cycle.apply(custom, home=tmp_path / "home")
+    cycle.apply(custom)
     cmds = _load(custom, "tasks/workspace.yml")["tasks"]["clean"]["cmds"]
     assert cmds == ["echo hi"]

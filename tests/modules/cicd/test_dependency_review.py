@@ -53,7 +53,7 @@ def test_dependency_review_is_pinned(tmp_path: Path) -> None:
     assert pin["version"]
     for archetype, extra in SECURITY_CELLS:
         root = _cell_root(tmp_path / archetype, archetype, extra)
-        cycle.apply(root, home=tmp_path / archetype / "home")
+        cycle.apply(root)
         assert pins_check.check(KilnConfig.load(root), root) == [], archetype
 
 

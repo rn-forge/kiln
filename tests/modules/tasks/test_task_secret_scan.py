@@ -96,5 +96,5 @@ def test_node_task(tmp_path: Path) -> None:
 def _applied(tmp_path: Path, archetype: str) -> Path:
     tmp_path.mkdir()
     root = _root(tmp_path, archetype)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     return root

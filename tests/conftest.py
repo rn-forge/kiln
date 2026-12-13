@@ -426,10 +426,7 @@ def actions(root: Path, tmp_path: Path) -> dict[str, Action]:
     """The action `cycle.plan` takes for each key of *root*."""
     from rn_forge.kiln.modules.core import cycle
 
-    return {
-        change.key: change.action
-        for change in cycle.plan(root, home=tmp_path / "home").changes
-    }
+    return {change.key: change.action for change in cycle.plan(root).changes}
 
 
 def run_check(name: str, root: Path) -> list[Finding]:

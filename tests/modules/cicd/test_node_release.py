@@ -105,7 +105,7 @@ def test_the_rendered_run_lines_name_no_forbidden_tool(
     tmp_path: Path,
 ) -> None:
     root = _root(tmp_path, "node-lib")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     codes = [f.code for f in checks.run(root)]
     assert not [c for c in codes if c.startswith("ci.entrypoint")], codes
 

@@ -248,7 +248,7 @@ def test_duplicate_declared_names_are_refused(tmp_path: Path) -> None:
 @requires("actionlint")
 def test_actionlint_passes_on_a_declared_call(tmp_path: Path) -> None:
     root = _with_ci(_root(tmp_path, "python-tool"), HOOKS + GOLDEN_RENDER)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     for name in ("a", "b"):
         action = root / ".github" / "actions" / name / "action.yml"
         action.parent.mkdir(parents=True)
@@ -294,6 +294,6 @@ def test_every_cell_passes_ci_pins_and_ci_hooks(
         root = _web_root(tmp_path, archetype, extra=extra)
     else:
         root = _root(tmp_path, archetype)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert pins_check.check(KilnConfig.load(root), root) == []
     assert hooks_check.check(KilnConfig.load(root), root) == []

@@ -86,7 +86,7 @@ def test_new_records_seeded_and_validates(tmp_path: Path) -> None:
     before = {path: (directory / path).read_bytes() for path in paths}
     before_entries = {path: recorded[path] for path in paths}
 
-    cycle.apply(directory, home=tmp_path / "home")
+    cycle.apply(directory)
 
     assert {path: (directory / path).read_bytes() for path in paths} == before
     assert main.read_text(encoding="utf-8") == "# edited\n"

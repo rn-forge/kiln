@@ -198,7 +198,7 @@ def _secrets_root(tmp_path: Path, archetype: str, ci: str = "") -> Path:
         root = _root(tmp_path, archetype)
     config = root / ".rn-forge" / "kiln" / "config.toml"
     config.write_text(config.read_text(encoding="utf-8") + ci, encoding="utf-8")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     return root
 
 

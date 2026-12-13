@@ -39,7 +39,7 @@ def _release_run(
 ) -> subprocess.CompletedProcess[str]:
     """Run `ci:<task>` in a git repository with `stubs` (name -> sh body) first on PATH."""
     root = _node_lib_root(tmp_path / "cell")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     for name, body in (stubs or {}).items():
@@ -133,7 +133,7 @@ def test_latest_downloads_tarballs_only_when_none_are_local(
         "git": f'echo "git $*" >> {log}\ncase "$1" in rev-parse) echo abc ;; esac',
     }
     root = _node_lib_root(tmp_path / "cell")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     repo = tmp_path / "work"
     (repo / "dist" / "tarballs").mkdir(parents=True)
     if local:

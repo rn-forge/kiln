@@ -156,7 +156,7 @@ def test_zizmor_and_actionlint_pass_on_every_cell(
     tmp_path: Path, archetype: str, extra: str
 ) -> None:
     root = _cell_root(tmp_path, archetype, extra)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     zizmor = subprocess.run(
         ["zizmor", "--offline", str(root / ".github")],
         cwd=root,
@@ -282,7 +282,7 @@ def test_the_file_passes_the_checks(
             action.write_text(
                 "name: x\nruns:\n  using: composite\n  steps: []\n", encoding="utf-8"
             )
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     config = KilnConfig.load(root)  # fills the nav `mkdocs.yml` is rendered with
     generate.generate(root, config.packages if archetype == "python-lib" else ())
     assert (root / DEPENDABOT).is_file()

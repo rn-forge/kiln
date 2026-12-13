@@ -134,7 +134,7 @@ def test_docs_job_steps_have_no_id_env_or_if(tmp_path: Path) -> None:
 
 def test_nx_set_shas_is_used_twice(tmp_path: Path) -> None:
     text = _root(tmp_path, "node-lib") / CI_YML
-    cycle.apply(_root(tmp_path / "r", "node-lib"), home=tmp_path / "home")
+    cycle.apply(_root(tmp_path / "r", "node-lib"))
     text = (tmp_path / "r" / CI_YML).read_text(encoding="utf-8")
     assert text.count("nrwl/nx-set-shas") == 2
 
@@ -156,7 +156,7 @@ def test_docs_hooks_run_on_the_assembled_site(tmp_path: Path) -> None:
 @requires("actionlint")
 def test_actionlint_passes(tmp_path: Path) -> None:
     root = _root(tmp_path, "node-lib")
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     result = subprocess.run(
         ["actionlint", ".github/workflows/ci.yml"],
         cwd=root,

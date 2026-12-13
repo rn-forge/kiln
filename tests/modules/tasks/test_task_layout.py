@@ -36,7 +36,7 @@ def _applied(tmp_path: Path, archetype: str, extra: str) -> Path:
         root = _node_lib_root(tmp_path)
     else:
         root = _ci_root(tmp_path, archetype, extra)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     return root
 
 

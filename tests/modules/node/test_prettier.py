@@ -172,7 +172,7 @@ def test_every_kiln_owned_file_prettier_parses_is_ignored(
     tmp_path: Path, archetype: str
 ) -> None:
     root = _root(tmp_path, archetype)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     state = json.loads((root / ".rn-forge/kiln/state.json").read_text("utf-8"))
     patterns = _patterns(_artifacts(root)[".prettierignore"])
     parsed = [

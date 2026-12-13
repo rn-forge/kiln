@@ -1,15 +1,22 @@
-"""Move flat epic folders into range folders and relink what pointed at them."""
+"""Move flat epic folders into range folders and relink what pointed at them.
+
+Epic folders used to sit flat under `docs/specs/epics/`; they now live in
+`E<a>-E<b>/` range folders. Every mkdocs-profile repository that predates the
+ranges needed it: rn-forge/macsetup, apollo, spendlens, phototidy and twinpath.
+
+Remove it once those repositories have upgraded.
+"""
 
 from __future__ import annotations
 
 import posixpath
 import re
-from dataclasses import dataclass
 from pathlib import Path
 
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import DocumentUtils
 
+from rn_forge.kiln.migrations.base import Context, Migrated, Move
 from rn_forge.kiln.modules.core import umbrella
 from rn_forge.kiln.modules.core.process import run
 from rn_forge.kiln.modules.docs import parsed
@@ -22,40 +29,24 @@ _REFERENCE_TARGET = re.compile(r"^(\s{0,3}\[[^\]]+\]:\s*)(\S+)")
 _FENCE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
 
 
-@dataclass(frozen=True)
-class EpicMove:
-    """One epic folder move, as repository-relative POSIX paths."""
-
-    old: str
-    new: str
+__all__ = ["migrate"]
 
 
-@dataclass(frozen=True)
-class RangeMigration:
-    """The outcome of `migrate_epic_ranges`."""
-
-    moves: tuple[EpicMove, ...]
-    relinked: tuple[str, ...]
-
-
-def migrate_epic_ranges(root: Path, *, dry_run: bool = False) -> RangeMigration:
+def migrate(context: Context) -> Migrated:
     """Move flat epic folders into range folders and relink every reference.
 
-    Args:
-        root: The repository root.
-        dry_run: Compute the moves and the files that would change, and write
-            nothing.
-
-    Returns:
-        The moves, and the repository-relative paths of the rewritten files
-        (at their new locations).
+    Under a dry run, computes the moves and the files that would change and
+    writes nothing.
 
     Raises:
         AppException: A move target already exists; nothing is moved.
     """
+    if context.config.docs_profile != "mkdocs":
+        return Migrated()
+    root, dry_run = context.root, context.dry_run
     moves = _plan(root)
     if not moves:
-        return RangeMigration((), ())
+        return Migrated()
     if not dry_run:
         for move in moves:
             target = root / move.new
@@ -79,21 +70,26 @@ def migrate_epic_ranges(root: Path, *, dry_run: bool = False) -> RangeMigration:
             relinked.append(new)
             if not dry_run:
                 path.write_text(updated, encoding="utf-8")
-    return RangeMigration(tuple(moves), tuple(sorted(relinked)))
+    ordered = tuple(sorted(relinked))
+    return Migrated(
+        tuple(moves),
+        ordered,
+        frozenset({Path(_EPICS), *map(Path, ordered)}),
+    )
 
 
-def _plan(root: Path) -> list[EpicMove]:
+def _plan(root: Path) -> list[Move]:
     epics = root / _EPICS
     if not epics.is_dir():
         return []
-    moves: list[EpicMove] = []
+    moves: list[Move] = []
     for folder in sorted(epics.iterdir(), key=_epic_key):
         found = _FLAT_EPIC.match(folder.name)
         if found is None or not folder.is_dir():
             continue
         lo, hi = parsed.epic_range(int(found.group(1)))
         moves.append(
-            EpicMove(f"{_EPICS}/{folder.name}", f"{_EPICS}/E{lo}-E{hi}/{folder.name}")
+            Move(f"{_EPICS}/{folder.name}", f"{_EPICS}/E{lo}-E{hi}/{folder.name}")
         )
     for move in moves:
         if (root / move.new).exists():
@@ -120,7 +116,7 @@ def _managed_paths(root: Path) -> set[str]:
     }
 
 
-def _files(root: Path, moves: list[EpicMove], dry_run: bool) -> list[tuple[str, str]]:
+def _files(root: Path, moves: list[Move], dry_run: bool) -> list[tuple[str, str]]:
     """The `(old, new)` repository paths of every file to consider."""
     listed = run(
         "git-ls-files",
@@ -151,7 +147,7 @@ def _map(path: str, prefixes: list[tuple[str, str]]) -> str:
     return path
 
 
-def _relink(text: str, old: str, new: str, moves: list[EpicMove]) -> str:
+def _relink(text: str, old: str, new: str, moves: list[Move]) -> str:
     forward = [(m.old, m.new) for m in moves]
     old_dir = posixpath.dirname(old)
     new_dir = posixpath.dirname(new)
@@ -207,7 +203,7 @@ def _fenced(lines: list[str]) -> list[bool]:
     return flags
 
 
-def _rewrite_paths(text: str, moves: list[EpicMove]) -> str:
+def _rewrite_paths(text: str, moves: list[Move]) -> str:
     names = {m.old.rsplit("/", 1)[1]: m.new.rsplit("/", 2)[1] for m in moves}
     pattern = re.compile(
         r"specs/epics/("

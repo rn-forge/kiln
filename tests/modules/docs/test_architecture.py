@@ -70,7 +70,7 @@ def _new(
     config = KilnConfig.load(root)
     instructions_scaffold(root, config)
     scaffold_adr_index(root, config)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     generate.generate(root, config.packages if archetype == "python-lib" else ())
     return root
 
@@ -106,7 +106,7 @@ def test_a_scaffolded_index_and_kiln_s_block_plan_as_insert(tmp_path: Path) -> N
     body = (root / "docs/adr/index.md").read_text(encoding="utf-8")
     assert _actions(root, tmp_path)[BLOCK_KEY] is Action.INSERT
 
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     index = (root / "docs/adr/index.md").read_text(encoding="utf-8")
     assert index.startswith(body)
     assert ADR_BLOCK.extract(index) is not None
@@ -142,7 +142,7 @@ def test_the_block_survives_an_edit_to_the_seeded_index(tmp_path: Path) -> None:
     block = ADR_BLOCK.extract(before)
     path.write_text("A line above.\n\n" + before, encoding="utf-8")
 
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     after = path.read_text(encoding="utf-8")
     assert after.startswith("A line above.\n")
     assert ADR_BLOCK.extract(after) == block

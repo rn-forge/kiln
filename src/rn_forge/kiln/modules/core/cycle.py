@@ -19,13 +19,11 @@ from rn_forge.commons.fs.hashing import ContentHash
 from rn_forge.commons.fs.state import StateStore
 from rn_forge.commons.generation import (
     ApplyResult,
-    ArtifactKind,
     Plan,
     StateEntry,
 )
 from rn_forge.commons.lang.collections import DictUtils
 from rn_forge.commons.lang.types import JsonValue
-from rn_forge.tooling.install.home import rnf_home
 
 from rn_forge.kiln import __version__
 from rn_forge.kiln.config import CONFIG_PATH, KilnConfig
@@ -137,7 +135,6 @@ def plan(
     *,
     force: Iterable[str] = (),
     registry: ModuleRegistry | None = None,
-    home: Path | None = None,
     provenance: Mapping[str, JsonValue] | None = None,
 ) -> Plan:
     """Render every enabled module's artifacts and classify them, writing nothing.
@@ -146,8 +143,6 @@ def plan(
         root: The repo root.
         force: Paths or artifact keys whose blocking classification is approved.
         registry: The modules to draw from; this kiln's own by default.
-        home: `$RNF_HOME`, checked for a legacy tree; resolved from the
-            environment by default.
         provenance: `config_provenance` metadata to record on the next apply,
             in :meth:`~rn_forge.kiln.modules.core.config.manager.Resolution.provenance_metadata`'s
             shape — `kiln new` and `kiln upgrade` pass their
@@ -155,12 +150,9 @@ def plan(
             previous `state.json`.
 
     Raises:
-        CycleRefused: A legacy kiln tree is present.
         AppException: The config is invalid.
     """
-    return prepare(
-        root, force=force, registry=registry, home=home, provenance=provenance
-    ).plan
+    return prepare(root, force=force, registry=registry, provenance=provenance).plan
 
 
 def apply(
@@ -169,7 +161,6 @@ def apply(
     force: Iterable[str] = (),
     dry_run: bool = False,
     registry: ModuleRegistry | None = None,
-    home: Path | None = None,
     verify: Callable[[], None] | None = None,
     provenance: Mapping[str, JsonValue] | None = None,
     starters: str | None = None,
@@ -184,7 +175,6 @@ def apply(
             created: `""` for the whole repository, `None` for nowhere.
 
     Raises:
-        CycleRefused: A legacy kiln tree is present.
         AppException: The config is invalid, the plan has an unapproved
             conflict, drift or missing artifact, or a write failed (after the
             tree and `state.json` were restored).
@@ -195,7 +185,6 @@ def apply(
             root,
             force=force,
             registry=registry,
-            home=home,
             provenance=provenance,
             starters=starters,
         ),
@@ -268,7 +257,6 @@ def prepare(
     config: KilnConfig | None = None,
     force: Iterable[str] = (),
     registry: ModuleRegistry | None = None,
-    home: Path | None = None,
     provenance: Mapping[str, JsonValue] | None = None,
     starters: str | None = None,
 ) -> Prepared:
@@ -277,10 +265,6 @@ def prepare(
     Carried-forward provenance re-attributes a key whose committed value changed
     to the `repo` layer.
     """
-    refused = umbrella.legacy(root / umbrella.UMBRELLA, (home or rnf_home()) / "kiln")
-    if refused:
-        raise CycleRefused(refused)
-
     manager = ConfigManager(registry)
     candidate = config is not None
     if config is None:
@@ -329,7 +313,7 @@ def prepare(
         schema_version=umbrella.STATE_SCHEMA_VERSION,
         metadata=metadata,
     )
-    entries = _without_converted(store.load(), artifacts)
+    entries = store.load()
     planned = classify(root, artifacts, entries, force=force)
     return Prepared(store, planned, config, candidate)
 
@@ -404,22 +388,6 @@ def _unfenced(root: Path, artifacts: Sequence[generation.Artifact]) -> list[Find
 
 def _text(path: Path) -> str:
     return path.read_text(encoding="utf-8")
-
-
-def _without_converted(
-    entries: Mapping[str, StateEntry], artifacts: Sequence[generation.Artifact]
-) -> dict[str, StateEntry]:
-    """*entries* without the whole-file entries of files kiln now owns a block of.
-
-    A file kiln used to own whole and now owns a block of is forgotten as a
-    whole file, so the plan does not delete it.
-    """
-    converted = {a.path for a in artifacts if a.block is not None}
-    return {
-        key: entry
-        for key, entry in entries.items()
-        if entry.kind is ArtifactKind.BLOCK or entry.path not in converted
-    }
 
 
 def record_scaffolded(directory: Path) -> None:

@@ -23,7 +23,6 @@ from rn_forge.kiln.modules.docs.work import (
     Page,
     Work,
     load_work,
-    metadata_end,
     render_board,
     render_epics,
     render_features,
@@ -53,28 +52,6 @@ def _fenced(block: ManagedBlock, text: str) -> bool:
         return block.extract(text) is not None
     except AppException:
         return False
-
-
-def _with_fence(text: str, block: ManagedBlock) -> str | None:
-    """*text* with an empty *block* fence after its metadata table.
-
-    Returns *text* unchanged when it already holds both markers, and `None` when
-    it holds exactly one, or has no metadata table.
-    """
-    try:
-        if block.extract(text) is not None:
-            return text
-    except AppException:
-        return None
-    lines = text.splitlines()
-    end = metadata_end(lines)
-    if end is None:
-        return None
-    head = "\n".join(lines[:end])
-    tail = "\n".join(lines[end:]).lstrip("\n")
-    if tail and text.endswith("\n"):
-        tail += "\n"
-    return f"{head}\n\n{block.render('', '')}" + (f"\n{tail}" if tail else "")
 
 
 def _ci_matrix(root: Path, matrix: str | None) -> tuple[dict[Path, str], list[Finding]]:
@@ -140,7 +117,7 @@ def _page_region(
     name: str,
     page: Page | None,
 ) -> Region:
-    """The region of *path*; a *page* means a missing fence is added, not reported."""
+    """The region of *path*; a *page* without a fence is reported, never fenced here."""
     text = path.read_text(encoding="utf-8")
     rel = path.relative_to(root).as_posix()
     if page is None:
@@ -153,15 +130,15 @@ def _page_region(
                 ),
             )
         return _region(root, path, block, render(), name)
-    fenced = _with_fence(text, block)
-    if fenced is None:
-        marker = (
-            error(f"{name}-markers", rel, f"has an incomplete derived {name} fence")
-            if page.meta
-            else None
-        )
-        return Region(path, None, markers=marker)
-    return _region(root, path, block, render(), name, fenced)
+    if _fenced(block, text):
+        return _region(root, path, block, render(), name)
+    if page.meta:
+        if block.begin in text or block.end in text:
+            message = f"has an incomplete derived {name} fence"
+        else:
+            message = f"has no derived {name} fence — run `task kiln:apply` to add it"
+        return Region(path, None, markers=error(f"{name}-markers", rel, message))
+    return Region(path, None)
 
 
 def _rows(work: Work, docs: Path, index: Path) -> list[_Row]:

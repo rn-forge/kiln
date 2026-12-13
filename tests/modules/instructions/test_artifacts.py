@@ -59,7 +59,7 @@ def _new(tmp_path: Path, archetype: str = "python-tool", **kwargs: object) -> Pa
     root = _root(tmp_path, archetype, **kwargs)
     config = KilnConfig.load(root)
     scaffold(root, config)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     generate.generate(root, config.packages if config.archetype == "python-lib" else ())
     return root
 
@@ -127,7 +127,7 @@ def test_old_seeded_bodies_survive_apply_and_only_the_block_is_reconciled(
 
     assert _actions(root, tmp_path)[BLOCK_KEY] is Action.UNCHANGED
     scaffold(root, KilnConfig.load(root))
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     for name, text in written.items():
         assert (root / name).read_text(encoding="utf-8") == text, name
 
@@ -163,7 +163,7 @@ def test_turning_sonar_off_updates_only_the_block_and_standard(
         "tasks/sonar.yml",
     }
 
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     agents_after = (root / "AGENTS.md").read_text(encoding="utf-8")
     assert "Sonar off" in (KILN_BLOCK.extract(agents_after) or "")
     assert "Sonar off" in (root / STANDARD).read_text(encoding="utf-8")

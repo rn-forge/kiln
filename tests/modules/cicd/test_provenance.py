@@ -121,7 +121,7 @@ def test_attest_is_pinned(tmp_path: Path) -> None:
     assert "attest-provenance" not in load_pins()
     for archetype, extra in SECURITY_CELLS:
         root = _cell_root(tmp_path / archetype, archetype, extra)
-        cycle.apply(root, home=tmp_path / archetype / "home")
+        cycle.apply(root)
         assert pins_check.check(KilnConfig.load(root), root) == [], archetype
 
 
@@ -254,7 +254,7 @@ def test_actionlint_passes_on_a_docs_hook(tmp_path: Path) -> None:
         _root(tmp_path, "python-lib"),
         '\n[ci.hooks]\ndocs = ["./.github/actions/a"]\n',
     )
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     action = root / ".github" / "actions" / "a" / "action.yml"
     action.parent.mkdir(parents=True)
     action.write_text(
@@ -313,7 +313,7 @@ def test_bad_value_is_refused(tmp_path: Path) -> None:
 @requires("actionlint")
 def test_actionlint_passes_on_every_run(tmp_path: Path) -> None:
     root = _with_ci(_root(tmp_path, "python-app"), 'doctor_full = "every-run"\n')
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     result = subprocess.run(
         ["actionlint", ".github/workflows/ci.yml"],
         cwd=root,

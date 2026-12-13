@@ -53,7 +53,7 @@ def test_lint_runs_audit_after_workflows(
     tmp_path: Path, archetype: str, extra: str
 ) -> None:
     root = _audit_root(tmp_path, archetype, extra)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     root_tasks, python = _rendered_yaml(root)
     cmds = _unmarked(root_tasks["lint"]["cmds"])
     at = cmds.index(WORKFLOWS_REF)
@@ -68,7 +68,7 @@ def test_lint_runs_audit_after_workflows(
 
 def test_the_command(tmp_path: Path) -> None:
     root = _root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     cmd = _audit_cmd(root)
     assert "\n" not in cmd
     assert "  " not in cmd
@@ -80,7 +80,7 @@ def test_the_command(tmp_path: Path) -> None:
 @pytest.mark.parametrize("archetype", ARCHETYPES)
 def test_audit_exports_extras(tmp_path: Path, archetype: str) -> None:
     root = _root(tmp_path, archetype)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     cmd = _audit_cmd(root)
     assert "--all-extras" in cmd.split("|")[0]
     assert "set -o pipefail" in cmd
@@ -88,7 +88,7 @@ def test_audit_exports_extras(tmp_path: Path, archetype: str) -> None:
 
 def test_audit_command_has_no_exclude_flags(tmp_path: Path) -> None:
     root = _root(tmp_path)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert "--no-emit-package" not in _audit_cmd(root)
 
 
@@ -96,7 +96,7 @@ def test_web_and_lib_cells_render_the_same_command(tmp_path: Path) -> None:
     commands = set()
     for archetype, extra in AUDIT_ALL_CELLS:
         root = _audit_root(tmp_path / archetype, archetype, extra)
-        cycle.apply(root, home=tmp_path / archetype / "home")
+        cycle.apply(root)
         commands.add(_audit_cmd(root))
         _, python = _rendered_yaml(root)
         text = YamlUtils.serialize(python["lint:audit"])
@@ -113,7 +113,7 @@ def test_ignore_entries_become_flags(tmp_path: Path) -> None:
             'reason = "not reachable"\n'
         ),
     )
-    cycle.apply(one, home=tmp_path / "one" / "home")
+    cycle.apply(one)
     assert _audit_cmd(one).endswith(f"{AUDIT_SUFFIX} --ignore-vuln GHSA-xxxx-xxxx-xxxx")
     two = _root(
         tmp_path / "two",
@@ -122,7 +122,7 @@ def test_ignore_entries_become_flags(tmp_path: Path) -> None:
             '\n[[ci.checks.pip-audit.ignore]]\nid = "CVE-2026-2"\nreason = "b"\n'
         ),
     )
-    cycle.apply(two, home=tmp_path / "two" / "home")
+    cycle.apply(two)
     assert _audit_cmd(two).endswith(
         f"{AUDIT_SUFFIX} --ignore-vuln PYSEC-2026-1 --ignore-vuln CVE-2026-2"
     )
@@ -187,7 +187,7 @@ def test_task_layout_accepts_the_rendered_files(
     tmp_path: Path, archetype: str, extra: str
 ) -> None:
     root = _audit_root(tmp_path, archetype, extra)
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     assert _codes(root) == []
 
 
@@ -239,6 +239,6 @@ def test_primitives_stay_overridable(tmp_path: Path) -> None:
             '\n[tasks]\n[tasks.command_overrides]\n"python:lint:imports" = "echo hi"\n'
         ),
     )
-    cycle.apply(root, home=tmp_path / "home")
+    cycle.apply(root)
     _, python = _rendered_yaml(root)
     assert python["lint:imports"]["cmds"] == ["echo hi"]
