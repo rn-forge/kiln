@@ -6,7 +6,6 @@ says when the migrate is due.
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 from rn_forge.commons.findings import Finding, Severity
@@ -14,18 +13,12 @@ from rn_forge.commons.fs.documents import JsonUtils
 
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.node.angular import NX_VERSION
+from rn_forge.kiln.utils import versions
 
 __all__ = ["CODE", "NAME", "check"]
 
 NAME = "nx-version"
 CODE = "node"
-
-_VERSION = re.compile(r"^(?:\^|~|>=)?(\d+)\.(\d+)\.(\d+)$")
-
-
-def _numeric(version: str) -> tuple[int, int, int] | None:
-    match = _VERSION.match(version.strip())
-    return (int(match[1]), int(match[2]), int(match[3])) if match else None
 
 
 def check(config: KilnConfig, root: Path) -> list[Finding]:
@@ -42,15 +35,19 @@ def check(config: KilnConfig, root: Path) -> list[Finding]:
         ),
         "",
     )
-    current = _numeric(found)
-    pinned = _numeric(NX_VERSION)
-    if current is None or pinned is None or current >= pinned:
+    current = versions.npm_range(found)
+    pinned = versions.npm_range(NX_VERSION)
+    if (
+        current is None
+        or pinned is None
+        or versions.key(current[1]) >= versions.key(pinned[1])
+    ):
         return []
     return [
         Finding(
             f"{CODE}.nx-behind",
             Severity.ERROR,
-            f"nx {found.lstrip('^~>=')} is below kiln's {NX_VERSION}; run "
+            f"nx {current[1]} is below kiln's {NX_VERSION}; run "
             f"`pnpm exec nx migrate {NX_VERSION}` and its migrations",
             path="package.json",
         )

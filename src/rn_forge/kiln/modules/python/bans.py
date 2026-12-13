@@ -16,6 +16,7 @@ from rn_forge.kiln.modules.python.checks.rn_forge_deps import (
     distribution,
 )
 from rn_forge.kiln.modules.python.pyproject import blank_before_tables, test_glob
+from rn_forge.kiln.utils import versions
 
 __all__ = ["reconcile"]
 
@@ -74,9 +75,7 @@ def _floors(
             continue
         for name, floor in declared_floors(DocumentUtils.read(root / source)).items():
             current = floors.get(name)
-            if current is None or archetypes.version_key(
-                floor
-            ) > archetypes.version_key(current):
+            if current is None or versions.key(floor) > versions.key(current):
                 floors[name] = floor
     return floors
 

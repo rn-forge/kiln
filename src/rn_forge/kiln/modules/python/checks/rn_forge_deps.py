@@ -44,6 +44,7 @@ from rn_forge.kiln import archetypes
 from rn_forge.kiln.archetypes import RN_FORGE_PREFIX
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.python import replacements
+from rn_forge.kiln.utils import versions
 
 __all__ = ["CODE", "NAME", "check", "declared_floors"]
 
@@ -53,15 +54,8 @@ CODE = "deps"
 # A PEP 508 requirement's distribution name: everything before the first extra,
 # specifier, marker or whitespace. `rn-forge-django[codegen]>=0.2` → `rn-forge-django`.
 REQUIREMENT_NAME = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
-# A git URL carrying a ref: `git+https://host/org/repo@<ref>`, with the ref
-# ending at the `#subdirectory=` fragment if there is one.
-PINNED_GIT_URL = re.compile(r"^git\+[^@\s]+@[^#\s]+")
 # A requirement naming a `[codegen]` extra, among possibly other extras.
 CODEGEN_EXTRA = re.compile(r"^\s*[A-Za-z0-9][A-Za-z0-9._-]*\[[^\]]*\bcodegen\b[^\]]*\]")
-
-# The version specifier after a requirement's name and extras, up to a marker.
-# `rn-forge-web[auth]>=0.2.1,<0.3; python_version>"3"` → `>=0.2.1,<0.3`.
-SPECIFIER = re.compile(r"^\s*[A-Za-z0-9][A-Za-z0-9._-]*(?:\[[^\]]*\])?\s*([^;@]*)")
 
 _PYKIT_INDEX = "https://rn-forge.github.io/pykit/simple/"
 """pykit's retired Pages index."""
@@ -74,19 +68,6 @@ def distribution(requirement: str) -> str:
     """The normalized distribution name a PEP 508 requirement names."""
     match = REQUIREMENT_NAME.match(requirement)
     return canonicalize_name(match.group(1)) if match else ""
-
-
-def _specifier(requirement: str) -> str:
-    """The version specifier a requirement carries, or "" when it has none."""
-    match = SPECIFIER.match(requirement)
-    return match.group(1).strip() if match else ""
-
-
-def _has_ceiling(specifier: str) -> bool:
-    """Whether a clause of *specifier* caps the version: `<...` or `==...`."""
-    return any(
-        clause.strip().startswith(("<", "==")) for clause in specifier.split(",")
-    )
 
 
 def governed(name: str) -> bool:
@@ -144,13 +125,11 @@ def declared_floors(document: Mapping[str, object]) -> dict[str, str]:
     floors: dict[str, str] = {}
     for requirement in every_dependency(dict(document)):
         name = distribution(requirement)
-        floor = archetypes.floor(requirement)
+        floor = versions.floor(requirement)
         if floor is None or not name.startswith(RN_FORGE_PREFIX):
             continue
         current = floors.get(name)
-        if current is None or archetypes.version_key(floor) > archetypes.version_key(
-            current
-        ):
+        if current is None or versions.key(floor) > versions.key(current):
             floors[name] = floor
     return floors
 
@@ -219,9 +198,9 @@ def _check_source(
         name = distribution(requirement)
         if not governed(name):
             continue
-        url = requirement.partition(" @ ")[2].strip()
+        url = versions.git_url(requirement)
         if url:
-            if not PINNED_GIT_URL.match(url):
+            if not versions.is_pinned_git(url):
                 findings.append(
                     Finding(
                         f"{CODE}.unpinned",
@@ -232,8 +211,8 @@ def _check_source(
                     )
                 )
             continue
-        spec = _specifier(requirement)
-        if spec and _has_ceiling(spec):
+        spec = versions.specifier(requirement)
+        if spec and versions.has_ceiling(requirement):
             continue
         if spec:
             findings.append(
@@ -370,11 +349,11 @@ def _check_behind(
             or name not in archetypes.RN_FORGE_TAGS
         ):
             continue
-        floor = archetypes.floor(requirement)
+        floor = versions.floor(requirement)
         if floor is None:
             continue
         table = archetypes.RN_FORGE_TAGS[name].rpartition("-v")[2]
-        if archetypes.version_key(floor) < archetypes.version_key(table):
+        if versions.key(floor) < versions.key(table):
             findings.append(
                 Finding(
                     f"{CODE}.behind",

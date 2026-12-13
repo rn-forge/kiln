@@ -13,7 +13,7 @@ from importlib.resources import files
 from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.lang.collections import DictUtils
 
-from rn_forge.kiln import archetypes
+from rn_forge.kiln.utils import versions
 
 __all__ = ["PACKAGES", "Replacement", "applicable", "load_map"]
 
@@ -77,6 +77,5 @@ def applicable(
         entry
         for entry in entries
         if entry.package in floors
-        and archetypes.version_key(entry.since)
-        <= archetypes.version_key(floors[entry.package])
+        and versions.key(entry.since) <= versions.key(floors[entry.package])
     )

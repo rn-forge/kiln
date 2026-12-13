@@ -172,7 +172,7 @@ CI, docs and tasks end to end. It also carries kiln's architecture baseline
 | [F27.1 — `kiln new --archetype docs-site` renders a docs-only repository](../../specs/epics/E21-E30/E27-docs-site-archetype/F27.1-docs-site-archetype.md) | E27 | Closed |
 | [F28.1 — Committed render snapshots](../../specs/epics/E21-E30/E28-release-1-reset/F28.1-render-snapshots.md) | E28 | Closed |
 | [F28.2 — Migrations in one package](../../specs/epics/E21-E30/E28-release-1-reset/F28.2-migrations-package.md) | E28 | Closed |
-| [F28.3 — Shared constants and utilities](../../specs/epics/E21-E30/E28-release-1-reset/F28.3-constants-and-utilities.md) | E28 | New |
+| [F28.3 — Shared constants and utilities](../../specs/epics/E21-E30/E28-release-1-reset/F28.3-constants-and-utilities.md) | E28 | Active |
 | [F28.4 — A static config schema and a sparse `config.toml`](../../specs/epics/E21-E30/E28-release-1-reset/F28.4-static-schema-sparse-config.md) | E28 | New |
 | [F28.5 — The `[archetype]` table, flattened](../../specs/epics/E21-E30/E28-release-1-reset/F28.5-flat-archetype-table.md) | E28 | New |
 | [F28.6 — Archetype capabilities in the manifest](../../specs/epics/E21-E30/E28-release-1-reset/F28.6-archetype-capabilities.md) | E28 | New |

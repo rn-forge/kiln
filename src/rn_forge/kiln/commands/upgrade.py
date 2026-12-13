@@ -159,7 +159,7 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
             breaking = " (breaking range)" if move.breaking else ""
             old = move.old or "(added)"
             console.info(
-                "{} {}: {} → {}{}", move.path, move.package, old, move.new, breaking
+                "{} {}: {} → {}{}", move.path, move.name, old, move.new, breaking
             )
         ranges.write(root, moves)
         # A raised floor makes more of the replacement map apply.
@@ -178,7 +178,7 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
         return
 
     for move in moves:
-        console.info("{}:", move.distribution)
+        console.info("{}:", move.name)
         console.print(ranges.release_notes(move), markup=False)
     if notes := node_ranges.release_notes(node_moves):
         console.info("ngkit:")

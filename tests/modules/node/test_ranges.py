@@ -89,7 +89,7 @@ def test_tailwind_adds_missing_peers_and_raises_low_ones(tmp_path: Path) -> None
 
     moves = ranges.plan(tmp_path)
 
-    assert [(m.package, m.old, m.new) for m in moves] == [
+    assert [(m.name, m.old, m.new) for m in moves] == [
         ("@rn-forge/ng-tailwind", OLD_TW, NGKIT_RANGE),
         ("@angular/aria", None, "^22.2.6"),
         ("@angular/cdk", "~22.2.0", "~22.2.6"),
@@ -117,7 +117,7 @@ def test_bootstrap_adds_missing_peers_and_raises_low_ones(tmp_path: Path) -> Non
 
     moves = ranges.plan(tmp_path)
 
-    assert [(m.package, m.old, m.new) for m in moves] == [
+    assert [(m.name, m.old, m.new) for m in moves] == [
         ("@angular/cdk", "~22.0.0", "~22.0.4"),
         ("@angular/localize", None, "^22.0.6"),
     ]

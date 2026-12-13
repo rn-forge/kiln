@@ -7,7 +7,6 @@ profile then adjust what the manifest states.
 
 from __future__ import annotations
 
-import re
 from importlib.resources import files
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -16,6 +15,8 @@ from pydantic import Field
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.lang.models import StrictModel
+
+from rn_forge.kiln.utils import versions
 
 if TYPE_CHECKING:
     from rn_forge.kiln.config import KilnConfig
@@ -28,14 +29,11 @@ __all__ = [
     "RN_FORGE_TAGS",
     "Archetype",
     "Dependencies",
-    "ceiling",
-    "floor",
     "for_config",
     "load",
     "pyproject_paths",
     "requirement",
     "shipped",
-    "version_key",
 ]
 
 RN_FORGE_PREFIX = "rn-forge-"
@@ -165,12 +163,6 @@ def for_config(config: KilnConfig) -> Archetype:
     )
 
 
-def ceiling(version: str) -> str:
-    """The next breaking version after *version*: the next minor before 1.0, the next major after."""
-    major, minor, _ = (int(part) for part in version.split("."))
-    return f"0.{minor + 1}" if major == 0 else str(major + 1)
-
-
 def requirement(distribution: str) -> str:
     """The version range pykit's *distribution* resolves to from PyPI.
 
@@ -178,27 +170,7 @@ def requirement(distribution: str) -> str:
         KeyError: *distribution* has no release tag in `RN_FORGE_TAGS`.
     """
     version = RN_FORGE_TAGS[distribution].rpartition("-v")[2]
-    return f"{distribution}>={version},<{ceiling(version)}"
-
-
-def floor(requirement: str) -> str | None:
-    """Return the lower bound declared by a requirement or git tag, if any."""
-    specifier, _, url = requirement.partition(";")[0].partition("@")
-    if url:
-        source, _, ref = url.strip().partition("#")[0].rpartition("@")
-        if not source.startswith("git+"):
-            return None
-        match = re.search(r"-v(\d+\.\d+\.\d+)", ref)
-    else:
-        specifier = re.sub(r"^\s*[\w.-]+\s*(?:\[[^\]]*\])?", "", specifier)
-        match = re.search(r"(?:>=|==|~=)\s*(\d+(?:\.\d+)*)", specifier)
-    return match.group(1) if match else None
-
-
-def version_key(version: str) -> tuple[int, ...]:
-    """Return numeric version parts padded to at least three components."""
-    parts = tuple(int(part) for part in version.split("."))
-    return parts + (0,) * (3 - len(parts))
+    return f"{distribution}>={version},<{versions.ceiling(version)}"
 
 
 def pyproject_paths(config: KilnConfig) -> tuple[Path, ...]:

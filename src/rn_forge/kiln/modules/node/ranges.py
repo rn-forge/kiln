@@ -5,20 +5,20 @@ from __future__ import annotations
 import re
 import urllib.request
 from collections.abc import Mapping
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.lang.collections import DictUtils
 
-from rn_forge.kiln import archetypes
 from rn_forge.kiln.modules.node.angular import (
     NGKIT_PACKAGES,
     NGKIT_PEER_FLOORS,
     NGKIT_RANGE,
     NGKIT_VERSION,
 )
+from rn_forge.kiln.utils import versions
+from rn_forge.kiln.utils.ranges import Move, changelog_between
 
 __all__ = ["PACKAGE_JSON", "Move", "plan", "release_notes", "write"]
 
@@ -29,23 +29,6 @@ _SECTIONS = ("dependencies", "devDependencies")
 _TARBALL = re.compile(
     r"^https://github\.com/rn-forge/ngkit/releases/download/v(\d+\.\d+\.\d+)/"
 )
-_PLAIN = re.compile(r"^([~^]?)(\d+\.\d+\.\d+)$")
-_RELEASE = re.compile(r"^## (\d+\.\d+\.\d+)")
-
-
-@dataclass(frozen=True)
-class Move:
-    """A dependency that moves to kiln's ngkit release, or a peer floor.
-
-    `old` is `None` when the peer is missing and is added.
-    """
-
-    path: str
-    package: str
-    old: str | None
-    new: str
-    old_floor: str | None
-    breaking: bool
 
 
 def _dependencies(document: Mapping[str, Any]) -> dict[str, str]:
@@ -61,24 +44,24 @@ def _ngkit(package: str, spec: str) -> Move | None:
     if tarball:
         old = tarball.group(1)
     else:
-        plain = _PLAIN.match(spec)
-        if plain is None:
+        plain = versions.npm_range(spec)
+        if plain is None or plain[0] == ">=":
             return None
-        old = plain.group(2)
-        if archetypes.version_key(old) >= archetypes.version_key(NGKIT_VERSION):
+        old = plain[1]
+        if versions.key(old) >= versions.key(NGKIT_VERSION):
             return None
-    breaking = archetypes.ceiling(old) != archetypes.ceiling(NGKIT_VERSION)
+    breaking = versions.ceiling(old) != versions.ceiling(NGKIT_VERSION)
     return Move(PACKAGE_JSON, package, spec, NGKIT_RANGE, old, breaking)
 
 
 def _peer(package: str, spec: str | None, floor: str) -> Move | None:
     if spec is None:
         return Move(PACKAGE_JSON, package, None, f"^{floor}", None, False)
-    match = _PLAIN.match(spec)
-    if match is None:
+    match = versions.npm_range(spec)
+    if match is None or match[0] == ">=":
         return None
-    operator, old = match.groups()
-    if archetypes.version_key(old) >= archetypes.version_key(floor):
+    operator, old = match
+    if versions.key(old) >= versions.key(floor):
         return None
     return Move(PACKAGE_JSON, package, spec, f"{operator}{floor}", old, False)
 
@@ -109,11 +92,11 @@ def write(root: Path, moves: list[Move]) -> None:
     document = DocumentUtils.read(path)
     for move in moves:
         section = next(
-            (name for name in _SECTIONS if move.package in (document.get(name) or {})),
+            (name for name in _SECTIONS if move.name in (document.get(name) or {})),
             "dependencies",
         )
         entries = document.setdefault(section, {})
-        entries[move.package] = move.new
+        entries[move.name] = move.new
         document[section] = dict(sorted(entries.items()))
     DocumentUtils.write(path, document)
 
@@ -129,9 +112,9 @@ def _fetch(url: str) -> str | None:
 def release_notes(moves: list[Move]) -> str:
     """Return ngkit's changelog sections the moves cross, or the URL if unavailable."""
     floors = [
-        archetypes.version_key(move.old_floor)
+        move.old_floor
         for move in moves
-        if move.package in NGKIT_PACKAGES and move.old_floor is not None
+        if move.name in NGKIT_PACKAGES and move.old_floor is not None
     ]
     if not floors:
         return ""
@@ -139,11 +122,4 @@ def release_notes(moves: list[Move]) -> str:
     changelog = _fetch(url)
     if changelog is None:
         return f"release notes: {url}"
-
-    old, new = min(floors), archetypes.version_key(NGKIT_VERSION)
-    sections: list[str] = []
-    for section in re.split(r"(?m)(?=^## )", changelog):
-        heading = _RELEASE.match(section)
-        if heading and old < archetypes.version_key(heading.group(1)) <= new:
-            sections.append(section.rstrip())
-    return "\n\n".join(sections)
+    return changelog_between(changelog, min(floors, key=versions.key), NGKIT_VERSION)

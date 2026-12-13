@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-import re
 import urllib.request
 from collections.abc import Iterator, Mapping
-from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
 
@@ -19,23 +17,10 @@ from rn_forge.kiln.modules.python.checks.rn_forge_deps import (
     governed,
     workspace_members,
 )
+from rn_forge.kiln.utils import versions
+from rn_forge.kiln.utils.ranges import Move, changelog_between
 
 __all__ = ["Move", "plan", "release_notes", "write"]
-
-_NAME_AND_EXTRAS = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)(?:\s*(\[[^\]]*\]))?")
-_RELEASE = re.compile(r"^## \[(\d+\.\d+\.\d+)\]")
-
-
-@dataclass(frozen=True)
-class Move:
-    """A requirement that moves to the version range in the pin table."""
-
-    path: str
-    distribution: str
-    old: str
-    new: str
-    old_floor: str | None
-    breaking: bool
 
 
 def _arrays(document: Mapping[str, object]) -> Iterator[list[object]]:
@@ -54,24 +39,23 @@ def _move(relative: Path, entry: str, members: frozenset[str]) -> Move | None:
         return None
 
     version = archetypes.RN_FORGE_TAGS[name].rpartition("-v")[2]
-    old_floor = archetypes.floor(entry)
-    if old_floor is not None and archetypes.version_key(
-        old_floor
-    ) >= archetypes.version_key(version):
+    old_floor = versions.floor(entry)
+    if old_floor is not None and versions.key(old_floor) >= versions.key(version):
         return None
 
-    requirement, _, marker = entry.partition(";")
-    prefix = _NAME_AND_EXTRAS.match(requirement)
-    assert prefix is not None
-    specifier = requirement[prefix.end() :].strip().strip("()")
-    ceiling = archetypes.ceiling(version)
-    breaking = specifier.startswith("@") or f"<{ceiling}" not in [
-        "".join(clause.split()) for clause in specifier.split(",")
-    ]
-    written_name, extras = prefix.groups()
-    new = f"{written_name}{extras or ''}>={version},<{ceiling}"
-    if marker.strip():
-        new += f"; {marker.strip()}"
+    req = versions.requirement(entry)
+    if req is None:
+        return None
+    ceiling = versions.ceiling(version)
+    breaking = req.url is not None or not any(
+        s.operator == "<" and s.version == ceiling for s in req.specifier
+    )
+    new = req.name
+    if req.extras:
+        new += "[" + ",".join(sorted(req.extras)) + "]"
+    new += f">={version},<{ceiling}"
+    if req.marker:
+        new += f"; {req.marker}"
     return Move(relative.as_posix(), name, entry, new, old_floor, breaking)
 
 
@@ -95,7 +79,8 @@ def write(root: Path, moves: list[Move]) -> None:
     """Replace the planned requirements in place, preserving TOML layout."""
     by_path: dict[str, dict[str, str]] = {}
     for move in moves:
-        by_path.setdefault(move.path, {})[move.old] = move.new
+        if move.old is not None:
+            by_path.setdefault(move.path, {})[move.old] = move.new
 
     for relative, replacements in by_path.items():
         path = root / relative
@@ -117,18 +102,10 @@ def _fetch(url: str) -> str | None:
 
 def release_notes(move: Move) -> str:
     """Return the changelog sections for a move, or the URL if unavailable."""
-    name = move.distribution
+    name = move.name
     tag = archetypes.RN_FORGE_TAGS[name]
     url = f"https://raw.githubusercontent.com/rn-forge/pykit/{tag}/packages/{name}/CHANGELOG.md"
     changelog = _fetch(url)
     if changelog is None:
         return f"release notes: {url}"
-
-    old = archetypes.version_key(move.old_floor) if move.old_floor is not None else ()
-    new = archetypes.version_key(tag.rpartition("-v")[2])
-    sections: list[str] = []
-    for section in re.split(r"(?m)(?=^## )", changelog):
-        heading = _RELEASE.match(section)
-        if heading and old < archetypes.version_key(heading.group(1)) <= new:
-            sections.append(section.rstrip())
-    return "\n\n".join(sections)
+    return changelog_between(changelog, move.old_floor, tag.rpartition("-v")[2])
