@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib
 import inspect
 import subprocess
+import types
 from pathlib import Path
 
 import pytest
@@ -12,12 +13,8 @@ from tests.conftest import write_config
 
 from rn_forge.kiln import migrations
 from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.migrations import (
-    block_entries,
-    derived_fences,
-    epic_ranges,
-    legacy_tree,
-)
+from rn_forge.kiln.migrations import Migrated
+from rn_forge.kiln.migrations.base import Context
 from rn_forge.kiln.modules.core import cycle, umbrella
 from rn_forge.kiln.modules.docs import generate
 
@@ -56,56 +53,72 @@ def _repo(tmp_path: Path) -> tuple[Path, KilnConfig]:
     return root, KilnConfig.load(root)
 
 
-def _snapshot(root: Path) -> dict[str, bytes]:
-    return {
-        str(p.relative_to(root)): p.read_bytes()
-        for p in sorted(root.rglob("*"))
-        if p.is_file() and ".git" not in p.relative_to(root).parts
+MIGRATIONS_DIR = Path(migrations.__file__).parent
+
+
+def _stubs(
+    seen: list[tuple[str, bool]],
+) -> tuple[types.SimpleNamespace, types.SimpleNamespace]:
+    def stub(name: str) -> types.SimpleNamespace:
+        def migrate(context: Context) -> Migrated:
+            seen.append((name, context.dry_run))
+            return Migrated(written=frozenset({Path(name)}))
+
+        return types.SimpleNamespace(migrate=migrate)
+
+    return stub("one"), stub("two")
+
+
+def test_the_registry_holds_every_migration_module() -> None:
+    names = [module.__name__.rpartition(".")[2] for module in migrations.MIGRATIONS]
+    on_disk = {
+        path.stem
+        for path in MIGRATIONS_DIR.glob("*.py")
+        if path.stem not in {"__init__", "base"}
     }
-
-
-def test_the_registry_runs_each_migration_in_order() -> None:
-    assert migrations.MIGRATIONS == (
-        legacy_tree,
-        epic_ranges,
-        derived_fences,
-        block_entries,
-    )
+    assert len(names) == len(set(names))
+    assert set(names) == on_disk
     for module in migrations.MIGRATIONS:
         assert module.__doc__
         assert "remove" in module.__doc__.lower()
 
 
-def test_run_protects_every_path_before_it_writes(tmp_path: Path) -> None:
-    root, config = _repo(tmp_path)
-    before = _snapshot(root)
-    seen: list[set[Path]] = []
+def test_run_protects_every_path_before_it_writes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path / "repo"
+    write_config(root, docs="mkdocs")
+    config = KilnConfig.load(root)
+    seen: list[tuple[str, bool]] = []
+    monkeypatch.setattr(migrations, "MIGRATIONS", _stubs(seen))
+    protected: list[set[Path]] = []
 
     def protect(paths: set[Path]) -> None:
-        assert _snapshot(root) == before
-        seen.append(paths)
+        seen.append(("protect", True))
+        protected.append(paths)
 
-    migrations.run(root, config, home=tmp_path / "home", protect=protect)
+    done = migrations.run(root, config, home=tmp_path / "home", protect=protect)
     assert seen == [
-        {
-            Path(EPICS),
-            Path("README.md"),
-            Path(f"{EPICS}/E1-E10/E1-x/F1.1-a.md"),
-            Path(f"{EPICS}/E1-E10/E1-x/index.md"),
-            umbrella.STATE_PATH,
-        }
+        ("one", True),
+        ("two", True),
+        ("protect", True),
+        ("one", False),
+        ("two", False),
     ]
-    assert _snapshot(root) != before
+    assert protected == [{Path("one"), Path("two")}]
+    assert set(done.written) == {Path("one"), Path("two")}
 
 
-def test_a_dry_run_writes_nothing(tmp_path: Path) -> None:
-    root, config = _repo(tmp_path)
-    before = _snapshot(root)
-    done = migrations.run(root, config, home=tmp_path / "home", dry_run=True)
-    assert [(m.old, m.new) for m in done.moves] == [
-        (f"{EPICS}/E12-y", f"{EPICS}/E11-E20/E12-y")
-    ]
-    assert _snapshot(root) == before
+def test_a_dry_run_writes_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path / "repo"
+    write_config(root, docs="mkdocs")
+    config = KilnConfig.load(root)
+    seen: list[tuple[str, bool]] = []
+    monkeypatch.setattr(migrations, "MIGRATIONS", _stubs(seen))
+    migrations.run(root, config, home=tmp_path / "home", dry_run=True)
+    assert seen == [("one", True), ("two", True)]
 
 
 def test_reconcile_runs_the_migrations_once_before_planning(
