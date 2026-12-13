@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import dataclasses
 import re
 
 import pytest
@@ -21,12 +20,8 @@ from rn_forge.kiln.modules.docs.nav import (
     page_title,
     update_nav,
 )
-from rn_forge.kiln.modules.docs.policy import (
-    DocsPolicy,
-    NestedArea,
-    NumberedArea,
-    SequenceArea,
-)
+from rn_forge.kiln.modules.docs.pages import kebab_findings, shipping_pages
+from rn_forge.kiln.modules.docs.policy import INSTRUCTION_BLOCK, INSTRUCTION_FILES
 from rn_forge.kiln.modules.docs.site import check_site
 from rn_forge.kiln.modules.docs.structure import check_structure
 
@@ -51,51 +46,13 @@ nav:
 """
 
 
-# The rn-forge policy, as a test fixture. It lives here rather than in the
-# library on purpose: `docs/structure.py` must not know what an ADR is.
-POLICY = DocsPolicy(
-    instruction_files=("AGENTS.md", "CLAUDE.md"),
-    numbered=NumberedArea(
-        path="adr",
-        filename=re.compile(r"^(\d{4})-[a-z0-9-]+\.md$"),
-        statuses=re.compile(r"^(proposed|accepted|deprecated|superseded by adr-\d{4})"),
-        label="ADR",
-        shape="<nnnn>-<slug>.md",
-    ),
-    sequences=(
-        SequenceArea(
-            path="releases",
-            dirname=re.compile(r"^release-(\d+)$"),
-            shape="release-<n>/",
-        ),
-    ),
-    nested=(
-        NestedArea(
-            path="specs/epics",
-            dirname=re.compile(r"^E(\d+)-[a-z0-9-]+$"),
-            dir_shape="E<n>-<slug>/",
-            page_glob="F*.md",
-            page_name=re.compile(r"^F(\d+)\.(\d+)-[a-z0-9-]+\.md$"),
-            page_shape="F<n>.<m>-<slug>.md",
-            range_dirname=re.compile(r"^E(\d+)-E(\d+)$"),
-            range_shape="E<a>-E<b>/",
-        ),
-    ),
-    ideas="specs/ideas",
-)
-
-BLOCK = ManagedBlock("rn-forge kiln", comment="<!--")
-BLOCK_POLICY = dataclasses.replace(
-    POLICY, instruction_files=("AGENTS.md",), instruction_block=BLOCK
-)
+BLOCK = INSTRUCTION_BLOCK
 LINKS = "- [rules](docs/_structure.md)\n- [docs](docs/index.md)\n"
 
 
 def _naming(repo) -> list[str]:
     return [
-        str(f)
-        for f in check_structure(repo, repo / "docs", POLICY)
-        if f.code == "docs.naming"
+        str(f) for f in check_structure(repo, repo / "docs") if f.code == "docs.naming"
     ]
 
 
@@ -112,19 +69,12 @@ def repo(tmp_path):
     write(docs / "_structure.md", "# Structure\n")
     write(docs / "index.md", "# Docs\n\n- [Guides](guides/index.md)\n")
     write(docs / "adr/_structure.md", "# ADR structure\n")
-    write(docs / "adr/index.md", "# Decisions\n\n- [First](0001-first.md)\n")
-    write(docs / "adr/0001-first.md", "# First\n\n**Status:** accepted\n")
+    write(docs / "adr/index.md", "# Decisions\n\n- [First](ADR-0001.md)\n")
+    write(docs / "adr/ADR-0001.md", "# First\n\n**Status:** accepted\n")
     write(docs / "guides/_structure.md", "# Guide structure\n")
     write(docs / "guides/index.md", "# Guides\n\n- [Setup](setup.md)\n")
     write(docs / "guides/setup.md", "# Setup\n")
-    write(
-        tmp_path / "AGENTS.md",
-        "# Agents\n\n- [rules](docs/_structure.md)\n- [docs](docs/index.md)\n",
-    )
-    write(
-        tmp_path / "CLAUDE.md",
-        "# Claude\n\n- [rules](docs/_structure.md)\n- [docs](docs/index.md)\n",
-    )
+    write(tmp_path / "AGENTS.md", "# Agents\n\n" + BLOCK.render("", LINKS))
     write(tmp_path / "mkdocs.yml", MKDOCS)
     return tmp_path
 
@@ -195,66 +145,55 @@ class TestAreas:
 
 class TestCheckStructure:
     def test_a_valid_tree_has_no_findings(self, repo):
-        assert check_structure(repo, repo / "docs", POLICY) == []
+        assert check_structure(repo, repo / "docs") == []
 
     def test_missing_area_is_reported(self, repo):
         for path in (repo / "docs/guides").iterdir():
             path.unlink()
         (repo / "docs/guides").rmdir()
-        assert "docs.missing-area" in codes(
-            check_structure(repo, repo / "docs", POLICY)
-        )
+        assert "docs.missing-area" in codes(check_structure(repo, repo / "docs"))
 
     def test_generated_area_need_not_exist(self, repo):
         assert not any(
             "api" in (finding.path or "")
-            for finding in check_structure(repo, repo / "docs", POLICY)
+            for finding in check_structure(repo, repo / "docs")
         )
 
     def test_missing_structure_md_is_reported(self, repo):
         (repo / "docs/guides/_structure.md").unlink()
         assert "docs.missing-structure-md" in codes(
-            check_structure(repo, repo / "docs", POLICY)
+            check_structure(repo, repo / "docs")
         )
 
     def test_non_kebab_page_is_reported(self, repo):
         write(repo / "docs/guides/Not_Kebab.md", "# x\n")
-        assert "docs.kebab-case" in codes(check_structure(repo, repo / "docs", POLICY))
+        assert "docs.kebab-case" in codes(check_structure(repo, repo / "docs"))
 
     def test_adr_pages_are_exempt_from_the_kebab_rule(self, repo):
-        assert "docs.kebab-case" not in codes(
-            check_structure(repo, repo / "docs", POLICY)
-        )
+        assert "docs.kebab-case" not in codes(check_structure(repo, repo / "docs"))
 
     def test_adr_number_gap_is_reported(self, repo):
-        write(repo / "docs/adr/0003-third.md", "# Third\n\n**Status:** accepted\n")
-        assert "docs.number-gap" in codes(check_structure(repo, repo / "docs", POLICY))
+        write(repo / "docs/adr/ADR-0003.md", "# Third\n\n**Status:** accepted\n")
+        assert "docs.number-gap" in codes(check_structure(repo, repo / "docs"))
 
     def test_adr_naming_is_reported(self, repo):
         write(repo / "docs/adr/first-decision.md", "**Status:** accepted\n")
-        assert "docs.naming" in codes(check_structure(repo, repo / "docs", POLICY))
+        assert "docs.naming" in codes(check_structure(repo, repo / "docs"))
 
     def test_missing_adr_status_is_reported(self, repo):
-        write(repo / "docs/adr/0001-first.md", "# First\n")
-        assert "docs.status" in codes(check_structure(repo, repo / "docs", POLICY))
-
-    def test_superseded_status_is_allowed(self, repo):
-        write(
-            repo / "docs/adr/0001-first.md",
-            "# First\n\n**Status:** superseded by ADR-0002 \\\n",
-        )
-        assert "docs.status" not in codes(check_structure(repo, repo / "docs", POLICY))
+        write(repo / "docs/adr/ADR-0001.md", "# First\n")
+        assert "docs.status" in codes(check_structure(repo, repo / "docs"))
 
     def test_underscore_page_reference_is_reported(self, repo):
         write(repo / "docs/guides/setup.md", "# Setup\n\n[s](_structure.md)\n")
         assert "docs.underscore-referenced" in codes(
-            check_structure(repo, repo / "docs", POLICY)
+            check_structure(repo, repo / "docs")
         )
 
     def test_release_and_epic_naming(self, repo):
         write(repo / "docs/releases/rel1/index.md", "# r\n")
         write(repo / "docs/specs/epics/E1-E10/E1-thing/F1.a-bad.md", "# f\n")
-        found = codes(check_structure(repo, repo / "docs", POLICY))
+        found = codes(check_structure(repo, repo / "docs"))
         assert found.count("docs.naming") == 2
 
     def test_a_top_level_epic_folder_names_kiln_apply(self, repo):
@@ -290,21 +229,17 @@ class TestCheckStructure:
 
     def test_missing_areas_manifest_is_one_finding(self, repo):
         (repo / "docs/_areas.yml").unlink()
-        assert codes(check_structure(repo, repo / "docs", POLICY)) == [
-            "docs.areas-manifest"
-        ]
+        assert codes(check_structure(repo, repo / "docs")) == ["docs.areas-manifest"]
 
     def test_instruction_pointer_must_reach_the_rules(self, repo):
         write(repo / "AGENTS.md", "# Agents\n\nNothing useful here.\n")
-        write(repo / "CLAUDE.md", "# Repo\n")
         assert "docs.missing-docs-pointer" in codes(
-            check_structure(repo, repo / "docs", POLICY)
+            check_structure(repo, repo / "docs")
         )
 
     def test_no_instruction_file_is_reported(self, repo):
-        (repo / "CLAUDE.md").unlink()
         (repo / "AGENTS.md").unlink()
-        assert codes(check_structure(repo, repo / "docs", POLICY)) == [
+        assert codes(check_structure(repo, repo / "docs")) == [
             "docs.missing-instruction-file"
         ]
 
@@ -312,7 +247,7 @@ class TestCheckStructure:
         write(repo / "docs/specs/ideas.md", "# Ideas\n")
         found = [
             f
-            for f in check_structure(repo, repo / "docs", POLICY)
+            for f in check_structure(repo, repo / "docs")
             if f.code == "docs.ideas-moved"
         ]
         assert len(found) == 1
@@ -325,7 +260,7 @@ class TestCheckStructure:
         write(repo / "docs/specs/ideas/beta.md", "# Beta\n")
         found = [
             f
-            for f in check_structure(repo, repo / "docs", POLICY)
+            for f in check_structure(repo, repo / "docs")
             if f.code == "docs.idea-unlisted"
         ]
         assert len(found) == 1
@@ -339,14 +274,14 @@ class TestCheckStructure:
         )
         write(repo / "docs/specs/ideas/alpha.md", "# Alpha\n")
         write(repo / "docs/specs/ideas/beta.md", "# Beta\n")
-        got = codes(check_structure(repo, repo / "docs", POLICY))
+        got = codes(check_structure(repo, repo / "docs"))
         assert not {"docs.idea-unlisted", "docs.ideas-moved", "docs.kebab-case"} & set(
             got
         )
 
     def test_an_ideas_folder_without_an_index_reports_every_page(self, repo):
         write(repo / "docs/specs/ideas/alpha.md", "# Alpha\n")
-        got = codes(check_structure(repo, repo / "docs", POLICY))
+        got = codes(check_structure(repo, repo / "docs"))
         assert got.count("docs.idea-unlisted") == 1
 
     def test_an_idea_page_is_kebab_case(self, repo):
@@ -354,18 +289,11 @@ class TestCheckStructure:
         write(repo / "docs/specs/ideas/Big_Idea.md", "# Big\n")
         found = [
             f
-            for f in check_structure(repo, repo / "docs", POLICY)
+            for f in check_structure(repo, repo / "docs")
             if f.code == "docs.kebab-case"
         ]
         assert len(found) == 1
         assert (found[0].path or "").endswith("ideas/Big_Idea.md")
-
-    def test_a_policy_without_ideas_checks_nothing(self, repo):
-        write(repo / "docs/specs/ideas.md", "# Ideas\n")
-        write(repo / "docs/specs/ideas/alpha.md", "# Alpha\n")
-        policy = dataclasses.replace(POLICY, ideas=None)
-        got = codes(check_structure(repo, repo / "docs", policy))
-        assert not {"docs.ideas-moved", "docs.idea-unlisted"} & set(got)
 
 
 class TestNav:
@@ -773,10 +701,10 @@ def _write_agents(repo, body, links_body):
     write(repo / "AGENTS.md", body + BLOCK.render("", links_body))
 
 
-def _pointer_findings(repo, policy=BLOCK_POLICY):
+def _pointer_findings(repo):
     return [
         f
-        for f in check_structure(repo, repo / "docs", policy)
+        for f in check_structure(repo, repo / "docs")
         if f.code == "docs.missing-docs-pointer"
     ]
 
@@ -787,7 +715,6 @@ def test_links_inside_the_block_satisfy_the_pointer(repo):
 
 
 def test_body_text_is_ignored_with_the_block_intact(repo):
-    write(repo / "CLAUDE.md", "# anything\n")
     for body in ("", "Unrelated text.\n"):
         _write_agents(repo, body, LINKS)
         assert _pointer_findings(repo) == []
@@ -813,13 +740,25 @@ def test_other_tools_blocks_are_ignored(repo):
     )
     nx = "<!-- nx configuration start -->\nNx text.\n<!-- nx configuration end -->\n"
     write(repo / "AGENTS.md", BLOCK.render("", LINKS) + agentkit + nx)
-    write(repo / "CLAUDE.md", agentkit + nx)
     assert _pointer_findings(repo) == []
 
 
 def test_kiln_policy_reads_only_agents_md_block():
-    from rn_forge.kiln.modules.docs.policy import POLICY as KILN_POLICY
+    assert INSTRUCTION_FILES == ("AGENTS.md",)
+    assert INSTRUCTION_BLOCK.name == "rn-forge kiln"
 
-    assert KILN_POLICY.instruction_files == ("AGENTS.md",)
-    assert KILN_POLICY.instruction_block is not None
-    assert KILN_POLICY.instruction_block.name == "rn-forge kiln"
+
+def test_shipping_pages_skip_underscore_pages_and_the_skipped(tmp_path):
+    write(tmp_path / "a.md", "# a\n")
+    write(tmp_path / "_b.md", "# b\n")
+    write(tmp_path / "sub/c.md", "# c\n")
+    write(tmp_path / "sub/d.md", "# d\n")
+    write(tmp_path / "sub/e.txt", "e\n")
+    found = shipping_pages(tmp_path, lambda path: path.name == "d.md")
+    assert [p.relative_to(tmp_path).as_posix() for p in found] == ["a.md", "sub/c.md"]
+
+
+def test_kebab_findings_name_each_bad_page(tmp_path):
+    good, bad = tmp_path / "good-page.md", tmp_path / "Bad_Page.md"
+    found = kebab_findings([good, bad])
+    assert [(f.code, f.path) for f in found] == [("docs.kebab-case", str(bad))]

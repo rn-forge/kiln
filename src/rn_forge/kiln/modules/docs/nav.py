@@ -7,7 +7,6 @@ in link order, then all remaining pages alphabetically.
 
 from __future__ import annotations
 
-import re
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -16,11 +15,11 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import YamlUtils
 
 from rn_forge.kiln.modules.core.derived import NAV_BLOCK
-from rn_forge.kiln.modules.docs import parsed
+from rn_forge.kiln.modules.docs import layout, links
 from rn_forge.kiln.modules.docs.areas import Area, load_areas
 from rn_forge.kiln.modules.docs.pages import content_pages
-from rn_forge.kiln.modules.docs.parsed import range_label, title_markup
-from rn_forge.kiln.modules.docs.work import FEATURE_FILE, feature_sort_key
+from rn_forge.kiln.modules.docs.parsed import title_markup
+from rn_forge.kiln.modules.docs.work.model import feature_sort_key
 
 __all__ = [
     "NAV_BLOCK",
@@ -52,9 +51,9 @@ def _linked_order(index_path: Path) -> list[str]:
     if not index_path.exists():
         return []
     return [
-        link.partition("#")[0]
-        for link in parsed.local_links(index_path.read_text(encoding="utf-8"))
-        if link.partition("#")[0].endswith(".md")
+        path
+        for path in links.local_paths(index_path.read_text(encoding="utf-8"))
+        if path.endswith(".md")
     ]
 
 
@@ -90,10 +89,6 @@ PACKAGES_AREA = Area(key="packages", title="Packages", nav="include")
 """The area kiln derives for a `python-lib`'s packages when `_areas.yml` has none."""
 
 
-_RANGE_DIR_RE = re.compile(r"^E(\d+)-E(\d+)$")
-_EPIC_DIR_RE = re.compile(r"^E(\d+)-")
-
-
 def _epic_entry(docs_root: Path, epic_dir: Path) -> NavEntry:
     def rel(page: Path) -> str:
         return page.relative_to(docs_root).as_posix()
@@ -102,7 +97,7 @@ def _epic_entry(docs_root: Path, epic_dir: Path) -> NavEntry:
     title = page_title(index)
     others = content_pages(epic_dir)
     features = sorted(
-        (p for p in others if FEATURE_FILE.match(p.name)), key=feature_sort_key
+        (p for p in others if layout.FEATURE_PAGE.match(p.name)), key=feature_sort_key
     )
     rest = sorted((p for p in others if p not in features), key=lambda p: p.name)
     children: list[str | NavEntry] = [rel(index)]
@@ -115,16 +110,16 @@ def _work_entry(docs_root: Path, area: Area) -> NavEntry:
     items: list[str | NavEntry] = []
     if (area_dir / "index.md").exists():
         items.append(f"{area.key}/index.md")
-    epic_list = area_dir / "epics" / "index.md"
+    epics_dir = area_dir / "epics"
+    epic_list = epics_dir / "index.md"
     if epic_list.exists():
         items.append({page_title(epic_list): f"{area.key}/epics/index.md"})
     ranges: dict[tuple[int, int], list[str | NavEntry]] = {}
-    epics_dir = area_dir / "epics"
     range_dirs = sorted(
         (
             (int(match.group(1)), int(match.group(2)), path)
             for path in (epics_dir.iterdir() if epics_dir.is_dir() else ())
-            if path.is_dir() and (match := _RANGE_DIR_RE.match(path.name))
+            if path.is_dir() and (match := layout.RANGE_DIR.match(path.name))
         ),
         key=lambda triple: triple[:2],
     )
@@ -132,16 +127,16 @@ def _work_entry(docs_root: Path, area: Area) -> NavEntry:
         epic_dirs = sorted(
             (
                 (int(match.group(1)), path)
-                for path in range_dir.glob("E*-*")
+                for path in range_dir.iterdir()
                 if path.is_dir()
                 and (path / "index.md").exists()
-                and (match := _EPIC_DIR_RE.match(path.name))
+                and (match := layout.EPIC_DIR.match(path.name))
             ),
             key=lambda pair: pair[0],
         )
         for _, path in epic_dirs:
             ranges.setdefault((lo, hi), []).append(_epic_entry(docs_root, path))
-    items.extend({range_label(*span): ranges[span]} for span in sorted(ranges))
+    items.extend({layout.range_label(*span): ranges[span]} for span in sorted(ranges))
     items.extend(
         {page_title(p): f"{area.key}/{p.name}"} for p in content_pages(area_dir)
     )

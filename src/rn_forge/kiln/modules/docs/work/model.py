@@ -9,8 +9,7 @@ from pathlib import Path
 from rn_forge.commons.fs.blocks import HTML_COMMENT, ManagedBlock
 from rn_forge.commons.text.markdown import MarkdownUtils
 
-from rn_forge.kiln.modules.docs import parsed
-from rn_forge.kiln.modules.docs.policy import POLICY
+from rn_forge.kiln.modules.docs import layout, parsed
 
 BOARD_BLOCK = ManagedBlock("derived board", comment=HTML_COMMENT)
 """The fenced board region of `docs/specs/index.md`."""
@@ -26,9 +25,6 @@ FEATURES_BLOCK = ManagedBlock("derived features", comment=HTML_COMMENT)
 
 STORIES_BLOCK = ManagedBlock("derived stories", comment=HTML_COMMENT)
 """The fenced stories region of a feature page."""
-
-FEATURE_FILE = re.compile(r"^F(\d+)\.(\d+)-.*\.md$")
-"""A feature page's file name: `F<epic>.<n>-<name>.md`."""
 
 STORY_HEADING_RE = re.compile(r"^## (S\d+\.\d+\.\d+) — (.+?)\s*$")
 
@@ -187,7 +183,7 @@ def _feature_rows(lines: list[str]) -> tuple[tuple[FeatureRow, ...], bool]:
             rows.append(
                 FeatureRow(
                     found.group(0),
-                    target if FEATURE_FILE.match(target) else None,
+                    target if layout.FEATURE_PAGE.match(target) else None,
                     row[state] if state is not None else "",
                     row[tags] if tags is not None else "",
                 )
@@ -232,7 +228,7 @@ def read_stories(text: str) -> tuple[Story, ...]:
 
 def feature_sort_key(path: Path) -> tuple[int, int]:
     """The (epic, feature) numbers of a feature page's file name."""
-    match = FEATURE_FILE.match(path.name)
+    match = layout.FEATURE_PAGE.match(path.name)
     if match is None:
         raise ValueError(f"not a feature page name: {path.name}")
     return int(match.group(1)), int(match.group(2))
@@ -248,7 +244,7 @@ def load_work(docs_root: Path) -> Work:
     epics: list[Epic] = []
     features: list[Feature] = []
     for index in sorted(
-        (docs_root / POLICY.nested[0].path).glob("E*-E*/E*-*/index.md"),
+        (docs_root / layout.EPICS).glob(layout.EPIC_INDEXES),
         key=lambda p: page_number(p.parent.name),
     ):
         epic_dir = f"{index.parent.parent.name}/{index.parent.name}"
@@ -265,7 +261,7 @@ def load_work(docs_root: Path) -> Work:
             )
         )
         for path in sorted(
-            index.parent.glob("F*.md"),
+            index.parent.glob(layout.FEATURE_GLOB),
             key=lambda p: tuple(
                 int(n) for n in re.findall(r"\d+", p.name.split("-")[0])
             ),

@@ -9,7 +9,7 @@ from pathspec.gitignore import GitIgnoreSpec
 from rn_forge.commons.findings import Finding
 from rn_forge.commons.text.markdown import MarkdownUtils
 
-from rn_forge.kiln.modules.docs import parsed
+from rn_forge.kiln.modules.docs import links, parsed
 from rn_forge.kiln.modules.docs.findings import error
 from rn_forge.kiln.modules.docs.mkdocs import (
     excluded_docs,
@@ -17,7 +17,7 @@ from rn_forge.kiln.modules.docs.mkdocs import (
     read_mkdocs,
     resolve_link,
 )
-from rn_forge.kiln.modules.docs.pages import nav_pages
+from rn_forge.kiln.modules.docs.pages import nav_pages, shipping_pages
 
 __all__ = ["Site", "check_site"]
 
@@ -75,12 +75,8 @@ class Site:
 
     def markdown_files(self) -> list[Path]:
         """Every page that ships: not generated, not excluded, not an underscore include."""
-        return sorted(
-            path
-            for path in self.docs_dir.rglob("*.md")
-            if not self.is_generated(path)
-            and not path.name.startswith("_")
-            and not self.is_excluded(path)
+        return shipping_pages(
+            self.docs_dir, lambda p: self.is_generated(p) or self.is_excluded(p)
         )
 
     def nav_paths(self) -> list[str]:
@@ -100,8 +96,7 @@ class Site:
     def linked_pages(self, path: Path) -> set[Path]:
         """Every existing Markdown page *path* links to."""
         targets: set[Path] = set()
-        for link in parsed.local_links(path.read_text(encoding="utf-8")):
-            target, _, _anchor = link.partition("#")
+        for target in links.local_paths(path.read_text(encoding="utf-8")):
             if not target.endswith(".md"):
                 continue
             resolved = resolve_link(path, target, self.docs_dir, self.mounts)

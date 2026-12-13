@@ -14,8 +14,7 @@ from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.docs import parsed
 from rn_forge.kiln.modules.docs.findings import error
 from rn_forge.kiln.modules.docs.mkdocs import read_mkdocs
-from rn_forge.kiln.modules.docs.pages import nav_pages
-from rn_forge.kiln.modules.docs.policy import KEBAB_NAME
+from rn_forge.kiln.modules.docs.pages import kebab_findings, nav_pages, shipping_pages
 
 __all__ = ["check_packages", "project_urls"]
 
@@ -130,11 +129,7 @@ def _check_package(root: Path, package: str) -> list[Finding]:
     if not guides.is_dir():
         findings.append(error("package-missing-guides", guides, "no docs/guides/"))
     else:
-        findings.extend(
-            error("kebab-case", page, "not kebab-case")
-            for page in sorted(guides.rglob("*.md"))
-            if not page.name.startswith("_") and not KEBAB_NAME.match(page.name)
-        )
+        findings.extend(kebab_findings(shipping_pages(guides)))
     findings.extend(
         error(
             "package-governance-area",

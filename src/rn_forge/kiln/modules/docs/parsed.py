@@ -8,18 +8,12 @@ import re
 from rn_forge.commons.text.markdown import MarkdownHeading, MarkdownUtils
 
 __all__ = [
-    "EPIC_RANGE",
     "anchors",
-    "epic_range",
     "headings",
     "links",
     "local_links",
-    "range_label",
     "title_markup",
 ]
-
-EPIC_RANGE = 10
-"""How many epic numbers one range of the epic list spans."""
 
 
 @functools.lru_cache(maxsize=2048)
@@ -53,14 +47,3 @@ def title_markup(text: str) -> str | None:
     if not line.startswith("#"):
         return heading.text
     return re.sub(r"\s+#+$", "", line.lstrip("#").strip())
-
-
-def epic_range(number: int) -> tuple[int, int]:
-    """The inclusive `(lo, hi)` epic numbers of the range holding *number*."""
-    lo = (number - 1) // EPIC_RANGE * EPIC_RANGE + 1
-    return lo, lo + EPIC_RANGE - 1
-
-
-def range_label(lo: int, hi: int) -> str:
-    """The heading text of a range, such as `E1–E10`."""
-    return f"E{lo}\u2013E{hi}"

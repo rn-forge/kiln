@@ -19,14 +19,9 @@ from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.kiln.migrations.base import Context, Migrated, Move
 from rn_forge.kiln.modules.core import umbrella
 from rn_forge.kiln.modules.core.process import run
-from rn_forge.kiln.modules.docs import parsed
+from rn_forge.kiln.modules.docs import layout, links
 
-_EPICS = "docs/specs/epics"
-_FLAT_EPIC = re.compile(r"^E(\d+)-[a-z0-9-]+$")
-_SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
-_INLINE_TARGET = re.compile(r"(\]\()([^()\s]*)")
-_REFERENCE_TARGET = re.compile(r"^(\s{0,3}\[[^\]]+\]:\s*)(\S+)")
-_FENCE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
+_EPICS = f"docs/{layout.EPICS}"
 
 
 __all__ = ["migrate"]
@@ -84,12 +79,14 @@ def _plan(root: Path) -> list[Move]:
         return []
     moves: list[Move] = []
     for folder in sorted(epics.iterdir(), key=_epic_key):
-        found = _FLAT_EPIC.match(folder.name)
+        found = layout.EPIC_DIR.match(folder.name)
         if found is None or not folder.is_dir():
             continue
-        lo, hi = parsed.epic_range(int(found.group(1)))
         moves.append(
-            Move(f"{_EPICS}/{folder.name}", f"{_EPICS}/E{lo}-E{hi}/{folder.name}")
+            Move(
+                f"{_EPICS}/{folder.name}",
+                f"{_EPICS}/{layout.range_dir(int(found.group(1)))}/{folder.name}",
+            )
         )
     for move in moves:
         if (root / move.new).exists():
@@ -100,7 +97,7 @@ def _plan(root: Path) -> list[Move]:
 
 
 def _epic_key(folder: Path) -> tuple[int, str]:
-    found = _FLAT_EPIC.match(folder.name)
+    found = layout.EPIC_DIR.match(folder.name)
     return (int(found.group(1)) if found else 0, folder.name)
 
 
@@ -151,56 +148,12 @@ def _relink(text: str, old: str, new: str, moves: list[Move]) -> str:
     forward = [(m.old, m.new) for m in moves]
     old_dir = posixpath.dirname(old)
     new_dir = posixpath.dirname(new)
-
-    def rewrite(target: str) -> str:
-        if not target or target.startswith(("/", "#")) or _SCHEME.match(target):
-            return target
-        path, hash_, anchor = target.partition("#")
-        resolved = posixpath.normpath(posixpath.join(old_dir, path))
-        mapped = _map(resolved, forward)
-        if mapped == resolved and old_dir == new_dir:
-            return target
-        relative = posixpath.relpath(mapped, new_dir or ".")
-        if path.endswith("/"):
-            relative += "/"
-        return relative + hash_ + anchor
-
-    lines = text.split("\n")
-    fenced = _fenced(lines)
-    for i, line in enumerate(lines):
-        if fenced[i]:
-            continue
-        reference = _REFERENCE_TARGET.match(line)
-        if reference is not None:
-            lines[i] = (
-                reference.group(1)
-                + rewrite(reference.group(2))
-                + line[reference.end() :]
-            )
-            continue
-        lines[i] = _INLINE_TARGET.sub(lambda m: m.group(1) + rewrite(m.group(2)), line)
-    return "\n".join(lines)
-
-
-def _fenced(lines: list[str]) -> list[bool]:
-    """Whether each line is a fence line or sits inside a fenced block."""
-    flags: list[bool] = []
-    fence = ""
-    for line in lines:
-        found = _FENCE.match(line)
-        if not fence:
-            fence = found.group(1) if found else ""
-            flags.append(bool(fence))
-        else:
-            flags.append(True)
-            if (
-                found
-                and found.group(1)[0] == fence[0]
-                and len(found.group(1)) >= len(fence)
-                and not line.strip().strip(fence[0])
-            ):
-                fence = ""
-    return flags
+    return links.rewrite_targets(
+        text,
+        lambda target: links.rebase(
+            target, old_dir, new_dir, move=lambda path: _map(path, forward)
+        ),
+    )
 
 
 def _rewrite_paths(text: str, moves: list[Move]) -> str:

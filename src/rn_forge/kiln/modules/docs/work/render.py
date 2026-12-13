@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-import posixpath
 import re
 from collections import Counter
 from collections.abc import Iterable
 
 from rn_forge.commons.text.markdown import MarkdownUtils
 
-from rn_forge.kiln.modules.docs.parsed import epic_range, range_label
+from rn_forge.kiln.modules.docs import links
+from rn_forge.kiln.modules.docs.layout import epic_range, range_label
 from rn_forge.kiln.modules.docs.work.model import (
     Epic,
     Feature,
@@ -131,23 +131,15 @@ def _backlog(work: Work) -> dict[str, dict[int, list[str]]]:
     return cells
 
 
-_INLINE_LINK = re.compile(r"(\]\()([^)\s]*)(\))")
-_SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
-
-
 def _rebase_links(cell: str, epic_dir: str) -> str:
     """Rewrite inline link targets from the epic page's frame to the board's."""
 
-    def rebase(match: re.Match[str]) -> str:
-        target = match.group(2)
-        if _SCHEME.match(target) or target.startswith("/"):
-            return match.group(0)
-        path, hash_, anchor = target.partition("#")
-        base = f"epics/{epic_dir}/"
-        path = posixpath.normpath(base + path) if path else base + "index.md"
-        return f"{match.group(1)}{path}{hash_}{anchor}{match.group(3)}"
+    def rewrite(target: str) -> str:
+        if not target or target.startswith("#"):
+            target = "index.md" + target
+        return links.rebase(target, f"epics/{epic_dir}", "")
 
-    return _INLINE_LINK.sub(rebase, cell)
+    return links.rewrite_targets(cell, rewrite)
 
 
 def render_board(work: Work) -> str:

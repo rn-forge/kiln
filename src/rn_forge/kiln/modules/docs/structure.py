@@ -8,17 +8,14 @@ from pathspec.gitignore import GitIgnoreSpec
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.findings import Finding
 
-from rn_forge.kiln.modules.docs import parsed
+from rn_forge.kiln.modules.docs import layout, links, parsed, policy
 from rn_forge.kiln.modules.docs.areas import Area, load_areas
 from rn_forge.kiln.modules.docs.findings import error
 from rn_forge.kiln.modules.docs.mkdocs import excluded_docs
-from rn_forge.kiln.modules.docs.pages import content_pages
-from rn_forge.kiln.modules.docs.policy import (
-    STATUS_LINE,
-    DocsPolicy,
-    NestedArea,
-    NumberedArea,
-    SequenceArea,
+from rn_forge.kiln.modules.docs.pages import (
+    content_pages,
+    kebab_findings,
+    shipping_pages,
 )
 
 __all__ = ["check_structure"]
@@ -50,46 +47,33 @@ def _check_areas(areas: list[Area], docs_root: Path) -> list[Finding]:
     return findings
 
 
-def _check_naming(
-    areas: list[Area], docs_root: Path, policy: DocsPolicy
-) -> list[Finding]:
+def _check_naming(areas: list[Area], docs_root: Path) -> list[Finding]:
     findings: list[Finding] = []
-    policy_areas = {
-        *([policy.numbered.path] if policy.numbered else []),
-        *(area.path for area in policy.sequences),
-        *(area.path for area in policy.nested),
-    }
+    policy_areas = {policy.ADRS, policy.RELEASES, layout.EPICS}
 
     for area in areas:
         area_dir = docs_root / area.key
         if area.generated or area.key in policy_areas or not area_dir.is_dir():
             continue
-        findings.extend(
-            error("kebab-case", path, "not kebab-case")
-            for path in content_pages(area_dir)
-            if not policy.page_name.match(path.name)
-        )
+        findings.extend(kebab_findings(content_pages(area_dir)))
 
-    if policy.numbered:
-        findings.extend(_check_numbered_naming(docs_root, policy.numbered))
-    for sequence in policy.sequences:
-        findings.extend(_check_sequence_naming(docs_root / sequence.path, sequence))
-    for nested in policy.nested:
-        findings.extend(_check_nested_naming(docs_root / nested.path, nested))
+    findings.extend(_check_numbered_naming(docs_root))
+    findings.extend(_check_release_naming(docs_root / policy.RELEASES))
+    findings.extend(_check_epic_naming(docs_root / layout.EPICS))
     return findings
 
 
-def _check_numbered_naming(docs_root: Path, series: NumberedArea) -> list[Finding]:
-    """Every page named to the series' shape, numbered uniquely and without gaps."""
-    directory = docs_root / series.path
+def _check_numbered_naming(docs_root: Path) -> list[Finding]:
+    """Every ADR named to the shape, numbered uniquely and without gaps."""
+    directory = docs_root / policy.ADRS
     if not directory.is_dir():
         return []
     findings: list[Finding] = []
     numbers: list[int] = []
     for path in content_pages(directory):
-        match = series.filename.match(path.name)
+        match = policy.ADR_FILE.match(path.name)
         if not match:
-            findings.append(error("naming", path, f"does not match {series.shape}"))
+            findings.append(error("naming", path, f"does not match {policy.ADR_SHAPE}"))
             continue
         numbers.append(int(match.group(1)))
     if len(numbers) != len(set(numbers)):
@@ -97,7 +81,7 @@ def _check_numbered_naming(docs_root: Path, series: NumberedArea) -> list[Findin
             error(
                 "duplicate-number",
                 directory,
-                f"duplicate {series.label} numbers",
+                f"duplicate {policy.ADR_LABEL} numbers",
             )
         )
     width = len(str(max(numbers))) if numbers else 1
@@ -114,111 +98,108 @@ def _check_numbered_naming(docs_root: Path, series: NumberedArea) -> list[Findin
     return findings
 
 
-def _check_sequence_naming(directory: Path, sequence: SequenceArea) -> list[Finding]:
-    """Every child directory named to the shape, each with an ``index.md``."""
+def _check_release_naming(directory: Path) -> list[Finding]:
+    """Every release directory named to the shape, each with an ``index.md``."""
     if not directory.is_dir():
         return []
     findings: list[Finding] = []
     for path in sorted(p for p in directory.iterdir() if p.is_dir()):
-        if not sequence.dirname.match(path.name):
-            findings.append(error("naming", path, f"does not match {sequence.shape}"))
+        if not policy.RELEASE_DIR.match(path.name):
+            findings.append(
+                error("naming", path, f"does not match {policy.RELEASE_SHAPE}")
+            )
         elif not (path / "index.md").exists():
             findings.append(
-                error("missing-index", path, f"{sequence.shape} has no index.md")
+                error("missing-index", path, f"{policy.RELEASE_SHAPE} has no index.md")
             )
     return findings
 
 
-def _check_nested_naming(directory: Path, nested: NestedArea) -> list[Finding]:
-    """Every container directory, and the pages inside it, named to the shape."""
+def _check_epic_naming(directory: Path) -> list[Finding]:
+    """Every range folder, epic folder and feature page named to the shape."""
     if not directory.is_dir():
         return []
     findings: list[Finding] = []
-    containers: list[tuple[Path, tuple[int, int] | None]] = []
-    if nested.range_dirname is None:
-        containers = [(p, None) for p in sorted(directory.iterdir()) if p.is_dir()]
-    else:
-        for path in sorted(p for p in directory.iterdir() if p.is_dir()):
-            found = nested.range_dirname.match(path.name)
-            if found is None:
-                message = f"does not match {nested.range_shape}"
-                if nested.dirname.match(path.name):
-                    message += (
-                        "; run task kiln:apply to move epic folders into their ranges"
-                    )
-                findings.append(error("naming", path, message))
-                continue
-            span = (int(found.group(1)), int(found.group(2)))
-            if span != parsed.epic_range(span[0]):
-                findings.append(
-                    error("naming", path, f"{path.name} is not a range of ten")
-                )
-                continue
-            for child in sorted(path.iterdir()):
-                if child.name.startswith("."):
-                    continue
-                if child.is_dir():
-                    containers.append((child, span))
-                else:
-                    findings.append(
-                        error(
-                            "naming",
-                            child,
-                            "a range folder holds only epic folders",
-                        )
-                    )
-    for path, span in containers:
-        found = nested.dirname.match(path.name)
+    containers: list[tuple[Path, tuple[int, int]]] = []
+    for path in sorted(p for p in directory.iterdir() if p.is_dir()):
+        found = layout.RANGE_DIR.match(path.name)
         if found is None:
-            findings.append(error("naming", path, f"does not match {nested.dir_shape}"))
-        elif span is not None and parsed.epic_range(int(found.group(1))) != span:
-            lo, hi = parsed.epic_range(int(found.group(1)))
-            findings.append(error("naming", path, f"belongs in E{lo}-E{hi}/"))
+            message = f"does not match {layout.RANGE_SHAPE}"
+            if layout.EPIC_DIR.match(path.name):
+                message += (
+                    "; run task kiln:apply to move epic folders into their ranges"
+                )
+            findings.append(error("naming", path, message))
+            continue
+        span = (int(found.group(1)), int(found.group(2)))
+        if span != layout.epic_range(span[0]):
+            findings.append(error("naming", path, f"{path.name} is not a range of ten"))
+            continue
+        for child in sorted(path.iterdir()):
+            if child.name.startswith("."):
+                continue
+            if child.is_dir():
+                containers.append((child, span))
+            else:
+                findings.append(
+                    error("naming", child, "a range folder holds only epic folders")
+                )
+    for path, span in containers:
+        found = layout.EPIC_DIR.match(path.name)
+        if found is None:
+            findings.append(
+                error("naming", path, f"does not match {layout.EPIC_SHAPE}")
+            )
+        elif layout.epic_range(int(found.group(1))) != span:
+            findings.append(
+                error(
+                    "naming",
+                    path,
+                    f"belongs in {layout.range_dir(int(found.group(1)))}/",
+                )
+            )
         findings.extend(
-            error("naming", page, f"does not match {nested.page_shape}")
-            for page in sorted(path.glob(nested.page_glob))
-            if not nested.page_name.match(page.name)
+            error("naming", page, f"does not match {layout.FEATURE_SHAPE}")
+            for page in sorted(path.glob(layout.FEATURE_GLOB))
+            if not layout.FEATURE_PAGE.match(page.name)
         )
     return findings
 
 
-def _check_ideas(docs_root: Path, policy: DocsPolicy) -> list[Finding]:
+def _check_ideas(docs_root: Path) -> list[Finding]:
     """No ideas file beside the folder, and every idea page named and listed."""
-    if policy.ideas is None:
-        return []
-    folder = docs_root / policy.ideas
+    folder = docs_root / policy.IDEAS
     findings: list[Finding] = []
     moved = folder.with_suffix(".md")
     if moved.exists():
         findings.append(
-            error("ideas-moved", moved, f"move it to {policy.ideas}/index.md")
+            error("ideas-moved", moved, f"move it to {policy.IDEAS}/index.md")
         )
     if folder.is_dir():
         index = folder / "index.md"
         listed = _resolved_links(index) if index.exists() else set[Path]()
         for page in content_pages(folder):
-            if not policy.page_name.match(page.name):
-                findings.append(error("kebab-case", page, "not kebab-case"))
+            findings.extend(kebab_findings([page]))
             if page.resolve() not in listed:
                 findings.append(
                     error(
                         "idea-unlisted",
                         page,
-                        f"is not linked from {policy.ideas}/index.md",
+                        f"is not linked from {policy.IDEAS}/index.md",
                     )
                 )
     return findings
 
 
-def _check_status(docs_root: Path, series: NumberedArea) -> list[Finding]:
-    """Every page in the numbered series carries a status the policy allows."""
-    directory = docs_root / series.path
+def _check_status(docs_root: Path) -> list[Finding]:
+    """Every ADR carries a status the policy allows."""
+    directory = docs_root / policy.ADRS
     if not directory.is_dir():
         return []
     findings: list[Finding] = []
     for path in content_pages(directory):
-        match = STATUS_LINE.search(path.read_text(encoding="utf-8"))
-        if not match or not series.statuses.match(
+        match = policy.STATUS_LINE.search(path.read_text(encoding="utf-8"))
+        if not match or not policy.ADR_STATUSES.match(
             _clean_status(match.group(1)).lower()
         ):
             findings.append(
@@ -227,21 +208,14 @@ def _check_status(docs_root: Path, series: NumberedArea) -> list[Finding]:
     return findings
 
 
-def _shipping_pages(docs_root: Path, excluded: GitIgnoreSpec) -> list[Path]:
-    return sorted(
-        path
-        for path in docs_root.rglob("*.md")
-        if not excluded.match_file(path.relative_to(docs_root).as_posix())
-    )
-
-
 def _check_no_underscore_refs(
     docs_root: Path, excluded: GitIgnoreSpec
 ) -> list[Finding]:
     findings: list[Finding] = []
-    for path in _shipping_pages(docs_root, excluded):
-        if path.name.startswith("_"):
-            continue
+    for path in shipping_pages(
+        docs_root,
+        lambda p: excluded.match_file(p.relative_to(docs_root).as_posix()),
+    ):
         findings.extend(
             error("underscore-referenced", path, f"links to {link}")
             for link in parsed.links(path.read_text(encoding="utf-8"))
@@ -252,63 +226,52 @@ def _check_no_underscore_refs(
 
 
 def _links_in(text: str, base: Path) -> set[Path]:
-    return {
-        (base / link.partition("#")[0]).resolve() for link in parsed.local_links(text)
-    }
+    return {(base / link).resolve() for link in links.local_paths(text)}
 
 
 def _resolved_links(path: Path) -> set[Path]:
     return _links_in(path.read_text(encoding="utf-8"), path.parent)
 
 
-def _check_instruction_pointer(
-    repo_root: Path, docs_root: Path, policy: DocsPolicy
-) -> list[Finding]:
+def _check_instruction_pointer(repo_root: Path, docs_root: Path) -> list[Finding]:
     """Require each instruction file to link the docs index and structure rules.
 
-    When the policy names a block, only that block's text is read.
+    Only the text of kiln's block is read.
     """
-    instruction_files = policy.instruction_files
     present = [
-        repo_root / name for name in instruction_files if (repo_root / name).exists()
+        repo_root / name
+        for name in policy.INSTRUCTION_FILES
+        if (repo_root / name).exists()
     ]
     if not present:
         return [
             error(
                 "missing-instruction-file",
                 repo_root,
-                f"no instruction file: expected one of {', '.join(instruction_files)}",
+                "no instruction file: expected one of "
+                f"{', '.join(policy.INSTRUCTION_FILES)}",
             )
         ]
 
     wanted = {(docs_root / name).resolve() for name in ("_structure.md", "index.md")}
-    both = f"link both {docs_root.name}/_structure.md and {docs_root.name}/index.md"
     message = (
-        f"does not {both}"
-        if policy.instruction_block is None
-        else f"kiln's block does not {both}"
+        f"kiln's block does not link both {docs_root.name}/_structure.md "
+        f"and {docs_root.name}/index.md"
     )
     findings: list[Finding] = []
     for path in present:
-        text = path.read_text(encoding="utf-8")
-        if policy.instruction_block is not None:
-            text = policy.instruction_block.extract(text) or ""
+        text = policy.INSTRUCTION_BLOCK.extract(path.read_text(encoding="utf-8")) or ""
         if not wanted <= _links_in(text, path.parent):
             findings.append(error("missing-docs-pointer", path, message))
     return findings
 
 
-def check_structure(
-    repo_root: str | Path,
-    docs_root: str | Path,
-    policy: DocsPolicy,
-) -> list[Finding]:
+def check_structure(repo_root: str | Path, docs_root: str | Path) -> list[Finding]:
     """Run every structure check, returning the findings in reporting order.
 
     Args:
         repo_root: The repository root, where the instruction files live.
         docs_root: The docs tree, normally ``<repo_root>/docs``.
-        policy: The repository's documentation conventions.
     """
     repo_root = Path(repo_root)
     docs_root = Path(docs_root)
@@ -320,9 +283,9 @@ def check_structure(
     excluded = excluded_docs(repo_root / "mkdocs.yml")
     return [
         *_check_areas(areas, docs_root),
-        *_check_naming(areas, docs_root, policy),
-        *_check_ideas(docs_root, policy),
-        *(_check_status(docs_root, policy.numbered) if policy.numbered else []),
+        *_check_naming(areas, docs_root),
+        *_check_ideas(docs_root),
+        *_check_status(docs_root),
         *_check_no_underscore_refs(docs_root, excluded),
-        *_check_instruction_pointer(repo_root, docs_root, policy),
+        *_check_instruction_pointer(repo_root, docs_root),
     ]

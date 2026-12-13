@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import re
 from pathlib import Path
 
 import rn_forge.kiln as kiln_package
@@ -69,14 +70,15 @@ def test_one_step_scanner() -> None:
 
 
 def test_one_docs_helper_each() -> None:
-    from rn_forge.kiln.modules.docs import packages, pages, parsed, work
+    from rn_forge.kiln.modules.docs import packages, pages, parsed
+    from rn_forge.kiln.modules.docs.work import model
     from rn_forge.kiln.modules.docs.findings import error
 
     assert callable(error)
     assert callable(parsed.local_links)
     assert callable(pages.content_pages)
     assert callable(pages.nav_pages)
-    assert callable(work.feature_sort_key)
+    assert callable(model.feature_sort_key)
     assert callable(packages.project_urls)
 
     # Copies left under the merge rule, if any, are listed here with a reason.
@@ -89,3 +91,45 @@ def test_one_docs_helper_each() -> None:
 def test_devops_names_follow_packaging() -> None:
     assert canonicalize_name("Foo_Bar.baz") == "foo-bar-baz"
     assert requirement_name("Foo_Bar[x]>=1; python_version>'3'") == "foo-bar"
+
+
+def _string_constants(path: Path) -> list[str]:
+    return [
+        node.value
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
+        if isinstance(node, ast.Constant) and isinstance(node.value, str)
+    ]
+
+
+def test_the_epic_layout_is_spelled_once() -> None:
+    layout = MODULES / "docs" / "layout.py"
+    spelling = re.compile(r"E\(\\d\+\)|F\(\\d\+\)\\\.|E\*-")
+    spelled = [
+        path.relative_to(KILN).as_posix()
+        for path in _python_files(KILN)
+        if path != layout
+        and any(spelling.search(text) for text in _string_constants(path))
+    ]
+    assert spelled == []
+
+
+def test_link_schemes_and_rebasing_live_in_links() -> None:
+    links = MODULES / "docs" / "links.py"
+    scheme = "^[A-Za-z][A-Za-z0-9+.-]*:"
+    offenders: list[str] = []
+    for path in _python_files(MODULES / "docs", KILN / "migrations"):
+        if path == links:
+            continue
+        text = path.read_text(encoding="utf-8")
+        calls_relpath = any(
+            isinstance(node, ast.Attribute) and node.attr == "relpath"
+            for node in ast.walk(ast.parse(text))
+        )
+        if calls_relpath or any(scheme in c for c in _string_constants(path)):
+            offenders.append(path.relative_to(KILN).as_posix())
+    assert offenders == []
+
+
+def test_the_work_package_reexports_nothing() -> None:
+    tree = ast.parse((MODULES / "docs" / "work" / "__init__.py").read_text("utf-8"))
+    assert not [n for n in ast.walk(tree) if isinstance(n, ast.Import | ast.ImportFrom)]

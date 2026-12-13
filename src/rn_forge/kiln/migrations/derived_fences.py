@@ -17,7 +17,7 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.blocks import ManagedBlock
 
 from rn_forge.kiln.migrations.base import Context, Migrated
-from rn_forge.kiln.modules.docs.work import (
+from rn_forge.kiln.modules.docs.work.model import (
     BOARD_BLOCK,
     FEATURES_BLOCK,
     STORIES_BLOCK,

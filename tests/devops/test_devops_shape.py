@@ -7,7 +7,7 @@ import ast
 from pathlib import Path
 
 from rn_forge.kiln.devops import cli, umbrella
-from rn_forge.kiln.modules.docs import work
+from rn_forge.kiln.modules.docs.work import model
 
 CI = Path(cli.__file__).with_name("ci.py")
 
@@ -80,13 +80,13 @@ def test_umbrella_and_work_read_pages_alike(tmp_path: Path) -> None:
         page.parent.mkdir(parents=True)
         page.write_text(text, encoding="utf-8")
     shipped = {r.tag: r for r in umbrella.shipped(tmp_path / "releases")}
-    pages = {r.dir: r.page for r in work.load_work(tmp_path).releases}
+    pages = {r.dir: r.page for r in model.load_work(tmp_path).releases}
     assert set(pages) == {"release-1", "release-2", "release-3"}
     assert {t for t, p in pages.items() if p.get("Status") == "shipped"} == set(shipped)
     for tag, release in shipped.items():
         page = pages[tag]
         lines = page.path.read_text(encoding="utf-8").splitlines()
-        end = work.metadata_end(lines)
+        end = model.metadata_end(lines)
         assert end is not None
         assert release.title == page.title
         assert release.notes == "\n".join(lines[end:]).strip("\n") + "\n"

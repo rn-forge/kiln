@@ -11,10 +11,10 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.findings import Finding
 from rn_forge.commons.fs.blocks import HTML_COMMENT, ManagedBlock
 
+from rn_forge.kiln.modules.docs import layout
 from rn_forge.kiln.modules.docs.findings import error
 from rn_forge.kiln.modules.docs.nav import update_nav
-from rn_forge.kiln.modules.docs.policy import POLICY
-from rn_forge.kiln.modules.docs.work import (
+from rn_forge.kiln.modules.docs.work.model import (
     BOARD_BLOCK,
     EPICS_BLOCK,
     FEATURES_BLOCK,
@@ -23,13 +23,15 @@ from rn_forge.kiln.modules.docs.work import (
     Page,
     Work,
     load_work,
+)
+from rn_forge.kiln.modules.docs.work.render import (
     render_board,
     render_epics,
     render_features,
     render_scope,
     render_stories,
-    validate,
 )
+from rn_forge.kiln.modules.docs.work.validate import validate
 
 if TYPE_CHECKING:
     from rn_forge.kiln.config import KilnConfig
@@ -143,7 +145,7 @@ def _page_region(
 
 def _rows(work: Work, docs: Path, index: Path) -> list[_Row]:
     """The derived regions of the work pages, in the order they are reported."""
-    epics = docs / POLICY.nested[0].path / "index.md"
+    epics = docs / layout.EPICS / "index.md"
     rows: list[_Row] = [(index, BOARD_BLOCK, lambda: render_board(work), "board", None)]
     if epics.exists():
         rows.append((epics, EPICS_BLOCK, lambda: render_epics(work), "epics", None))

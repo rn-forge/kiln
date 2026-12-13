@@ -8,7 +8,6 @@ from rn_forge.commons.findings import Finding
 
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.docs.packages import check_packages
-from rn_forge.kiln.modules.docs.policy import POLICY
 from rn_forge.kiln.modules.docs.structure import check_structure
 
 __all__ = ["NAME", "check"]
@@ -21,6 +20,6 @@ def check(config: KilnConfig, root: Path) -> list[Finding]:
     if config.docs_profile != "mkdocs":
         return []
     return [
-        *check_structure(root, root / "docs", POLICY),
+        *check_structure(root, root / "docs"),
         *check_packages(root, config),
     ]

@@ -7,7 +7,7 @@ from pathlib import Path
 from rn_forge.commons.findings import Finding, Severity
 
 from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.docs.work import load_work
+from rn_forge.kiln.modules.docs.work.model import load_work
 
 __all__ = ["NAME", "check"]
 

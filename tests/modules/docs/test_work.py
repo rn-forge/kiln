@@ -7,9 +7,9 @@ from pathlib import Path
 import mdformat
 import pytest
 
-from rn_forge.kiln.modules.docs.work import (
+from rn_forge.kiln.modules.docs.layout import EPIC_RANGE, epic_range, range_label
+from rn_forge.kiln.modules.docs.work.model import (
     BOARD_BLOCK,
-    EPIC_RANGE,
     EPICS_BLOCK,
     FEATURES_BLOCK,
     SCOPE_BLOCK,
@@ -17,17 +17,17 @@ from rn_forge.kiln.modules.docs.work import (
     STORY_HEADING_RE,
     Story,
     Work,
-    epic_range,
     load_work,
-    range_label,
     read_stories,
+)
+from rn_forge.kiln.modules.docs.work.render import (
     render_board,
     render_epics,
     render_features,
     render_scope,
     render_stories,
-    validate,
 )
+from rn_forge.kiln.modules.docs.work.validate import validate
 
 TABLE = "|  |  |\n| -- | -- |\n"
 EPIC = (
