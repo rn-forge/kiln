@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from rn_forge.kiln.devops import cli, evidence, github
+from rn_forge.kiln.devops import cli, evidence, github, proc
 
 FIXTURES = Path(__file__).parent / "fixtures" / "evidence"
 SHA = "abc1234def"
@@ -246,8 +246,8 @@ def test_api_reads_the_status_from_gh(monkeypatch: pytest.MonkeyPatch) -> None:
     result = subprocess.CompletedProcess(
         ["gh"], 1, stdout="", stderr="gh: Not Found (HTTP 404)"
     )
-    monkeypatch.setattr(github.subprocess, "run", lambda *_a, **_k: result)
+    monkeypatch.setattr(proc.subprocess, "run", lambda *_a, **_k: result)
     assert github.api("x") == (404, None)
     ok = subprocess.CompletedProcess(["gh"], 0, stdout='{"a": 1}', stderr="")
-    monkeypatch.setattr(github.subprocess, "run", lambda *_a, **_k: ok)
+    monkeypatch.setattr(proc.subprocess, "run", lambda *_a, **_k: ok)
     assert github.api("x") == (200, {"a": 1})

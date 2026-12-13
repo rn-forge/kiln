@@ -14,21 +14,27 @@ FIXTURE = Path(__file__).parent / "fixtures" / "site" / "index.html"
 
 
 def _stub_pnpm(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, **targets: str) -> None:
-    """A `pnpm` on PATH that serves `nx show` JSON; `targets` maps a target to its projects."""
+    """A `pnpm` on PATH that serves `nx graph` JSON; `targets` maps a target to its projects."""
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     script = bin_dir / "pnpm"
-    cases = "".join(
-        f"  \"exec nx show projects --json --with-target {target}\") echo '{projects}' ;;\n"
-        for target, projects in targets.items()
-    )
+    roots = {"core": "libs/core", "ui": "libs/ui"}
+    nodes = {
+        name: {
+            "data": {
+                "root": root,
+                "targets": {
+                    t: {} for t, found in targets.items() if name in json.loads(found)
+                },
+            }
+        }
+        for name, root in roots.items()
+    }
+    graph = json.dumps({"graph": {"nodes": nodes}})
     script.write_text(
         "#!/bin/sh\n"
         'case "$*" in\n'
-        f"{cases}"
-        '  "exec nx show project core --json") echo \'{"root": "libs/core"}\' ;;\n'
-        '  "exec nx show project ui --json") echo \'{"root": "libs/ui"}\' ;;\n'
-        "  \"exec nx show projects --json --with-target \"*) echo '[]' ;;\n"
+        f"  \"exec nx graph --file=stdout\") echo '{graph}' ;;\n"
         "esac\n"
     )
     script.chmod(script.stat().st_mode | stat.S_IEXEC)

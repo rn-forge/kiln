@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import os
 import re
-import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -13,6 +12,8 @@ from collections.abc import Mapping, Sequence
 from enum import Enum
 from pathlib import Path
 from typing import Any, Literal
+
+from rn_forge.kiln.devops import proc
 
 
 def output_lines(outputs: Mapping[str, object]) -> list[str]:
@@ -53,13 +54,9 @@ def sonar_target() -> str:
     return f"branch-arg=-Dsonar.branch.name={branch}" if branch else "branch-arg="
 
 
-def _capture(command: list[str]) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(command, capture_output=True, text=True, check=False)
-
-
 def api(path: str) -> tuple[int, Any]:
     """Return the HTTP status and JSON body of `gh api <path>`; the body is None unless 200."""
-    result = _capture(["gh", "api", path])
+    result = proc.run(["gh", "api", path], capture=True)
     if result.returncode == 0:
         return 200, json.loads(result.stdout)
     found = re.search(r"HTTP (\d{3})", result.stderr)
@@ -69,7 +66,7 @@ def api(path: str) -> tuple[int, Any]:
 def download_artifact(run: int, name: str, dest: Path) -> bool:
     """Download artifact `name` of run `run` into `dest` with `gh run download`; return whether it succeeded."""
     command = ["gh", "run", "download", str(run), "-n", name, "-D", str(dest)]
-    return _capture(command).returncode == 0
+    return proc.run(command, capture=True).returncode == 0
 
 
 def run(command: list[str]) -> None:
@@ -78,7 +75,7 @@ def run(command: list[str]) -> None:
     Raises:
         SystemExit: With the command's exit status when it fails.
     """
-    result = subprocess.run(command, stdout=sys.stderr, check=False)
+    result = proc.run(command, stdout=sys.stderr)
     if result.returncode:
         raise SystemExit(result.returncode)
 
@@ -98,8 +95,9 @@ def release_status(tag: str) -> ReleaseStatus:
     instead would make a half-finished publish permanent: the tag would exist,
     the release would not, and every rerun would skip.
     """
-    result = _capture(
-        ["gh", "release", "view", tag, "--json", "isDraft", "--jq", ".isDraft"]
+    result = proc.run(
+        ["gh", "release", "view", tag, "--json", "isDraft", "--jq", ".isDraft"],
+        capture=True,
     )
     draft = result.stdout.strip() if result.returncode == 0 else ""
     return {"true": ReleaseStatus.DRAFT, "false": ReleaseStatus.PUBLISHED}.get(
@@ -109,7 +107,7 @@ def release_status(tag: str) -> ReleaseStatus:
 
 def release_exists(tag: str) -> bool:
     """Return whether `gh release view` finds a release (draft or not) for `tag`."""
-    return _capture(["gh", "release", "view", tag]).returncode == 0
+    return proc.run(["gh", "release", "view", tag], capture=True).returncode == 0
 
 
 def remote_tag_exists(tag: str) -> bool:
@@ -122,7 +120,9 @@ def remote_tag_exists(tag: str) -> bool:
     Raises:
         SystemExit: With the exit status of a failing `git ls-remote`.
     """
-    result = _capture(["git", "ls-remote", "--tags", "origin", f"refs/tags/{tag}"])
+    result = proc.run(
+        ["git", "ls-remote", "--tags", "origin", f"refs/tags/{tag}"], capture=True
+    )
     if result.returncode:
         raise SystemExit(result.returncode)
     return bool(result.stdout.strip())
@@ -273,7 +273,7 @@ def release_source(tag: str) -> str:
     if remote_tag_exists(tag):
         run(["git", "fetch", "--no-tags", "origin", f"refs/tags/{tag}:refs/tags/{tag}"])
         run(["git", "checkout", "--detach", tag])
-    result = _capture(["git", "rev-parse", "HEAD"])
+    result = proc.run(["git", "rev-parse", "HEAD"], capture=True)
     if result.returncode:
         raise SystemExit(result.returncode)
     return result.stdout.strip()

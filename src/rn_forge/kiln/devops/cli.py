@@ -27,6 +27,7 @@ from rn_forge.kiln.devops import (
     licenses,
     notes,
     nx,
+    package_json,
     requirements,
     site,
     sonar,
@@ -348,8 +349,7 @@ def _changelog(args: argparse.Namespace) -> int:
 def _read_manifest(dist_dir: str) -> tuple[Path, dict[str, Any]] | None:
     path = Path.cwd() / dist_dir / "package.json"
     try:
-        manifest: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
-        return path, manifest
+        return path, package_json.read(path.parent)
     except (OSError, ValueError) as error:
         print(f"Could not read/parse {path} ({error})", file=sys.stderr)
         return None
@@ -363,7 +363,9 @@ def _dist_resolve(args: argparse.Namespace) -> int:
     root = Path.cwd()
     shown = f"{args.dist_dir}/package.json"
     try:
-        resolved, changed = dist.resolve(manifest, lambda: nx.local_versions(root))
+        resolved, changed = dist.resolve(
+            manifest, lambda: {p.name: p.version for p in nx.packages(root).values()}
+        )
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         print(error, file=sys.stderr)
         return 1
@@ -396,12 +398,14 @@ def _site_assemble(args: argparse.Namespace) -> int:
     target = Path(args.site_dir) if args.site_dir else Path("dist/site")
     repository = os.environ.get("GITHUB_REPOSITORY", "").partition("/")[2]
     try:
+        ws = nx.workspace(root)
         projects = {
-            target_name: [
-                (project, nx.project_root(root, project))
-                for project in nx.projects(root, target_name)
+            target: [
+                (name, project.root)
+                for name, project in sorted(ws.items())
+                if target in project.targets
             ]
-            for target_name in ("compodoc", "build-storybook")
+            for target in ("compodoc", "build-storybook")
         }
         site.assemble(root, root / target, projects, repository or None)
     except (OSError, subprocess.CalledProcessError) as error:
@@ -502,7 +506,7 @@ def _docs_only(args: argparse.Namespace) -> int:
     base: str = args.base
     result = False
     if base and git.usable_base(root, base):
-        roots = [nx.project_root(root, name) for name in nx.projects(root)]
+        roots = [p.root for p in nx.workspace(root).values()]
         result = ci.docs_only(git.changed_files(root, base), roots)
     print(f"docs-only={'true' if result else 'false'}")
     return 0

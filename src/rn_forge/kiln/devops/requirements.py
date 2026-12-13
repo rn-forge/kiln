@@ -10,7 +10,7 @@ from packaging.requirements import Requirement
 from packaging.utils import canonicalize_name
 from packaging.version import Version
 
-from rn_forge.kiln.devops import uv
+from rn_forge.kiln.devops import package_json, uv
 
 
 def _problem(requirement: Requirement, current: Version) -> str | None:
@@ -73,9 +73,6 @@ def check(root: Path) -> list[str]:
     return problems
 
 
-_NODE_FIELDS = ("dependencies", "peerDependencies", "optionalDependencies")
-
-
 def _node_problem(spec: str, *, fixed: bool) -> str | None:
     """Return what is wrong with how `spec` points at a member, if anything."""
     if spec in ("workspace:^", "workspace:~"):
@@ -119,8 +116,8 @@ def check_node(members: list[dict[str, str]], *, fixed: bool = False) -> list[st
     paths = {m["name"]: Path(m["path"]) for m in members if "name" in m}
     problems: list[str] = []
     for name, path in sorted(paths.items()):
-        manifest = json.loads((path / "package.json").read_text(encoding="utf-8"))
-        for field in _NODE_FIELDS:
+        manifest = package_json.read(path)
+        for field in package_json.DEPENDENCY_FIELDS:
             for target, spec in manifest.get(field, {}).items():
                 if target == name or target not in paths:
                     continue

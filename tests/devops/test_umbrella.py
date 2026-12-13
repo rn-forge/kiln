@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from rn_forge.kiln.devops import cli, github
+from rn_forge.kiln.devops import cli, github, proc
 
 SHA = "abc1234"
 NOTES: list[str] = []
@@ -43,7 +43,7 @@ def _gh(monkeypatch: pytest.MonkeyPatch, exists: bool) -> list[list[str]]:
         code = 0 if exists or command[:3] != ["gh", "release", "view"] else 1
         return subprocess.CompletedProcess(command, code, stdout="")
 
-    monkeypatch.setattr(github.subprocess, "run", run)
+    monkeypatch.setattr(proc.subprocess, "run", run)
     return calls
 
 
@@ -122,7 +122,7 @@ def _gh_tags(monkeypatch: pytest.MonkeyPatch, existing: set[str]) -> list[list[s
             code = 0 if command[3] in existing else 1
         return subprocess.CompletedProcess(command, code, stdout="")
 
-    monkeypatch.setattr(github.subprocess, "run", run)
+    monkeypatch.setattr(proc.subprocess, "run", run)
     return calls
 
 

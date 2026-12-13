@@ -3,54 +3,53 @@
 from __future__ import annotations
 
 import json
-import subprocess
+from dataclasses import dataclass
 from pathlib import Path
 
+from rn_forge.kiln.devops import package_json, proc
 
-def _nx(root: Path, *args: str) -> object:
-    result = subprocess.run(
-        ["pnpm", "exec", "nx", *args],
+
+@dataclass(frozen=True)
+class Project:
+    """An Nx project: its root, relative to the workspace root, and its targets."""
+
+    root: str
+    targets: frozenset[str]
+
+
+@dataclass(frozen=True)
+class Package:
+    """A project's package: its `package.json` name and version, and its root."""
+
+    name: str
+    root: str
+    version: str
+
+
+def workspace(root: Path) -> dict[str, Project]:
+    """Return every Nx project by name, from one `pnpm exec nx graph --file=stdout`."""
+    result = proc.run(
+        ["pnpm", "exec", "nx", "graph", "--file=stdout"],
         cwd=root,
+        capture=True,
         check=True,
-        capture_output=True,
-        text=True,
     )
-    return json.loads(result.stdout)
+    nodes = json.loads(result.stdout)["graph"]["nodes"]
+    return {
+        name: Project(node["data"]["root"], frozenset(node["data"].get("targets", {})))
+        for name, node in nodes.items()
+    }
 
 
-def projects(root: Path, target: str | None = None) -> list[str]:
-    """Return the names of the workspace's Nx projects.
-
-    Args:
-        root: The workspace root.
-        target: When given, only the projects that have this target.
-    """
-    args = ["show", "projects", "--json"]
-    if target:
-        args += ["--with-target", target]
-    return list(_nx(root, *args))  # type: ignore[call-overload]
-
-
-def project_root(root: Path, project: str) -> str:
-    """Return the root directory of `project`, relative to the workspace root."""
-    return str(_nx(root, "show", "project", project, "--json")["root"])  # type: ignore[index]
-
-
-def local_versions(root: Path) -> dict[str, str]:
-    """Map each local package's name to its version.
-
-    A project with no readable `package.json`, or one without both fields, is skipped.
-    """
-    versions: dict[str, str] = {}
-    for project in projects(root):
+def packages(root: Path) -> dict[str, Package]:
+    """Return every project whose package.json has a string name and version, by package name."""
+    found: dict[str, Package] = {}
+    for project in workspace(root).values():
         try:
-            package = json.loads(
-                (root / project_root(root, project) / "package.json").read_text(
-                    encoding="utf-8"
-                )
-            )
+            data = package_json.read(root / project.root)
         except OSError, ValueError:
             continue
-        if package.get("name") and package.get("version"):
-            versions[package["name"]] = package["version"]
-    return versions
+        name, version = data.get("name"), data.get("version")
+        if isinstance(name, str) and isinstance(version, str):
+            found[name] = Package(name, project.root, version)
+    return found

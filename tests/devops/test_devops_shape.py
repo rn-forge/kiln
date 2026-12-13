@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 from pathlib import Path
 
 from rn_forge.kiln.devops import cli, umbrella
@@ -89,3 +90,42 @@ def test_umbrella_and_work_read_pages_alike(tmp_path: Path) -> None:
         assert end is not None
         assert release.title == page.title
         assert release.notes == "\n".join(lines[end:]).strip("\n") + "\n"
+
+
+DEVOPS = Path(cli.__file__).parent
+STARTERS = {"run", "Popen", "call", "check_call", "check_output"}
+
+
+def test_only_proc_starts_a_process() -> None:
+    found: list[str] = []
+    for path in sorted(DEVOPS.glob("*.py")):
+        if path.name == "proc.py":
+            continue
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if (
+                isinstance(node, ast.Attribute)
+                and node.attr in STARTERS
+                and isinstance(node.value, ast.Name)
+                and node.value.id == "subprocess"
+            ):
+                found.append(f"{path.name}:{node.lineno}")
+            if isinstance(node, ast.ImportFrom) and node.module == "subprocess":
+                found.extend(
+                    f"{path.name}:{node.lineno}"
+                    for a in node.names
+                    if a.name in STARTERS
+                )
+    assert found == []
+
+
+def test_dependency_fields_are_spelled_once() -> None:
+    found = [
+        path.name
+        for path in sorted(DEVOPS.glob("*.py"))
+        if path.name != "package_json.py"
+        and any(
+            isinstance(node, ast.Constant) and node.value == "peerDependencies"
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
+        )
+    ]
+    assert found == []

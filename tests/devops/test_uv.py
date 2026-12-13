@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from rn_forge.kiln.devops import git, uv
+from rn_forge.kiln.devops import git, proc, uv
 from rn_forge.kiln.devops.ci import Package, Service, Smoke, Workspace
 from rn_forge.kiln.devops.ci import plan, select
 
@@ -194,7 +194,7 @@ def _stub_uv(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
                 wheel.writestr(f"{name}-1.dist-info/METADATA", f"Name: {name}\n")
         return subprocess.CompletedProcess(command, 0)
 
-    monkeypatch.setattr(uv.subprocess, "run", run)
+    monkeypatch.setattr(proc.subprocess, "run", run)
     return calls
 
 

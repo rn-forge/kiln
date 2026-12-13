@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from rn_forge.kiln.devops import cli, git, github, nx
+from rn_forge.kiln.devops import cli, git, github, nx, proc
 from rn_forge.kiln.devops.github import ReleaseStatus
 
 
@@ -124,7 +124,7 @@ def _release_stubs(
 
     monkeypatch.setattr(github, "release_status", lambda tag: status)
     monkeypatch.setattr(github, "remote_tag_exists", lambda tag: tagged)
-    monkeypatch.setattr(github.subprocess, "run", run)
+    monkeypatch.setattr(proc.subprocess, "run", run)
     return calls
 
 
@@ -230,7 +230,7 @@ def test_a_failing_command_ends_with_its_exit_status(
 
     monkeypatch.setattr(github, "release_status", lambda tag: ReleaseStatus.NONE)
     monkeypatch.setattr(github, "remote_tag_exists", lambda tag: False)
-    monkeypatch.setattr(github.subprocess, "run", run)
+    monkeypatch.setattr(proc.subprocess, "run", run)
     argv = ["release-publish", "v1", "--title", "T", "--target", "abc1234", "a.whl"]
     with pytest.raises(SystemExit) as exit_info:
         cli.main(argv)
@@ -292,7 +292,7 @@ def _upload_stubs(
     monkeypatch.setattr(github, "release_status", release_status)
     monkeypatch.setattr(github, "remote_tag_exists", remote_tag_exists)
     monkeypatch.setattr(github, "indexed_files", indexed_files_stub)
-    monkeypatch.setattr(github.subprocess, "run", run)
+    monkeypatch.setattr(proc.subprocess, "run", run)
     return calls
 
 
@@ -675,12 +675,12 @@ def test_docs_only_prints_false_for_an_empty_or_unusable_base(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    def refuse(*_: object) -> list[str]:
-        raise AssertionError("nx.projects must not be called")
+    def refuse(*_: object) -> dict[str, nx.Project]:
+        raise AssertionError("nx.workspace must not be called")
 
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(git, "usable_base", lambda *_: False)
-    monkeypatch.setattr(nx, "projects", refuse)
+    monkeypatch.setattr(nx, "workspace", refuse)
     assert cli.main(argv) == 0
     assert capsys.readouterr().out == "docs-only=false\n"
 
@@ -693,9 +693,13 @@ def test_docs_only_prints_true_for_a_documentation_change(
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(git, "usable_base", lambda *_: True)
     monkeypatch.setattr(git, "changed_files", lambda *_: ["libs/a/README.md"])
-    monkeypatch.setattr(nx, "projects", lambda *_: ["a", "root"])
     monkeypatch.setattr(
-        nx, "project_root", lambda _root, name: {"a": "libs/a", "root": "."}[name]
+        nx,
+        "workspace",
+        lambda _root: {
+            "a": nx.Project("libs/a", frozenset()),
+            "root": nx.Project(".", frozenset()),
+        },
     )
     assert cli.main(["docs-only", "abc"]) == 0
     assert capsys.readouterr().out == "docs-only=true\n"

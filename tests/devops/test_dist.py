@@ -104,8 +104,18 @@ def test_exports_satisfies_entry_and_types() -> None:
     assert dist.problems({"name": "a", "version": "1", "exports": {".": "x"}}) == []
 
 
+GRAPH = {
+    "graph": {
+        "nodes": {
+            "core": {"data": {"root": "libs/core", "targets": {}}},
+            "app": {"data": {"root": "apps/app", "targets": {}}},
+        }
+    }
+}
+
+
 def _stub_pnpm(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """A `pnpm` on PATH that logs its calls and serves `nx show` JSON."""
+    """A `pnpm` on PATH that logs its calls and serves the `nx graph` JSON."""
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     log = tmp_path / "pnpm.log"
@@ -114,9 +124,7 @@ def _stub_pnpm(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         "#!/bin/sh\n"
         f'echo "$@" >> "{log}"\n'
         'case "$*" in\n'
-        '  "exec nx show projects --json") echo \'["core","app"]\' ;;\n'
-        '  "exec nx show project core --json") echo \'{"root": "libs/core"}\' ;;\n'
-        '  "exec nx show project app --json") echo \'{"root": "apps/app"}\' ;;\n'
+        '  "exec nx graph --file=stdout") echo \'' + json.dumps(GRAPH) + "' ;;\n"
         "esac\n"
     )
     script.chmod(script.stat().st_mode | stat.S_IEXEC)

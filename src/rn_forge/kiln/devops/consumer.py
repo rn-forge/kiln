@@ -18,8 +18,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
 
+from rn_forge.kiln.devops import nx, package_json, proc
+
 _CELL_NAME = re.compile(r"[A-Za-z0-9._-]+")
-_FIELDS = ("dependencies", "peerDependencies", "optionalDependencies")
 
 
 @dataclass(frozen=True)
@@ -161,10 +162,8 @@ def _fail(message: str, code: int = 1) -> int:
 
 
 def _check_installed(fixture: Path, name: str) -> dict[str, Any]:
-    installed: dict[str, Any] = json.loads(
-        (fixture / "node_modules" / name / "package.json").read_text(encoding="utf-8")
-    )
-    for field in _FIELDS:
+    installed = package_json.read(fixture / "node_modules" / name)
+    for field in package_json.DEPENDENCY_FIELDS:
         for dep, range_ in (_dict(installed.get(field)) or {}).items():
             if isinstance(range_, str) and range_.startswith("workspace:"):
                 raise ValueError(
@@ -175,19 +174,7 @@ def _check_installed(fixture: Path, name: str) -> dict[str, Any]:
 
 def _members(root: Path) -> dict[str, tuple[str, str]]:
     """Map workspace member name to (directory relative to *root*, version)."""
-    found: dict[str, tuple[str, str]] = {}
-    for manifest in sorted(root.glob("*/*/package.json")):
-        group = manifest.parent.parent.name
-        if group in ("node_modules", "dist") or group.startswith("."):
-            continue
-        try:
-            data = json.loads(manifest.read_text(encoding="utf-8"))
-        except OSError, ValueError:
-            continue
-        member, version = data.get("name"), data.get("version")
-        if isinstance(member, str) and isinstance(version, str):
-            found[member] = (manifest.parent.relative_to(root).as_posix(), version)
-    return found
+    return {name: (p.root, p.version) for name, p in nx.packages(root).items()}
 
 
 def _missing_tarball(tarball: Path, project_root: str) -> str:
@@ -209,13 +196,14 @@ def _resolve_peers(root: Path, cells: list[Cell]) -> list[Cell]:
     Raises:
         ValueError: Naming the key that is no member, or the missing tarball.
     """
-    members = _members(root)
+    members: dict[str, tuple[str, str]] | None = None
     resolved: list[Cell] = []
     for cell in cells:
         deps = dict(cell.dependencies)
         for key, value in cell.dependencies.items():
             if value != "workspace:*":
                 continue
+            members = _members(root) if members is None else members
             if key not in members:
                 raise ValueError(
                     f"{cell.name}: {key} is workspace:* but is not a workspace member"
@@ -244,20 +232,16 @@ def _run_cell(
     (fixture / "package.json").write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
     )
-    subprocess.run(
-        ["npm", "install", "--no-audit", "--no-fund"], cwd=fixture, check=True
-    )
+    proc.run(["npm", "install", "--no-audit", "--no-fund"], cwd=fixture, check=True)
     installed = _check_installed(fixture, name)
     specifiers = entry_points(installed.get("exports"), name)
     (fixture / "smoke.mjs").write_text(
         smoke_script(name, specifiers, cell.preload), encoding="utf-8"
     )
-    subprocess.run(["node", "smoke.mjs"], cwd=fixture, check=True)
+    proc.run(["node", "smoke.mjs"], cwd=fixture, check=True)
     if hook:
         shutil.copyfile(root / hook, fixture / "hook.mjs")
-        subprocess.run(
-            ["node", "hook.mjs", str(fixture), cell.name], cwd=fixture, check=True
-        )
+        proc.run(["node", "hook.mjs", str(fixture), cell.name], cwd=fixture, check=True)
 
 
 def run(root: Path, project_root: str, only: str | None) -> int:
@@ -268,9 +252,7 @@ def run(root: Path, project_root: str, only: str | None) -> int:
         tarball or matrix is missing, 2 for an unknown `--cell`.
     """
     try:
-        source: dict[str, Any] = json.loads(
-            (root / project_root / "package.json").read_text(encoding="utf-8")
-        )
+        source = package_json.read(root / project_root)
         cells, hook = load(source)
     except (OSError, ValueError) as error:
         return _fail(str(error))
@@ -290,7 +272,7 @@ def run(root: Path, project_root: str, only: str | None) -> int:
         return _fail(_missing_tarball(tarball, project_root))
     try:
         cells = _resolve_peers(root, cells)
-    except ValueError as error:
+    except (ValueError, OSError, subprocess.CalledProcessError) as error:
         return _fail(str(error))
     base = root / "dist" / "consumer-fixtures" / tarball.stem
     failed: list[str] = []

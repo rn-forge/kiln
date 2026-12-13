@@ -5,15 +5,11 @@ from __future__ import annotations
 import os
 import shlex
 import shutil
-import subprocess
 import sys
 
+from rn_forge.kiln.devops import proc
+
 TESTS = ["task", "test:coverage"]
-
-
-def _git(*args: str) -> str:
-    result = subprocess.run(["git", *args], capture_output=True, text=True, check=True)
-    return result.stdout.strip()
 
 
 def resolve_branch(requested: str | None) -> str:
@@ -23,7 +19,9 @@ def resolve_branch(requested: str | None) -> str:
         ValueError: On `main`, on a detached HEAD without `requested`, or when
             `requested` differs from the checked-out branch.
     """
-    current = _git("branch", "--show-current")
+    current = proc.run(
+        ["git", "branch", "--show-current"], capture=True, check=True
+    ).stdout.strip()
     if not current and not requested:
         raise ValueError("detached HEAD: pass --branch with the branch name")
     if current and requested and requested != current:
@@ -66,7 +64,9 @@ def run(requested: str | None, dry_run: bool) -> int:
         return 2
     scanner = scanner_command(branch)
     print(f"target: {branch}")
-    if _git("status", "--porcelain"):
+    if proc.run(
+        ["git", "status", "--porcelain"], capture=True, check=True
+    ).stdout.strip():
         print(
             "note: the working tree has uncommitted changes; this scan is not CI "
             "evidence for any commit"
@@ -81,7 +81,7 @@ def run(requested: str | None, dry_run: bool) -> int:
     if shutil.which("sonar-scanner") is None:
         print("kiln-devops: sonar-scanner is not installed", file=sys.stderr)
         return 2
-    status = subprocess.run(TESTS, check=False).returncode
+    status = proc.run(TESTS).returncode
     if status:
         return status
-    return subprocess.run(scanner, env=scanner_env(), check=False).returncode
+    return proc.run(scanner, env=scanner_env()).returncode

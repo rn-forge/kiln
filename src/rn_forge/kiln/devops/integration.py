@@ -10,6 +10,7 @@ import time
 from collections.abc import Callable
 from typing import Protocol
 
+from rn_forge.kiln.devops import proc
 from rn_forge.kiln.devops.ci import Package, Service
 
 INTERVAL = 2.0
@@ -37,12 +38,8 @@ def subprocess_runner(
     command: list[str], env: dict[str, str] | None = None, capture: bool = False
 ) -> subprocess.CompletedProcess[str]:
     """Run `command` with `subprocess`; the default `Runner`."""
-    return subprocess.run(
-        command,
-        check=False,
-        text=True,
-        capture_output=capture,
-        env={**os.environ, **env} if env else None,
+    return proc.run(
+        command, env={**os.environ, **env} if env else None, capture=capture
     )
 
 

@@ -361,6 +361,22 @@ def _peer_workspace(
     (core / "package.json").write_text(json.dumps({"name": CORE, "version": "0.4.0"}))
     for version in core_tarballs:
         (tmp_path / f"dist/tarballs/rn-forge-core-{version}.tgz").write_text("")
+    _stub_pnpm(tmp_path)
+
+
+def _stub_pnpm(tmp_path: Path) -> None:
+    """A `pnpm` beside the stubs that serves `nx graph` for the two projects."""
+    graph = {
+        "graph": {
+            "nodes": {
+                "ng": {"data": {"root": "libs/ng", "targets": {}}},
+                "core": {"data": {"root": "libs/core", "targets": {}}},
+            }
+        }
+    }
+    script = tmp_path / "bin" / "pnpm"
+    script.write_text(f"#!/bin/sh\ncat <<'EOF'\n{json.dumps(graph)}\nEOF\n")
+    script.chmod(script.stat().st_mode | stat.S_IEXEC)
 
 
 def _fixture_dependencies(tmp_path: Path, cell: str) -> dict:

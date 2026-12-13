@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from rn_forge.kiln.devops import git as git_adapter
+from rn_forge.kiln.devops import proc
 from rn_forge.kiln.devops.ci import (
     Package,
     Service,
@@ -226,7 +227,7 @@ def test_option_like_base_is_unusable_without_running_git(
     def fail(*args: object, **kwargs: object) -> None:
         raise AssertionError("git must not run for an invalid base")
 
-    monkeypatch.setattr(git_adapter.subprocess, "run", fail)
+    monkeypatch.setattr(proc.subprocess, "run", fail)
     assert not git_adapter.usable_base(tmp_path, "--output=x")
 
 

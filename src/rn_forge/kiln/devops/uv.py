@@ -10,7 +10,6 @@ holds workspace-wide settings, a member's own holds that member's extra checks.
 from __future__ import annotations
 
 import fnmatch
-import subprocess
 import tempfile
 import tomllib
 import zipfile
@@ -21,6 +20,7 @@ from typing import Any
 from packaging.requirements import Requirement
 from packaging.utils import canonicalize_name
 
+from rn_forge.kiln.devops import proc
 from rn_forge.kiln.devops.ci import (
     Package,
     Service,
@@ -319,7 +319,7 @@ def smoke(workspace: Workspace, package_name: str, extra: str) -> int:
     with tempfile.TemporaryDirectory() as tmp:
         dist = Path(tmp) / "dist"
         for name in sorted(_closure(packages, package.name, {package.name})):
-            subprocess.run(
+            proc.run(
                 [
                     "uv",
                     "build",
@@ -342,16 +342,12 @@ def smoke(workspace: Workspace, package_name: str, extra: str) -> int:
 
         venv = Path(tmp) / "venv"
         python = venv / "bin" / "python"
-        subprocess.run(["uv", "venv", "-q", str(venv)], cwd=root, check=True)
+        proc.run(["uv", "venv", "-q", str(venv)], cwd=root, check=True)
         install = ["uv", "pip", "install", "-q", "--python", str(python)]
         # Local wheels go in without deps, so their git-pinned siblings are never
         # fetched; everything else they declare is in `external`.
         if external:
-            subprocess.run([*install, *sorted(external)], check=True)
-        subprocess.run(
-            [*install, "--no-deps", *(str(wheels[n]) for n in local)], check=True
-        )
+            proc.run([*install, *sorted(external)], check=True)
+        proc.run([*install, "--no-deps", *(str(wheels[n]) for n in local)], check=True)
         setup = str(root / package.dir / config.setup) if config.setup else ""
-        return subprocess.run(
-            [str(python), "-c", IMPORT_SNIPPET, setup, *modules], check=False
-        ).returncode
+        return proc.run([str(python), "-c", IMPORT_SNIPPET, setup, *modules]).returncode

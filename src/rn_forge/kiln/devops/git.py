@@ -3,35 +3,23 @@
 from __future__ import annotations
 
 import re
-import subprocess
 from pathlib import Path
+
+from rn_forge.kiln.devops import proc
 
 # A revision name never starts with `-`, so it cannot be read as a git option.
 REVISION = r"[A-Za-z0-9_][A-Za-z0-9_./@-]*"
 
 
-def _quiet(root: Path, command: list[str]) -> bool:
-    result = subprocess.run(
-        command,
-        check=False,
-        cwd=root,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
-    return result.returncode == 0
-
-
 def usable_base(root: Path, base: str) -> bool:
     """Return whether `base` is a plain revision name for a commit that is an ancestor of `HEAD`."""
+    if re.fullmatch(REVISION, base) is None:
+        return False
+    exists = ["git", "cat-file", "-e", "--end-of-options", f"{base}^{{commit}}"]
+    ancestor = ["git", "merge-base", "--is-ancestor", "--end-of-options", base, "HEAD"]
     return (
-        re.fullmatch(REVISION, base) is not None
-        and _quiet(
-            root, ["git", "cat-file", "-e", "--end-of-options", f"{base}^{{commit}}"]
-        )
-        and _quiet(
-            root,
-            ["git", "merge-base", "--is-ancestor", "--end-of-options", base, "HEAD"],
-        )
+        proc.run(exists, cwd=root, capture=True).returncode == 0
+        and proc.run(ancestor, cwd=root, capture=True).returncode == 0
     )
 
 
@@ -43,22 +31,17 @@ def changed_files(root: Path, base: str) -> list[str]:
     """
     if not re.fullmatch(REVISION, base):
         raise ValueError(f"invalid base {base!r}")
-    out = subprocess.run(
+    out = proc.run(
         ["git", "diff", "--name-only", "--end-of-options", f"{base}...HEAD"],
         cwd=root,
+        capture=True,
         check=True,
-        capture_output=True,
-        text=True,
     ).stdout
     return out.splitlines()
 
 
 def tags_at_head(root: Path) -> list[str]:
     """Return the tags that point at `HEAD`."""
-    return subprocess.run(
-        ["git", "tag", "--points-at", "HEAD"],
-        cwd=root,
-        check=True,
-        capture_output=True,
-        text=True,
+    return proc.run(
+        ["git", "tag", "--points-at", "HEAD"], cwd=root, capture=True, check=True
     ).stdout.split()

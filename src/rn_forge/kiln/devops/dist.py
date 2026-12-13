@@ -6,8 +6,9 @@ import copy
 from collections.abc import Callable, Mapping
 from typing import Any
 
+from rn_forge.kiln.devops.package_json import DEPENDENCY_FIELDS
+
 _PREFIX = "workspace:"
-_FIELDS = ("dependencies", "peerDependencies", "optionalDependencies")
 
 
 def _range(range_: str, dep: str, version: str | None) -> str:
@@ -42,7 +43,7 @@ def resolve(
     result = copy.deepcopy(manifest)
     known: Mapping[str, str] | None = None
     changed = False
-    for field in _FIELDS:
+    for field in DEPENDENCY_FIELDS:
         deps = result.get(field)
         if not deps:
             continue
@@ -60,7 +61,7 @@ def resolve(
 def problems(manifest: dict[str, Any]) -> list[str]:
     """Return what is wrong with a dist manifest, in report order; `[]` when valid."""
     found: list[str] = []
-    for field in _FIELDS:
+    for field in DEPENDENCY_FIELDS:
         deps: dict[str, Any] = manifest.get(field) or {}
         for dep, range_ in deps.items():
             if isinstance(range_, str) and range_.startswith(_PREFIX):

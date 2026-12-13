@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import html
-import json
 import shutil
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from urllib.parse import quote
+
+from rn_forge.kiln.devops import package_json
 
 # (title, target, source directory under `dist/`, directory under the site)
 _SECTIONS = (
@@ -110,9 +111,7 @@ def _escape(text: str) -> str:
 
 def _description(root: Path, project_root: str) -> str:
     try:
-        package = json.loads(
-            (root / project_root / "package.json").read_text(encoding="utf-8")
-        )
+        package = package_json.read(root / project_root)
         return str(package.get("description") or "")
     except OSError, ValueError, AttributeError:
         return ""
