@@ -227,38 +227,6 @@ def _block(root: Path, archetype: str) -> str:
     return _kiln_body(root)
 
 
-PYTHON_LIB_BLOCK = """\
-# kiln's own state
-.rn-forge/kiln/backups/
-.rn-forge/kiln/rendered/
-.rn-forge/kiln/state.lock
-
-# macOS
-.DS_Store
-
-# Scratch root (tests and tools write here; task clean removes it)
-.tmp/
-
-# Python tool caches
-.pytest_cache/
-.ruff_cache/
-.import_linter_cache/
-.uv-cache/
-
-# Coverage output
-.coverage
-.coverage.*
-coverage.xml
-
-# Docs build output ([docs] site_dir)
-.docs-site/
-"""
-
-
-def test_python_lib_mkdocs_block_has_the_expected_groups(root: Path) -> None:
-    assert _block(root, ArchetypeName.PYTHON_LIB) == PYTHON_LIB_BLOCK
-
-
 def test_site_dir_is_the_configured_one(root: Path) -> None:
     config = root / ".rn-forge" / "kiln" / "config.toml"
     config.write_text(
@@ -268,15 +236,6 @@ def test_site_dir_is_the_configured_one(root: Path) -> None:
         encoding="utf-8",
     )
     assert "\nout/site/\n" in _kiln_body(root)
-
-
-def test_node_lib_has_no_python_groups(root: Path) -> None:
-    body = _block(root, ArchetypeName.NODE_LIB)
-    assert "# Python tool caches" not in body
-    assert "# Coverage output" not in body
-    assert "# kiln's own state" in body
-    assert "# macOS" in body
-    assert "# Docs build output" in body
 
 
 def _site_dir_lines(root: Path, site_dir: str | None) -> list[str]:

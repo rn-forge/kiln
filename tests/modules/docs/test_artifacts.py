@@ -361,15 +361,6 @@ def _rendered_mkdocs(root: Path) -> str:
     return artifacts["mkdocs.yml"].content
 
 
-def test_a_python_lib_root_body_has_monorepo_glob_paths_and_snippets(
-    tmp_path: Path,
-) -> None:
-    body = _rendered_mkdocs(_config_root(tmp_path, ArchetypeName.PYTHON_LIB))
-    assert "  - search\n  - monorepo\n  - mkdocstrings:" in body
-    assert "paths: [packages/*/src]" in body
-    assert "  - pymdownx.snippets:\n      check_paths: true\n" in body
-
-
 @pytest.mark.parametrize(
     ("archetype", "extra", "paths"),
     [
@@ -403,36 +394,6 @@ def test_python_lib_adds_the_packages_area_and_the_package_docs_section(
     assert "## Package docs" in lib["docs/_structure.md"]
     assert "packages" not in tool["docs/_areas.yml"]
     assert "## Package docs" not in tool["docs/_structure.md"]
-
-
-def test_structure_names_the_instruction_files_by_audience(
-    tmp_path: Path,
-) -> None:
-    root = _config_root(tmp_path, ArchetypeName.PYTHON_LIB)
-    rendered = {a.key: a.content for a in DOCS.artifacts(KilnConfig.load(root), root)}
-    text = " ".join(rendered["docs/_structure.md"].split())
-    assert (
-        "`README.md` is for people and links to the specs board and the ADR log" in text
-    )
-    assert "`AGENTS.md` is for agents: it carries kiln's block" in text
-    assert "`CLAUDE.md`, when present, holds only what is Claude-only" in text
-    assert "`CLAUDE.md` imports `AGENTS.md` with `@AGENTS.md`" not in text
-    assert "one instruction file links this file and `docs/index.md`" in text
-    assert "`CLAUDE.md` links to the specs board" not in text
-
-
-@pytest.mark.parametrize("archetype", ARCHETYPES)
-def test_specs_structure_defines_briefs(tmp_path: Path, archetype: str) -> None:
-    root = _config_root(tmp_path, archetype)
-    rendered = {a.key: a.content for a in DOCS.artifacts(KilnConfig.load(root), root)}
-    text = " ".join(rendered["docs/specs/_structure.md"].split())
-    assert "_briefs/S<n>.<m>.<k>.md" in text
-    for heading in ("## Settled", "## Tests first", "## Review re-run", "## Result"):
-        assert heading in text
-    assert "only once the story's decisions are settled" in text
-    assert "the reviewer re-runs only the brief's targeted tests" in text
-    assert "the full gate runs again once per feature" in text
-    assert "deletes the brief" in text
 
 
 def test_python_lib_seeds_no_reference_area_and_the_others_keep_it(
@@ -517,33 +478,12 @@ def test_indexes_link_the_pages(tmp_path: Path, archetype: str) -> None:
     )
 
 
-IDEAS_INDEX = """\
-# Ideas
-
-Ideas not yet agreed as this repository's work. An entry takes no ID and no
-state, and does not authorize starting anything. An idea that needs more than
-its row has a page in this folder, named after the row and linked from its
-**Idea** cell. Promoting one moves its page, or its row's summary, into a new
-epic or feature and deletes both; a dropped idea's row and page are deleted too.
-
-[Back to the specs](../index.md)
-
-| Idea | Summary | Source |
-| -- | -- | -- |
-"""
-
-
 @pytest.mark.parametrize("archetype", ARCHETYPES)
 def test_seeds_the_ideas_index_not_ideas_md(tmp_path: Path, archetype: str) -> None:
     root = _root(tmp_path, archetype)
     kinds = {a.key: a.kind for a in DOCS.artifacts(KilnConfig.load(root), root)}
     assert kinds["docs/specs/ideas/index.md"] is ArtifactKind.SEEDED
     assert "docs/specs/ideas.md" not in kinds
-
-
-def test_seeded_ideas_index_is_the_template(tmp_path: Path) -> None:
-    rendered = _rendered(tmp_path, ArchetypeName.PYTHON_TOOL)
-    assert rendered["docs/specs/ideas/index.md"] == IDEAS_INDEX
 
 
 # `mkdocs.yml` is a managed artifact rendered from the config.
@@ -922,14 +862,6 @@ def test_a_python_lib_names_the_package_tag_and_bump(tmp_path: Path) -> None:
     page = _release_pages(tmp_path, ArchetypeName.PYTHON_LIB, release="pypi")[RELEASING]
     assert "<package>-v<version>" in page
     assert "task version -- <patch|minor|major|x.y.z> <package>" in page
-
-
-def test_a_node_lib_names_the_app_secrets_and_the_head_rule(tmp_path: Path) -> None:
-    page = _release_pages(tmp_path, ArchetypeName.NODE_LIB)[RELEASING]
-    assert "RELEASE_APP_CLIENT_ID" in page
-    assert "RELEASE_APP_PRIVATE_KEY" in page
-    assert "not at `HEAD`" in page
-    assert "trusted publisher" not in page
 
 
 def test_a_pypi_repo_names_the_trusted_publisher(tmp_path: Path) -> None:

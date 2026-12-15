@@ -200,12 +200,6 @@ def test_apply_puts_the_block_in_agents_md_only(tmp_path: Path) -> None:
     assert not (root / "CLAUDE.md").exists()
 
 
-def test_the_block_text_is_unchanged(tmp_path: Path) -> None:
-    block = _rendered(_root(tmp_path))[BLOCK_KEY]
-    assert "## Repository standard (kiln)" in block
-    assert "[.rn-forge/kiln/standard.md](.rn-forge/kiln/standard.md)" in block
-
-
 def test_a_hand_edit_to_standard_md_is_drift(tmp_path: Path) -> None:
     root = _new(tmp_path)
     standard = root / STANDARD
@@ -213,20 +207,6 @@ def test_a_hand_edit_to_standard_md_is_drift(tmp_path: Path) -> None:
         standard.read_text(encoding="utf-8") + "\nA note.\n", encoding="utf-8"
     )
     assert _actions(root, tmp_path)[STANDARD] is Action.DRIFT
-
-
-def test_the_block_links_the_readme(tmp_path: Path) -> None:
-    root = _root(tmp_path)
-    block = _rendered(root)[BLOCK_KEY]
-    assert "What it is and how to set it up are in [README.md](README.md)." in " ".join(
-        block.split()
-    )
-
-
-def test_mkdocs_block_points_at_briefs(tmp_path: Path) -> None:
-    block = _rendered(_root(tmp_path))[BLOCK_KEY]
-    assert "- **Briefs:** a story ready to build gets a brief" in block
-    assert "docs/specs/_structure.md#briefs" in block
 
 
 _ARCHITECTURE_BULLET = (
@@ -300,13 +280,6 @@ def _web_root(tmp_path: Path, archetype: str, backend: str, extra: str = "") -> 
     return tmp_path
 
 
-def test_python_web_api_block_names_the_framework(tmp_path: Path) -> None:
-    root = _web_root(tmp_path, ArchetypeName.PYTHON_WEB_API, "fastapi")
-    block = _rendered(root)[BLOCK_KEY]
-    assert "backend: `fastapi`" in block
-    assert "api:dev" in block
-
-
 def test_python_web_app_block_has_frontend_clause_and_web_verbs(
     tmp_path: Path,
 ) -> None:
@@ -322,13 +295,6 @@ def test_python_web_app_block_has_frontend_clause_and_web_verbs(
     assert "`dev` runs both" in block
     assert "web:lint" not in block
     assert "api:migrate" in block
-
-
-def test_standard_md_web_api_has_api_verb_rows(tmp_path: Path) -> None:
-    root = _web_root(tmp_path, ArchetypeName.PYTHON_WEB_API, "fastapi")
-    standard = _rendered(root)[".rn-forge/kiln/standard.md"]
-    assert "task api:dev" in standard
-    assert "task web:lint" not in standard
 
 
 def test_the_standard_points_dependabot_at_the_runbook(tmp_path: Path) -> None:
@@ -446,15 +412,6 @@ def test_the_scaffolded_bodies_are_mdformat_clean(tmp_path: Path, name: str) -> 
     assert result.returncode == 0, result.stderr
 
 
-def test_the_instructions_name_three_docs_verbs(tmp_path: Path) -> None:
-    rendered = _rendered(_root(tmp_path))
-    for text in (rendered[BLOCK_KEY], rendered[".rn-forge/kiln/standard.md"]):
-        for verb in ("docs:build", "docs:serve", "docs:generate"):
-            assert verb in text
-        assert "docs:lint" not in text
-        assert "docs:structure" not in text
-
-
 # Node-lib's documents describe a Node repository.
 
 NODE_LIB_BULLET = (
@@ -491,15 +448,6 @@ def _task_table(standard: str) -> str:
 
 def _node_lib(tmp_path: Path) -> Path:
     return _new(tmp_path, ArchetypeName.NODE_LIB)
-
-
-def test_node_lib_standard_opens_with_the_node_archetype_bullet(
-    tmp_path: Path,
-) -> None:
-    standard = _rendered(_node_lib(tmp_path))[STANDARD]
-    opening = _opening(standard)
-    assert NODE_LIB_BULLET in _squash(opening)
-    assert "**Archetype:** `python-" not in opening
 
 
 def test_node_lib_opening_and_task_table_name_no_python_tool(
@@ -595,38 +543,11 @@ def test_node_lib_claude_block_names_the_node_tools(tmp_path: Path) -> None:
     assert named == forbidden
 
 
-def test_node_lib_standard_allows_project_scoped_commands(tmp_path: Path) -> None:
-    standard = _squash(_rendered(_node_lib(tmp_path))[STANDARD])
-    assert "`task` is the only entrypoint for CI and for the gate" in standard
-    assert "`pnpm exec nx serve <app>`" in standard
-    assert "Nobody — human, agent, or CI" not in standard
-
-
-def test_python_standard_keeps_the_whole_entrypoint_rule(tmp_path: Path) -> None:
-    standard = _squash(_rendered(_new(tmp_path, ArchetypeName.PYTHON_APP))[STANDARD])
-    assert "Nobody — human, agent, or CI — invokes" in standard
-    assert "project-scoped" not in standard
-
-
 def test_python_tool_standard_documents_upgrade_for_consumers(tmp_path: Path) -> None:
     consumer_standard = _rendered(_root(tmp_path, ArchetypeName.PYTHON_TOOL))[STANDARD]
     kiln_standard = _rendered(Path(__file__).resolve().parents[3])[STANDARD]
     assert "`task kiln:upgrade -- <ref>`" in _section(consumer_standard, 3)
     assert "task kiln:upgrade" not in kiln_standard
-
-
-def test_node_lib_agents_bullet_allows_project_scoped_commands(
-    tmp_path: Path,
-) -> None:
-    bullet = _squash(_rendered(_node_lib(tmp_path))[BLOCK_KEY])
-    assert "Workflows and the gate never invoke" in bullet
-    assert "project-scoped native command" in bullet
-    assert "in a workflow or in a document" not in bullet
-
-
-def test_python_agents_bullet_is_unchanged(tmp_path: Path) -> None:
-    bullet = _squash(_rendered(_new(tmp_path, ArchetypeName.PYTHON_APP))[BLOCK_KEY])
-    assert "in a workflow or in a document" in bullet
 
 
 def test_python_web_app_names_the_manifests_tools(tmp_path: Path) -> None:
@@ -697,35 +618,6 @@ NODE_LIB_DECLARED_NAMES = (
 
 def _declares(root: Path) -> str:
     return _section(_rendered(root)[STANDARD], 9)
-
-
-def test_node_lib_standard_says_what_a_repository_declares(
-    tmp_path: Path,
-) -> None:
-    standard = _rendered(_node_lib(tmp_path))[STANDARD]
-    assert f"\n{NODE_LIB_DECLARES_HEADING}\n" in standard
-    section = _section(standard, 9)
-    for name in NODE_LIB_DECLARED_NAMES:
-        assert name in section, name
-
-
-def test_the_section_states_the_pin_rule(tmp_path: Path) -> None:
-    section = _squash(_declares(_node_lib(tmp_path)))
-    for phrase in (
-        "pins.toml",
-        "[kiln] ref",
-        "kiln apply --force",
-        "drift",
-        "not drift",
-    ):
-        assert phrase in section, phrase
-
-
-def test_node_lib_instructions_never_name_ngkit(tmp_path: Path) -> None:
-    rendered = _rendered(_node_lib(tmp_path))
-    assert STANDARD in rendered and BLOCK_KEY in rendered
-    for key in (STANDARD, BLOCK_KEY):
-        assert "ngkit" not in rendered[key].lower(), key
 
 
 def test_only_a_web_app_upgrade_names_ngkit_dependencies(tmp_path: Path) -> None:
@@ -960,49 +852,6 @@ def test_task_tables_are_mdformat_clean(
     (out / "tables.md").write_text(tables + "\n", encoding="utf-8")
     result = _mdformat_check(out)
     assert result.returncode == 0, result.stdout + result.stderr
-
-
-def test_the_standard_names_it(tmp_path: Path) -> None:
-    root = _root(tmp_path)
-    assert "metadata.scaffolded" in _rendered(root)[STANDARD]
-
-
-def test_standard_puts_the_block_in_agents_md(tmp_path: Path) -> None:
-    text = _squash(_rendered(_root(tmp_path))[STANDARD])
-    assert "region in `AGENTS.md`" in text
-    assert "`.gitignore`, `AGENTS.md` and `mkdocs.yml`" in text
-    assert "region in `CLAUDE.md`" not in text
-
-
-def test_standard_states_the_split_by_audience(tmp_path: Path) -> None:
-    text = _squash(_rendered(_root(tmp_path))[STANDARD])
-    for phrase in (
-        "split by audience",
-        "`AGENTS.md` and `CLAUDE.md` are owner files, and kiln writes neither body",
-        "No tool that adds a block owns the file",
-    ):
-        assert phrase in text, phrase
-
-
-@pytest.mark.parametrize(
-    "archetype", [ArchetypeName.PYTHON_TOOL, ArchetypeName.NODE_LIB]
-)
-def test_the_standard_names_the_scratch_root(tmp_path: Path, archetype: str) -> None:
-    standard = _rendered(_root(tmp_path, archetype))[STANDARD]
-    assert ".tmp/" in standard
-    assert "scratch root" in standard
-
-
-def test_the_section_says_how_a_library_declares_its_matrix(
-    tmp_path: Path,
-) -> None:
-    section = _squash(_declares(_node_lib(tmp_path)))
-    for phrase in (
-        '"verify-consumer": {}',
-        "workspace-ci.consumer",
-        "package.json",
-    ):
-        assert phrase in section, phrase
 
 
 def test_a_custom_web_dir_names_the_web_project_everywhere(

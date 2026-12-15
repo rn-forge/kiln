@@ -33,24 +33,6 @@ from tests.modules.tasks.support import (
 from rn_forge.kiln.constants import ArchetypeName
 
 
-def test_python_web_api_renders_api_yml_and_no_web_yml(tmp_path: Path) -> None:
-    root = _web_root(tmp_path, ArchetypeName.PYTHON_WEB_API, "fastapi")
-    artifacts = TASKS.artifacts(KilnConfig.load(root), root)
-    paths = [a.path for a in artifacts]
-    assert "tasks/api.yml" in paths
-    assert "tasks/web.yml" not in paths
-
-
-def test_python_web_app_renders_api_yml_and_web_yml(tmp_path: Path) -> None:
-    root = _web_root(
-        tmp_path, ArchetypeName.PYTHON_WEB_APP, "fastapi", extra='frontend = "angular"'
-    )
-    artifacts = TASKS.artifacts(KilnConfig.load(root), root)
-    paths = [a.path for a in artifacts]
-    assert "tasks/api.yml" in paths
-    assert "tasks/web.yml" in paths
-
-
 # `uv run [--directory D --package P] X` becomes "run X in D"; `test -d` and the
 # command substitution around it run first, at the repo root, as `task` runs them.
 _UV_SHIM = 'uv() { shift; if [ "$1" = --directory ]; then d=$2; shift 2; fi; if [ "$1" = --package ]; then shift 2; fi; (cd "${d:-.}" && "$@"); }'

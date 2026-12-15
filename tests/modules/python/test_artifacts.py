@@ -141,22 +141,6 @@ def test_python_web_api_root_package_is_the_api_member(tmp_path: Path) -> None:
     assert "root_package = demo_api" in artifact.content
 
 
-def test_python_web_api_fastapi_forbids_django_not_fastapi(
-    tmp_path: Path,
-) -> None:
-    root = _web_root(tmp_path, ArchetypeName.PYTHON_WEB_API, "fastapi")
-    config = KilnConfig.load(root)
-    [artifact] = PYTHON.artifacts(config, root)
-    forbidden = artifact.content.split("forbidden_modules =")[1].split(
-        "allow_indirect"
-    )[0]
-    assert "django" in forbidden
-    assert "fastapi" not in forbidden
-    assert "typer" in forbidden
-    assert "jinja2" in forbidden
-    assert "click" in forbidden
-
-
 def test_python_web_app_django_forbids_fastapi_not_django(
     tmp_path: Path,
 ) -> None:

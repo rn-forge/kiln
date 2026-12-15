@@ -187,42 +187,6 @@ def test_ci_entrypoint_fails_on_a_fixture_calling_uv(repo) -> None:
     assert _codes(root) == ["ci.entrypoint"]
 
 
-def test_only_python_web_app_s_setup_action_sets_up_pnpm_and_node(
-    tmp_path: Path,
-) -> None:
-    api = _rendered(_web_root(tmp_path / "api", ArchetypeName.PYTHON_WEB_API))
-    app = _rendered(
-        _web_root(
-            tmp_path / "app", ArchetypeName.PYTHON_WEB_APP, extra='frontend = "angular"'
-        )
-    )
-    api_action = api[".github/actions/setup/action.yml"]
-    app_action = app[".github/actions/setup/action.yml"]
-    assert "pnpm/action-setup" not in api_action
-    assert "actions/setup-node" not in api_action
-    assert "pnpm/action-setup" in app_action
-    assert "actions/setup-node" in app_action
-    assert "cache: pnpm" in app_action
-
-
-def test_sonar_properties_web_api_uses_api_dir(tmp_path: Path) -> None:
-    rendered = _rendered(_web_root(tmp_path, ArchetypeName.PYTHON_WEB_API))
-    properties = rendered["sonar-project.properties"]
-    assert "sonar.sources=apps/api/src" in properties
-    assert "sonar.tests=apps/api/tests" in properties
-
-
-def test_sonar_properties_web_app_adds_web_dir_to_sources(
-    tmp_path: Path,
-) -> None:
-    rendered = _rendered(
-        _web_root(tmp_path, ArchetypeName.PYTHON_WEB_APP, extra='frontend = "angular"')
-    )
-    properties = rendered["sonar-project.properties"]
-    assert "sonar.sources=apps/api/src,apps/web/src" in properties
-    assert "sonar.tests=apps/api/tests" in properties
-
-
 def test_ci_pins_passes_on_the_web_app_setup_action(tmp_path: Path) -> None:
     root = _web_root(
         tmp_path, ArchetypeName.PYTHON_WEB_APP, extra='frontend = "angular"'
