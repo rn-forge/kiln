@@ -429,6 +429,7 @@ def test_exactly_one_of_ci_cloud_and_ci_local_runs(
     assert (ran_cloud, ran_local) == (cloud, not cloud)
 
 
+@pytest.mark.network
 def test_web_app_config_has_no_nx_cloud(
     tmp_path: Path, rendered: Callable[[str], Path]
 ) -> None:

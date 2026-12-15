@@ -18,7 +18,7 @@
 | [F28.7 — Each module owns the tooling it needs](F28.7-module-tooling.md) | Closed | release-1 | 2 Closed |
 | [F28.8 — Templates composed from parts](F28.8-templates-from-parts.md) | Closed | release-1 | 4 Closed |
 | [F28.9 — Options no repository sets, removed](F28.9-unused-options-removed.md) | Closed | release-1 | 3 Closed |
-| [F28.10 — A test suite that follows the code](F28.10-tests-follow-the-code.md) | Active | release-1 | 3 New · 1 Closed |
+| [F28.10 — A test suite that follows the code](F28.10-tests-follow-the-code.md) | Active | release-1 | 2 New · 2 Closed |
 | [F28.11 — One version, on the package that ships](F28.11-one-version-per-shipped-package.md) | Closed | release-1 | 1 Closed |
 
 <!-- END derived features -->

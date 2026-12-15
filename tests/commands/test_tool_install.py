@@ -8,6 +8,8 @@ import tarfile
 from collections.abc import Callable
 from pathlib import Path
 
+import pytest
+
 from tests.conftest import requires
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,13 +23,14 @@ def _run(
     )
 
 
+@pytest.mark.network
 @requires("uv")
 def test_a_generated_tool_installs_itself_from_an_archive(
     rendered_copy: Callable[..., Path], tmp_path: Path
 ) -> None:
     root = rendered_copy("python-tool")
     cache = os.environ.get("UV_CACHE_DIR") or str(ROOT / ".uv-cache")
-    env = {k: v for k, v in os.environ.items() if k != "VIRTUAL_ENV"}
+    env = dict(os.environ)
     env["UV_CACHE_DIR"] = str(Path(cache).resolve())
     env["RNF_HOME"] = str(tmp_path / "home")
 

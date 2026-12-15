@@ -699,23 +699,6 @@ def test_reconcile_node_keeps_a_release_nx_json_already_holds(
     assert written["targetDefaults"]["verify-consumer"] == {"cache": True}
 
 
-def test_release_values_are_ngkits() -> None:
-    pytest.skip("ngkit's nx.json changes in its cutover")
-    ngkit = Path(__file__).resolve().parents[3].parent / "ngkit"
-    if not (ngkit / ".git").exists():
-        pytest.skip("no ngkit checkout beside this repository")
-    shown = subprocess.run(
-        ["git", "-C", str(ngkit), "show", "0c2cd2a:nx.json"],
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout
-    theirs = json.loads(shown)
-    assert RELEASE == theirs["release"]
-    assert PACK_DEFAULTS["pack"] == theirs["targetDefaults"]["pack"]
-    assert PACK_DEFAULTS["verify-dist"] == theirs["targetDefaults"]["verify-dist"]
-
-
 def test_pack_and_verify_call_the_ci_dist_tasks() -> None:
     assert PACK_DEFAULTS["pack"]["options"]["command"] == (
         "task ci:dist:resolve -- dist/{projectRoot} && mkdir -p dist/tarballs"

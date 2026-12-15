@@ -71,6 +71,7 @@ def test_only_the_nx_archetypes_are_shared(rendered) -> None:
 
 
 @requires("pnpm")
+@pytest.mark.network
 def test_nx_archetypes_use_the_shared_build(rendered) -> None:
     assert "shared" in rendered("node-lib").parts
     assert "shared" in rendered("python-web-app").parts

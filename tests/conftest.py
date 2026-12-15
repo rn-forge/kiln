@@ -9,13 +9,16 @@ from __future__ import annotations
 
 import ast
 import fcntl
+import ipaddress
 import json
 import os
 import shutil
+import socket
 import subprocess
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
+from urllib.parse import urlsplit
 
 import pytest
 import typer
@@ -190,6 +193,8 @@ def shared_build(
     """
 
     def run(name: str, build: Callable[[Path], None]) -> Path:
+        if name in SHARED_ARCHETYPES and offline():
+            pytest.skip(UNREACHABLE)
         base = tmp_path_factory.getbasetemp()
         if os.environ.get("PYTEST_XDIST_WORKER"):
             base = base.parent
@@ -216,6 +221,12 @@ def _render(parent: Path, archetype: str) -> Path:
 
     with pytest.MonkeyPatch.context() as patch:
         patch.chdir(parent)
+        if archetype in SHARED_ARCHETYPES:
+            # the build is shared across tests, so it never sees one test's guard
+            for name in set(os.environ) - set(SESSION_ENV):
+                patch.delenv(name)
+            for name, value in SESSION_ENV.items():
+                patch.setenv(name, value)
         new_repo(
             Path(archetype),
             archetype=archetype,
@@ -252,6 +263,8 @@ def rendered(
         if archetype in cache:
             return cache[archetype]
         if archetype in SHARED_ARCHETYPES:
+            if offline():
+                pytest.skip(UNREACHABLE)
             root = (
                 shared_build(archetype, lambda parent: _render(parent, archetype))
                 / archetype
@@ -328,6 +341,141 @@ def _no_uv_locked() -> Iterator[None]:
     """
     with pytest.MonkeyPatch.context() as patch:
         patch.delenv("UV_LOCKED", raising=False)
+        yield
+
+
+SESSION_ENV: dict[str, str] = {}
+"""The environment as the session starts, before any test's network guard."""
+
+UNREACHABLE = "network unreachable"
+PROXY_VARIABLES = ("HTTPS_PROXY", "https_proxy", "ALL_PROXY", "all_proxy")
+BLOCKED = "network blocked in tests; mark the test network"
+
+
+def offline() -> bool:
+    """Whether this run is offline: `KILN_TEST_OFFLINE` is set to `1`."""
+    return os.environ.get("KILN_TEST_OFFLINE") == "1"
+
+
+def _reachable() -> bool:
+    """One TCP connect to the proxy, or to PyPI when no proxy is set."""
+    host, port = "pypi.org", 443
+    for name in PROXY_VARIABLES:
+        value = os.environ.get(name)
+        if value:
+            parts = urlsplit(value if "//" in value else f"//{value}")
+            host, port = parts.hostname or host, parts.port or 3128
+            break
+    try:
+        socket.create_connection((host, port), timeout=2).close()
+    except OSError:
+        return False
+    return True
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    """Decide offline mode once, on the controller; xdist workers inherit it."""
+    if hasattr(config, "workerinput") or "KILN_TEST_OFFLINE" in os.environ:
+        return
+    if not _reachable():
+        os.environ["KILN_TEST_OFFLINE"] = "1"
+
+
+def pytest_collection_modifyitems(
+    config: pytest.Config, items: list[pytest.Item]
+) -> None:
+    """Mark a test that builds a shared archetype `network`; in offline mode,
+    skip the `network` tests.
+    """
+    builds = {"rendered", "rendered_copy", "shared_build"}
+    for item in items:
+        params = getattr(getattr(item, "callspec", None), "params", {})
+        if builds & set(getattr(item, "fixturenames", ())) and (
+            any(
+                value in SHARED_ARCHETYPES
+                for value in params.values()
+                if isinstance(value, str)
+            )
+        ):
+            item.add_marker(pytest.mark.network)
+    if not offline():
+        return
+    skip = pytest.mark.skip(reason=UNREACHABLE)
+    for item in items:
+        if "network" in item.keywords:
+            item.add_marker(skip)
+
+
+def _is_local(host: object) -> bool:
+    if isinstance(host, bytes):
+        host = host.decode()
+    if not isinstance(host, str) or host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host.split("%")[0]).is_loopback
+    except ValueError:
+        return False
+
+
+@pytest.fixture(autouse=True)
+def _no_network(
+    request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Keep a test off the network unless it is marked `network`.
+
+    Always points every proxy at a closed local port and asks uv and git not to
+    go online; in offline mode, also refuses any non-loopback connection.
+    """
+    if request.node.get_closest_marker("network"):
+        return
+    proxy = "http://127.0.0.1:9"
+    for name in (*PROXY_VARIABLES, "HTTP_PROXY", "http_proxy"):
+        monkeypatch.setenv(name, proxy)
+    for name in ("NO_PROXY", "no_proxy"):
+        monkeypatch.setenv(name, "localhost,127.0.0.1")
+    monkeypatch.setenv("UV_OFFLINE", "1")
+    monkeypatch.setenv("GIT_TERMINAL_PROMPT", "0")
+    if not offline():
+        return
+
+    def refuse(*_args: object, **_kwargs: object) -> None:
+        raise OSError(BLOCKED)
+
+    real_getaddrinfo = socket.getaddrinfo
+    real_connect = socket.socket.connect
+    real_connect_ex = socket.socket.connect_ex
+
+    def getaddrinfo(host: Any, *args: Any, **kwargs: Any) -> Any:
+        if not _is_local(host):
+            refuse()
+        return real_getaddrinfo(host, *args, **kwargs)
+
+    def connect(self: socket.socket, address: Any) -> Any:
+        if isinstance(address, tuple) and not _is_local(address[0]):
+            refuse()
+        return real_connect(self, address)
+
+    def connect_ex(self: socket.socket, address: Any) -> Any:
+        if isinstance(address, tuple) and not _is_local(address[0]):
+            refuse()
+        return real_connect_ex(self, address)
+
+    monkeypatch.setattr(socket, "getaddrinfo", getaddrinfo)
+    monkeypatch.setattr(socket.socket, "connect", connect)
+    monkeypatch.setattr(socket.socket, "connect_ex", connect_ex)
+
+
+@pytest.fixture(autouse=True, scope="session")
+def _no_shell_leaks() -> Iterator[None]:
+    """A developer's shell sets `VIRTUAL_ENV` and Nx sets `NX_WORKSPACE_ROOT_PATH`;
+    a subprocess test must not inherit either.
+
+    Session-scoped with its own MonkeyPatch, like `_no_uv_locked`.
+    """
+    with pytest.MonkeyPatch.context() as patch:
+        patch.delenv("VIRTUAL_ENV", raising=False)
+        patch.delenv("NX_WORKSPACE_ROOT_PATH", raising=False)
+        SESSION_ENV.update(os.environ)
         yield
 
 

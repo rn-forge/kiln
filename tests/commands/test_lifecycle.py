@@ -228,6 +228,7 @@ def _retired_ci_provider(root: Path) -> None:
     )
 
 
+@pytest.mark.network
 @requires("uv", "git")
 def test_self_install_from_an_archive_puts_kiln_on_path(installed: Path) -> None:
     link = installed / "bin" / "kiln"
@@ -243,6 +244,7 @@ def test_self_install_from_an_archive_puts_kiln_on_path(installed: Path) -> None
     assert "0.1.0" in result.stdout
 
 
+@pytest.mark.network
 @requires("uv", "git")
 def test_self_doctor_after_an_install_reports_install_ok(
     kiln_cli: CliApp, installed: Path, capsys: pytest.CaptureFixture[str]

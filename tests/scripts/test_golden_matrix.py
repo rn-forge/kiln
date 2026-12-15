@@ -59,6 +59,7 @@ def test_goldens_directory_is_gitignored() -> None:
     assert done.returncode == 0
 
 
+@pytest.mark.network
 def test_render_one_cell(matrix: ModuleType, tmp_path: Path) -> None:
     cell = next(c for c in matrix.CELLS if c.name == "python-app")
     dest = tmp_path / cell.name

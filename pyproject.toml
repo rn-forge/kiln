@@ -68,6 +68,7 @@ markers = [
     "requires_task: needs `task` on PATH",
     "requires_pnpm: needs `pnpm` on PATH (a missing pnpm fails in CI)",
     "requires_tool: needs another binary on PATH (actionlint, zizmor, jq, node, git, bash, taplo, uv)",
+    "network: reaches PyPI or the npm registry",
     "docs: reads this repository's own docs/, mkdocs.yml or top-level Markdown",
 ]
 
