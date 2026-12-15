@@ -677,7 +677,7 @@ def test_python_agents_bullet_is_unchanged(tmp_path: Path) -> None:
     assert "in a workflow or in a document" in bullet
 
 
-def test_python_web_app_tools_are_unchanged(tmp_path: Path) -> None:
+def test_python_web_app_names_the_manifests_tools(tmp_path: Path) -> None:
     root = _root(tmp_path, "python-web-app")
     (root / ".rn-forge/kiln/config.toml").write_text(
         (root / ".rn-forge/kiln/config.toml").read_text(encoding="utf-8")
@@ -686,8 +686,8 @@ def test_python_web_app_tools_are_unchanged(tmp_path: Path) -> None:
     )
     bullet = _squash(_rendered(root)[BLOCK_KEY])
     assert (
-        "Never invoke `uv`, `pytest`, `ruff`, `pyright`, `mkdocs`, `pnpm`, `npx`, "
-        "`nx`, `ng` or `kiln` directly"
+        "Never invoke `uv`, `pytest`, `ruff`, `pyright`, `mkdocs`, `lint-imports`, "
+        "`pnpm`, `npx`, `nx`, `ng` or `kiln` directly"
     ) in bullet
 
 

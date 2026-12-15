@@ -1,0 +1,3 @@
+- **Archetype:** `python-lib` — a uv workspace of published library packages
+  ({% for package in packages %}`packages/{{ package }}`{% if not loop.last %}, {% endif %}{% else %}none yet{% endfor %}), each with its own `src/`
+  layout, per-package test, and a `<package>-v<version>` release tag.

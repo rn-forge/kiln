@@ -7,47 +7,13 @@ repo's archetype, docs profile and task surface filled in. It is the normative
 text for anyone — human or agent — working here. The reasoning behind each rule
 is a kiln ADR; this file states the rule.
 
-{% if workspace %}- **Archetype:** `python-lib` — a uv workspace of published library packages
-  ({% for package in packages %}`packages/{{ package }}`{% if not loop.last %}, {% endif %}{% else %}none yet{% endfor %}), each with its own `src/`
-  layout, per-package test, and a `<package>-v<version>` release tag.
-{% elif web_app %}- **Archetype:** `python-web-app` — a uv workspace with one API member at
-  `{{ api_dir }}` (backend `{{ backend }}`) plus a pnpm-managed Nx frontend
-  workspace whose one application is `{{ web_dir }}` (`{{ frontend }}`), `src/`
-  layout, pytest, ruff and pyright, GitHub Actions.
-{% elif web %}- **Archetype:** `python-web-api` — a uv workspace with one API member at
-  `{{ api_dir }}` (backend `{{ backend }}`), `src/` layout, pytest, ruff and
-  pyright, GitHub Actions.
-{% elif node_lib %}- **Archetype:** `node-lib` — a pnpm-managed Nx workspace of Angular libraries,
-  one release group, with no projects until the repository adds them; docs
-  tooling through uv, GitHub Actions.
-{% elif docs_site %}- **Archetype:** `docs-site` — a docs site with no code: design documents, specs
-  and decisions, built with MkDocs; no package, no `src/`, GitHub Actions.
-{% elif lifecycle %}- **Archetype:** `python-tool` — `python-app` with `lifecycle = true`: one uv
-  package, `src/` layout, pytest, ruff and pyright at the root, GitHub Actions,
-  a command line declared in `.rn-forge/kiln/config.toml` rather than assembled
-  by hand, and the lifecycle verbs declared in `[lifecycle]`.
-{% else %}- **Archetype:** `python-app` — one uv package, `src/` layout, pytest, ruff and
-  pyright at the root, GitHub Actions, and a command line declared in
-  `.rn-forge/kiln/config.toml` rather than assembled by hand. No self-install
-  and no local state: that is `python-tool`.
-{% endif %}{% if docs %}- **Docs profile:** `mkdocs` — the full area model, a derived nav, and a
+{% include "standard/archetype-" ~ archetype_part ~ ".md.j2" %}{% if docs %}- **Docs profile:** `mkdocs` — the full area model, a derived nav, and a
   strict site build inside `task validate`.
 {% endif %}- **CI:** GitHub Actions, Sonar {% if sonar %}on{% else %}off{% endif %}{% if release == "pypi" %}, release to PyPI by trusted publishing, per package{% elif release == "nx-dispatch" or release == "npm" %}, release on a push to the default branch, tagged `v<version>`{% if npm_publish %}, release to npm by trusted publishing{% endif %}{% elif release == "tag-exists" %}, release by tag-exists check{% if workspace %}, per package{% endif %}{% endif %}.
 
 ## 1. One entrypoint
 
-{% if node_lib %}`task` is the only entrypoint for CI and for the gate. A workflow step, and
-everything `validate`, `lint`, `test` and `build` run, goes through `task`;
-nothing there invokes `uv`, `mkdocs`, `pnpm`, `npx`, `nx`, `ng` or `kiln`
-directly. A document may name a native command that is scoped to one
-project and that no verb covers, such as `pnpm exec nx serve <app>`,
-`pnpm exec nx g …` or `pnpm exec nx show project <name>`, where it says what
-the command is for.
-{% elif docs_site %}`task` is the only entrypoint. Nobody — human, agent, or CI — invokes `uv`,
-`mkdocs` or `kiln` directly.
-{% else %}`task` is the only entrypoint. Nobody — human, agent, or CI — invokes `uv`,
-`pytest`, `ruff`, `pyright`, `mkdocs` or `kiln` directly.
-{% endif %}
+{% include "standard/entrypoint-" ~ entrypoint_part ~ ".md.j2" %}
 
 The developer surface for this repo is exactly:
 
@@ -165,44 +131,7 @@ before the change is done.
 
 ## 3. The dependency set
 
-{% if docs_site %}A `docs-site` repository declares no rn-forge library and has no code: its root
-`pyproject.toml` carries only kiln's tooling and the docs group.
-{% elif node_lib %}A `node-lib` repository declares no rn-forge library: its root `pyproject.toml`
-carries only kiln's tooling and the docs group, and its code dependencies are
-pnpm's.
-{% else %}{% if workspace %}The archetype specification supplies its component-library set.
-Every rn-forge distributable depends on `rn-forge-commons`, and each workspace
-package declares the full URL itself. The root declares no rn-forge source at
-all: a member is published on its own, so its dependency has to be resolvable
-from its own metadata.
-
-A `python-lib` repo that *contains* one of these libraries — pykit — renders an
-empty required list. The list is config, so that is the mechanism working
-rather than an exemption from it.
-
-{% elif lifecycle %}The archetype specification supplies its component-library set. For
-`python-tool` that is all three python libraries — `rn-forge-commons` for
-runtime-neutral mechanisms, `rn-forge-cli` for the process and command-line
-shape, and `rn-forge-tooling` for the machinery of a program that installs
-itself, owns files in someone else's repo, or renders templates. All three are
-runtime dependencies: a tool's development layer *is* its runtime.
-
-A `python-app` repo takes the first two and stops there. A repo takes the
-highest layer it actually needs, and the checker's required list is what makes
-that a rule rather than a preference.
-
-{% else %}The archetype specification supplies its component-library set. For
-`python-app` that is `rn-forge-commons` — runtime-neutral mechanisms — and
-`rn-forge-cli` — the process and command-line shape. Both are runtime
-dependencies.
-
-It stops there. `rn-forge-tooling` is the machinery of a program that installs
-itself, owns files in someone else's repo, or renders templates; that is a
-`python-tool`, and taking the layer here would be a dependency nothing imports.
-A repo takes the highest layer it actually needs, and the checker's required
-list is what makes that a rule rather than a preference.
-
-{% endif %}The web archetypes add `rn-forge-web` — framework-free inbound HTTP, on commons
+{% include "standard/dependencies-" ~ stack_part ~ ".md.j2" %}{% if python_code %}The web archetypes add `rn-forge-web` — framework-free inbound HTTP, on commons
 alone — beneath `rn-forge-django` or `rn-forge-fastapi`.
 
 rn-forge packages resolve from PyPI; a root declares no index for them. Their
@@ -263,35 +192,14 @@ it. `task kiln:apply` re-renders with the kiln already pinned.
 
 {% endif %}## 4. The import boundary
 
-{% if docs_site %}A `docs-site` repository has no code, so it has no import boundary and no
-`.importlinter`.
-
-{% elif node_lib %}A `node-lib` repository has no `.importlinter`. The boundaries between its
-projects are the repository's own, in the `@nx/enforce-module-boundaries` rule
-of `eslint.config.mjs`, and `task lint` runs them.
-
-{% else %}The rn-forge peer rule is enforced at the dependency declaration, above:
+{% if python_code %}The rn-forge peer rule is enforced at the dependency declaration, above:
 import-linter rejects subpackages of external packages, so it cannot express
 "commons but not kiln". What `.importlinter` enforces here is the complement —
 product code imports no framework or CLI toolkit directly (`typer`, `jinja2`,
 `click`, `django`, `fastapi`), because those arrive through the rn-forge library
 that owns them.
 
-{% if workspace %}`rn-forge-commons` and `rn-forge-tooling` remain the only rn-forge packages this
-repo may import. Every other rn-forge component — kiln included — is a
-subprocess or nothing. Workspace packages are also independent of each other,
-because they are released separately. `.importlinter` states both as contracts
-and `task lint` runs them.
-
-{% elif lifecycle %}`rn-forge-commons`, `rn-forge-cli` and `rn-forge-tooling` remain the only
-rn-forge packages this repo may import. Every other rn-forge component — kiln
-included — is a subprocess or nothing.
-
-{% else %}`rn-forge-commons` and `rn-forge-cli` remain the only rn-forge packages this
-repo may import. Every other rn-forge component — `rn-forge-tooling` and kiln
-included — is a subprocess or nothing.
-
-{% endif %}The second half of the boundary is ruff's `TID251`. `kiln apply` renders a
+{% endif %}{% include "standard/boundaries-" ~ stack_part ~ ".md.j2" %}{% if python_code %}The second half of the boundary is ruff's `TID251`. `kiln apply` renders a
 `banned-api` table from the replacement maps that `rn-forge-commons`,
 `rn-forge-cli` and `rn-forge-tooling` ship, keeping only the entries whose
 replacement the repository's declared floors already include, so a ban never
@@ -398,124 +306,5 @@ A repository-owned workflow is allowed only for a scheduled or non-gating run;
 it keeps its own action pins current through Dependabot, which ignores the
 actions kiln pins.
 
-{% if docs_site %}**Dependabot.** Dependabot pull requests open against `main`, and `ci-ok`
-gates each one. `main` publishes the site and nothing else, so there is no
-release to hold them for.
-{% else %}**Dependabot and releases.** Dependabot pull requests open against `main` and
-are never merged there, because `main` publishes. A release branch absorbs them
-before the cut, as the rendered `docs/runbooks/releasing.md` says. A security
-update is the exception: it ships in a patch release of its own, not held for
-the next cut.
-{% endif %}{% if node_lib %}
-## 9. What a node-lib repository declares
-
-kiln renders the CI; the repository declares what that CI runs. None of this is
-generated after `kiln new`, and `kiln doctor` reads none of it.
-
-**In `nx.json`.** `kiln new` writes these once; keep them.
-
-{% if release_group == "independent" %}- `release`: `projects` holds `tag:publishable`, `projectsRelationship` is
-  `"independent"`, `releaseTag.pattern` is `{projectName}-v{version}`,
-  `version.preVersionCommand` builds those projects (and runs
-  `patch-package-exports` for any that declare it), and the changelog is per
-  project (`changelog.projectChangelogs.createRelease` is `false`).
-{% else %}- `release`: `projects` holds `tag:publishable`, `version.preVersionCommand`
-  builds those projects (and runs `patch-package-exports` for any that declare
-  it), and `changelog.workspaceChangelog.createRelease` is `false`.
-{% endif %}- `targetDefaults.pack` depends on `build` and packs `dist/<project>` into
-  `dist/tarballs/`. `targetDefaults.verify-dist` depends on `pack`, is not
-  cached, and checks the packed manifest.
-
-Add `nxCloudId` when the repository moves to Nx Cloud.
-
-**In each publishable project's `project.json`.** The tag `publishable`, and the
-targets `"pack": {}` and `"verify-dist": {}`, which take their commands from
-`targetDefaults`. The project generator also adds the project's name to
-`release.projects`, and it can stay there. Without the tag, `task version` finds no
-publishable project and a release fails in its state step, before anything is
-pushed. With the tag but without `pack`, a release fails in its verify step,
-before anything is pushed, with `No tarball in dist/tarballs`.
-
-{% if release_group == "independent" %}**Releasing.** A release follows a version bump made in a pull request. Write a
-project's release notes under the `## [Unreleased]` heading of the `CHANGELOG.md`
-in its folder as work closes; a new publishable project starts that file with a
-`# Changelog` title and that heading. Then run
-`task version -- <patch|minor|major|x.y.z> <project>` (`nx release version` for
-that project, no commit or tag), which moves those notes under a new
-`## [x.y.z] - YYYY-MM-DD` heading and stops before any bump when the section is missing or
-empty; commit those and merge. `task version` with no argument prints each project's
-version. On the push to the default branch, each project whose version is not
-yet released is tagged `<project>-v<version>` and released on its own: the
-release {% if npm_publish %}publishes to npm under the dist-tag the version names (`latest` for
-`x.y.z`, the prerelease identifier for `x.y.z-<id>.<n>`) and then publishes the
-GitHub Release{% else %}creates the GitHub Release with the tarball and publishes it, and does not
-publish to npm{% endif %}. Each released package's GitHub Release carries its
-tarball and a CycloneDX SBOM, both attested before anything is published. CI never commits.
-{% else %}**Releasing.** A release follows a version bump made in a pull request. Write the
-release notes under the `## [Unreleased]` heading of `CHANGELOG.md` as work
-closes. Then run `task version -- <patch|minor|major|x.y.z>` (`nx release
-version`, no commit or tag), which moves those notes under a new
-`## [x.y.z] - YYYY-MM-DD` heading and stops before any bump when the section is
-missing or empty; commit
-the changed `package.json` files and `CHANGELOG.md`, and merge. `task version` with no argument prints the version. On the
-push to the default branch, `release` tags
-`v<version>`, {% if npm_publish %}publishes to npm under the dist-tag the version names (`latest`
-for `x.y.z`, the prerelease identifier for `x.y.z-<id>.<n>`), and publishes the
-GitHub Release last{% else %}creates the GitHub Release with the tarballs and publishes it; it does not publish to npm{% endif %}. Each released package's GitHub Release carries its
-tarball and a CycloneDX SBOM, both attested before anything is published. CI never commits. A version whose GitHub Release is
-published is skipped.
-{% endif %}
-**For a publishable library's consumer check.** Add `"verify-consumer": {}` to
-its `project.json`, which takes its command from `targetDefaults`, and declare
-the peer matrix under `workspace-ci.consumer` in its `package.json`: the
-`dependencies` and `preload` every cell shares, the `cells` (each with its own),
-and an optional `hook`. `task ci:consumer` installs the packed tarball into one
-fixture per cell and imports every entry point. A hook is one `.mjs` file that
-runs inside the fixture, so its bare imports resolve to the installed tarball and
-the cell's dependencies; it imports no sibling file. `dist-resolve` keeps the matrix
-out of the published manifest.
-
-**Targets CI runs.** `lint`, `test` (writing lcov under `coverage/`), `build`
-and `e2e` (`e2e-ci` on Nx Cloud), on the affected projects. Optional,
-declared per project: `verify-consumer` (a check that runs against the packed
-tarballs; `package`, the release and `verify-release` run it wherever it is
-declared), `patch-package-exports`, and, for the Pages site, `compodoc` (output
-`dist/compodoc/<project>`) and `build-storybook` (output
-`dist/storybook/<project>`), published under `api/` and `storybook/`.
-
-**Variables and secrets.**
-
-| Name | Kind | Used by | Meaning |
-| -- | -- | -- | -- |
-| `USE_NX_CLOUD` | variable | `ci.yml` | `true` runs `test-cloud` on Nx Cloud agents; anything else runs `test-local`. A dispatch's `use-nx-cloud` input decides instead |
-| `NX_CLOUD_AGENTS` | variable | `test-cloud` | agent count; optional, default 3 |
-| `NX_CLOUD_ACCESS_TOKEN` | secret | `test-cloud` | the Nx Cloud access token |
-{% if sonar %}| `SONAR_TOKEN` | secret | `sonar` | the SonarCloud token |
-{% endif %}{% if release == "nx-dispatch" or release == "npm" %}| `RELEASE_APP_CLIENT_ID` | variable | `release` | the release GitHub App's client ID |
-| `RELEASE_APP_PRIVATE_KEY` | secret | `release` | the release GitHub App's private key |
-{% endif %}
-**Once per repository.**
-
-{% if docs %}- GitHub Pages: Settings, Pages, Source: GitHub Actions. The `docs` job
-  deploys from `main`.
-{% endif %}- Branch protection or a ruleset on `main` requires the `ci-ok` check and
-  nothing else.
-{% if release == "nx-dispatch" or release == "npm" %}- The release pushes its tag as a GitHub App with Contents read and
-  write. Install it on the repository and make it an `Always` bypass actor on
-  any ruleset that blocks direct pushes. Use no deploy key or personal access
-  token.
-{% endif %}{% if npm_publish %}- npm trusted publishing: create a GitHub environment `npm` with deployment
-  branch `main`, and on npmjs.com add a trusted publisher to each package
-  naming this repository, the workflow `ci.yml` (npm checks the calling
-  workflow, not `_release.yml`) and the environment `npm`. No npm token is
-  stored.
-{% endif %}
-**Action pins.** The `uses:` SHAs in generated files are kiln's. They move when
-kiln's `core/pins.toml` changes and the repository moves `[kiln] ref` and runs
-`kiln apply`. Editing one is drift: `kiln doctor` fails, `kiln apply` refuses,
-and `kiln apply --force <path>` restores kiln's SHA, keeping a backup under
-`.rn-forge/kiln/backups`. Dependabot's `npm` and `uv` pull requests edit
-`package.json`, `pnpm-lock.yaml` and `pyproject.toml`, which kiln does not
-manage, so they are not drift. The generated `dependabot.yml` has no
-`github-actions` block for generated workflows, for the same reason.
-{% endif %}
+{% include "standard/dependabot-" ~ ("docs" if docs_site else "code") ~ ".md.j2" %}{% if node_lib %}
+{% include "standard/declares-node.md.j2" %}{% endif %}

@@ -38,7 +38,7 @@ from rn_forge.kiln.modules.python.config import (
     RawImportsPart,
     WebApiSettings,
 )
-from rn_forge.kiln.modules.tasks.config import TasksConfig
+from rn_forge.kiln.modules.tasks.config import TasksConfig, root_verbs
 
 if TYPE_CHECKING:
     from rn_forge.kiln.modules.tasks.surface import PublicTask
@@ -62,6 +62,7 @@ __all__ = [
     "part",
     "raw_imports",
     "release_group",
+    "root_verbs",
     "settings_model",
     "web_project",
     "web_settings",

@@ -13,8 +13,8 @@ changing anything structural.
 - **Archetype:** `python-tool` · **Docs profile:** `mkdocs` · **CI:** GitHub
   Actions, Sonar on
 - **Entrypoint:** `task`. Never invoke `uv`, `pytest`, `ruff`, `pyright`,
-  `mkdocs` or `kiln` directly, in a workflow or in a document — the ten root
-  verbs are
+  `mkdocs`, `lint-imports` or `kiln` directly, in a workflow or in a document
+  — the ten root verbs are
   `setup validate lint format typecheck test test:coverage build clean version`,
   plus `docs:build docs:serve docs:generate`.
 - **Generated files** carry a provenance header naming kiln. They are owned by

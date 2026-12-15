@@ -21,10 +21,11 @@ from rn_forge.kiln.config import (
     members,
     package_module,
     release_group,
+    root_verbs,
     web_project,
     web_settings,
 )
-from rn_forge.kiln.constants import UMBRELLA, ArchetypeName
+from rn_forge.kiln.constants import UMBRELLA, WEB_APP_VERBS, ArchetypeName
 from rn_forge.kiln.modules.core.architecture import records_for
 
 __all__ = ["KILN_BLOCK", "context", "md_cell", "render"]
@@ -44,10 +45,7 @@ a list item, so they hold two fewer characters than the first."""
 _TOKEN = re.compile(r"(?:[^\s`]|`[^`]*`)+")
 """A word; a code span is one, spaces and all, as mdformat never breaks inside one."""
 
-_ROOT_VERBS = (
-    "`setup validate lint format typecheck test test:coverage build clean version`"
-)
-_DOCS_SITE_ROOT_VERBS = "`setup validate lint format build clean`"
+_NUMBER_WORDS = {6: "six", 10: "ten"}
 _DOCS_VERBS = "`docs:build docs:serve docs:generate`"
 _WEB_VERBS = "`web:dev`"
 
@@ -169,20 +167,39 @@ def _selectors(config: KilnConfig) -> str:
 
 
 def _tools(config: KilnConfig) -> str:
+    tools = [tool for tool in config.manifest.forbidden_tools if tool != "kiln"]
+    return ", ".join(f"`{tool}`" for tool in tools)
+
+
+def _root_verbs(config: KilnConfig) -> str:
+    verbs = [verb for verb in root_verbs(config) if verb not in WEB_APP_VERBS]
+    verbs.sort(key=lambda verb: verb == "version")
+    return f"{_NUMBER_WORDS[len(verbs)]} root verbs are `{' '.join(verbs)}`"
+
+
+def _archetype_part(config: KilnConfig) -> str:
     manifest = config.manifest
-    if manifest.layout == "node":
-        # node-lib's `forbidden_tools` less `kiln`, which the bullet adds itself.
-        # `mkdocs` stays whatever the docs profile, as the ci-entrypoint check
-        # reads the same list.
-        return "`uv`, `mkdocs`, `pnpm`, `npx`, `nx`, `ng`"
-    if manifest.layout == "docs":
-        return "`uv`, `mkdocs`"
-    tools = "`uv`, `pytest`, `ruff`, `pyright`"
-    if config.docs_profile == "mkdocs":
-        tools += ", `mkdocs`"
+    if manifest.layout == "workspace":
+        return "workspace"
     if manifest.frontend:
-        tools += ", `pnpm`, `npx`, `nx`, `ng`"
-    return tools
+        return "web-app"
+    if manifest.layout == "web":
+        return "web-api"
+    if manifest.layout in ("node", "docs"):
+        return manifest.layout
+    return "tool" if config.lifecycle else "app"
+
+
+def _stack_part(config: KilnConfig) -> str:
+    layout = config.manifest.layout
+    if layout in ("node", "docs", "workspace"):
+        return layout
+    return "tool" if config.lifecycle else "app"
+
+
+def _entrypoint_part(config: KilnConfig) -> str:
+    layout = config.manifest.layout
+    return layout if layout in ("node", "docs") else "python"
 
 
 def _verbs(config: KilnConfig) -> str:
@@ -211,19 +228,13 @@ def _entrypoint_bullet(config: KilnConfig) -> str:
         return _bullet(
             f"**Entrypoint:** `task`. Workflows and the gate never invoke "
             f"{_tools(config)} or `kiln` directly; a document may name a "
-            f"project-scoped native command no verb covers — the ten root "
-            f"verbs are {_ROOT_VERBS}{_verbs(config)}."
-        )
-    if config.manifest.layout == "docs":
-        return _bullet(
-            f"**Entrypoint:** `task`. Never invoke {_tools(config)} "
-            f"or `kiln` directly, in a workflow or in a document — the six root "
-            f"verbs are {_DOCS_SITE_ROOT_VERBS}{_verbs(config)}."
+            f"project-scoped native command no verb covers — the "
+            f"{_root_verbs(config)}{_verbs(config)}."
         )
     return _bullet(
         f"**Entrypoint:** `task`. Never invoke {_tools(config)} "
-        f"or `kiln` directly, in a workflow or in a document — the ten root "
-        f"verbs are {_ROOT_VERBS}{_verbs(config)}."
+        f"or `kiln` directly, in a workflow or in a document — the "
+        f"{_root_verbs(config)}{_verbs(config)}."
     )
 
 
@@ -270,6 +281,9 @@ def context(config: KilnConfig) -> dict[str, object]:
         "ci_tasks": [t for t in public if t.name.startswith("ci:")],
         "ci_matrix": config.ci_matrix(),
         "security_controls": config.security_controls(),
+        "archetype_part": _archetype_part(config),
+        "stack_part": _stack_part(config),
+        "entrypoint_part": _entrypoint_part(config),
         "kiln_version": __version__,
         "pins": {
             name: archetypes.requirement(name) for name in archetypes.RN_FORGE_TAGS

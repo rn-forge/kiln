@@ -13,8 +13,8 @@ changing anything structural.
 - **Archetype:** `python-web-app` (backend: `fastapi`, frontend: `angular`) ·
   **Docs profile:** `mkdocs` · **CI:** GitHub Actions, Sonar on
 - **Entrypoint:** `task`. Never invoke `uv`, `pytest`, `ruff`, `pyright`,
-  `mkdocs`, `pnpm`, `npx`, `nx`, `ng` or `kiln` directly, in a workflow or in
-  a document — the ten root verbs are
+  `mkdocs`, `lint-imports`, `pnpm`, `npx`, `nx`, `ng` or `kiln` directly, in a
+  workflow or in a document — the ten root verbs are
   `setup validate lint format typecheck test test:coverage build clean version`,
   plus `docs:build docs:serve docs:generate` and `api:dev`, plus `web:dev`,
   and `dev` runs both.
