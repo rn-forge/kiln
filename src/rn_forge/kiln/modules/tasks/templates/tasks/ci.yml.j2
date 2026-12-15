@@ -180,44 +180,7 @@ tasks:
     cmds:
       - pnpm exec nx run-many -t pack verify-dist verify-consumer
 {% if release in ("nx-dispatch", "npm") %}
-{% macro projects_fn() %}        projects() {
-          node -e '
-          const fs = require("node:fs");
-          const path = require("node:path");
-          const skip = new Set(["node_modules", "dist", ".git", ".nx"]);
-          const projects = [];
-          const walk = (dir) => {
-            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-              const file = path.join(dir, entry.name);
-              if (entry.isDirectory()) {
-                if (!skip.has(entry.name)) walk(file);
-              } else if (entry.name === "project.json") {
-                const project = JSON.parse(fs.readFileSync(file, "utf8"));
-                if ((project.tags ?? []).includes("publishable")) {
-                  const pkg = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8"));
-                  const deps = Object.keys({ ...pkg.dependencies, ...pkg.peerDependencies, ...pkg.optionalDependencies });
-                  projects.push({ name: project.name, version: pkg.version, dir, pkg: pkg.name, deps });
-                }
-              }
-            }
-          };
-          walk(".");
-          projects.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-          const byPackage = new Map(projects.map((p) => [p.pkg, p]));
-          const done = new Set();
-          const ordered = [];
-          while (ordered.length < projects.length) {
-            const next = projects.find((p) => !done.has(p) && p.deps.every((d) => !byPackage.has(d) || byPackage.get(d) === p || done.has(byPackage.get(d))));
-            if (!next) {
-              console.error("::error::dependency cycle among publishable projects");
-              process.exit(1);
-            }
-            done.add(next);
-            ordered.push(next);
-          }
-          for (const p of ordered) console.log(p.name + " " + p.version + " " + p.dir + " " + p.pkg);
-          '
-        }
+{% macro projects_fn() %}        projects() { {{.DEVOPS}} publishable --ordered; }
 {% endmacro %}{% if release_group == "independent" %}  release:state:
     desc: "CI only: Write tags, new and tag for every publishable project whose version is not yet released to $GITHUB_OUTPUT."
     cmds:

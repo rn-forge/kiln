@@ -82,32 +82,7 @@ tasks:
     silent: true
     cmds:
       - |
-        publishable() {
-          node -e '
-          const fs = require("node:fs");
-          const path = require("node:path");
-          const skip = new Set(["node_modules", "dist", ".git", ".nx"]);
-          const projects = [];
-          const roots = process.argv[1] === "roots";
-          const walk = (dir) => {
-            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-              const file = path.join(dir, entry.name);
-              if (entry.isDirectory()) {
-                if (!skip.has(entry.name)) walk(file);
-              } else if (entry.name === "project.json") {
-                const project = JSON.parse(fs.readFileSync(file, "utf8"));
-                if ((project.tags ?? []).includes("publishable")) {
-                  const version = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")).version;
-                  projects.push([project.name, roots ? dir : version]);
-                }
-              }
-            }
-          };
-          walk(".");
-          projects.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
-          for (const [name, value] of projects) console.log(name + " " + value);
-          ' "$@"
-        }
+        publishable() { {{.DEVOPS}} publishable "$@"; }
         if [ -n "{{.CLI_ARGS}}" ]; then
           set -- {{.CLI_ARGS}}
           if [ "$#" -ne 2 ]; then
@@ -120,7 +95,7 @@ tasks:
             echo "::error::$project is not a publishable project" >&2
             exit 1
           fi
-          root="$(publishable roots | grep "^$project " | cut -d' ' -f2)"
+          root="$(publishable --dirs | grep "^$project " | cut -d' ' -f2)"
           {{.DEVOPS}} notes "$root/CHANGELOG.md" Unreleased > /dev/null || exit 1
           pnpm exec nx release version "$bump" --projects="$project" --git-commit=false --git-tag=false --stage-changes=false
           version="$(publishable | grep "^$project " | cut -d' ' -f2)"
@@ -137,33 +112,7 @@ tasks:
     silent: true
     cmds:
       - |
-        read_version() {
-          node -e '
-          const fs = require("node:fs");
-          const path = require("node:path");
-          const skip = new Set(["node_modules", "dist", ".git", ".nx"]);
-          const versions = new Set();
-          const walk = (dir) => {
-            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-              const file = path.join(dir, entry.name);
-              if (entry.isDirectory()) {
-                if (!skip.has(entry.name)) walk(file);
-              } else if (entry.name === "project.json") {
-                const tags = JSON.parse(fs.readFileSync(file, "utf8")).tags ?? [];
-                if (tags.includes("publishable")) {
-                  versions.add(JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")).version);
-                }
-              }
-            }
-          };
-          walk(".");
-          if (versions.size !== 1) {
-            console.error("::error::Expected one version across the publishable projects, found: " + ([...versions].join(", ") || "none"));
-            process.exit(1);
-          }
-          console.log([...versions][0]);
-          '
-        }
+        read_version() { {{.DEVOPS}} publishable --one-version; }
         if [ -n "{{.CLI_ARGS}}" ]; then
           {{.DEVOPS}} notes CHANGELOG.md Unreleased > /dev/null || exit 1
           pnpm exec nx release version {{.CLI_ARGS}} --git-commit=false --git-tag=false --stage-changes=false

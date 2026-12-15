@@ -17,6 +17,7 @@ from pathlib import Path
 
 import pytest
 from tests.conftest import git, requires, write_config
+from tests.modules.tasks.support import fake_uvx
 from rn_forge.commons.fs.documents import YamlUtils
 
 from rn_forge.kiln.config import KilnConfig
@@ -133,8 +134,8 @@ def _runner(repo: Path, tmp_path: Path) -> Run:
         make = "mkdir -p dist/tarballs; : > dist/tarballs/x.tgz" if tarball else ":"
         _stub(bin_dir, "pnpm", f'echo "pnpm $*" >> "{log}"\n{make}')
         _stub(bin_dir, "uv", f'echo "uv $*" >> "{log}"\ncat > /dev/null')
-        # `uvx` is `{{.DEVOPS}}`: the notes command is faked.
-        _stub(bin_dir, "uvx", f'echo "uvx $*" >> "{log}"; {devops}')
+        # `uvx` is `{{.DEVOPS}}`: `publishable` runs for real, the rest is faked.
+        _stub(bin_dir, "uvx", fake_uvx(log, devops))
         return subprocess.run(
             ["task", *args],
             cwd=repo,

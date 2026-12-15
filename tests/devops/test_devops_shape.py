@@ -27,6 +27,8 @@ ARGV = {
     "docs-only": [],
     "notes": ["CHANGELOG.md", "1.0.0"],
     "changelog": ["CHANGELOG.md", "0.2.0"],
+    "bump": ["CHANGELOG.md", "patch"],
+    "publishable": [],
     "dist-resolve": ["dist"],
     "dist-verify": ["dist"],
     "site-assemble": [],

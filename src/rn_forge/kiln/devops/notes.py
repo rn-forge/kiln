@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import re
+from datetime import UTC, datetime
+from pathlib import Path
 
 
 def _version_heading(version: str) -> re.Pattern[str]:
@@ -75,3 +77,28 @@ def stamp_unreleased(changelog: str, version: str, today: str) -> str:
         f"{changelog[: unreleased.start()]}## [Unreleased]\n\n"
         f"## [{version}] - {today}\n\n{body}{tail}"
     )
+
+
+def unreleased_check(path: Path) -> None:
+    """Fail unless the changelog at `path` has a non-empty `[Unreleased]` section.
+
+    Raises:
+        OSError: The file cannot be read.
+        ValueError: The section is missing or empty.
+    """
+    changelog_section(path.read_text(encoding="utf-8"), "Unreleased")
+
+
+def stamp_changelog(path: Path, version: str) -> None:
+    """Stamp the changelog at `path` with `version`, dated today (UTC).
+
+    Raises:
+        OSError: The file cannot be read or written.
+        ValueError: As `stamp_unreleased`.
+    """
+    stamped = stamp_unreleased(
+        path.read_text(encoding="utf-8"),
+        version,
+        datetime.now(UTC).date().isoformat(),
+    )
+    path.write_text(stamped, encoding="utf-8")

@@ -214,44 +214,7 @@ tasks:
     cmds:
       - |
         set -eu
-        projects() {
-          node -e '
-          const fs = require("node:fs");
-          const path = require("node:path");
-          const skip = new Set(["node_modules", "dist", ".git", ".nx"]);
-          const projects = [];
-          const walk = (dir) => {
-            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-              const file = path.join(dir, entry.name);
-              if (entry.isDirectory()) {
-                if (!skip.has(entry.name)) walk(file);
-              } else if (entry.name === "project.json") {
-                const project = JSON.parse(fs.readFileSync(file, "utf8"));
-                if ((project.tags ?? []).includes("publishable")) {
-                  const pkg = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8"));
-                  const deps = Object.keys({ ...pkg.dependencies, ...pkg.peerDependencies, ...pkg.optionalDependencies });
-                  projects.push({ name: project.name, version: pkg.version, dir, pkg: pkg.name, deps });
-                }
-              }
-            }
-          };
-          walk(".");
-          projects.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-          const byPackage = new Map(projects.map((p) => [p.pkg, p]));
-          const done = new Set();
-          const ordered = [];
-          while (ordered.length < projects.length) {
-            const next = projects.find((p) => !done.has(p) && p.deps.every((d) => !byPackage.has(d) || byPackage.get(d) === p || done.has(byPackage.get(d))));
-            if (!next) {
-              console.error("::error::dependency cycle among publishable projects");
-              process.exit(1);
-            }
-            done.add(next);
-            ordered.push(next);
-          }
-          for (const p of ordered) console.log(p.name + " " + p.version + " " + p.dir + " " + p.pkg);
-          '
-        }
+        projects() { {{.DEVOPS}} publishable --ordered; }
         list=$(projects) || exit 1
         while read -r project version dir name; do
           [ -n "$project" ] || continue

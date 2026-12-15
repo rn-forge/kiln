@@ -10,7 +10,6 @@ import subprocess
 import sys
 import tempfile
 from collections.abc import Callable
-from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +27,8 @@ from rn_forge.kiln.devops import (
     notes,
     nx,
     package_json,
+    proc,
+    publishable,
     requirements,
     site,
     sonar,
@@ -132,6 +133,27 @@ def _parser() -> argparse.ArgumentParser:
     stamp.set_defaults(func=_changelog, validate=_check_changelog)
     stamp.add_argument("changelog", metavar="CHANGELOG")
     stamp.add_argument("version", metavar="VERSION")
+    bump = commands.add_parser(
+        "bump", help="bump a package's version and stamp its changelog"
+    )
+    bump.set_defaults(func=_bump, validate=_check_bump)
+    bump.add_argument("changelog", metavar="CHANGELOG")
+    bump.add_argument("bump", metavar="BUMP")
+    bump.add_argument("--package", default=None, metavar="NAME")
+    listing = commands.add_parser(
+        "publishable", help="print the Nx projects tagged `publishable`"
+    )
+    listing.set_defaults(func=_publishable)
+    mode = listing.add_mutually_exclusive_group()
+    mode.add_argument("--dirs", action="store_true", help="print `project dir`")
+    mode.add_argument(
+        "--one-version", action="store_true", help="print the one shared version"
+    )
+    mode.add_argument(
+        "--ordered",
+        action="store_true",
+        help="print `name version dir package`, dependencies first",
+    )
     resolve = commands.add_parser(
         "dist-resolve", help="rewrite `workspace:` ranges in a dist package.json"
     )
@@ -265,6 +287,10 @@ def _check_changelog(args: argparse.Namespace) -> None:
     )
 
 
+def _check_bump(args: argparse.Namespace) -> None:
+    args.changelog = _inside(args.changelog, os.getcwd())
+
+
 def _validate(args: argparse.Namespace) -> None:
     """Replace each argument that reaches a command or a file with its checked value.
 
@@ -334,15 +360,67 @@ def _notes(args: argparse.Namespace) -> int:
 def _changelog(args: argparse.Namespace) -> int:
     path = Path(args.changelog)
     try:
-        stamped = notes.stamp_unreleased(
-            path.read_text(encoding="utf-8"),
-            args.version,
-            datetime.now(UTC).date().isoformat(),
-        )
-        path.write_text(stamped, encoding="utf-8")
+        notes.stamp_changelog(path, args.version)
     except (OSError, ValueError) as error:
         print(f"{path}: {error}", file=sys.stderr)
         return 1
+    return 0
+
+
+def _bump(args: argparse.Namespace) -> int:
+    bump: str = args.bump
+    if bump not in ("patch", "minor", "major") and not re.fullmatch(
+        r"[0-9]+\.[0-9]+\.[0-9]+", bump
+    ):
+        print("::error::pass patch, minor, major or x.y.z", file=sys.stderr)
+        return 1
+    path = Path(args.changelog)
+    package = ["--package", args.package] if args.package else []
+    if path.exists():
+        try:
+            notes.unreleased_check(path)
+        except (OSError, ValueError) as error:
+            print(error, file=sys.stderr)
+            return 1
+    flag = ["--bump", bump] if bump in ("patch", "minor", "major") else [bump]
+    try:
+        proc.run(["uv", "version", *flag, *package], check=True)
+        version = proc.run(
+            ["uv", "version", "--short", *package], capture=True, check=True
+        ).stdout.strip()
+    except subprocess.CalledProcessError:
+        return 1
+    if path.exists():
+        return _changelog(argparse.Namespace(changelog=path, version=version))
+    return 0
+
+
+def _publishable(args: argparse.Namespace) -> int:
+    try:
+        projects = publishable.find(Path.cwd())
+    except (OSError, ValueError) as error:
+        print(f"kiln-devops: {error}", file=sys.stderr)
+        return 1
+    if args.one_version:
+        versions = list(dict.fromkeys(p.version for p in projects))
+        if len(versions) != 1:
+            print(
+                "::error::Expected one version across the publishable projects,"
+                f" found: {', '.join(versions) or 'none'}",
+                file=sys.stderr,
+            )
+            return 1
+        print(versions[0])
+    elif args.ordered:
+        try:
+            for p in publishable.ordered(projects):
+                print(p.name, p.version, p.dir, p.package)
+        except publishable.CycleError as error:
+            print(f"::error::{error}", file=sys.stderr)
+            return 1
+    else:
+        for p in projects:
+            print(p.name, p.dir if args.dirs else p.version)
     return 0
 
 

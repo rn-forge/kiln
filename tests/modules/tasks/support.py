@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 from rn_forge.commons.fs.documents import YamlUtils
 from rn_forge.kiln.config import KilnConfig
@@ -216,3 +217,25 @@ def _ci_cells(tmp_path: Path) -> list[tuple[str, Path]]:
         cell = tmp_path / str(index)
         cells.append((archetype, _secrets_root(cell, archetype, extra)))
     return cells
+
+
+def fake_uvx(log: Path, devops: str) -> str:
+    """The body of a `uvx` that stands in for `{{.DEVOPS}}`.
+
+    `publishable` and `bump` run the real `kiln-devops` (`bump` is logged
+    first); every other subcommand is logged and answered by `devops`.
+    """
+    real = (
+        'while [ "$1" != kiln-devops ]; do shift; done; shift; '
+        f"exec {sys.executable} -c "
+        "'import sys; from rn_forge.kiln.devops import cli; "
+        'sys.exit(cli.main(sys.argv[1:]))\' "$@"'
+    )
+    return (
+        f"real() {{ {real}; }}\n"
+        'case "$*" in\n'
+        '  *"kiln-devops publishable"*) real "$@" ;;\n'
+        f'  *"kiln-devops bump"*) echo "uvx $*" >> "{log}"; real "$@" ;;\n'
+        "esac\n"
+        f'echo "uvx $*" >> "{log}"; {devops}'
+    )

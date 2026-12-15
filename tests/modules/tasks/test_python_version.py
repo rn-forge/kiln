@@ -17,6 +17,7 @@ from pathlib import Path
 
 import pytest
 from tests.conftest import LIB_PACKAGES, git, requires, write_config
+from tests.modules.tasks.support import fake_uvx
 
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core import cycle
@@ -83,8 +84,8 @@ def _runner(cell: Path, tmp_path: Path, changelog: str | None) -> Run:
             f'echo "uv $*" >> "{log}"\n'
             f'case "$*" in *"--short"*) echo {VERSION} ;; *) cat > /dev/null ;; esac',
         )
-        # `uvx` is `{{.DEVOPS}}`: the notes and changelog commands are faked.
-        _stub(bin_dir, "uvx", f'echo "uvx $*" >> "{log}"; {devops}')
+        # `uvx` is `{{.DEVOPS}}`: `bump` runs for real, on the fake `uv`.
+        _stub(bin_dir, "uvx", fake_uvx(log, devops))
         return subprocess.run(
             ["task", *args],
             cwd=work,
@@ -125,21 +126,12 @@ def test_a_bump_stamps_the_changelog_then_formats(
     result = _runner(tool_cell, tmp_path, "CHANGELOG.md")("version", "--", "minor")
     assert result.returncode == 0, result.stderr
     calls = _calls(tmp_path)
-    assert calls[0].startswith("uvx ") and " notes CHANGELOG.md Unreleased" in calls[0]
+    assert calls[0].startswith("uvx ") and calls[0].endswith(" bump CHANGELOG.md minor")
     assert calls[1:3] == ["uv version --bump minor", "uv version --short"]
-    assert calls[3].startswith("uvx ")
-    assert f" changelog CHANGELOG.md {VERSION}" in calls[3]
-    assert all("mdformat" in c for c in calls[4:]) and len(calls) > 4
-
-
-def test_a_bump_stops_when_the_notes_are_missing(
-    tool_cell: Path, tmp_path: Path
-) -> None:
-    result = _runner(tool_cell, tmp_path, "CHANGELOG.md")(
-        "version", "--", "minor", devops="exit 1"
+    assert all("mdformat" in c for c in calls[3:]) and len(calls) > 3
+    assert f"## [{VERSION}] - " in (tmp_path / "work/CHANGELOG.md").read_text(
+        encoding="utf-8"
     )
-    assert result.returncode != 0
-    assert not any(c.startswith("uv version --bump") for c in _calls(tmp_path))
 
 
 def test_an_exact_version_is_passed_through(tool_cell: Path, tmp_path: Path) -> None:
@@ -161,8 +153,7 @@ def test_a_bump_without_a_changelog_still_bumps(
     result = _runner(tool_cell, tmp_path, None)("version", "--", "patch")
     assert result.returncode == 0, result.stderr
     calls = _calls(tmp_path)
-    assert calls[:2] == ["uv version --bump patch", "uv version --short"]
-    assert not any(" notes " in c or " changelog " in c for c in calls)
+    assert calls[1:3] == ["uv version --bump patch", "uv version --short"]
 
 
 def test_a_workspace_bump_takes_a_package(lib_cell: Path, tmp_path: Path) -> None:
@@ -172,12 +163,11 @@ def test_a_workspace_bump_takes_a_package(lib_cell: Path, tmp_path: Path) -> Non
     )
     assert result.returncode == 0, result.stderr
     calls = _calls(tmp_path)
-    assert f" notes {changelog} Unreleased" in calls[0]
+    assert calls[0].endswith(f" bump {changelog} minor --package golden-alpha")
     assert calls[1:3] == [
         "uv version --bump minor --package golden-alpha",
         "uv version --short --package golden-alpha",
     ]
-    assert f" changelog {changelog} {VERSION}" in calls[3]
 
 
 def test_a_workspace_with_one_argument_still_prints_that_package(
@@ -202,9 +192,8 @@ def test_a_web_bump_uses_the_api_package(web_cell: Path, tmp_path: Path) -> None
     result = _runner(web_cell, tmp_path, changelog)("version", "--", "minor")
     assert result.returncode == 0, result.stderr
     calls = _calls(tmp_path)
-    assert f" notes {changelog} Unreleased" in calls[0]
+    assert calls[0].endswith(f" bump {changelog} minor --package {api_package(config)}")
     assert calls[1:3] == [
         f"uv version --bump minor --package {api_package(config)}",
         f"uv version --short --package {api_package(config)}",
     ]
-    assert f" changelog {changelog} {VERSION}" in calls[3]
