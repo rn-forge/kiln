@@ -14,6 +14,7 @@ from rn_forge.kiln.config import (
     KilnConfig,
     api_module,
     api_settings,
+    backend_row,
     member_module,
     members,
     package_module,
@@ -91,7 +92,8 @@ def render(config: KilnConfig, root: Path) -> list[Artifact]:
         return artifacts
     if config.manifest.layout == "web":
         api = api_settings(config)
-        if api is None or api.backend != "fastapi":
+        row = backend_row(config)
+        if api is None or row is None or not row.starter:
             return []
         module = api_module(config)
         assert module is not None  # a web layout implies an API member

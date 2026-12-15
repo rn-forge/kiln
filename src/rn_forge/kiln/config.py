@@ -27,6 +27,8 @@ from rn_forge.kiln.modules.core.names import module_name
 from rn_forge.kiln.modules.docs.config import DocsConfig
 from rn_forge.kiln.modules.node.angular import WEB_PROJECT
 from rn_forge.kiln.modules.node.config import NodeLibSettings, NodeReleasePart, WebPart
+from rn_forge.kiln.modules.node.frontends import FRONTENDS, Frontend
+from rn_forge.kiln.modules.python.backends import BACKENDS, Backend
 from rn_forge.kiln.modules.python.config import (
     ApiPart,
     AppSettings,
@@ -50,7 +52,9 @@ __all__ = [
     "api_module",
     "api_package",
     "api_settings",
+    "backend_row",
     "docs_members",
+    "frontend_row",
     "import_contracts",
     "member_module",
     "members",
@@ -308,6 +312,18 @@ def api_settings(config: KilnConfig) -> ApiPart | None:
 def web_settings(config: KilnConfig) -> WebPart | None:
     """The settings as the frontend part, when they carry one."""
     return part(config, WebPart)
+
+
+def backend_row(config: KilnConfig) -> Backend | None:
+    """The row of the repository's API backend, when the settings carry one."""
+    api = api_settings(config)
+    return BACKENDS.get(api.backend) if api is not None else None
+
+
+def frontend_row(config: KilnConfig) -> Frontend | None:
+    """The row of the repository's frontend, when the settings carry one."""
+    web = web_settings(config)
+    return FRONTENDS.get(web.frontend) if web is not None else None
 
 
 def raw_imports(config: KilnConfig) -> tuple[str, ...]:

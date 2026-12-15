@@ -66,10 +66,10 @@ a developer has no reason to call it:
 {% if web_app %}**Frontend:** `{{ frontend }}`, managed by pnpm + Nx. Its one application is the
 Nx project at `{{ web_dir }}` (project `{{ web_project }}`). Every file the
 frontend scaffold wrote is repo-owned; kiln renders nothing under
-`{{ web_dir }}`{% if frontend == "angular" %}, and seeded a starter page that calls the API (`src/app/app.ts`,
+`{{ web_dir }}`{% if frontend_starter %}, and seeded a starter page that calls the API (`src/app/app.ts`,
 `app.html`, their specs, `app.config.ts` and `proxy.conf.json`) once at `kiln new`{% endif %}.
 
-{% if backend == "fastapi" %}**API client:** generated, never written by hand. `task web:client` writes
+{% if backend_client %}**API client:** generated, never written by hand. `task web:client` writes
 the API's OpenAPI document to `{{ web_dir }}/src/app/api/openapi.json` and
 regenerates `{{ web_dir }}/src/app/api/client/` from it with
 `@hey-api/openapi-ts`. Both are committed, and `task lint` fails when they

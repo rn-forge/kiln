@@ -9,7 +9,7 @@ tasks:
     desc: Run the frontend dev server.
     cmds:
       - pnpm nx serve [[ web_project ]]
-{% if backend == "fastapi" %}  client:
+{% if backend_client %}  client:
     desc: Regenerate the frontend's API client from the API's OpenAPI document.
     cmds:
       - mkdir -p [[ web_dir ]]/src/app/api

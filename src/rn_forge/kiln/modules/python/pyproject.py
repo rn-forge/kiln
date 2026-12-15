@@ -21,7 +21,7 @@ from rn_forge.kiln import archetypes
 from rn_forge.kiln.config import (
     KilnConfig,
     api_package,
-    api_settings,
+    backend_row,
     member_module,
     package_module,
 )
@@ -219,8 +219,8 @@ def _member_name(
 
 
 def _extra_dev(config: KilnConfig, *, web: bool, is_member: bool) -> tuple[str, ...]:
-    api = api_settings(config)
-    if web and is_member and api is not None and api.backend == "fastapi":
+    row = backend_row(config)
+    if web and is_member and row is not None and row.starter:
         return ("uvicorn>=0.30", "httpx>=0.28.1")
     return ()
 

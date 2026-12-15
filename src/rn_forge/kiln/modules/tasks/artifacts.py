@@ -17,6 +17,7 @@ from rn_forge.kiln.config import (
     api_module,
     api_package,
     api_settings,
+    backend_row,
     members,
     package_module,
     release_group,
@@ -85,6 +86,16 @@ def _kiln_commands(config: KilnConfig) -> tuple[str, str]:
     return kiln_command(ref), kiln_command(ref, "kiln-devops")
 
 
+def _backend_keys(config: KilnConfig) -> dict[str, object]:
+    api = api_settings(config)
+    row = backend_row(config)
+    return {
+        "backend": api.backend if api else None,
+        "backend_client": row is not None and row.client,
+        "backend_manage_py": row is not None and row.manage_py,
+    }
+
+
 def _context(config: KilnConfig, *, docs: bool, node: bool) -> dict[str, object]:
     manifest = config.manifest
     packages = [Path(package).name for package in members(config)]
@@ -138,7 +149,7 @@ def _context(config: KilnConfig, *, docs: bool, node: bool) -> dict[str, object]
         "node_lib": manifest.layout == "node",
         "docs_site": manifest.layout == "docs",
         "release_group": release_group(config),
-        "backend": api.backend if api else None,
+        **_backend_keys(config),
         "api_dir": api.api_dir if api else None,
         "api_package": api_name,
         "api_module": api_module(config),

@@ -23,7 +23,8 @@ from rn_forge.commons.fs.documents import DocumentUtils
 
 from rn_forge.kiln.config import (
     KilnConfig,
-    api_settings,
+    backend_row,
+    frontend_row,
     release_group,
     web_settings,
 )
@@ -39,6 +40,7 @@ from rn_forge.kiln.modules.node.angular import (
     scaffold_angular,
     scaffold_env,
 )
+from rn_forge.kiln.modules.node.frontends import FRONTENDS
 
 __all__ = ["format_node", "generate_client", "reconcile_node", "scaffold_node"]
 
@@ -129,14 +131,13 @@ def scaffold_node(raw: Path, config: KilnConfig) -> Path | None:
         return None
 
     lib = config.manifest.layout == "node"
-    api = api_settings(config)
-    web_ui = web_settings(config)
-    frontend = web_ui.frontend if web_ui else None
-    if (frontend or "angular") != "angular":
+    backend = backend_row(config)
+    frontend = frontend_row(config)
+    if frontend is not None and not frontend.scaffold:
         raise AppException(
             "no scaffolder for frontend {!r}; kiln implements {}",
-            frontend,
-            "angular",
+            frontend.name,
+            ", ".join(row.name for row in FRONTENDS.values() if row.scaffold),
         )
     workspace = scaffold_angular(raw)
     # pnpm records `packageManagerDependencies` only if this is set when it next
@@ -146,7 +147,7 @@ def scaffold_node(raw: Path, config: KilnConfig) -> Path | None:
         remove_scaffold_app(workspace)
     else:
         add_ngkit(workspace)
-        if api is not None and api.backend == "fastapi":
+        if backend is not None and backend.client:
             run(
                 "openapi-ts",
                 "pnpm",
@@ -189,8 +190,8 @@ def reconcile_node(root: Path, workspace: Path, config: KilnConfig) -> None:
             (root / directory / ".gitkeep").write_text("", encoding="utf-8")
         return
     _place_app(root, config)
-    api = api_settings(config)
-    if api is not None and api.backend == "fastapi":
+    backend = backend_row(config)
+    if backend is not None and backend.client:
         _ignore_generated_client(root)
 
 
@@ -252,8 +253,8 @@ def generate_client(workspace: Path, config: KilnConfig) -> None:
     Raises:
         AppException: `task web:client` fails.
     """
-    api = api_settings(config)
-    if config.manifest.frontend and api is not None and api.backend == "fastapi":
+    backend = backend_row(config)
+    if config.manifest.frontend and backend is not None and backend.client:
         run("web-client", "task", "web:client", cwd=workspace, env=scaffold_env())
 
 

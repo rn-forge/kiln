@@ -13,6 +13,7 @@ from rn_forge.kiln.config import (
     KilnConfig,
     api_module,
     api_settings,
+    backend_row,
     import_contracts,
     member_module,
     members,
@@ -71,12 +72,13 @@ def _importlinter(config: KilnConfig) -> list[Artifact]:
         modules = [package_module(config)]
     api = api_settings(config)
     backend = api.backend if api else None
+    row = backend_row(config)
     forbidden = [m for m in _FORBIDDEN_FRAMEWORKS if m != backend]
     context: dict[str, object] = {
         "kiln_version": __version__,
         "workspace": workspace,
         "own_contracts": import_contracts(config) == "own",
-        "framework_edge": backend == "fastapi",
+        "framework_edge": row is not None and row.framework_edge,
         "members_block": "\n".join(f"    {member}" for member in modules),
         "forbidden_block": "\n".join(f"    {module}" for module in forbidden),
     }

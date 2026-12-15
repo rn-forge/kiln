@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from rn_forge.kiln.config import KilnConfig, api_settings
+from rn_forge.kiln.config import KilnConfig, backend_row
 
 __all__ = ["RECORDS", "Record", "records_for"]
 
@@ -19,9 +19,14 @@ class Record:
     applies: Callable[[KilnConfig], bool]
 
 
-def _fastapi(config: KilnConfig) -> bool:
-    api = api_settings(config)
-    return api is not None and api.backend == "fastapi"
+def _framework_edge(config: KilnConfig) -> bool:
+    row = backend_row(config)
+    return row is not None and row.framework_edge
+
+
+def _client(config: KilnConfig) -> bool:
+    row = backend_row(config)
+    return bool(config.manifest.frontend) and row is not None and row.client
 
 
 RECORDS: tuple[Record, ...] = (
@@ -43,12 +48,12 @@ RECORDS: tuple[Record, ...] = (
     Record(
         "ARCH-0004",
         "HTTP is an adapter at the edge",
-        lambda config: _fastapi(config),
+        _framework_edge,
     ),
     Record(
         "ARCH-0005",
         "The API schema is the contract between backend and frontend",
-        lambda config: config.manifest.frontend and _fastapi(config),
+        _client,
     ),
 )
 

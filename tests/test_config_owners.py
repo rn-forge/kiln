@@ -236,3 +236,16 @@ def test_python_tool_installs_itself(tmp_path: Path) -> None:
     other.mkdir()
     write_config(other, "python-app", name="demo")
     assert KilnConfig.load(other).lifecycle is False
+
+
+def test_no_selector_value_is_compared() -> None:
+    needles = tuple(
+        f'{name} {op} "' for name in ("backend", "frontend") for op in ("==", "!=")
+    )
+    offenders = sorted(
+        path.relative_to(SRC).as_posix()
+        for path in SRC.rglob("*")
+        if path.suffix in (".py", ".j2")
+        and any(needle in path.read_text(encoding="utf-8") for needle in needles)
+    )
+    assert offenders == []

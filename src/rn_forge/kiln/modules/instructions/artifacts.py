@@ -16,6 +16,8 @@ from rn_forge.kiln.config import (
     KilnConfig,
     api_module,
     api_settings,
+    backend_row,
+    frontend_row,
     members,
     package_module,
     release_group,
@@ -188,8 +190,8 @@ def _verbs(config: KilnConfig) -> str:
     verbs = f", plus {_DOCS_VERBS}" if mkdocs else ""
     if config.manifest.layout == "web":
         verbs += " and `api:dev`" if mkdocs else ", plus `api:dev`"
-        api = api_settings(config)
-        verbs += " `api:migrate`" if api and api.backend == "django" else ""
+        row = backend_row(config)
+        verbs += " `api:migrate`" if row is not None and row.manage_py else ""
     if config.manifest.frontend:
         verbs += f", plus {_WEB_VERBS}, and `dev` runs both"
     return verbs
@@ -243,7 +245,8 @@ def _api_paragraph(config: KilnConfig) -> str:
     serves = _API_SERVES.format(
         api_dir=api.api_dir if api else None, api_module=api_module(config)
     )
-    seeded = api is not None and api.backend == "fastapi"
+    row = backend_row(config)
+    seeded = row is not None and row.starter
     return _paragraph(serves + (_API_SEEDED if seeded else _API_REPO_OWNED))
 
 
@@ -254,6 +257,8 @@ def context(config: KilnConfig) -> dict[str, object]:
     api = api_settings(config)
     web_ui = web_settings(config)
     web_dir = web_ui.web_dir if web_ui else None
+    backend = backend_row(config)
+    frontend = frontend_row(config)
     public = config.public_tasks()
     return {
         "archetype_bullet": _archetype_bullet(config),
@@ -290,6 +295,9 @@ def context(config: KilnConfig) -> dict[str, object]:
         "release_group": release_group(config),
         "backend": api.backend if api else None,
         "frontend": web_ui.frontend if web_ui else None,
+        "backend_starter": backend is not None and backend.starter,
+        "backend_client": backend is not None and backend.client,
+        "frontend_starter": frontend is not None and frontend.starter,
         "api_dir": api.api_dir if api else None,
         "web_dir": web_dir,
         "web_project": web_project(config),

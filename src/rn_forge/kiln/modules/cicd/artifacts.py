@@ -14,6 +14,7 @@ from rn_forge.kiln import __version__
 from rn_forge.kiln.config import (
     KilnConfig,
     api_settings,
+    backend_row,
     members,
     release_group,
     web_project,
@@ -100,6 +101,7 @@ def render(config: KilnConfig) -> list[Artifact]:
     node_lib = manifest.layout == "node"
     docs_site = manifest.layout == "docs"
     api = api_settings(config)
+    backend = backend_row(config)
     web_ui = web_settings(config)
     context: dict[str, object] = {
         "kiln_version": __version__,
@@ -116,9 +118,9 @@ def render(config: KilnConfig) -> list[Artifact]:
             *(
                 (f"{web_ui.web_dir}/src/app/api/**",)
                 if web_app
-                and api is not None
+                and backend is not None
                 and web_ui is not None
-                and api.backend == "fastapi"
+                and backend.client
                 else ()
             ),
             *ci.sonar_exclusions,

@@ -8,7 +8,7 @@ from rn_forge.commons.generation.templated import TemplateArtifact, render_artif
 from rn_forge.commons.text.templates import TemplateEngine
 
 from rn_forge.kiln import __version__
-from rn_forge.kiln.config import KilnConfig, api_settings, web_settings
+from rn_forge.kiln.config import KilnConfig, backend_row, web_settings
 
 __all__ = ["PRETTIERIGNORE_BLOCK", "render"]
 
@@ -26,9 +26,9 @@ def render(config: KilnConfig) -> list[Artifact]:
     if "node" not in config.manifest.stack:
         return []
     engine = TemplateEngine.cached(package="rn_forge.kiln.modules.node")
-    api = api_settings(config)
     web_ui = web_settings(config)
-    client = config.manifest.frontend and api is not None and api.backend == "fastapi"
+    row = backend_row(config)
+    client = config.manifest.frontend and row is not None and row.client
     context = {
         "client": client,
         "web_dir": web_ui.web_dir if web_ui else None,

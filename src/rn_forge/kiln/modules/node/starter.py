@@ -9,7 +9,7 @@ from rn_forge.commons.generation import Artifact, ArtifactKind
 from rn_forge.commons.generation.templated import TemplateArtifact, render_artifacts
 from rn_forge.commons.text.templates import TemplateEngine
 
-from rn_forge.kiln.config import KilnConfig, web_settings
+from rn_forge.kiln.config import KilnConfig, frontend_row, web_settings
 from rn_forge.kiln.modules.node.angular import SCAFFOLD_APP_DIR
 
 __all__ = ["render"]
@@ -44,7 +44,8 @@ def render(config: KilnConfig, root: Path) -> list[Artifact]:
     `package.json` lists `@rn-forge/ng` in `dependencies`; otherwise `[]`.
     """
     web_ui = web_settings(config)
-    if not config.manifest.frontend or web_ui is None or web_ui.frontend != "angular":
+    row = frontend_row(config)
+    if not config.manifest.frontend or web_ui is None or row is None or not row.starter:
         return []
     web_dir = web_ui.web_dir or SCAFFOLD_APP_DIR
     if not (root / web_dir / "src" / "app" / "app.config.ts").is_file():
