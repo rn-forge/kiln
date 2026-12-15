@@ -1,4 +1,4 @@
-# The python-tool archetype (kiln ADR-0005): python-app with `lifecycle = true`.
+# The python-tool archetype (kiln ADR-0005): a python-app that installs itself as a tool.
 name = "python-tool"
 description = "A command-line tool that installs and upgrades itself"
 modules = ["core", "python", "docs", "tasks", "cicd", "instructions"]

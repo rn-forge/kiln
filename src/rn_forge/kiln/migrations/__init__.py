@@ -21,6 +21,7 @@ from rn_forge.kiln.migrations import (
     epic_ranges,
     flat_archetype,
     legacy_tree,
+    lifecycle_flag,
     sparse_config,
     unused_keys,
 )
@@ -36,7 +37,11 @@ MIGRATIONS: tuple[ModuleType, ...] = (
     sparse_config,
 )
 
-DOCUMENT_CONVERSIONS: tuple[ModuleType, ...] = (flat_archetype, unused_keys)
+DOCUMENT_CONVERSIONS: tuple[ModuleType, ...] = (
+    flat_archetype,
+    unused_keys,
+    lifecycle_flag,
+)
 
 
 def convert(document: Mapping[str, Any]) -> dict[str, Any]:

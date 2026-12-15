@@ -7,8 +7,8 @@ repo's archetype, docs profile and task surface filled in. It is the normative
 text for anyone — human or agent — working here. The reasoning behind each rule
 is a kiln ADR; this file states the rule.
 
-- **Archetype:** `python-tool` — `python-app` with `lifecycle = true`: one uv
-  package, `src/` layout, pytest, ruff and pyright at the root, GitHub
+- **Archetype:** `python-tool` — a `python-app` that installs itself as a tool:
+  one uv package, `src/` layout, pytest, ruff and pyright at the root, GitHub
   Actions, a command line declared in `.rn-forge/kiln/config.toml` rather than
   assembled by hand, and the lifecycle verbs declared in `[lifecycle]`.
 - **Docs profile:** `mkdocs` — the full area model, a derived nav, and a strict
@@ -251,9 +251,8 @@ starting choices and does not record it. `kiln apply` and `kiln doctor` read
 only the committed file. `kiln upgrade` re-renders it with the kiln it moves to,
 keeping the keys set here.
 
-`lifecycle = true` — which is what the `python-tool` alias means — adds a
-`[lifecycle]` table beside `[cli]` and builds the app with `rn-forge-tooling`'s
-`build_tool_app`, which mounts the
+A `python-tool` adds a `[lifecycle]` table beside `[cli]` and builds the app
+with `rn-forge-tooling`'s `build_tool_app`, which mounts the
 `install`/`upgrade`/`uninstall`/`cleanup`/`status`/`doctor` verbs at the root,
 or under `namespace` when one is set; the product supplies `artifacts()`,
 `checks()` and `migrate()` through `rn-forge-tooling`'s `ToolProduct` adapter.

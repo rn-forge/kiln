@@ -210,8 +210,6 @@ class ConfigManager:
         name = next((n for n in reversed(names) if isinstance(n, str)), None)
         if name not in archetypes.shipped():
             return defaults  # validation reports the archetype
-        if archetypes.load(name).lifecycle:
-            defaults["repository"]["lifecycle"] = True
         for section in SECTION_OWNERS:
             factory = ConfigDocument.model_fields[section].default_factory
             defaults[section] = cast(Callable[[], BaseModel], factory)().model_dump(

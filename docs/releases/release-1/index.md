@@ -4,14 +4,14 @@
 | -- | -- |
 | **Status** | in progress |
 
-kiln renders `python-app`, `python-app` + `lifecycle` (the `python-tool` alias)
-and `python-lib` from authored templates, creates and ships the FastAPI web
-cells (`python-web-api`, and `python-web-app` with an Angular frontend), and
-regenerates its own repo. It proves that `python-lib`, with its package docs
-sites, can host pykit (F6.1): adopting pykit exercises the scaffolding, seeding,
-CI, docs and tasks end to end. It also carries kiln's architecture baseline
-(E12) and the web app's generated API client (F5.5), moved in from
-[release-2](../release-2/index.md) on 2026-11-19.
+kiln renders `python-app`, `python-tool` and `python-lib` from authored
+templates, creates and ships the FastAPI web cells (`python-web-api`, and
+`python-web-app` with an Angular frontend), and regenerates its own repo. It
+proves that `python-lib`, with its package docs sites, can host pykit (F6.1):
+adopting pykit exercises the scaffolding, seeding, CI, docs and tasks end to
+end. It also carries kiln's architecture baseline (E12) and the web app's
+generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
+2026-11-19.
 
 ## Entry criteria
 

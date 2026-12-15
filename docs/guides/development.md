@@ -35,8 +35,8 @@ SONAR_TOKEN=... task sonar:local
 ## This repo's own skeleton
 
 kiln generates its own skeleton from `.rn-forge/kiln/config.toml` (the
-`python-app` archetype, `lifecycle = true`). Change the config or a template and
-run `kiln apply`; never edit a generated file.
+`python-tool` archetype). Change the config or a template and run `kiln apply`;
+never edit a generated file.
 
 ## Changing a golden repo
 

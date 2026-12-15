@@ -118,14 +118,14 @@ def test_an_unknown_archetype_is_refused_naming_what_ships() -> None:
 
 def test_lifecycle_and_mkdocs_adjust_the_manifest(repo) -> None:
     archetype = archetypes.for_config(
-        KilnConfig.load(repo(archetype="python-app", lifecycle=True, docs="mkdocs"))
+        KilnConfig.load(repo(archetype="python-tool", docs="mkdocs"))
     )
     assert "rn-forge-tooling" in archetype.dependencies.required
     assert "docs:build" in archetype.required_validate
 
 
 def test_python_tool_implies_lifecycle(repo) -> None:
-    tool = KilnConfig.load(repo(archetype="python-tool", lifecycle=False))
+    tool = KilnConfig.load(repo(archetype="python-tool"))
     assert tool.lifecycle is True
     assert "rn-forge-tooling" in archetypes.for_config(tool).dependencies.required
 

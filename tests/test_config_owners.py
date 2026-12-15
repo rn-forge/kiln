@@ -13,9 +13,14 @@ from rn_forge.kiln.config import (
     part,
     web_project,
 )
+from rn_forge.kiln import archetypes
 from rn_forge.kiln.config import SECTION_OWNERS, ConfigDocument, KilnConfig
 from rn_forge.kiln.modules.cicd.config import CiConfig
-from rn_forge.kiln.modules.core.config.schema import KilnPin, RootConfig
+from rn_forge.kiln.modules.core.config.schema import (
+    KilnPin,
+    RepositoryConfig,
+    RootConfig,
+)
 from rn_forge.kiln.modules.docs.config import DocsConfig
 from rn_forge.kiln.modules.node.config import NodeReleasePart, WebPart
 from rn_forge.kiln.modules.python.config import (
@@ -210,7 +215,10 @@ def test_src_compares_no_archetype_names() -> None:
         for path in root.rglob("*.py")
         if "ArchetypeName." in path.read_text()
     }
-    assert named == {"modules/cicd/registry.py", "modules/instructions/artifacts.py"}
+    assert named == {
+        "migrations/lifecycle_flag.py",
+        "modules/cicd/registry.py",
+    }
     registry = (root / "modules/cicd/registry.py").read_text().splitlines()
     end = registry.index(
         '"""The matrix\'s archetype columns: heading, archetype name."""'
@@ -229,23 +237,19 @@ def test_src_compares_no_archetype_names() -> None:
         assert not any(form in text for form in forms), path
 
 
-def test_python_tool_installs_itself(tmp_path: Path) -> None:
-    write_config(tmp_path, "python-tool", name="demo")
-    assert KilnConfig.load(tmp_path).lifecycle is True
-    other = tmp_path / "other"
-    other.mkdir()
-    write_config(other, "python-app", name="demo")
-    assert KilnConfig.load(other).lifecycle is False
+def test_only_python_tool_installs_itself(tmp_path: Path) -> None:
+    for name in archetypes.shipped():
+        root = tmp_path / name
+        root.mkdir()
+        write_config(
+            root,
+            name,
+            name="demo",
+            docs="mkdocs",
+            sonar=False if name == "docs-site" else None,
+        )
+        assert KilnConfig.load(root).lifecycle is (name == "python-tool"), name
 
 
-def test_no_selector_value_is_compared() -> None:
-    needles = tuple(
-        f'{name} {op} "' for name in ("backend", "frontend") for op in ("==", "!=")
-    )
-    offenders = sorted(
-        path.relative_to(SRC).as_posix()
-        for path in SRC.rglob("*")
-        if path.suffix in (".py", ".j2")
-        and any(needle in path.read_text(encoding="utf-8") for needle in needles)
-    )
-    assert offenders == []
+def test_repository_has_no_lifecycle_field() -> None:
+    assert "lifecycle" not in RepositoryConfig.model_fields

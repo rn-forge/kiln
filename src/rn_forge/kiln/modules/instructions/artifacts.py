@@ -25,7 +25,7 @@ from rn_forge.kiln.config import (
     web_project,
     web_settings,
 )
-from rn_forge.kiln.constants import UMBRELLA, WEB_APP_VERBS, ArchetypeName
+from rn_forge.kiln.constants import UMBRELLA, WEB_APP_VERBS
 from rn_forge.kiln.modules.core.architecture import records_for
 
 __all__ = ["KILN_BLOCK", "context", "md_cell", "render"]
@@ -147,12 +147,6 @@ _API_SEEDED = (
 )
 
 
-def _display_archetype(config: KilnConfig) -> str:
-    if config.manifest.layout == "single" and config.lifecycle:
-        return ArchetypeName.PYTHON_TOOL
-    return config.archetype
-
-
 def _selectors(config: KilnConfig) -> str:
     if config.manifest.layout != "web":
         return ""
@@ -217,7 +211,7 @@ def _verbs(config: KilnConfig) -> str:
 def _archetype_bullet(config: KilnConfig) -> str:
     sonar = "on" if config.ci.sonar else "off"
     return _bullet(
-        f"**Archetype:** `{_display_archetype(config)}`{_selectors(config)} · "
+        f"**Archetype:** `{config.archetype}`{_selectors(config)} · "
         f"**Docs profile:** `{config.docs_profile}` · "
         f"**CI:** GitHub Actions, Sonar {sonar}"
     )
@@ -289,7 +283,7 @@ def context(config: KilnConfig) -> dict[str, object]:
             name: archetypes.requirement(name) for name in archetypes.RN_FORGE_TAGS
         },
         "name": config.name,
-        "display_archetype": _display_archetype(config),
+        "display_archetype": config.archetype,
         "lifecycle": config.lifecycle,
         "workspace": manifest.layout == "workspace",
         "packages": [Path(package).name for package in members(config)],

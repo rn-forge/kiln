@@ -272,7 +272,7 @@ and does not record it. `kiln apply` and `kiln doctor` read
 only the committed file. `{% if kiln_own %}kiln upgrade{% else %}task kiln:upgrade{% endif %}` re-renders it with the
 kiln it moves to, keeping the keys set here.{% if lifecycle %}
 
-`lifecycle = true` — which is what the `python-tool` alias means — adds a
+A `python-tool` adds a
 `[lifecycle]` table beside `[cli]` and builds the app with
 `rn-forge-tooling`'s `build_tool_app`, which mounts the
 `install`/`upgrade`/`uninstall`/`cleanup`/`status`/`doctor` verbs at the

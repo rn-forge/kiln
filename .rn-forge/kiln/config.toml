@@ -23,13 +23,7 @@ owner = "rn-forge"
 # The repository's shape, which sets its modules, files and dependencies.
 # Changing it re-renders most generated files, and `kiln apply` does not
 # migrate the code itself.
-archetype = "python-app"
-
-# Whether the repository installs itself as a tool (`kiln self` verbs).
-# `python-tool` always does. Changing it adds or removes the lifecycle files
-# on `kiln apply`.
-# Default: false.
-lifecycle = true
+archetype = "python-tool"
 
 # The command line this repository exposes, read by rn-forge-cli's
 # `CliApp.from_config` and carried as written. `kiln apply` does not read it.

@@ -111,7 +111,6 @@ COMMENTED: dict[str, list[str]] = {
         "ci.sonar_exclusions",
         "docs.external_url",
         "docs.site_dir",
-        "repository.lifecycle",
     ],
     "apollo": [
         "archetype.api_dir",
@@ -122,7 +121,6 @@ COMMENTED: dict[str, list[str]] = {
         "ci.sonar_exclusions",
         "docs.external_url",
         "docs.site_dir",
-        "repository.lifecycle",
     ],
     "agentkit": [
         "ci.doctor_full",

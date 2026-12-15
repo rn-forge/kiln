@@ -1,8 +1,8 @@
 """What each archetype is: its modules, its dependency set, and its gate.
 
 Each shipped archetype is a directory here holding an `archetype.toml`. A
-repo's `config.toml` selects one by name; the `lifecycle` flag and the docs
-profile then adjust what the manifest states.
+repo's `config.toml` selects one by name; the docs
+profile and the API backend then adjust what the manifest states.
 """
 
 from __future__ import annotations
@@ -142,9 +142,9 @@ def load(name: str) -> Archetype:
 
 
 def for_config(config: KilnConfig) -> Archetype:
-    """The archetype *config* names, adjusted by its flags.
+    """The archetype *config* names, adjusted by its settings.
 
-    `lifecycle = true` adds `rn-forge-tooling` to the dependency set,
+    A `python-tool` adds `rn-forge-tooling` to the dependency set,
     the API's `backend` (a web archetype only) adds `rn-forge-<backend>`, and
     `docs.profile = "mkdocs"` adds the docs gate and an enabled licences check
     adds its task to `required_validate`.

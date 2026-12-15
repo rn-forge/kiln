@@ -236,7 +236,7 @@ select independent capabilities or implementations within that shape.
 | Archetype | Shape | Release tag |
 | -- | -- | -- |
 | `python-app` | one uv package; optional internal workspace packages | `v<version>` |
-| `python-tool` | alias for `python-app` with `lifecycle = true` | `v<version>` |
+| `python-tool` | a `python-app` that installs itself as a tool | `v<version>` |
 | `python-lib` | uv workspace of independently published packages | `<package>-v<version>` |
 | `python-web-api` | API service without a separate frontend; optional embedded admin UI | `v<version>` |
 | `python-web-app` | API service and pnpm/Nx frontend workspace | `v<version>` |
@@ -247,10 +247,10 @@ select independent capabilities or implementations within that shape.
 The release tag above is the one the releasing runbook names; the rendered
 `docs/runbooks/releasing.md` is the procedure.
 
-`lifecycle` is available to any Python archetype; it adds tooling's lifecycle
-surface. Docs profiles are independent: `mkdocs` seeds a docs site, `external`
-records its URL, and `none` generates no docs site. The shipped web combinations
-and promotion criteria live in the [spec board](../specs/index.md).
+Only `python-tool` installs itself; it adds tooling's lifecycle surface. Docs
+profiles are independent: `mkdocs` seeds a docs site, `external` records its
+URL, and `none` generates no docs site. The shipped web combinations and
+promotion criteria live in the [spec board](../specs/index.md).
 
 **Docs layout per archetype** ([ADR-0008](../adr/ADR-0008.md)). Only a published
 package gets its own docs site. In `python-lib`, every package carries
@@ -282,7 +282,7 @@ An archetype carries the libraries a repo of that shape is built on
 | `node-lib` | — | — | kiln, MkDocs and mdformat, through a root `pyproject.toml` with no package |
 | `docs-site` | — | — | kiln, MkDocs and mdformat, through a root `pyproject.toml` with no package |
 
-`lifecycle = true` adds `rn-forge-tooling` to an archetype's required set.
+`python-tool` adds `rn-forge-tooling` to an archetype's required set.
 `kiln-devops` is in no set: it ships in kiln's own wheel and CI runs it from the
 pinned kiln, never as a dependency ([ADR-0017](../adr/ADR-0017.md)).
 
@@ -650,8 +650,6 @@ archetype = "python-tool"  # python-app | python-tool | python-lib
                            # python-web-api | python-web-app
                            # node-lib | docs-site
                            # node-web-app   (deferred)
-lifecycle = false          # any python archetype; python-tool is the alias
-                           # for python-app + lifecycle = true (ADR-0005)
 
 [kiln]
 ref = "v0.1.0"             # the kiln release tag this repository runs

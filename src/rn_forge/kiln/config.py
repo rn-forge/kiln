@@ -154,8 +154,8 @@ class KilnConfig:
 
     @property
     def lifecycle(self) -> bool:
-        """Whether the repo installs itself; the python-tool archetype always does."""
-        return self.document.repository.lifecycle or self.manifest.lifecycle
+        """Whether the repo installs itself; only the python-tool archetype does."""
+        return self.manifest.lifecycle
 
     @property
     def manifest(self) -> Archetype:

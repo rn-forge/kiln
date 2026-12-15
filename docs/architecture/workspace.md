@@ -24,7 +24,7 @@ Not built, or retired: a separate canon repo, taskkit, `go-task-setup`,
 ```text
 commons ──► cli ──► tooling ──► kiln
    │         │         │    └──► rn-forge-django[codegen]  (extra; never the runtime surface)
-   │         │         └───────► every repo with lifecycle = true
+   │         │         └───────► every `python-tool` repo
    │         └─────────────────► every python-app / python-web-* repo
    └───────────────────────────► rn-forge-web ──► rn-forge-django, rn-forge-fastapi
 

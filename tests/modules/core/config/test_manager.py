@@ -11,7 +11,7 @@ from rn_forge.commons.lang.collections import DictUtils
 from rn_forge.commons.lang.models import ModelValidationError
 
 from rn_forge.kiln import archetypes
-from rn_forge.kiln.config import WebAppSettings
+from rn_forge.kiln.config import KilnConfig, WebAppSettings
 from rn_forge.kiln.modules.core.config import manager as manager_module
 from rn_forge.kiln.modules.core.config.catalog import set_paths
 from rn_forge.kiln.modules.core.config.manager import ConfigManager
@@ -109,13 +109,13 @@ def test_a_config_from_a_newer_schema_is_refused_naming_the_version_it_needs(
 @pytest.mark.parametrize(
     ("archetype", "lifecycle"), [("python-tool", True), ("python-app", False)]
 )
-def test_new_python_tool_writes_lifecycle_true(archetype: str, lifecycle: bool) -> None:
+def test_new_python_tool_installs_itself(archetype: str, lifecycle: bool) -> None:
     resolution = ConfigManager().resolve(
         flags={
             "repository": {"name": "demo", "owner": "rn-forge", "archetype": archetype}
         }
     )
-    assert resolution.document.repository.lifecycle is lifecycle
+    assert KilnConfig(resolution.document).lifecycle is lifecycle
 
 
 def test_the_manager_merges_through_dictutils_merge_layers(

@@ -602,10 +602,8 @@ def _uv(path: Path) -> dict[str, Any]:
     return _toml(path).get("tool", {}).get("uv", {})
 
 
-def _scaffolded_app_with_lifecycle(tmp_path: Path) -> Path:
-    write_config(
-        tmp_path, "python-app", name="demo-tool", docs="mkdocs", lifecycle=True
-    )
+def _scaffolded_tool(tmp_path: Path) -> Path:
+    write_config(tmp_path, "python-tool", name="demo-tool", docs="mkdocs")
     scaffold(tmp_path, KilnConfig.load(tmp_path))
     return tmp_path
 
@@ -613,7 +611,7 @@ def _scaffolded_app_with_lifecycle(tmp_path: Path) -> Path:
 @pytest.mark.parametrize("kind", ["python-app", "lifecycle", "python-web-api"])
 def test_application_roots_ignore_sources(tmp_path: Path, kind: str) -> None:
     if kind == "lifecycle":
-        root = _scaffolded_app_with_lifecycle(tmp_path)
+        root = _scaffolded_tool(tmp_path)
     else:
         root, _ = _scaffolded(tmp_path, kind)
 

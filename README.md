@@ -48,9 +48,8 @@ task self:golden:render && task self:golden:validate
 - The policy and docs checks are `kiln doctor`, and `task docs:generate` writes
   the derived regions; no repo carries `scripts/**` for them
   ([ADR-0006](docs/adr/ADR-0006.md)).
-- This repo generates its own skeleton: it is the `python-app` archetype with
-  `lifecycle = true`. Change `.rn-forge/kiln/config.toml` or a template, never
-  a generated file.
+- This repo generates its own skeleton: it is the `python-tool` archetype.
+  Change `.rn-forge/kiln/config.toml` or a template, never a generated file.
 - **After changing a managed file's source, run `kiln apply`.** It rewrites the
   file and `.rn-forge/kiln/state.json`; `task lint` fails with
   `has drifted from the committed state` on an edit in place.

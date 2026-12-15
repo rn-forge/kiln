@@ -33,7 +33,6 @@ schema_version = 1
 name = "{name}"
 owner = "rn-forge"
 archetype = "{archetype}"
-lifecycle = {lifecycle}
 
 [docs]
 profile = "{docs}"
@@ -55,7 +54,6 @@ def write_config(
     root: Path,
     archetype: str = "python-app",
     *,
-    lifecycle: bool = False,
     docs: str = "none",
     docs_extra: str = "",
     name: str = "example",
@@ -80,7 +78,6 @@ def write_config(
     text = CONFIG.format(
         name=name,
         archetype=archetype,
-        lifecycle=str(lifecycle).lower(),
         docs=docs,
         docs_extra=f"{docs_extra}\n" if docs_extra else "",
         ci=ci,
@@ -119,7 +116,6 @@ def repo(tmp_path: Path):
 
     def build(
         archetype: str = "python-app",
-        lifecycle: bool = False,
         docs: str = "none",
         *,
         at: str = "",
@@ -137,7 +133,6 @@ def repo(tmp_path: Path):
         write_config(
             root,
             archetype,
-            lifecycle=lifecycle,
             docs=docs,
             docs_extra=docs_extra,
             name=name,

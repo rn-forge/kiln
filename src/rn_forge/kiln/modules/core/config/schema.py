@@ -58,10 +58,6 @@ class RepositoryConfig(ConfigModel):
     """The repository's shape, which sets its modules, files and dependencies.
     Changing it re-renders most generated files, and `kiln apply` does not
     migrate the code itself."""
-    lifecycle: bool = False
-    """Whether the repository installs itself as a tool (`kiln self` verbs).
-    `python-tool` always does. Changing it adds or removes the lifecycle files
-    on `kiln apply`."""
 
 
 class KilnPin(ConfigModel):
