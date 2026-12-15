@@ -77,7 +77,7 @@ kiln_python - "$dir/.rn-forge/kiln/config.toml" <<'PY'
 import sys, tomlkit
 path = sys.argv[1]
 config = tomlkit.parse(open(path, encoding="utf-8").read())
-config["archetype"]["python-lib"]["import_contracts"] = "own"
+config["archetype"]["import_contracts"] = "own"
 open(path, "w", encoding="utf-8").write(tomlkit.dumps(config))
 PY
 (cd "$dir" && kiln apply </dev/null)

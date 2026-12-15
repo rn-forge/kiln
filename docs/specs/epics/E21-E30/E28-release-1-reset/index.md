@@ -13,7 +13,7 @@
 | [F28.2 — Migrations in one package](F28.2-migrations-package.md) | Closed | release-1 | 2 Closed |
 | [F28.3 — Shared constants and utilities](F28.3-constants-and-utilities.md) | Closed | release-1 | 4 Closed |
 | [F28.4 — A static config schema and a sparse `config.toml`](F28.4-static-schema-sparse-config.md) | Closed | release-1 | 4 Closed |
-| [F28.5 — The `[archetype]` table, flattened](F28.5-flat-archetype-table.md) | New | release-1 | 2 New · 1 Removed |
+| [F28.5 — The `[archetype]` table, flattened](F28.5-flat-archetype-table.md) | Active | release-1 | 1 New · 1 Closed · 1 Removed |
 | [F28.6 — Archetype capabilities in the manifest](F28.6-archetype-capabilities.md) | New | release-1 | 3 New |
 | [F28.7 — Each module owns the tooling it needs](F28.7-module-tooling.md) | New | release-1 | 2 New |
 | [F28.8 — Templates composed from parts](F28.8-templates-from-parts.md) | New | release-1 | 4 New |

@@ -2,6 +2,7 @@
 name = "python-web-api"
 description = "A uv workspace with one API service"
 modules = ["core", "python", "docs", "tasks", "cicd", "instructions"]
+settings = "WebApiSettings"
 # kiln itself is on the list: CI reaches it only through a committed `task` entrypoint.
 forbidden_tools = [
     "uv",

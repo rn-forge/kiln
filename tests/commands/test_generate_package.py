@@ -343,9 +343,7 @@ def test_generate_package_with_a_module(tmp_path: Path) -> None:
         encoding="utf-8"
     )
     config = _toml(root / ".rn-forge/kiln/config.toml")
-    assert config["archetype"]["python-lib"]["modules"] == {
-        "packages/rn-forge-cli": "rn_forge.cli"
-    }
+    assert config["archetype"]["modules"] == {"packages/rn-forge-cli": "rn_forge.cli"}
     assert KilnConfig.load(root).module_for("packages/rn-forge-cli") == "rn_forge.cli"
     importlinter = (root / ".importlinter").read_text(encoding="utf-8")
     assert "    rn_forge.cli\n" in importlinter
@@ -355,7 +353,7 @@ def test_generate_package_without_a_module_is_unchanged(
     generated: Path,
 ) -> None:
     config = _toml(generated / ".rn-forge/kiln/config.toml")
-    assert config["archetype"]["python-lib"].get("modules", {}) == {}
+    assert config["archetype"].get("modules", {}) == {}
     assert (generated / "packages/golden-alpha/src/golden_alpha/py.typed").is_file()
 
 

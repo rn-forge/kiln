@@ -79,8 +79,8 @@ def fill(
     }
     paths = {
         "docs": "docs.profile",
-        "backend": f"archetype.{archetype}.backend",
-        "frontend": f"archetype.{archetype}.frontend",
+        "backend": "archetype.backend",
+        "frontend": "archetype.frontend",
     }
     for flag, path in paths.items():
         spec = specs.get(path)
@@ -93,7 +93,7 @@ def fill(
             [Choice(choice) for choice in spec.choices if choice not in hidden],
             default if isinstance(default, str) else None,
         )
-    if module is None and f"archetype.{archetype}.module" in specs:
+    if module is None and "archetype.module" in specs:
         module = text("Import module", module_name(directory.name))
     return Missing(
         archetype,

@@ -7,9 +7,10 @@ expects. Each lives in its own module, says when it can be removed, and exposes
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from types import ModuleType
+from typing import Any
 
 from rn_forge.tooling.install.home import rnf_home
 
@@ -18,12 +19,13 @@ from rn_forge.kiln.migrations import (
     block_entries,
     derived_fences,
     epic_ranges,
+    flat_archetype,
     legacy_tree,
     sparse_config,
 )
 from rn_forge.kiln.migrations.base import Context, Migrated, Move
 
-__all__ = ["MIGRATIONS", "Migrated", "Move", "run"]
+__all__ = ["DOCUMENT_CONVERSIONS", "MIGRATIONS", "Migrated", "Move", "convert", "run"]
 
 MIGRATIONS: tuple[ModuleType, ...] = (
     legacy_tree,
@@ -32,6 +34,16 @@ MIGRATIONS: tuple[ModuleType, ...] = (
     block_entries,
     sparse_config,
 )
+
+DOCUMENT_CONVERSIONS: tuple[ModuleType, ...] = (flat_archetype,)
+
+
+def convert(document: Mapping[str, Any]) -> dict[str, Any]:
+    """Run every raw-document conversion on *document*, in order, before it is validated."""
+    converted = dict(document)
+    for conversion in DOCUMENT_CONVERSIONS:
+        converted = conversion.convert(converted)
+    return converted
 
 
 def run(

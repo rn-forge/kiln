@@ -43,8 +43,14 @@ ref = "0000000000000000000000000000000000000000"
 # Default: none.
 track = "feature/v1"
 
-# The `python-web-api` archetype's settings.
-[archetype.python-web-api]
+# The `python-web-api` archetype's settings: the API, and raw imports.
+[archetype]
+# Repository-relative file globs allowed to import a module that pykit
+# replaces, such as one process adapter. `kiln apply` renders each into ruff's
+# per-file ignores for TID251.
+# Default: [].
+# raw_imports = []
+
 # The backend framework. Changing it re-renders the API member's
 # dependencies and starter files on `kiln apply`.
 # One of: "fastapi", "django".
@@ -60,12 +66,6 @@ track = "feature/v1"
 # nothing from it yet.
 # Default: false.
 # admin_ui = false
-
-# Repository-relative file globs allowed to import a module that pykit
-# replaces, such as one process adapter. `kiln apply` renders each into ruff's
-# per-file ignores for TID251.
-# Default: [].
-# raw_imports = []
 
 # How the repo publishes its documentation.
 [docs]

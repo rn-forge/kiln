@@ -71,7 +71,7 @@ def test_choices_and_defaults() -> None:
 def test_raw_imports_is_described() -> None:
     index = {spec.path: spec for spec in catalog.for_archetype("python-tool")}
 
-    spec = index["archetype.python-tool.raw_imports"]
+    spec = index["archetype.raw_imports"]
     assert spec.description.strip()
     assert spec.default == []
 
@@ -221,3 +221,11 @@ def test_a_commented_key_follows_a_changed_default(
 def test_the_source_layer_is_gone() -> None:
     assert "source" not in RootConfig.model_fields
     assert find_spec("rn_forge.kiln.modules.core.config.sources") is None
+
+
+def test_archetype_options_are_flat() -> None:
+    paths = [spec.path for spec in catalog.for_archetype("python-web-app")]
+
+    assert "archetype.frontend" in paths
+    assert "archetype.api_dir" in paths
+    assert not [path for path in paths if path.startswith("archetype.python-")]

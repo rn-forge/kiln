@@ -28,6 +28,9 @@ __all__ = ["migrate"]
 
 def migrate(context: Context) -> Migrated:
     """Comment out each recorded default key the repository left unchanged."""
+    # The package's __init__ imports this module, so a module-level import cycles.
+    from rn_forge.kiln import migrations
+
     state_path = context.root / STATE_PATH
     if not state_path.is_file():
         return Migrated()
@@ -36,12 +39,13 @@ def migrate(context: Context) -> Migrated:
     if not isinstance(recorded, dict):
         return Migrated()
     provenance = cast(dict[str, Any], recorded)
+    old = f"archetype.{context.config.archetype}."
     entries = {
-        path: cast(dict[str, Any], entry)
+        path.replace(old, "archetype.", 1): cast(dict[str, Any], entry)
         for path, entry in provenance.items()
         if isinstance(entry, dict)
     }
-    committed = DocumentUtils.read(context.root / CONFIG_PATH)
+    committed = migrations.convert(DocumentUtils.read(context.root / CONFIG_PATH))
     defaults = {
         spec.path: spec.default
         for spec in catalog.for_archetype(context.config.archetype)

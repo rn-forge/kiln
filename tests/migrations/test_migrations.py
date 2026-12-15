@@ -77,8 +77,11 @@ def test_the_registry_holds_every_migration_module() -> None:
         if path.stem not in {"__init__", "base"}
     }
     assert len(names) == len(set(names))
-    assert set(names) == on_disk
-    for module in migrations.MIGRATIONS:
+    conversions = {
+        module.__name__.rpartition(".")[2] for module in migrations.DOCUMENT_CONVERSIONS
+    }
+    assert set(names) | conversions == on_disk
+    for module in (*migrations.MIGRATIONS, *migrations.DOCUMENT_CONVERSIONS):
         assert module.__doc__
         assert "remove" in module.__doc__.lower()
 

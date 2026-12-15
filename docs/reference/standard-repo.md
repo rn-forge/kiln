@@ -707,26 +707,27 @@ lint = ["self:check:dist"]
 [tasks.command_overrides]
 "python:test" = "uv run pytest -q -p no:randomly"
 
-[archetype.python-lib]
-packages = ["packages/rn-forge-commons", "packages/rn-forge-django"]
-import_contracts = "own"         # optional: "kiln" (default) renders the contracts; "own" leaves them to the repo
-modules = { "packages/rn-forge-commons" = "rn_forge.commons" }  # optional: dotted import module; default is the path name with `-` as `_`
+[archetype]                      # the keys below, by archetype
+# python-lib:
+# packages = ["packages/rn-forge-commons", "packages/rn-forge-django"]
+# import_contracts = "own"       # optional: "kiln" (default) renders the contracts; "own" leaves them to the repo
+# modules = { "packages/rn-forge-commons" = "rn_forge.commons" }  # optional: dotted import module; default is the path name with `-` as `_`
 
-[archetype.python-app]           # or [archetype.python-tool]
-packages = []                    # internal-only; never published
-raw_imports = []                 # optional: file globs allowed to import a module pykit replaces (TID251)
-module = "rn_forge.agentkit"  # optional: dotted import module; default is the repository name with '-' as '_'
-
-[archetype.python-web-api]
-backend = "fastapi"            # fastapi (shipped) | django (untested)
-api_dir = "apps/api"
-admin_ui = false                 # a thin self-contained management surface
-
-[archetype.python-web-app]
-backend = "fastapi"            # fastapi (shipped) | django (untested)
-frontend = "angular"             # angular (shipped) | react | svelte (untested)
-api_dir = "apps/api"
-web_dir = "apps/web"
+# python-app, python-tool:
+# packages = []                  # internal-only; never published
+# raw_imports = []               # optional: file globs allowed to import a module pykit replaces (TID251)
+# module = "rn_forge.agentkit"   # optional: dotted import module; default is the repository name with '-' as '_'
+#
+# python-web-api:
+# backend = "fastapi"            # fastapi (shipped) | django (untested)
+# api_dir = "apps/api"
+# admin_ui = false               # a thin self-contained management surface
+#
+# python-web-app:
+# backend = "fastapi"            # fastapi (shipped) | django (untested)
+# frontend = "angular"           # angular (shipped) | react | svelte (untested)
+# api_dir = "apps/api"
+# web_dir = "apps/web"
 
 [cli]                            # shared CLI design; read by rn-forge-cli, not by kiln
 name = "my-tool"
@@ -734,11 +735,11 @@ owner = "my-org"            # the GitHub owner; required, no default
 options = ["json", "dry-run", "yes", "log-level"]
 ```
 
-`--backend` and `--frontend` map to the matching keys under
-`[archetype.<name>]`. They select an implementation library, never a topology
-([ADR-0005](../adr/ADR-0005.md)): a pnpm-managed Nx workspace — Nx's own
-documented shape — is what the `-app` archetypes mean, and the presence of a
-separate frontend package is what separates `python-web-app` from
+`--backend` and `--frontend` map to the matching keys under `[archetype]`,
+validated by the archetype's own model. They select an implementation library,
+never a topology ([ADR-0005](../adr/ADR-0005.md)): a pnpm-managed Nx workspace —
+Nx's own documented shape — is what the `-app` archetypes mean, and the presence
+of a separate frontend package is what separates `python-web-app` from
 `python-web-api`. A flag value without a golden repo is `untested` and
 `kiln new` refuses it.
 

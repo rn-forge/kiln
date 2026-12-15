@@ -43,8 +43,17 @@ ref = "0000000000000000000000000000000000000000"
 # Default: none.
 track = "feature/v1"
 
-# Settings of the repository's archetype, in one table named for it.
+# The `node-lib` archetype's settings.
 [archetype]
+# How the publishable projects release. `fixed` releases them together
+# under one `v<version>` tag; `independent` versions, tags and releases each
+# project on its own, as `<project>-v<version>`. `kiln new` seeds `nx.json`
+# for it; changing it later re-renders the tasks, CI and standard on
+# `kiln apply`, and `nx.json`, which the repository owns, is edited by
+# hand.
+# One of: "fixed", "independent".
+# Default: "fixed".
+# release_group = "fixed"
 
 # How the repo publishes its documentation.
 [docs]

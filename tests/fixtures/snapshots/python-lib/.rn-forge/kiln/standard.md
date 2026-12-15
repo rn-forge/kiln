@@ -128,7 +128,7 @@ files and fenced blocks remain kiln's responsibility. The one exception is
 `pyproject.toml`'s ruff `TID251` keys (§4), which `kiln apply` rewrites and
 `kiln doctor`'s `banned-api` checks.
 
-Adding a package means adding it to `[archetype.python-lib] packages` in
+Adding a package means adding it to `[archetype] packages` in
 `.rn-forge/kiln/config.toml` and running `kiln apply` — the release matrix and
 the Sonar paths follow from that list, and are never hand-edited.
 

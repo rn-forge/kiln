@@ -122,7 +122,7 @@ def test_new_with_a_module(tmp_path: Path) -> None:
     assert "--cov=rn_forge.demo " in read("tasks/python.yml")
     assert "::: rn_forge.demo" in read("docs/reference/python-api.md")
     written = tomllib.loads(read(".rn-forge/kiln/config.toml"))
-    assert written["archetype"]["python-tool"]["module"] == "rn_forge.demo"
+    assert written["archetype"]["module"] == "rn_forge.demo"
     assert written["cli"]["commands"][0]["target"] == "rn_forge.demo.commands:hello"
     assert written["lifecycle"]["product"] == "rn_forge.demo.product:PRODUCT"
     assert checks.run(directory) == []
@@ -135,7 +135,7 @@ def test_new_without_a_module_is_unchanged(
     written = tomllib.loads(
         (root / ".rn-forge/kiln/config.toml").read_text(encoding="utf-8")
     )
-    assert "module" not in written.get("archetype", {}).get("python-tool", {})
+    assert "module" not in written.get("archetype", {})
     assert (root / "src/python_tool/py.typed").is_file()
 
 

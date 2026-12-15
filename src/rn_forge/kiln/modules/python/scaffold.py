@@ -17,7 +17,7 @@ from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.core import gitignore
-from rn_forge.kiln.modules.python.config import MODULE_PATTERN
+from rn_forge.kiln.modules.python.config import MODULE_PATTERN, LibSettings
 from rn_forge.kiln.modules.python.pyproject import (
     PYRIGHT_EXPECTED,
     PYTEST_ADDOPTS,
@@ -204,17 +204,18 @@ def _reconcile_tree(root: Path, config: KilnConfig) -> None:
 
 def declared_modules(config: KilnConfig) -> dict[str, str]:
     """A `python-lib` config's `modules` table; empty for any other archetype."""
-    lib = config.archetype_section.python_lib
-    return dict(lib.modules) if config.is_workspace and lib else {}
+    settings = config.settings
+    return dict(settings.modules) if isinstance(settings, LibSettings) else {}
 
 
 def without_members(config: KilnConfig) -> KilnConfig:
     """*config* with a `python-lib`'s `packages` and `modules` emptied."""
-    section = config.archetype_section
-    if section.python_lib is None:
+    settings = config.settings
+    if not isinstance(settings, LibSettings):
         return config
-    lib = section.python_lib.model_copy(update={"packages": [], "modules": {}})
     bare = config.document.model_copy(
-        update={"archetype": section.model_copy(update={"python_lib": lib})}
+        update={
+            "archetype": settings.model_copy(update={"packages": [], "modules": {}})
+        }
     )
     return dataclasses.replace(config, document=bare)

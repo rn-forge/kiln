@@ -11,35 +11,94 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from pydantic import Field
+from pydantic import Field, SerializeAsAny, ValidationInfo, field_validator
 
+from rn_forge.kiln import archetypes
 from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.cicd import controls, registry
 from rn_forge.kiln.modules.cicd.config import CiConfig, resolve_release
-from rn_forge.kiln.modules.core.config.schema import KilnPin, RootConfig
+from rn_forge.kiln.modules.core.config.schema import (
+    ArchetypeSettings,
+    KilnPin,
+    RepositoryConfig,
+    RootConfig,
+)
 from rn_forge.kiln.modules.core.names import module_name
 from rn_forge.kiln.modules.docs.config import DocsConfig
 from rn_forge.kiln.modules.node.angular import WEB_PROJECT
+from rn_forge.kiln.modules.node.config import NodeLibSettings, NodeReleasePart, WebPart
 from rn_forge.kiln.modules.python.config import (
-    ArchetypeConfig,
-    NodeLibConfig,
-    WebAppConfig,
+    ApiPart,
+    AppSettings,
+    LibSettings,
+    ModulePart,
+    PackagesPart,
+    RawImportsPart,
+    WebApiSettings,
 )
 from rn_forge.kiln.modules.tasks.config import TasksConfig
 
 if TYPE_CHECKING:
     from rn_forge.kiln.modules.tasks.surface import PublicTask
 
-__all__ = ["SECTION_OWNERS", "ConfigDocument", "KilnConfig"]
+__all__ = [
+    "SECTION_OWNERS",
+    "SETTINGS_MODELS",
+    "ConfigDocument",
+    "KilnConfig",
+    "WebAppSettings",
+    "settings_model",
+]
+
+
+class WebAppSettings(ApiPart, WebPart, RawImportsPart):
+    """The `python-web-app` archetype's settings: the API, the frontend, and raw imports."""
+
+
+SETTINGS_MODELS: dict[str, type[ArchetypeSettings]] = {
+    model.__name__: model
+    for model in (
+        ArchetypeSettings,
+        AppSettings,
+        LibSettings,
+        WebApiSettings,
+        WebAppSettings,
+        NodeLibSettings,
+    )
+}
+"""Every archetype settings model, by the name an `archetype.toml` gives it."""
+
+
+def settings_model(archetype: str) -> type[ArchetypeSettings]:
+    """The model *archetype*'s manifest names for its `[archetype]` table."""
+    return SETTINGS_MODELS[archetypes.load(archetype).settings]
 
 
 class ConfigDocument(RootConfig):
     """A whole `config.toml`: the root sections and every module's section."""
 
-    archetype: ArchetypeConfig = Field(default_factory=ArchetypeConfig)
+    archetype: SerializeAsAny[ArchetypeSettings] = Field(
+        default_factory=ArchetypeSettings, validate_default=True
+    )
     docs: DocsConfig = Field(default_factory=DocsConfig)
     tasks: TasksConfig = Field(default_factory=TasksConfig)
     ci: CiConfig = Field(default_factory=CiConfig)
+
+    @field_validator("archetype", mode="before")
+    @classmethod
+    def _archetype_settings(
+        cls, value: object, info: ValidationInfo
+    ) -> ArchetypeSettings:
+        repository = info.data.get("repository")
+        name = (
+            repository.archetype if isinstance(repository, RepositoryConfig) else None
+        )
+        model = (
+            settings_model(name) if name in archetypes.shipped() else ArchetypeSettings
+        )
+        if isinstance(value, ArchetypeSettings):
+            value = value.model_dump(exclude_unset=True)
+        return model.model_validate(value or {})
 
 
 SECTION_OWNERS: dict[str, str] = {
@@ -114,8 +173,8 @@ class KilnConfig:
         return self.document.kiln
 
     @property
-    def archetype_section(self) -> ArchetypeConfig:
-        """The `[archetype]` section."""
+    def settings(self) -> ArchetypeSettings:
+        """The `[archetype]` table, as the archetype's own model."""
         return self.document.archetype
 
     @property
@@ -205,67 +264,75 @@ class KilnConfig:
         """Workspace member directories: `packages` for `python-lib`, `(api_dir,)`
         for a web archetype, empty otherwise — so every per-member code path
         that already exists applies to a web archetype's one member."""
-        section = self.archetype_section
-        api_dir = self.api_dir
-        if api_dir is not None:
-            return (api_dir,)
-        return tuple(section.packages_for(self.archetype))
+        settings = self.settings
+        if isinstance(settings, ApiPart):
+            return (settings.api_dir,)
+        if isinstance(settings, PackagesPart):
+            return tuple(settings.packages)
+        return ()
 
     def module_for(self, package: str) -> str:
         """The import module of workspace member *package* (a path in `packages`)."""
-        return self.archetype_section.module_for(self.archetype, package)
+        settings = self.settings
+        if isinstance(settings, PackagesPart) and package in settings.modules:
+            return settings.modules[package]
+        return module_name(Path(package).name)
 
     @property
     def raw_imports(self) -> tuple[str, ...]:
         """File globs the archetype's table lets import a replaced module."""
-        return tuple(self.archetype_section.raw_imports_for(self.archetype))
+        settings = self.settings
+        if isinstance(settings, RawImportsPart):
+            return tuple(settings.raw_imports)
+        return ()
 
     @property
     def module(self) -> str:
         """The import module of a single-package repository: the declared one,
         else the repository name with `-` as `_`."""
-        declared = self.archetype_section.module_of(self.archetype)
+        settings = self.settings
+        declared = settings.module if isinstance(settings, ModulePart) else None
         return declared or module_name(self.name)
 
     @property
     def import_contracts(self) -> str:
         """`own` when a `python-lib` repo writes its own import contracts, else `kiln`."""
-        return self.archetype_section.import_contracts_for(self.archetype)
-
-    def _web_section(self) -> Any:
-        return self.archetype_section.web_for(self.archetype)
+        settings = self.settings
+        return (
+            settings.import_contracts if isinstance(settings, LibSettings) else "kiln"
+        )
 
     @property
     def backend(self) -> str | None:
         """The chosen backend framework, for a web archetype. `None` otherwise."""
-        web = self._web_section()
-        return web.backend if web is not None else None
+        settings = self.settings
+        return settings.backend if isinstance(settings, ApiPart) else None
 
     @property
     def frontend(self) -> str | None:
         """The chosen frontend, for `python-web-app`. `None` otherwise."""
-        web = self._web_section()
-        return web.frontend if isinstance(web, WebAppConfig) else None
+        settings = self.settings
+        return settings.frontend if isinstance(settings, WebPart) else None
 
     @property
     def release_group(self) -> str:
         """`independent` when a `node-lib` releases each project on its own, else `fixed`."""
-        node_lib = self.archetype_section.node_lib
-        if self.is_node_lib and isinstance(node_lib, NodeLibConfig):
-            return node_lib.release_group
+        settings = self.settings
+        if isinstance(settings, NodeReleasePart):
+            return settings.release_group
         return "fixed"
 
     @property
     def api_dir(self) -> str | None:
         """The API member's directory, for a web archetype. `None` otherwise."""
-        web = self._web_section()
-        return web.api_dir if web is not None else None
+        settings = self.settings
+        return settings.api_dir if isinstance(settings, ApiPart) else None
 
     @property
     def web_dir(self) -> str | None:
         """The frontend's directory, for `python-web-app`. `None` otherwise."""
-        web = self._web_section()
-        return web.web_dir if isinstance(web, WebAppConfig) else None
+        settings = self.settings
+        return settings.web_dir if isinstance(settings, WebPart) else None
 
     @property
     def api_package(self) -> str | None:

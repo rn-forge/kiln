@@ -85,6 +85,8 @@ class Archetype(StrictModel):
     """One line `kiln new` shows beside the archetype's name."""
     modules: list[str]
     """The modules this archetype enables, in apply order."""
+    settings: str = "ArchetypeSettings"
+    """The model, by class name, that validates this archetype's `[archetype]` table."""
     dependencies: Dependencies
     forbidden_tools: list[str]
     """Tools a CI step may never invoke directly."""

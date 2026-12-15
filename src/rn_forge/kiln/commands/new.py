@@ -237,7 +237,7 @@ def resolve_config(
         DictUtils.set(flags, "kiln.ref", kiln_ref.resolve(archetypes.KILN_REF))
         DictUtils.set(flags, "kiln.track", archetypes.KILN_REF)
     if module is not None:
-        DictUtils.set(flags, f"archetype.{archetype}.module", module)
+        DictUtils.set(flags, "archetype.module", module)
     package = module or module_name(name)
     for key, value in python_starter.starter_flags(archetype, name, package).items():
         DictUtils.set(flags, key, value)

@@ -449,10 +449,10 @@ def test_web_app_config_has_no_nx_cloud(
     with pytest.raises(ModelValidationError) as caught:
         KilnConfig.load(root)
     kinds = {error.path: error.kind for error in caught.value.errors}
-    assert kinds["archetype.python-web-app.nx_cloud"] == "extra_forbidden"
+    assert kinds["archetype.nx_cloud"] == "extra_forbidden"
 
     document = KilnConfig.load(rendered("python-web-app")).to_document()
-    assert "nx_cloud" not in document["archetype"]["python-web-app"]
+    assert "nx_cloud" not in document["archetype"]
 
 
 def test_validate_step_runs_ci_validate(

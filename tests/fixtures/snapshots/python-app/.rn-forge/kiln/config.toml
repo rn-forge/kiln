@@ -54,8 +54,30 @@ distribution = "python-app"
 name = "hello"
 target = "python_app.commands:hello"
 
-# Settings of the repository's archetype, in one table named for it.
+# The one package of a `python-app` or `python-tool` repository.
 [archetype]
+# The package's dotted import module. Changing it rewrites the build
+# backend, import contracts and test and Sonar paths on `kiln apply`.
+# Default: the repository name with `-` as `_`.
+# module = "python_app"
+
+# Repository-relative file globs allowed to import a module that pykit
+# replaces, such as one process adapter. `kiln apply` renders each into ruff's
+# per-file ignores for TID251.
+# Default: [].
+# raw_imports = []
+
+# Workspace member directories, one per package. `kiln apply` renders each
+# member's `pyproject.toml`, tasks and CI entries; adding one needs
+# `kiln new` or `init` to create its files first.
+# Default: [].
+# packages = []
+
+# The import module of a member whose name differs from its directory,
+# keyed by the member's path in `packages`. Changing it rewrites the member's
+# build and import-contract settings on `kiln apply`.
+# Default: {}.
+# [archetype.modules]
 
 # How the repo publishes its documentation.
 [docs]

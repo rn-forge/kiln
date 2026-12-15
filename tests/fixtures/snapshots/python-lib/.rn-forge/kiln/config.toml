@@ -43,8 +43,32 @@ ref = "0000000000000000000000000000000000000000"
 # Default: none.
 track = "feature/v1"
 
-# Settings of the repository's archetype, in one table named for it.
+# A `python-lib` workspace's members and import contracts.
 [archetype]
+# Repository-relative file globs allowed to import a module that pykit
+# replaces, such as one process adapter. `kiln apply` renders each into ruff's
+# per-file ignores for TID251.
+# Default: [].
+# raw_imports = []
+
+# Workspace member directories, one per package. `kiln apply` renders each
+# member's `pyproject.toml`, tasks and CI entries; adding one needs
+# `kiln new` or `init` to create its files first.
+# Default: [].
+packages = []
+
+# Who writes the workspace's `.importlinter`: `kiln` renders it, `own`
+# leaves it to the repository. Changing it adds or stops managing the file on
+# `kiln apply`.
+# One of: "kiln", "own".
+# Default: "kiln".
+# import_contracts = "kiln"
+
+# The import module of a member whose name differs from its directory,
+# keyed by the member's path in `packages`. Changing it rewrites the member's
+# build and import-contract settings on `kiln apply`.
+# Default: {}.
+[archetype.modules]
 
 # How the repo publishes its documentation.
 [docs]

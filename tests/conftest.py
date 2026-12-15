@@ -95,7 +95,7 @@ def write_config(
     }
     lines = [f"{key} = {value}" for key, value in fields.items() if value is not None]
     if lines:
-        text += f'\n[archetype."{archetype}"]\n' + "\n".join(lines) + "\n"
+        text += "\n[archetype]\n" + "\n".join(lines) + "\n"
     config = root / ".rn-forge" / "kiln" / "config.toml"
     config.parent.mkdir(parents=True, exist_ok=True)
     config.write_text(text + tail, encoding="utf-8")

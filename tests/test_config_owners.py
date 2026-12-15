@@ -10,6 +10,13 @@ from rn_forge.kiln.config import SECTION_OWNERS, ConfigDocument, KilnConfig
 from rn_forge.kiln.modules.cicd.config import CiConfig
 from rn_forge.kiln.modules.core.config.schema import KilnPin, RootConfig
 from rn_forge.kiln.modules.docs.config import DocsConfig
+from rn_forge.kiln.modules.node.config import NodeReleasePart, WebPart
+from rn_forge.kiln.modules.python.config import (
+    ApiPart,
+    ModulePart,
+    PackagesPart,
+    RawImportsPart,
+)
 from rn_forge.kiln.modules.registry import builtin
 from rn_forge.kiln.modules.tasks.config import TasksConfig
 from tests.conftest import write_config
@@ -153,3 +160,12 @@ def test_release_group_reads_the_node_lib_table(tmp_path: Path) -> None:
     )
     with pytest.raises(AppException):
         KilnConfig.load(tmp_path / "bad")
+
+
+def test_each_part_lives_in_its_module() -> None:
+    python = "rn_forge.kiln.modules.python.config"
+    node = "rn_forge.kiln.modules.node.config"
+    for part in (RawImportsPart, PackagesPart, ModulePart, ApiPart):
+        assert part.__module__ == python
+    for part in (WebPart, NodeReleasePart):
+        assert part.__module__ == node

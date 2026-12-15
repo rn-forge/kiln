@@ -11,10 +11,12 @@ from rn_forge.commons.lang.collections import DictUtils
 from rn_forge.commons.lang.models import ModelValidationError
 
 from rn_forge.kiln import archetypes
+from rn_forge.kiln.config import WebAppSettings
 from rn_forge.kiln.modules.core.config import manager as manager_module
 from rn_forge.kiln.modules.core.config.catalog import set_paths
 from rn_forge.kiln.modules.core.config.manager import ConfigManager
 from rn_forge.kiln.modules.core.config.schema import SCHEMA_VERSION
+from rn_forge.kiln.modules.python.config import LibSettings
 
 FLAGS = {"repository": {"name": "demo", "owner": "rn-forge", "archetype": "python-app"}}
 
@@ -224,3 +226,63 @@ archetype = "python-app"
     config = ConfigManager().load(root, allow_schema_upgrade=True)
     assert config.document.schema_version == SCHEMA_VERSION
     assert "schema_version" in config.document.model_fields_set
+
+
+def _archetype_config(root: Path, archetype: str, table: str) -> Path:
+    return write_config(
+        root,
+        f"""
+schema_version = 1
+
+[repository]
+name = "demo"
+owner = "rn-forge"
+archetype = "{archetype}"
+{table}""",
+    )
+
+
+def test_the_archetypes_model_validates_its_table(tmp_path: Path) -> None:
+    root = _archetype_config(
+        tmp_path, "python-web-app", '\n[archetype]\nfrontend = "react"\n'
+    )
+
+    config = ConfigManager().load(root)
+
+    assert type(config.settings) is WebAppSettings
+    assert config.settings.frontend == "react"
+
+
+def test_a_missing_table_gets_the_models_defaults(tmp_path: Path) -> None:
+    config = ConfigManager().load(_archetype_config(tmp_path, "python-web-app", ""))
+
+    assert config.settings.api_dir == "apps/api"
+    assert config.settings.model_fields_set == set()
+
+
+def test_a_key_of_another_archetype_is_unknown(tmp_path: Path) -> None:
+    root = _archetype_config(tmp_path, "python-lib", '\n[archetype]\napi_dir = "x"\n')
+
+    with pytest.raises(AppException, match=r"archetype\.api_dir"):
+        ConfigManager().load(root)
+
+
+def test_an_old_named_table_loads(tmp_path: Path) -> None:
+    root = _archetype_config(
+        tmp_path, "python-lib", "\n[archetype.python-lib]\npackages = []\n"
+    )
+
+    assert isinstance(ConfigManager().load(root).settings, LibSettings)
+
+
+def test_a_flat_flag_overrides_an_old_start_file() -> None:
+    repository = {**FLAGS["repository"], "archetype": "python-web-app"}
+    flags = {"repository": repository, "archetype": {"backend": "django"}}
+    start = {
+        "repository": repository,
+        "archetype": {"python-web-app": {"backend": "fastapi"}},
+    }
+
+    config = ConfigManager().resolve(flags=flags, start=start)
+
+    assert config.settings.backend == "django"

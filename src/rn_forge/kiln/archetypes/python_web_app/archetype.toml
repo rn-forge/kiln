@@ -11,6 +11,7 @@ modules = [
     "cicd",
     "instructions",
 ]
+settings = "WebAppSettings"
 # kiln itself is on the list: CI reaches it only through a committed `task` entrypoint.
 forbidden_tools = [
     "uv",

@@ -26,7 +26,7 @@ class PythonModule:
         return (
             Option(
                 "backend",
-                "archetype.<archetype>.backend",
+                "archetype.backend",
                 "The backend framework: fastapi or django (web archetypes only).",
             ),
         )

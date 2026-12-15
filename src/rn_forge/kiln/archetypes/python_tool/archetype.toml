@@ -2,6 +2,7 @@
 name = "python-tool"
 description = "A command-line tool that installs and upgrades itself"
 modules = ["core", "python", "docs", "tasks", "cicd", "instructions"]
+settings = "AppSettings"
 # kiln itself is on the list: CI reaches it only through a committed `task` entrypoint.
 forbidden_tools = [
     "uv",

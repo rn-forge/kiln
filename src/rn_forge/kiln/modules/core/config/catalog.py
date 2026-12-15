@@ -21,7 +21,12 @@ from rn_forge.commons.fs.documents import ConfigFormat, DocumentUtils
 from rn_forge.commons.lang.types import JsonValue
 
 from rn_forge.kiln import archetypes
-from rn_forge.kiln.config import SECTION_OWNERS, ConfigDocument, KilnConfig
+from rn_forge.kiln.config import (
+    SECTION_OWNERS,
+    ConfigDocument,
+    KilnConfig,
+    settings_model,
+)
 from rn_forge.kiln.constants import CONFIG_PATH, UMBRELLA
 
 __all__ = [
@@ -81,7 +86,7 @@ def render(config: KilnConfig, *, header: str) -> str:
     """
     resolved: dict[str, Callable[[], str]] = {
         "ci.release": lambda: config.release,
-        f"archetype.{config.archetype}.module": lambda: config.module,
+        "archetype.module": lambda: config.module,
     }
     document = _prune(
         config.document.model_dump(by_alias=True, mode="json"), "", resolved
@@ -136,11 +141,11 @@ def _walk(
 ) -> None:
     for field_name, field in model.model_fields.items():
         key = field.alias or field_name
-        if prefix == "archetype." and key != archetype:
-            continue
         path = prefix + key
         owner = owners.get(key, module) if not prefix else module
         inner = _unwrap(field.annotation)
+        if path == "archetype":
+            inner = settings_model(archetype)
         item = _list_item(inner)
         table = item if item is not None else inner
         if key in _UNTYPED and not prefix:

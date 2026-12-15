@@ -16,6 +16,7 @@ from rn_forge.kiln.modules.core import kiln_ref
 
 __all__ = [
     "SCHEMA_VERSION",
+    "ArchetypeSettings",
     "ConfigModel",
     "KilnPin",
     "RepositoryConfig",
@@ -33,6 +34,10 @@ class ConfigModel(StrictModel):
         **StrictModel.model_config,
         "use_attribute_docstrings": True,
     }
+
+
+class ArchetypeSettings(ConfigModel):
+    """An archetype's [archetype] table; an archetype with no settings takes it empty."""
 
 
 class RepositoryConfig(ConfigModel):

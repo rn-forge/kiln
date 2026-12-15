@@ -116,8 +116,8 @@ COMMENTED: dict[str, list[str]] = {
         "repository.lifecycle",
     ],
     "apollo": [
-        "archetype.python-web-app.api_dir",
-        "archetype.python-web-app.web_dir",
+        "archetype.api_dir",
+        "archetype.web_dir",
         "ci.doctor_full",
         "ci.hooks.docs",
         "ci.provider",
@@ -155,7 +155,8 @@ def test_the_adopter_configs_become_sparse(tmp_path: Path, repo: str) -> None:
     recorded = json.loads((root / STATE_PATH).read_text(encoding="utf-8"))["metadata"][
         "config_provenance"
     ]
+    old = f"archetype.{migration.config.archetype}."
     for path, entry in recorded.items():
         if entry["layer"] in ("flags", "repo"):
-            parts = path.split(".")
+            parts = path.replace(old, "archetype.", 1).split(".")
             assert any(".".join(parts[:i]) in kept for i in range(1, len(parts) + 1))

@@ -43,7 +43,7 @@ ref = "0000000000000000000000000000000000000000"
 # Default: none.
 track = "feature/v1"
 
-# Settings of the repository's archetype, in one table named for it.
+# An archetype's [archetype] table; an archetype with no settings takes it empty.
 [archetype]
 
 # How the repo publishes its documentation.

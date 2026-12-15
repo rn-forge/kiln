@@ -18,7 +18,12 @@ from rn_forge.commons.lang.collections import DictUtils
 from rn_forge.commons.runtime.console import console
 
 from rn_forge.kiln import archetypes
-from rn_forge.kiln.config import SECTION_OWNERS, ConfigDocument, KilnConfig
+from rn_forge.kiln.config import (
+    SECTION_OWNERS,
+    ConfigDocument,
+    KilnConfig,
+    settings_model,
+)
 from rn_forge.kiln.constants import CONFIG_PATH, ArchetypeName
 from rn_forge.kiln.modules.base import KilnModule, ModuleRegistry
 from rn_forge.kiln.modules.core.config.schema import SCHEMA_VERSION, RepositoryConfig
@@ -103,6 +108,10 @@ class ConfigManager:
                 cannot take, or fails the schema — in which case
                 every failing key is named by its dotted path.
         """
+        # The migrations package imports this module, so a module-level import cycles.
+        from rn_forge.kiln import migrations
+
+        document = migrations.convert(document)
         declared = document.get("schema_version")
         if isinstance(declared, int) and declared != SCHEMA_VERSION:
             if declared > SCHEMA_VERSION:
@@ -128,16 +137,6 @@ class ConfigManager:
             raise AppException("{}: [repository] declares no archetype", source)
 
         archetypes.load(name)
-        foreign = [
-            key for key in DictUtils.get_mapping(document, "archetype") if key != name
-        ]
-        if foreign:
-            raise AppException(
-                "{}: [archetype.{}] belongs to a different archetype than {!r}",
-                source,
-                foreign[0],
-                name,
-            )
         config = KilnConfig(ConfigDocument.parse(document, source=source))
         if config.is_docs_site:
             refused = [
@@ -173,9 +172,12 @@ class ConfigManager:
         Raises:
             AppException: The result is invalid.
         """
+        # The migrations package imports this module, so a module-level import cycles.
+        from rn_forge.kiln import migrations
+
         layers: list[tuple[str, Mapping[str, Any]]] = []
         if start is not None:
-            layers.append(("start", start))
+            layers.append(("start", migrations.convert(start)))
         layers.append(("flags", flags))
         merged = DictUtils.merge_layers(("defaults", self._defaults(layers)), *layers)
         config = self.validate(merged.config, source="the resolved config")
@@ -209,15 +211,9 @@ class ConfigManager:
             defaults[section] = cast(Callable[[], BaseModel], factory)().model_dump(
                 by_alias=True, exclude_none=True, mode="json"
             )
-        if name in {ArchetypeName.PYTHON_WEB_API, ArchetypeName.PYTHON_WEB_APP}:
-            from rn_forge.kiln.modules.python.config import WebApiConfig, WebAppConfig
-
-            model = (
-                WebApiConfig if name == ArchetypeName.PYTHON_WEB_API else WebAppConfig
-            )
-            defaults["archetype"] = {
-                name: model().model_dump(by_alias=True, exclude_none=True, mode="json")
-            }
+        defaults["archetype"] = settings_model(name)().model_dump(
+            by_alias=True, exclude_none=True, mode="json"
+        )
         return defaults
 
 

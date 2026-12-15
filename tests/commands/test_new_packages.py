@@ -81,9 +81,7 @@ def test_modules_come_from_the_config(tmp_path: Path) -> None:
     config = tomllib.loads(
         (target / ".rn-forge/kiln/config.toml").read_text(encoding="utf-8")
     )
-    assert config["archetype"]["python-lib"]["modules"] == {
-        "packages/beta": "rn_forge.beta"
-    }
+    assert config["archetype"]["modules"] == {"packages/beta": "rn_forge.beta"}
 
 
 def test_same_result_as_generate_package(
@@ -108,7 +106,7 @@ def test_same_result_as_generate_package(
             (root / ".rn-forge/kiln/config.toml").read_text(encoding="utf-8")
         )
         document.pop("source", None)
-        document["archetype"]["python-lib"].pop("import_contracts", None)
+        document["archetype"].pop("import_contracts", None)
         return document
 
     assert settled(listed) == settled(stepwise)

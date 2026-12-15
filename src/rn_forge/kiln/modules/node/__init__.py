@@ -33,7 +33,7 @@ class NodeModule:
         return (
             Option(
                 "frontend",
-                "archetype.<archetype>.frontend",
+                "archetype.frontend",
                 "The frontend: angular, react or svelte (python-web-app only).",
             ),
         )

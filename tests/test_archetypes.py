@@ -7,7 +7,8 @@ import pytest
 from rn_forge.commons.exceptions import AppException
 
 from rn_forge.kiln import archetypes
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.config import KilnConfig, WebAppSettings, settings_model
+from rn_forge.kiln.modules.core.config.schema import ArchetypeSettings
 from rn_forge.kiln.modules.registry import builtin
 
 PYTHON_ARCHETYPES = [
@@ -226,7 +227,7 @@ def test_a_web_app_table_under_a_python_app_config_is_rejected(
         'backend = "django"\n',
         encoding="utf-8",
     )
-    with pytest.raises(AppException, match=r"python-web-app.*python-app"):
+    with pytest.raises(AppException, match=r"archetype\.python-web-app"):
         KilnConfig.load(root)
 
 
@@ -389,3 +390,10 @@ def test_web_app_typecheck(tmp_path) -> None:
 def test_required_validate_holds_the_yaml_check(name: str) -> None:
     required = archetypes.load(name).required_validate
     assert required[required.index("quality:lint:toml") + 1] == "quality:lint:yaml"
+
+
+def test_every_manifest_names_a_settings_model() -> None:
+    for name in archetypes.shipped():
+        assert issubclass(settings_model(name), ArchetypeSettings)
+    assert settings_model("python-web-app") is WebAppSettings
+    assert settings_model("docs-site") is ArchetypeSettings

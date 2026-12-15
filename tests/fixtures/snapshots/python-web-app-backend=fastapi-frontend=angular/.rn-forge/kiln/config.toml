@@ -43,13 +43,13 @@ ref = "0000000000000000000000000000000000000000"
 # Default: none.
 track = "feature/v1"
 
-# The `python-web-app` archetype's settings.
-[archetype.python-web-app]
-# The backend framework. Changing it re-renders the API member's
-# dependencies and starter files on `kiln apply`.
-# One of: "fastapi", "django".
-# Default: "fastapi".
-# backend = "fastapi"
+# The `python-web-app` archetype's settings: the API, the frontend, and raw imports.
+[archetype]
+# Repository-relative file globs allowed to import a module that pykit
+# replaces, such as one process adapter. `kiln apply` renders each into ruff's
+# per-file ignores for TID251.
+# Default: [].
+# raw_imports = []
 
 # The frontend framework. Changing it re-renders the frontend member's
 # files and tasks on `kiln apply`.
@@ -57,21 +57,21 @@ track = "feature/v1"
 # Default: "angular".
 # frontend = "angular"
 
-# The API member's directory. Changing it moves where `kiln apply` renders
-# the member's files; it does not move existing code.
-# Default: "apps/api".
-# api_dir = "apps/api"
-
 # The frontend member's directory. Changing it moves where `kiln apply`
 # renders the member's files; it does not move existing code.
 # Default: "apps/web".
 # web_dir = "apps/web"
 
-# Repository-relative file globs allowed to import a module that pykit
-# replaces, such as one process adapter. `kiln apply` renders each into ruff's
-# per-file ignores for TID251.
-# Default: [].
-# raw_imports = []
+# The backend framework. Changing it re-renders the API member's
+# dependencies and starter files on `kiln apply`.
+# One of: "fastapi", "django".
+# Default: "fastapi".
+# backend = "fastapi"
+
+# The API member's directory. Changing it moves where `kiln apply` renders
+# the member's files; it does not move existing code.
+# Default: "apps/api".
+# api_dir = "apps/api"
 
 # How the repo publishes its documentation.
 [docs]
