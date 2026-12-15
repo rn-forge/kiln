@@ -62,12 +62,6 @@ def test_renders_exactly_the_module_s_template_inventory_rows(
     ]
 
 
-def test_without_mkdocs_omits_docs_yml(tmp_path: Path) -> None:
-    root = _root(tmp_path, profile="none")
-    artifacts = TASKS.artifacts(KilnConfig.load(root), root)
-    assert [a.path for a in artifacts] == [*TASK_KEYS[:-1], CI_KEY, SONAR_KEY]
-
-
 def test_one_seeded_artifact_per_include(tmp_path: Path) -> None:
     root = _root(tmp_path, extra=INCLUDE_EXTRA)
     artifacts = TASKS.artifacts(KilnConfig.load(root), root)
@@ -314,14 +308,14 @@ def test_lint_toml_is_a_required_gate(name: str) -> None:
 def test_task_list_json_lists_exactly_the_ten_root_verbs(
     tmp_path: Path, archetype: str
 ) -> None:
-    root = _root(tmp_path, archetype, profile="none")
+    root = _root(tmp_path, archetype)
     cycle.apply(root)
     result = _run_task(root, "--list", "--json")
     assert result.returncode == 0, result.stderr
     names = {
         entry["name"]
         for entry in json.loads(result.stdout)["tasks"]
-        if not entry["name"].startswith(("ci:", "kiln:", "sonar:"))
+        if not entry["name"].startswith(("ci:", "docs:", "kiln:", "sonar:"))
     }
     assert names == {
         "setup",

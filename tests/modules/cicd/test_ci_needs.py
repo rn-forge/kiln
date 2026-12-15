@@ -34,10 +34,6 @@ def _case(tmp_path: Path, name: str) -> Path:
             return _sonar_root(tmp_path, "python-web-app")
         case "web-no-sonar":
             return _root(tmp_path, "python-web-app", sonar=False)
-        case "docs":
-            return _root(tmp_path, "python-app", profile="mkdocs")
-        case "no-docs":
-            return _root(tmp_path, "python-app", profile="none")
         case "required-jobs":
             return _with_ci(_root(tmp_path, "python-app"), _JOBS)
         case _:
@@ -51,8 +47,6 @@ CASES = (
     "docs-site",
     "web-sonar",
     "web-no-sonar",
-    "docs",
-    "no-docs",
     "required-jobs",
     "umbrella-evidence",
 )

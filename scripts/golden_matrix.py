@@ -87,7 +87,7 @@ PYTHON_REFERENCE = "python-tool"
 
 @dataclass(frozen=True)
 class Cell:
-    """One archetype at one set of flags, at the default docs profile."""
+    """One archetype at one set of flags."""
 
     name: str
     archetype: str
@@ -460,7 +460,6 @@ def snapshot_files(cell: Cell) -> dict[str, bytes]:
             resolved = resolve_config(
                 workspace.name,
                 archetype=cell.archetype,
-                docs="mkdocs",
                 backend=options.get("backend"),
                 frontend=options.get("frontend"),
                 module=None,
@@ -474,13 +473,12 @@ def snapshot_files(cell: Cell) -> dict[str, bytes]:
         scaffold_adr_index(workspace, bare)
         cycle.apply(workspace, starters="")
         bans.reconcile(workspace, KilnConfig.load(workspace))
-        if resolved.docs_profile == "mkdocs":
-            packages = docs_members(KilnConfig.load(workspace))
-            docs_generator.generate(
-                workspace,
-                packages,
-                ci_matrix=resolved.ci_matrix(every_archetype=True),
-            )
+        packages = docs_members(KilnConfig.load(workspace))
+        docs_generator.generate(
+            workspace,
+            packages,
+            ci_matrix=resolved.ci_matrix(every_archetype=True),
+        )
         files = {
             path.relative_to(workspace).as_posix(): path.read_bytes()
             for path in workspace.rglob("*")

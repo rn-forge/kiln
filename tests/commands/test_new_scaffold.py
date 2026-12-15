@@ -40,7 +40,7 @@ def test_fresh_scaffolds_have_identical_composed_gitignores(
         cwd.mkdir()
         monkeypatch.chdir(cwd)
         target = cwd / "demo"
-        new_repo(target, archetype="python-web-api", docs="none", yes=True)
+        new_repo(target, archetype="python-web-api", yes=True)
         assert (target / ".git").is_dir()
         texts.append((target / ".gitignore").read_bytes())
 
@@ -55,34 +55,9 @@ def test_fresh_scaffolds_have_identical_composed_gitignores(
 
 def test_new_seeds_the_workspace_file(tmp_path: Path) -> None:
     target = tmp_path / "demo"
-    new_repo(target, archetype="python-tool", docs="none", yes=True)
+    new_repo(target, archetype="python-tool", yes=True)
     workspace = json.loads((target / "demo.code-workspace").read_text("utf-8"))
     assert workspace == {"folders": [{"path": "."}]}
-
-
-def test_docs_none_omits_the_mkdocs_tree_and_site_tasks(
-    tmp_path: Path,
-) -> None:
-    target = tmp_path / "demo"
-    new_repo(target, archetype="python-tool", docs="none", yes=True)
-
-    assert not (target / "docs").exists()
-    assert not (target / "mkdocs.yml").exists()
-    assert not (target / "tasks" / "docs.yml").exists()
-    listed = subprocess.run(
-        ["task", "--list-all", "--json"],
-        cwd=target,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    names = [task["name"] for task in json.loads(listed.stdout)["tasks"]]
-    assert "format" in names
-    assert [name for name in names if name.startswith("docs:")] == []
-    assert "mdformat" in (target / "tasks" / "quality.yml").read_text("utf-8")
-    assert (target / "README.md").is_file()
-    assert not (target / "CLAUDE.md").exists()
-    assert (target / ".mdformat.toml").is_file()
 
 
 def test_new_writes_a_current_derived_nav(
@@ -124,7 +99,7 @@ def test_new_inside_a_uv_project_leaves_it_untouched(tmp_path: Path) -> None:
     parent = tmp_path / "pyproject.toml"
     parent.write_text('[project]\nname = "host"\nversion = "0.1.0"\n', encoding="utf-8")
 
-    new_repo(tmp_path / "out" / "demo", archetype="python-tool", docs="none", yes=True)
+    new_repo(tmp_path / "out" / "demo", archetype="python-tool", yes=True)
 
     assert parent.read_text(encoding="utf-8") == (
         '[project]\nname = "host"\nversion = "0.1.0"\n'

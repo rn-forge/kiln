@@ -75,23 +75,11 @@ target = "python_app.commands:hello"
 
 # How the repo publishes its documentation.
 [docs]
-# How the docs are published. `mkdocs` renders the docs tree, `mkdocs.yml`
-# and the docs tasks and CI job; `external` links to docs hosted elsewhere;
-# `none` has no docs. Changing it adds or removes those files on `kiln apply`.
-# One of: "mkdocs", "external", "none".
-# Default: "none".
-profile = "mkdocs"
-
 # Where `mkdocs` builds the site. It is ignored by git and cleaned by
 # `task clean`; changing it rewrites `.gitignore`, the docs tasks and the CI
-# workflows on `kiln apply`. `mkdocs` only.
+# workflows on `kiln apply`.
 # Default: ".docs-site".
 # site_dir = ".docs-site"
-
-# Where the docs live, linked from the generated `AGENTS.md` block. Changing
-# it rewrites that block on `kiln apply`. `external` only.
-# Default: "".
-# external_url = ""
 
 # What the repo adds to the generated task surface.
 [tasks]

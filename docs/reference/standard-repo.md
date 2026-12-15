@@ -6,10 +6,10 @@ and carries the specifications those decisions produced — the verb list, the
 ownership table, the dependency sets, the config schema. It changes whenever an
 archetype or an artifact does, which is exactly why it is not an ADR.
 
-kiln renders this page, with the repo's archetype, docs profile and task surface
-filled in, into every repo it generates as `.rn-forge/kiln/standard.md`. A repo
-therefore always carries the standard it is held to, and an agent working in it
-never has to find kiln to read the rules.
+kiln renders this page, with the repo's archetype and task surface filled in,
+into every repo it generates as `.rn-forge/kiln/standard.md`. A repo therefore
+always carries the standard it is held to, and an agent working in it never has
+to find kiln to read the rules.
 
 ## 1. One entrypoint
 
@@ -38,7 +38,7 @@ six ([ADR-0025](../adr/ADR-0025.md)): `typecheck`, `test`, `test:coverage` and
 setup  validate  lint  format  build  clean
 ```
 
-plus, under `docs.profile = mkdocs`, three public docs verbs:
+plus three public docs verbs:
 
 ```text
 docs:build  docs:serve  docs:generate
@@ -98,9 +98,9 @@ docs-site:
   quality:lint:yaml
 ```
 
-plus, derived from the configuration: `docs:build` under
-`docs.profile = mkdocs`, and the licences task (`python:lint:licenses`, or
-`node:lint:licenses` for `node-lib`) while `[ci.checks] licenses` is on.
+plus, derived from the configuration: `docs:build`, and the licences task
+(`python:lint:licenses`, or `node:lint:licenses` for `node-lib`) while
+`[ci.checks] licenses` is on.
 
 An archetype adds to this list; it never removes from it.
 
@@ -247,10 +247,10 @@ select independent capabilities or implementations within that shape.
 The release tag above is the one the releasing runbook names; the rendered
 `docs/runbooks/releasing.md` is the procedure.
 
-Only `python-tool` installs itself; it adds tooling's lifecycle surface. Docs
-profiles are independent: `mkdocs` seeds a docs site, `external` records its
-URL, and `none` generates no docs site. The shipped web combinations and
-promotion criteria live in the [spec board](../specs/index.md).
+Only `python-tool` installs itself; it adds tooling's lifecycle surface. Every
+repository gets the MkDocs docs site; MkDocs is the only docs site. The shipped
+web combinations and promotion criteria live in the
+[spec board](../specs/index.md).
 
 **Docs layout per archetype** ([ADR-0008](../adr/ADR-0008.md)). Only a published
 package gets its own docs site. In `python-lib`, every package carries
@@ -439,9 +439,9 @@ installed kiln, no `$RNF_HOME`, no bootstrap script — proves all of this:
   google-yamlfmt;
 - the docs tree matches the repo's `docs/_areas.yml`, the derived nav is
   current, every tracked Markdown file is mdformat-clean, and no link or
-  anchor is broken (`mkdocs` profile). mdformat formats every Markdown file; a
-  repository that uses Prettier lists `*.md`, `*.toml`, `*.yml` and `*.yaml`
-  there ([ADR-0012](../adr/ADR-0012.md)). Revised 2026-11-09: kiln renders
+  anchor is broken. mdformat formats every Markdown file; a repository that
+  uses Prettier lists `*.md`, `*.toml`, `*.yml` and `*.yaml` there
+  ([ADR-0012](../adr/ADR-0012.md)). Revised 2026-11-09: kiln renders
   `.prettierrc` and a fenced `.prettierignore` block for node-lib and
   python-web-app; the block lists `*.md`, `*.toml`, `*.yml` and `*.yaml`, so
   Prettier and mdformat still never format the same file;
@@ -449,9 +449,9 @@ installed kiln, no `$RNF_HOME`, no bootstrap script — proves all of this:
   committed in `.rn-forge/kiln/state.json`**;
 - pyright is clean in strict mode ([ADR-0002](../adr/ADR-0002.md));
 - the tests pass;
-- the docs site builds `--strict` (`mkdocs` profile). `docs:build` builds the
-  root site and then, for `python-lib`, every package's own site `--strict`,
-  standalone, from the repository root.
+- the docs site builds `--strict`. `docs:build` builds the root site and then,
+  for `python-lib`, every package's own site `--strict`, standalone, from the
+  repository root.
 
 ## 6. What `kiln doctor --full` adds
 
@@ -655,9 +655,7 @@ archetype = "python-tool"  # python-app | python-tool | python-lib
 ref = "v0.1.0"             # the kiln release tag this repository runs
 
 [docs]
-profile = "mkdocs"         # mkdocs | external | none; docs-site takes only mkdocs
-site_dir = ".docs-site"    # mkdocs only
-external_url = ""          # external only; surfaced in the instructions block
+site_dir = ".docs-site"
 
 [ci]
 sonar = true               # docs-site takes only false, and `kiln new` writes it
@@ -768,14 +766,13 @@ newer kiln is refused with the version it needs.
 
 ## 10. kiln's architecture baseline
 
-With the `mkdocs` profile, kiln renders its architecture records under
-`docs/adr/kiln/`, as decided in [ADR-0010](../adr/ADR-0010.md);
+kiln renders its architecture records under `docs/adr/kiln/`, as decided in
+[ADR-0010](../adr/ADR-0010.md);
 [the catalogue](../specs/epics/E11-E20/E12-architecture-baseline/design.md#the-catalogue)
 says which apply where. ARCH-0001 and ARCH-0002 apply to `python-app`,
 `python-tool` and the API member of the web archetypes, ARCH-0003 applies to
 `python-lib`, ARCH-0004 applies to the FastAPI cells (`python-web-api` and
 `python-web-app` with `backend = "fastapi"`), ARCH-0005 applies to
 `python-web-app` with `backend = "fastapi"`, and `node-lib` has none. The
-records render only with the `mkdocs` profile, while the
-`dependencies-point-inward` contract in `.importlinter` renders whatever the
-profile.
+`dependencies-point-inward` contract in `.importlinter` renders for every
+repository.

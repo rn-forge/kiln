@@ -21,11 +21,6 @@ def test_kiln_docs_pass_the_policy() -> None:
     assert [str(f) for f in run_check(structure.NAME, ROOT)] == []
 
 
-def test_a_repo_without_an_mkdocs_site_is_not_checked(repo) -> None:
-    root = repo(docs="none")
-    assert run_check(structure.NAME, root) == []
-
-
 def test_an_include_area_needs_no_directory(tmp_path: Path) -> None:
     from rn_forge.kiln.modules.docs.areas import Area
     from rn_forge.kiln.modules.docs.structure import _check_areas
@@ -37,7 +32,6 @@ def test_an_include_area_needs_no_directory(tmp_path: Path) -> None:
 def _excluding_repo(repo, old: str = "", new: str = "", underscore: str = "") -> Path:
     return repo(
         archetype="python-app",
-        docs="mkdocs",
         **{
             "mkdocs.yml": "site_name: root\nexclude_docs: |\n  _*\n  plans/archive/\n",
             "docs/_areas.yml": "areas:\n  - key: packages\n    nav: include\n",

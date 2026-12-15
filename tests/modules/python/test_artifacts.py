@@ -16,8 +16,9 @@ from tests.conftest import LIB_PACKAGES, write_config
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.generation import Action, Artifact, ArtifactKind
 
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.config import KilnConfig, docs_members
 from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.modules.docs import generate
 from rn_forge.kiln.modules.python import PYTHON
 
 ARCHETYPES = ("python-app", "python-tool", "python-lib")
@@ -63,8 +64,8 @@ def test_into_an_empty_directory_only_creates(tmp_path: Path, archetype: str) ->
 @pytest.mark.parametrize("archetype", ARCHETYPES)
 def test_a_second_apply_is_unchanged(tmp_path: Path, archetype: str) -> None:
     root = _root(tmp_path, archetype)
-    home = tmp_path / "home"
     cycle.apply(root)
+    generate.generate(root, docs_members(KilnConfig.load(root)))
     actions = {change.key: change.action for change in cycle.plan(root).changes}
     assert set(actions.values()) <= {Action.UNCHANGED, Action.SKIP}
 
@@ -448,10 +449,10 @@ def test_the_web_archetypes_render_it_for_their_api_member(tmp_path: Path) -> No
     assert "containers =\n    demo_api\n" in artifact.content
 
 
-def test_the_layers_contract_renders_whatever_the_docs_profile(
+def test_the_layers_contract_renders_for_a_python_app(
     tmp_path: Path,
 ) -> None:
-    write_config(tmp_path, "python-app", name="demo", docs="none")
+    write_config(tmp_path, "python-app", name="demo")
     config = KilnConfig.load(tmp_path)
     [artifact] = _importlinter(config, tmp_path)
     assert "[importlinter:contract:dependencies-point-inward]" in artifact.content

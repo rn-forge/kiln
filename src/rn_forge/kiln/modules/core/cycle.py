@@ -69,8 +69,7 @@ class Prepared:
         paths.add(STATE_PATH)
         if self.candidate:
             paths.add(CONFIG_PATH)
-        if self.config.docs_profile == "mkdocs":
-            paths.update((Path("docs"), Path("mkdocs.yml")))
+        paths.update((Path("docs"), Path("mkdocs.yml")))
         return paths
 
 

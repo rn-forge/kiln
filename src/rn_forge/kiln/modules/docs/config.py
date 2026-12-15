@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Any
 
 from pydantic import (
     Field,
@@ -62,19 +62,12 @@ class DocsMkdocs(ConfigModel):
 class DocsConfig(ConfigModel):
     """How the repo publishes its documentation."""
 
-    profile: Literal["mkdocs", "external", "none"] = "none"
-    """How the docs are published. `mkdocs` renders the docs tree, `mkdocs.yml`
-    and the docs tasks and CI job; `external` links to docs hosted elsewhere;
-    `none` has no docs. Changing it adds or removes those files on `kiln apply`."""
     site_dir: str = ".docs-site"
     """Where `mkdocs` builds the site. It is ignored by git and cleaned by
     `task clean`; changing it rewrites `.gitignore`, the docs tasks and the CI
-    workflows on `kiln apply`. `mkdocs` only."""
-    external_url: str = ""
-    """Where the docs live, linked from the generated `AGENTS.md` block. Changing
-    it rewrites that block on `kiln apply`. `external` only."""
+    workflows on `kiln apply`."""
     mkdocs: DocsMkdocs = Field(default_factory=DocsMkdocs)
-    """Settings added to the rendered `mkdocs.yml`. `mkdocs` only."""
+    """Settings added to the rendered `mkdocs.yml`."""
 
     @model_serializer(mode="wrap")
     def _omit_empty_mkdocs(self, handler: SerializerFunctionWrapHandler) -> Any:

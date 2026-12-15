@@ -100,7 +100,7 @@ tasks:
       - "set -o pipefail; pnpm ls -r --depth -1 --json | {{.DEVOPS}} requirements --stack node"
 
   validate:
-    desc: "CI only: Run the checks that do not run Nx — Markdown, TOML and YAML formatting, kiln's checks, workflow security{% if docs %}, the docs build{% endif %}; test-cloud or test-local run the Nx projects."
+    desc: "CI only: Run the checks that do not run Nx — Markdown, TOML and YAML formatting, kiln's checks, workflow security, the docs build; test-cloud or test-local run the Nx projects."
     cmds:
       - task: :quality:lint:markdown
       - task: :quality:lint:toml
@@ -109,8 +109,8 @@ tasks:
       - task: lint:workflows
       - task: internal-ranges
 {% for verb in ["lint", "typecheck", "test"] %}{% for ref in extra_refs.get(verb, []) %}      - task: :[[ ref ]]
-{% endfor %}{% endfor %}{% if docs %}      - task: :docs:build
-{% endif %}{% for ref in extra_refs.get("validate", []) %}      - task: :[[ ref ]]
+{% endfor %}{% endfor %}      - task: :docs:build
+{% for ref in extra_refs.get("validate", []) %}      - task: :[[ ref ]]
 {% endfor %}
   test:
     desc: "CI only: Run Nx targets (-- <targets>) on the affected projects, or on all of them for a dispatch or a change outside every project."
@@ -437,13 +437,13 @@ tasks:
       - |
         gh release download "$TAG" --dir dist/tarballs --pattern '*.tgz'
         pnpm exec nx run-many -t verify-consumer --excludeTaskDependencies
-{% endif %}{% endif %}{% if docs %}
+{% endif %}{% endif %}
   docs:site:
     desc: "CI only: Build Compodoc and Storybook and assemble them under the MkDocs site in [[ site_dir ]]."
     cmds:
       - pnpm exec nx run-many -t compodoc build-storybook
       - "{{.DEVOPS}} site-assemble [[ site_dir ]]"
-{% endif %}{% endif %}{% if node %}
+{% endif %}{% if node %}
   dist:resolve:
     desc: "CI only: Resolve the workspace: ranges in a built package's package.json (-- <dist-dir>)."
     cmds:
@@ -460,11 +460,11 @@ tasks:
       - "{{.DEVOPS}} consumer {{.CLI_ARGS}}"
 {% endif %}{% if docs_site %}
   validate:
-    desc: "CI only: Run the repository-wide checks — lint{% if docs %}, docs build{% endif %}."
+    desc: "CI only: Run the repository-wide checks — lint, docs build."
     cmds:
       - task: :lint
-{% if docs %}      - task: :docs:build
-{% endif %}{% for ref in extra_refs.get("validate", []) %}      - task: :[[ ref ]]
+      - task: :docs:build
+{% for ref in extra_refs.get("validate", []) %}      - task: :[[ ref ]]
 {% endfor %}{% elif not node_lib %}
   plan:
     desc: "CI only: Print the plan's outputs for $GITHUB_OUTPUT."
@@ -479,12 +479,12 @@ tasks:
         {{.DEVOPS}} plan "$base"
 
 {% if not workspace %}  validate:
-    desc: "CI only: Run the repository-wide checks — lint, typecheck{% if docs %}, docs build{% endif %}; `test` runs the tests."
+    desc: "CI only: Run the repository-wide checks — lint, typecheck, docs build; `test` runs the tests."
     cmds:
       - task: :lint
       - task: :typecheck
-{% if docs %}      - task: :docs:build
-{% endif %}{% for ref in extra_refs.get("validate", []) %}      - task: :[[ ref ]]
+      - task: :docs:build
+{% for ref in extra_refs.get("validate", []) %}      - task: :[[ ref ]]
 {% endfor %}
   test:
     desc: "CI only: Run the repository's tests (the plan's one member)."
@@ -616,7 +616,7 @@ tasks:
           {{.DEVOPS}} notes "$dir/CHANGELOG.md" "$version" > "$notes"
           {{.DEVOPS}} release-publish "$tag" --title "$name v$version" --target "$GITHUB_SHA" --notes-file "$notes" {% if release == "pypi" %}--upload "$upload" {% endif %}dist/"$name"/*
         done
-{% if docs %}
+
   docs:publish:
     desc: "CI only: Deploy each released package's versioned site, then build the root site (SITE_DIR) with packages/ merged in."
     cmds:
@@ -639,5 +639,5 @@ tasks:
         if git fetch origin gh-pages; then
           git archive FETCH_HEAD packages | tar -x -C "$SITE_DIR"
         fi
-{% endif %}
+
 {% endif %}{% endif %}

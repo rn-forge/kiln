@@ -56,13 +56,12 @@ def scaffold(root: Path, config: KilnConfig) -> None:
     reconcile_backend(raw, root, config)
 
 
-def _root(tmp_path: Path, archetype: str, *, docs_profile: str = "mkdocs") -> Path:
+def _root(tmp_path: Path, archetype: str) -> Path:
     is_lib = archetype == "python-lib"
     return write_config(
         tmp_path,
         archetype,
         name="demo-lib" if is_lib else "demo-tool",
-        docs=docs_profile,
         packages=["packages/demo-alpha", "packages/demo-beta"] if is_lib else None,
     )
 
@@ -175,16 +174,15 @@ def test_workspace_members_carry_dependencies_root_does_not(
     assert "project" not in root_document
 
 
-@pytest.mark.parametrize("docs_profile", ["none", "mkdocs"])
-def test_root_docs_group_reflects_profile(tmp_path: Path, docs_profile: str) -> None:
-    root = _root(tmp_path, "python-tool", docs_profile=docs_profile)
+def test_root_docs_group_carries_the_mkdocs_entries(tmp_path: Path) -> None:
+    root = _root(tmp_path, "python-tool")
     config = KilnConfig.load(root)
     scaffold(root, config)
     document = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
     docs_group = document["dependency-groups"]["docs"]
     assert "mdformat>=1.0.0" in docs_group
     has_mkdocs_entry = any(entry.startswith("mkdocs-") for entry in docs_group)
-    assert has_mkdocs_entry == (docs_profile == "mkdocs")
+    assert has_mkdocs_entry
 
 
 def test_check_8a_still_passes(tmp_path: Path) -> None:
@@ -398,8 +396,8 @@ def test_sample_test_fits_at_a_long_name() -> None:
     )
 
 
-def _bare_lib(tmp_path: Path, *, docs_profile: str = "mkdocs") -> Path:
-    return write_config(tmp_path, "python-lib", name="demo-lib", docs=docs_profile)
+def _bare_lib(tmp_path: Path) -> Path:
+    return write_config(tmp_path, "python-lib", name="demo-lib")
 
 
 def test_a_python_lib_with_no_packages_is_a_bare_workspace(
@@ -413,17 +411,12 @@ def test_a_python_lib_with_no_packages_is_a_bare_workspace(
 
 
 @pytest.mark.parametrize(
-    ("archetype", "docs_profile", "expected"),
-    [
-        ("python-lib", "mkdocs", True),
-        ("python-lib", "none", False),
-        ("python-tool", "mkdocs", False),
-    ],
+    ("archetype", "expected"), [("python-lib", True), ("python-tool", False)]
 )
-def test_only_python_lib_under_mkdocs_gets_the_monorepo_plugin(
-    tmp_path: Path, archetype: str, docs_profile: str, expected: bool
+def test_only_python_lib_gets_the_monorepo_plugin(
+    tmp_path: Path, archetype: str, expected: bool
 ) -> None:
-    root = _root(tmp_path, archetype, docs_profile=docs_profile)
+    root = _root(tmp_path, archetype)
     scaffold(root, KilnConfig.load(root))
     document = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
     assert ("mkdocs-monorepo-plugin>=1.1" in document["dependency-groups"]["docs"]) == (
@@ -603,7 +596,7 @@ def _uv(path: Path) -> dict[str, Any]:
 
 
 def _scaffolded_tool(tmp_path: Path) -> Path:
-    write_config(tmp_path, "python-tool", name="demo-tool", docs="mkdocs")
+    write_config(tmp_path, "python-tool", name="demo-tool")
     scaffold(tmp_path, KilnConfig.load(tmp_path))
     return tmp_path
 
@@ -664,7 +657,6 @@ def _commons_lib(tmp_path: Path, packages: list[str]) -> tuple[Path, KilnConfig]
         tmp_path,
         "python-lib",
         name="demo-lib",
-        docs="mkdocs",
         packages=[f"packages/{p}" for p in packages],
     )
     loaded = KilnConfig.load(tmp_path)

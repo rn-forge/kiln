@@ -1,7 +1,7 @@
 """Move flat epic folders into range folders and relink what pointed at them.
 
 Epic folders used to sit flat under `docs/specs/epics/`; they now live in
-`E<a>-E<b>/` range folders. Every mkdocs-profile repository that predates the
+`E<a>-E<b>/` range folders. Every repository that predates the
 ranges needed it: rn-forge/macsetup, apollo, spendlens, phototidy and twinpath.
 
 Remove it once those repositories have upgraded.
@@ -36,8 +36,6 @@ def migrate(context: Context) -> Migrated:
     Raises:
         AppException: A move target already exists; nothing is moved.
     """
-    if context.config.docs_profile != "mkdocs":
-        return Migrated()
     root, dry_run = context.root, context.dry_run
     moves = _plan(root)
     if not moves:

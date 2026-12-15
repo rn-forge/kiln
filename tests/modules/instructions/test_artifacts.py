@@ -35,7 +35,6 @@ STANDARD = ".rn-forge/kiln/standard.md"
 def _write_config(
     root: Path,
     archetype: str = "python-tool",
-    profile: str = "mkdocs",
     sonar: bool = True,
     docs_extra: str = "",
 ) -> None:
@@ -43,7 +42,6 @@ def _write_config(
         root,
         archetype,
         name="demo",
-        docs=profile,
         docs_extra=docs_extra,
         sonar=sonar and archetype != "docs-site",
         release="none" if archetype == "docs-site" else None,
@@ -145,9 +143,9 @@ def test_new_agents_md_holds_only_the_block(tmp_path: Path) -> None:
 def test_turning_sonar_off_updates_only_the_block_and_standard(
     tmp_path: Path,
 ) -> None:
-    root = _new(tmp_path, profile="none")
+    root = _new(tmp_path)
     agents_before = (root / "AGENTS.md").read_text(encoding="utf-8")
-    _write_config(root, profile="none", sonar=False)
+    _write_config(root, sonar=False)
 
     changed = {
         key
@@ -205,38 +203,12 @@ def test_a_hand_edit_to_standard_md_is_drift(tmp_path: Path) -> None:
     assert _actions(root, tmp_path)[STANDARD] is Action.DRIFT
 
 
-def test_external_renders_the_url_into_the_block(tmp_path: Path) -> None:
-    root = _root(
-        tmp_path,
-        profile="external",
-        docs_extra='external_url = "https://docs.example.com/demo"\n',
-    )
-    block = _rendered(root)[BLOCK_KEY]
-    assert "- **Docs:** external, at [docs](https://docs.example.com/demo).\n" in block
-    assert "Docs rules" not in block
-
-
-@pytest.mark.parametrize("profile", ["mkdocs", "external", "none"])
-def test_the_block_links_the_readme_in_every_docs_profile(
-    tmp_path: Path, profile: str
-) -> None:
-    extra = (
-        'external_url = "https://docs.example.com/demo"\n'
-        if profile == "external"
-        else ""
-    )
-    root = _root(tmp_path, profile=profile, docs_extra=extra)
+def test_the_block_links_the_readme(tmp_path: Path) -> None:
+    root = _root(tmp_path)
     block = _rendered(root)[BLOCK_KEY]
     assert "What it is and how to set it up are in [README.md](README.md)." in " ".join(
         block.split()
     )
-
-
-def test_none_renders_no_docs_bullet(tmp_path: Path) -> None:
-    block = _rendered(_root(tmp_path, profile="none"))[BLOCK_KEY]
-    assert "**Docs:**" not in block
-    assert "Docs rules" not in block
-    assert "docs:build" not in block
 
 
 def test_mkdocs_block_points_at_briefs(tmp_path: Path) -> None:
@@ -267,35 +239,11 @@ def test_the_block_and_standard_point_at_the_records_when_they_render(
     assert standard.index(_ARCHITECTURE_HEADING) < standard.index("\n## CI checks")
 
 
-@pytest.mark.parametrize(
-    ("archetype", "profile"),
-    [("node-lib", "mkdocs"), ("python-tool", "external"), ("python-tool", "none")],
-)
-def test_no_records_means_no_pointer(
-    tmp_path: Path, archetype: str, profile: str
-) -> None:
-    extra = (
-        'external_url = "https://docs.example.com/demo"\n'
-        if profile == "external"
-        else ""
-    )
-    root = _root(tmp_path, archetype, profile=profile, docs_extra=extra)
+def test_no_records_means_no_pointer(tmp_path: Path) -> None:
+    root = _root(tmp_path, "node-lib")
     rendered = _rendered(root)
     assert "**Architecture:**" not in rendered[BLOCK_KEY]
     assert "architecture baseline" not in rendered[STANDARD]
-
-
-@pytest.mark.parametrize("profile", ["external", "none"])
-def test_a_profile_without_specs_has_no_briefs_line(
-    tmp_path: Path, profile: str
-) -> None:
-    extra = (
-        'external_url = "https://docs.example.com/demo"\n'
-        if profile == "external"
-        else ""
-    )
-    root = _root(tmp_path, profile=profile, docs_extra=extra)
-    assert "**Briefs:**" not in _rendered(root)[BLOCK_KEY]
 
 
 @pytest.mark.parametrize("archetype", ARCHETYPES)
@@ -321,9 +269,6 @@ schema_version = 1
 name = "demo"
 owner = "rn-forge"
 archetype = "{archetype}"
-
-[docs]
-profile = "none"
 
 [archetype."{archetype}"]
 backend = "{backend}"
@@ -416,19 +361,11 @@ MDFORMAT_TOML = Path(__file__).resolve().parents[3] / ".mdformat.toml"
 LONG_DIR = "apps/a-frontend-directory-with-a-rather-long-name"
 
 BLOCK_VARIANTS = {
-    "tool-mkdocs": ("python-tool", "mkdocs", ""),
-    "tool-none": ("python-tool", "none", ""),
-    "tool-external": (
-        "python-tool",
-        "external",
-        'external_url = "https://example.org/a/deliberately/long/docs/url/path/x"',
-    ),
-    "web-api-django": ("python-web-api", "mkdocs", 'backend = "django"'),
-    "web-app": ("python-web-app", "mkdocs", 'frontend = "angular"'),
-    "web-app-none": ("python-web-app", "none", 'frontend = "angular"'),
+    "tool": ("python-tool", ""),
+    "web-api-django": ("python-web-api", 'backend = "django"'),
+    "web-app": ("python-web-app", 'frontend = "angular"'),
     "web-app-long-dir": (
         "python-web-app",
-        "mkdocs",
         f'frontend = "angular"\nweb_dir = "{LONG_DIR}"',
     ),
 }
@@ -451,7 +388,7 @@ def _mdformat_check(directory: Path) -> subprocess.CompletedProcess[str]:
 def test_the_kiln_block_is_mdformat_clean(
     tmp_path: Path, variant: str, sonar: bool
 ) -> None:
-    archetype, profile, extra = BLOCK_VARIANTS[variant]
+    archetype, extra = BLOCK_VARIANTS[variant]
     config = tmp_path / "repo" / ".rn-forge" / "kiln" / "config.toml"
     config.parent.mkdir(parents=True)
     tables = ""
@@ -461,7 +398,7 @@ def test_the_kiln_block_is_mdformat_clean(
     docs_extra = f"{extra}\n" if extra else ""
     config.write_text(
         f'schema_version = 1\n\n[repository]\nname = "demo"\nowner = "rn-forge"\narchetype = "{archetype}"\n\n'
-        f'[docs]\nprofile = "{profile}"\n{docs_extra}\n[ci]\nsonar = {str(sonar).lower()}\n\n{tables}',
+        f"[docs]\n{docs_extra}\n[ci]\nsonar = {str(sonar).lower()}\n\n{tables}",
         encoding="utf-8",
     )
     root = config.parents[2]
@@ -536,8 +473,8 @@ def _task_table(standard: str) -> str:
     )
 
 
-def _node_lib(tmp_path: Path, profile: str = "mkdocs") -> Path:
-    return _new(tmp_path, "node-lib", profile=profile)
+def _node_lib(tmp_path: Path) -> Path:
+    return _new(tmp_path, "node-lib")
 
 
 def test_node_lib_standard_opens_with_the_node_archetype_bullet(
@@ -591,12 +528,10 @@ def test_node_lib_standard_names_the_node_entrypoint(tmp_path: Path) -> None:
 def test_node_lib_validate_paragraph_drops_ruff_and_pyright(
     tmp_path: Path,
 ) -> None:
-    for profile in ("mkdocs", "none"):
-        root = _node_lib(tmp_path / profile, profile=profile)
-        proves = _section(_rendered(root)[STANDARD], 5)
-        assert "`task validate` proves:" in proves
-        assert "ruff" not in proves
-        assert "pyright" not in proves
+    proves = _section(_rendered(_node_lib(tmp_path))[STANDARD], 5)
+    assert "`task validate` proves:" in proves
+    assert "ruff" not in proves
+    assert "pyright" not in proves
     python_app = _section(_rendered(_new(tmp_path / "py", "python-app"))[STANDARD], 5)
     assert "ruff" in python_app
     assert "pyright" in python_app
@@ -629,18 +564,17 @@ def test_node_lib_standard_claims_no_python_import_contracts(
 def test_node_lib_claude_block_names_the_node_tools(tmp_path: Path) -> None:
     from rn_forge.kiln import archetypes
 
-    for profile in ("mkdocs", "none"):
-        root = _node_lib(tmp_path / profile, profile=profile)
-        bullet = _squash(_rendered(root)[BLOCK_KEY])
-        start = bullet.index("**Entrypoint:**")
-        entry = bullet[start : bullet.index("the ten root", start)]
-        for tool in ("uv", "mkdocs", "pnpm", "npx", "nx", "ng", "kiln"):
-            assert f"`{tool}`" in entry
-        for tool in ("pytest", "ruff", "pyright"):
-            assert tool not in entry
-        named = set(re.findall(r"`([a-z-]+)`", entry)) - {"task"}
-        forbidden = set(archetypes.for_config(KilnConfig.load(root)).forbidden_tools)
-        assert named == forbidden
+    root = _node_lib(tmp_path)
+    bullet = _squash(_rendered(root)[BLOCK_KEY])
+    start = bullet.index("**Entrypoint:**")
+    entry = bullet[start : bullet.index("the ten root", start)]
+    for tool in ("uv", "mkdocs", "pnpm", "npx", "nx", "ng", "kiln"):
+        assert f"`{tool}`" in entry
+    for tool in ("pytest", "ruff", "pyright"):
+        assert tool not in entry
+    named = set(re.findall(r"`([a-z-]+)`", entry)) - {"task"}
+    forbidden = set(archetypes.for_config(KilnConfig.load(root)).forbidden_tools)
+    assert named == forbidden
 
 
 def test_node_lib_standard_allows_project_scoped_commands(tmp_path: Path) -> None:
@@ -787,14 +721,6 @@ def test_only_a_web_app_upgrade_names_ngkit_dependencies(tmp_path: Path) -> None
     tool_std = _squash(_rendered(_root(tmp_path / "tool"))[STANDARD])
     assert "ngkit" not in tool_std
     assert "to its pin table, prints" in tool_std
-
-
-def test_docs_none_drops_the_pages_line(tmp_path: Path) -> None:
-    with_docs = _declares(_node_lib(tmp_path / "docs"))
-    without = _declares(_node_lib(tmp_path / "none", profile="none"))
-    assert "GitHub Pages" in with_docs
-    assert "GitHub Pages" not in without
-    assert "ci-ok" in without
 
 
 def test_sonar_false_drops_the_sonar_token_row(tmp_path: Path) -> None:
@@ -1075,7 +1001,6 @@ def test_independent_standard_describes_per_project_releases(tmp_path: Path) -> 
         tmp_path / "ind",
         "node-lib",
         name="demo",
-        docs="mkdocs",
         tail='\n[archetype.node-lib]\nrelease_group = "independent"\n',
     )
     independent = _rendered(tmp_path / "ind")[STANDARD]
@@ -1097,7 +1022,6 @@ def _node_standards(tmp_path: Path, release: str) -> list[str]:
             tmp_path / name,
             "node-lib",
             name="demo",
-            docs="mkdocs",
             release=release,
             tail=tail,
         )
@@ -1174,7 +1098,7 @@ def test_standard_says_dependabot_pull_requests_are_absorbed_by_the_release(
 
 def test_node_lib_standard_names_the_stamped_heading(tmp_path: Path) -> None:
     for name, tail in (("fixed", ""), ("independent", _INDEPENDENT)):
-        write_config(tmp_path / name, "node-lib", name="demo", docs="mkdocs", tail=tail)
+        write_config(tmp_path / name, "node-lib", name="demo", tail=tail)
         standard = _squash(_rendered(tmp_path / name)[STANDARD])
         assert "## [x.y.z] - YYYY-MM-DD" in standard
         assert "the new version's heading" not in standard

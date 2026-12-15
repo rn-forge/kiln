@@ -67,38 +67,26 @@ ARCHETYPES = [
 ]
 
 
-def _expected(archetype: str, docs: str) -> dict[str, list[str]]:
+def _expected(archetype: str) -> dict[str, list[str]]:
     lib = archetype == "python-lib"
     if archetype in ("node-lib", "docs-site"):
         dev = sorted([*CORE_TOOLS, *CICD_TOOLS], key=distribution)
-        return {"dev": dev, "docs": DOCS_MKDOCS if docs == "mkdocs" else DOCS_NONE}
-    if docs == "mkdocs":
-        group = DOCS_MKDOCS_LIB if lib else DOCS_MKDOCS
-    else:
-        group = DOCS_NONE
+        return {"dev": dev, "docs": DOCS_MKDOCS}
+    group = DOCS_MKDOCS_LIB if lib else DOCS_MKDOCS
     return {"dev": DEV_LIB if lib else DEV, "docs": group}
 
 
-CASES = [
-    (archetype, extra, docs)
-    for archetype, extra in ARCHETYPES
-    for docs in (["mkdocs"] if archetype == "docs-site" else ["mkdocs", "none"])
-]
-
-
-@pytest.mark.parametrize(("archetype", "extra", "docs"), CASES)
+@pytest.mark.parametrize(("archetype", "extra"), ARCHETYPES)
 def test_root_groups_match_todays_lists(
-    tmp_path: Path, archetype: str, extra: dict[str, object], docs: str
+    tmp_path: Path, archetype: str, extra: dict[str, object]
 ) -> None:
-    write_config(tmp_path, archetype, name="demo", docs=docs, **extra)  # type: ignore[arg-type]
+    write_config(tmp_path, archetype, name="demo", **extra)  # type: ignore[arg-type]
     config = KilnConfig.load(tmp_path)
-    assert root_groups(config) == _expected(archetype, docs)
+    assert root_groups(config) == _expected(archetype)
 
 
 def test_each_module_contributes_only_its_tools(tmp_path: Path) -> None:
-    write_config(
-        tmp_path, "python-lib", name="demo", docs="mkdocs", packages=["packages/a"]
-    )
+    write_config(tmp_path, "python-lib", name="demo", packages=["packages/a"])
     config = KilnConfig.load(tmp_path)
     assert CORE.tool_dependencies(config) == {
         "dev": ["google-yamlfmt>=0.21.0", "taplo>=0.9"]
@@ -135,7 +123,7 @@ def test_each_module_contributes_only_its_tools(tmp_path: Path) -> None:
 
 
 def test_no_entry_is_listed_twice(tmp_path: Path) -> None:
-    write_config(tmp_path, "python-app", name="demo", docs="mkdocs")
+    write_config(tmp_path, "python-app", name="demo")
     config = KilnConfig.load(tmp_path)
     entries = [
         entry
@@ -196,7 +184,7 @@ TOOLING_ARCHETYPES = [("docs-site", {"sonar": False}), ("node-lib", {})]
 def test_write_root_writes_the_tooling_root(
     tmp_path: Path, archetype: str, extra: dict[str, object]
 ) -> None:
-    write_config(tmp_path, archetype, name="demo", docs="mkdocs", **extra)  # type: ignore[arg-type]
+    write_config(tmp_path, archetype, name="demo", **extra)  # type: ignore[arg-type]
     config = KilnConfig.load(tmp_path)
     write_root(tmp_path, config)
     document = tomllib.loads((tmp_path / "pyproject.toml").read_text(encoding="utf-8"))
@@ -217,7 +205,7 @@ def test_write_root_writes_the_tooling_root(
 def test_a_tooling_root_has_no_python_tools(
     tmp_path: Path, archetype: str, extra: dict[str, object]
 ) -> None:
-    write_config(tmp_path, archetype, name="demo", docs="mkdocs", **extra)  # type: ignore[arg-type]
+    write_config(tmp_path, archetype, name="demo", **extra)  # type: ignore[arg-type]
     names = {
         distribution(entry)
         for entries in root_groups(KilnConfig.load(tmp_path)).values()

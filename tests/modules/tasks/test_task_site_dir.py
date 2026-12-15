@@ -16,7 +16,6 @@ owner = "rn-forge"
 archetype = "python-web-app"
 
 [docs]
-profile = "mkdocs"
 {site_dir}
 [archetype."python-web-app"]
 backend = "fastapi"

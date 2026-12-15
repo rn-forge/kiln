@@ -268,10 +268,8 @@ def stale(
     return [*findings, *stale_findings, *remaining]
 
 
-def finalizer(root: Path, config: KilnConfig) -> Callable[[], None] | None:
-    """A callback that regenerates *root*'s derived docs regions, or `None` without MkDocs."""
-    if config.docs_profile != "mkdocs":
-        return None
+def finalizer(root: Path, config: KilnConfig) -> Callable[[], None]:
+    """A callback that regenerates *root*'s derived docs regions."""
 
     def finalize() -> None:
         generate(

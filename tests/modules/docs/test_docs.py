@@ -683,7 +683,7 @@ def test_areas_seed_header_says_kiln_derives_the_nav(tmp_path):
     config.parent.mkdir(parents=True)
     config.write_text(
         'schema_version = 1\n\n[repository]\nname = "demo"\nowner = "rn-forge"\n'
-        'archetype = "python-lib"\n\n[docs]\nprofile = "mkdocs"\n'
+        'archetype = "python-lib"\n\n[docs]\n'
         '\n[archetype."python-lib"]\npackages = ["packages/alpha"]\n',
         encoding="utf-8",
     )

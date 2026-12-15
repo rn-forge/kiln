@@ -180,7 +180,7 @@ generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
 | [F28.6 — Archetype capabilities in the manifest](../../specs/epics/E21-E30/E28-release-1-reset/F28.6-archetype-capabilities.md) | E28 | Closed |
 | [F28.7 — Each module owns the tooling it needs](../../specs/epics/E21-E30/E28-release-1-reset/F28.7-module-tooling.md) | E28 | Closed |
 | [F28.8 — Templates composed from parts](../../specs/epics/E21-E30/E28-release-1-reset/F28.8-templates-from-parts.md) | E28 | Closed |
-| [F28.9 — Options no repository sets, removed](../../specs/epics/E21-E30/E28-release-1-reset/F28.9-unused-options-removed.md) | E28 | Active |
+| [F28.9 — Options no repository sets, removed](../../specs/epics/E21-E30/E28-release-1-reset/F28.9-unused-options-removed.md) | E28 | Closed |
 | [F28.10 — A test suite that follows the code](../../specs/epics/E21-E30/E28-release-1-reset/F28.10-tests-follow-the-code.md) | E28 | New |
 | [F28.11 — One version, on the package that ships](../../specs/epics/E21-E30/E28-release-1-reset/F28.11-one-version-per-shipped-package.md) | E28 | Closed |
 

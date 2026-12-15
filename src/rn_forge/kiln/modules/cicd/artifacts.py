@@ -108,13 +108,12 @@ def job_needs(config: KilnConfig, checks: frozenset[str]) -> dict[str, list[str]
     if "release-evidence" in checks:
         after.append("evidence")
     needs = {"checks-ok": before}
-    if config.docs_profile == "mkdocs":
-        after.append("docs")
-        needs["docs"] = [
-            "checks-ok",
-            *(["plan"] if layout == "workspace" else []),
-            *staged,
-        ]
+    after.append("docs")
+    needs["docs"] = [
+        "checks-ok",
+        *(["plan"] if layout == "workspace" else []),
+        *staged,
+    ]
     needs["ci-ok"] = ["checks-ok", *after]
     return needs
 
@@ -135,7 +134,6 @@ def render(config: KilnConfig) -> list[Artifact]:
     """
     manifest = config.manifest
     ci = config.ci
-    docs = config.docs_profile == "mkdocs"
     release = config.release
     if config.manifest.layout == "docs":
         for job in ci.jobs:
@@ -167,7 +165,6 @@ def render(config: KilnConfig) -> list[Artifact]:
         "name": config.name,
         "workspace": workspace,
         "packages": [Path(package).name for package in members(config)],
-        "docs": docs,
         "python_version": PYTHON_VERSION,
         "site_dir": config.docs_site_dir,
         "sonar": ci.sonar,
@@ -222,7 +219,7 @@ def render(config: KilnConfig) -> list[Artifact]:
         "sonar": ci.sonar,
         "release": release != "none" and not workspace,
         "verify-release": release != "none",
-        "docs": docs,
+        "docs": True,
     }
     rows = [
         (".github/actions/setup/action.yml", "action.yml.j2", True),

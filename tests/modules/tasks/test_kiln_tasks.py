@@ -23,7 +23,6 @@ def test_kiln_own_apply_task_runs_its_working_tree(tmp_path: Path) -> None:
         tmp_path,
         "python-tool",
         name="kiln",
-        docs="mkdocs",
         tail='\n[archetype."python-tool"]\nmodule = "rn_forge.kiln"\n',
     )
     cycle.apply(root)

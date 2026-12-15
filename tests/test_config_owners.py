@@ -92,7 +92,7 @@ CELLS = [
     ("node-lib", {}, (False, False, False, True, (), None, None)),
     (
         "docs-site",
-        {"docs": "mkdocs", "sonar": False},
+        {"sonar": False},
         (False, False, False, False, (), None, None),
     ),
     ("python-tool", {}, (False, False, False, False, (), None, None)),
@@ -245,7 +245,6 @@ def test_only_python_tool_installs_itself(tmp_path: Path) -> None:
             root,
             name,
             name="demo",
-            docs="mkdocs",
             sonar=False if name == "docs-site" else None,
         )
         assert KilnConfig.load(root).lifecycle is (name == "python-tool"), name

@@ -3,15 +3,13 @@
 # The repository standard — python-lib
 
 This is `docs/reference/standard-repo.md` from the kiln repo, rendered with this
-repo's archetype, docs profile and task surface filled in. It is the normative
-text for anyone — human or agent — working here. The reasoning behind each rule
-is a kiln ADR; this file states the rule.
+repo's archetype and task surface filled in. It is the normative text for anyone
+— human or agent — working here. The reasoning behind each rule is a kiln ADR;
+this file states the rule.
 
 - **Archetype:** `python-lib` — a uv workspace of published library packages
   (none yet), each with its own `src/` layout, per-package test, and a
   `<package>-v<version>` release tag.
-- **Docs profile:** `mkdocs` — the full area model, a derived nav, and a strict
-  site build inside `task validate`.
 - **CI:** GitHub Actions, Sonar on, release by tag-exists check, per package.
 
 ## 1. One entrypoint
@@ -297,12 +295,12 @@ model.
 | pytest | `task test` | S |
 | Services, smoke, suites | `task ci:*` | D: a package declares them |
 | Adapters check | `task ci:adapters` | S |
-| Docs strict build | `task docs:build` | D: `[docs] profile = "mkdocs"` |
+| Docs strict build | `task docs:build` | D: every repository |
 | `dependency-review` | action | S |
 | Sonar | `sonar` job | C: `[ci] sonar`, default `true` |
 | Release | `release` job | C: `[ci] release`, default `tag-exists`; `pypi` for `python-lib`; `nx-dispatch` or `npm` for `node-lib`; `none` |
 | `verify-release` | `task ci:verify-release` | D: a release mode other than `none` |
-| Docs deploy | `docs` job | D: `[docs] profile = "mkdocs"` |
+| Docs deploy | `docs` job | D: every repository |
 | `ci-ok` | none | S |
 | `licenses` | `task python:lint:licenses` | C: `[ci.checks] licenses`, default `true`; a table sets `deny` and `ignore` |
 | `secret-scan` | `task ci:secret-scan` | C: `[ci.checks] secret-scan`, default `true` |

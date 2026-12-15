@@ -50,17 +50,12 @@ real work, but bounded and reviewable. Bending an existing archetype is neither.
 ## 2. Generate
 
 ```bash
-kiln new ../my-repo --archetype python-app --docs mkdocs --yes
+kiln new ../my-repo --archetype python-app --yes
 ```
 
 Without `--yes` this previews and writes nothing. Every prompt has a flag, so
 the same command is what an agent runs unattended. `kiln new` refuses a
 non-empty directory.
-
-`--docs none` omits the MkDocs tree: no `docs/`, no `mkdocs.yml` and no `docs:*`
-site tasks. The root instructions (`README.md`, `CLAUDE.md`, `AGENTS.md`) and
-Markdown formatting (`.mdformat.toml`, mdformat in `task lint` and
-`task format`) remain.
 
 `kiln new` does not initialize Git. Create the repository and make the first
 commit yourself:

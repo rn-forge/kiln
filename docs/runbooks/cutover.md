@@ -13,7 +13,7 @@ is rebuilt with `kiln new` ([creating a repository](creating-a-repo.md)).
 ## Steps
 
 1. **Build the reference.** Outside the repository, run
-   `kiln new <dir> --archetype <archetype> --docs mkdocs --owner <owner> --config <file> --yes`
+   `kiln new <dir> --archetype <archetype> --owner <owner> --config <file> --yes`
    from the `[kiln] ref` the cutover targets. The config file's content, and
    any `kiln generate package` or generator runs, are written out in the
    repository's own cutover story (see

@@ -121,7 +121,7 @@ def _entrypoint_comment(config: KilnConfig) -> list[str]:
     return [f"# {line}" for line in textwrap.wrap(sentence, width=78)]
 
 
-def _context(config: KilnConfig, *, docs: bool, node: bool) -> dict[str, object]:
+def _context(config: KilnConfig, *, node: bool) -> dict[str, object]:
     manifest = config.manifest
     packages = [Path(package).name for package in members(config)]
     api_name = api_package(config)
@@ -146,7 +146,6 @@ def _context(config: KilnConfig, *, docs: bool, node: bool) -> dict[str, object]
         "entrypoint_comment": _entrypoint_comment(config),
         "packages": packages,
         "package_dirs": list(members(config)),
-        "docs": docs,
         "release": config.release,
         "npm_publish": config.release == "npm",
         "site_dir": config.docs_site_dir,
@@ -187,18 +186,17 @@ def render(config: KilnConfig) -> list[Artifact]:
     web = manifest.layout == "web"
     web_app = manifest.frontend
     node = web_app or manifest.layout == "node"
-    docs = config.docs_profile == "mkdocs"
     tasks_config = config.tasks
     ci = config.ci
     known = {
         name
         for name in OVERRIDABLE
         if name.split(":", 1)[0] in _KNOWN_NAMESPACES
-        or (docs and name.startswith("docs:"))
+        or name.startswith("docs:")
         or (node and name.startswith("node:"))
     }
     _validate_overrides(config, known)
-    context = _context(config, docs=docs, node=node)
+    context = _context(config, node=node)
     engine = TemplateEngine.cached(
         package="rn_forge.kiln.modules.tasks",
         variable_start_string="[[",
@@ -213,7 +211,7 @@ def render(config: KilnConfig) -> list[Artifact]:
             TemplateArtifact("tasks/quality.yml"),
             TemplateArtifact("tasks/python.yml"),
             TemplateArtifact("tasks/kiln.yml"),
-            TemplateArtifact("tasks/docs.yml", enabled=docs),
+            TemplateArtifact("tasks/docs.yml"),
             TemplateArtifact("tasks/api.yml", enabled=web),
             TemplateArtifact("tasks/web.yml", enabled=web_app),
             TemplateArtifact("tasks/node.yml", enabled=node),

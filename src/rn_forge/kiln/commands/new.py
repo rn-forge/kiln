@@ -35,7 +35,6 @@ __all__ = ["FLAG_NAMES", "STAGING", "flag_layer", "new", "resolve_config"]
 def new(
     directory: Path,
     archetype: str = "",
-    docs: str | None = None,
     backend: str | None = None,
     frontend: str | None = None,
     module: str | None = None,
@@ -54,9 +53,9 @@ def new(
     `--config` takes a local `config.toml`.
 
     On a terminal, without `--yes` or `--json`, each value no flag and no
-    `--config` gave is asked for: the archetype, the owner, the docs profile,
-    the backend and frontend and the import module where the archetype has
-    them. The archetype, docs profile, backend and frontend are arrow-key
+    `--config` gave is asked for: the archetype, the owner, the backend and
+    frontend and the import module where the archetype has them. The
+    archetype, backend and frontend are arrow-key
     menus. After the preview it prints a table of what it will create and asks
     to create the repository; `--dry-run` never asks that.
 
@@ -87,23 +86,20 @@ def new(
             directory,
             archetype=archetype,
             owner=owner,
-            docs=docs,
             backend=backend,
             frontend=frontend,
             module=module,
             config=config,
             allow_untested=allow_untested,
         )
-        archetype, owner, docs = filled.archetype, filled.owner, filled.docs
+        archetype, owner = filled.archetype, filled.owner
         backend, frontend, module = filled.backend, filled.frontend, filled.module
     if not archetype:
         raise AppException("--archetype is required")
-    docs = docs or "mkdocs"
 
     resolved = resolve_config(
         directory.name,
         archetype=archetype,
-        docs=docs,
         backend=backend,
         frontend=frontend,
         module=module,
@@ -126,7 +122,6 @@ def new(
             [
                 ("Archetype", archetype),
                 ("Owner", owner),
-                ("Docs", docs),
                 ("Backend", backend),
                 ("Frontend", frontend),
                 ("Module", module),
@@ -158,13 +153,12 @@ def new(
     for member in members:
         add_package(workspace, Path(member).name, declared.get(member))
     bans.reconcile(workspace, KilnConfig.load(workspace))
-    if resolved.docs_profile == "mkdocs":
-        packages = docs_members(KilnConfig.load(workspace))
-        docs_generator.generate(
-            workspace,
-            packages,
-            ci_matrix=resolved.ci_matrix(every_archetype=True),
-        )
+    packages = docs_members(KilnConfig.load(workspace))
+    docs_generator.generate(
+        workspace,
+        packages,
+        ci_matrix=resolved.ci_matrix(every_archetype=True),
+    )
     if frontend_workspace is not None:
         node_scaffold.generate_client(workspace, bare)
         node_scaffold.format_node(workspace)
@@ -186,7 +180,6 @@ def resolve_config(
     name: str,
     *,
     archetype: str,
-    docs: str,
     backend: str | None,
     frontend: str | None,
     module: str | None,
@@ -221,7 +214,6 @@ def resolve_config(
     manifest = archetypes.load(archetype)
     flags = flag_layer(
         archetype=archetype,
-        docs=docs,
         manifest=manifest,
         allow_untested=allow_untested,
         backend=backend,
@@ -301,13 +293,12 @@ def _stage(name: str) -> Path:
 
 # `new`'s config-setting flags: every one of them must be backed by a
 # registered module's `Option`, verified by `tests/commands/test_new_flags.py`.
-FLAG_NAMES = ("archetype", "docs", "backend", "frontend")
+FLAG_NAMES = ("archetype", "backend", "frontend")
 
 
 def flag_layer(
     *,
     archetype: str,
-    docs: str,
     manifest: archetypes.Archetype,
     allow_untested: bool,
     backend: str | None = None,
@@ -326,7 +317,6 @@ def flag_layer(
     }
     provided: dict[str, str | None] = {
         "archetype": archetype,
-        "docs": docs,
         "backend": backend,
         "frontend": frontend,
     }

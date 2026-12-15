@@ -22,7 +22,7 @@ VALUE = ".docs-site"
 
 def _repo(tmp_path: Path, layer: str | None = "defaults", value: Any = VALUE) -> Path:
     root = tmp_path / "repo"
-    write_config(root, docs="mkdocs", docs_extra=f'site_dir = "{VALUE}"')
+    write_config(root, docs_extra=f'site_dir = "{VALUE}"')
     if layer is not None:
         _record(root, {KEY: {"layer": layer, "value": value}})
     return root
@@ -109,7 +109,6 @@ COMMENTED: dict[str, list[str]] = {
         "ci.sonar",
         "ci.sonar_coverage_exclusions",
         "ci.sonar_exclusions",
-        "docs.external_url",
         "docs.site_dir",
     ],
     "apollo": [
@@ -119,7 +118,6 @@ COMMENTED: dict[str, list[str]] = {
         "ci.sonar",
         "ci.sonar_coverage_exclusions",
         "ci.sonar_exclusions",
-        "docs.external_url",
         "docs.site_dir",
     ],
     "agentkit": [
@@ -128,7 +126,6 @@ COMMENTED: dict[str, list[str]] = {
         "ci.sonar",
         "ci.sonar_coverage_exclusions",
         "ci.sonar_exclusions",
-        "docs.external_url",
         "docs.site_dir",
     ],
 }
@@ -149,6 +146,8 @@ def test_the_adopter_configs_become_sparse(tmp_path: Path, repo: str) -> None:
     ]
     old = f"archetype.{migration.config.archetype}."
     for path, entry in recorded.items():
+        if path == "docs.profile":
+            continue
         if entry["layer"] in ("flags", "repo"):
             parts = path.replace(old, "archetype.", 1).split(".")
             assert any(".".join(parts[:i]) in kept for i in range(1, len(parts) + 1))

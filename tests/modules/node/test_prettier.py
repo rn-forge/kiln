@@ -61,7 +61,6 @@ def _root(
     tmp_path: Path,
     archetype: str,
     *,
-    profile: str = "mkdocs",
     site_dir: str | None = None,
     backend: str = "fastapi",
     web_dir: str | None = None,
@@ -71,7 +70,6 @@ def _root(
         tmp_path,
         archetype,
         name="demo",
-        docs=profile,
         docs_extra="" if site_dir is None else f'site_dir = "{site_dir}"',
         packages=["packages/alpha"] if archetype == "python-lib" else None,
         backend=backend if web else None,
@@ -155,16 +153,12 @@ def test_web_app_ignores_the_api_directory_and_seeds_the_generator_config(
     assert not [p for p in _patterns(django[".prettierignore"]) if "src/app/api" in p]
 
 
-def test_the_site_line_follows_site_dir_and_the_profile(
+def test_the_site_line_follows_site_dir(
     tmp_path: Path,
 ) -> None:
     custom = _artifacts(_root(tmp_path / "a", "node-lib", site_dir="out/site"))
     assert "out/site/" in _patterns(custom[".prettierignore"])
     assert ".docs-site/" not in _patterns(custom[".prettierignore"])
-    none = _artifacts(_root(tmp_path / "b", "node-lib", profile="none"))
-    assert _patterns(none[".prettierignore"]) == [
-        p for p in PATTERNS if p != ".docs-site/"
-    ]
 
 
 @pytest.mark.parametrize("archetype", NODE_ARCHETYPES)

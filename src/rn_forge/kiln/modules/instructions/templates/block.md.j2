@@ -5,7 +5,7 @@
 
 This repo is generated and checked by [kiln](https://github.com/rn-forge/kiln).
 What it is and how to set it up are in [README.md](README.md). The standard,
-rendered for this repo's archetype and docs profile, is
+rendered for this repo's archetype, is
 [.rn-forge/kiln/standard.md](.rn-forge/kiln/standard.md). Read it before
 changing anything structural.
 
@@ -15,7 +15,7 @@ changing anything structural.
 {% endif %}- **Generated files** carry a provenance header naming kiln. They are owned by
   kiln, not by this repo: edit `.rn-forge/kiln/config.toml` and run
   `task kiln:apply`. An edit in place is drift, and `task lint` fails on it.
-{% if docs_profile == "mkdocs" %}- **Docs rules:** [docs/\_structure.md](docs/_structure.md) says what belongs
+- **Docs rules:** [docs/\_structure.md](docs/_structure.md) says what belongs
   where; [docs/index.md](docs/index.md) is the reader's entry point. Run
   `task docs:generate` after adding a page.
 {% if architecture %}- **Architecture:** product code follows
@@ -24,8 +24,7 @@ changing anything structural.
 {% endif %}- **Briefs:** a story ready to build gets a brief under its epic's `_briefs/`,
   deleted when the story closes
   ([docs/specs/\_structure.md](docs/specs/_structure.md#briefs)).
-{% elif docs_profile == "external" %}{{ docs_bullet }}
-{% endif %}- **kiln is pinned by `[kiln] ref`** in `.rn-forge/kiln/config.toml`, and runs
+- **kiln is pinned by `[kiln] ref`** in `.rn-forge/kiln/config.toml`, and runs
   in its own environment, outside this repo's lock. CI runs it read-only
   through `task validate` — `kiln doctor` on every run, `kiln doctor --full`
   where the workflow asks — and never runs `task kiln:apply`.

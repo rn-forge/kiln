@@ -8,7 +8,7 @@ stack = []
 python_product = false
 frontend = false
 releases = ["none"]
-fixed = { "docs.profile" = "mkdocs", "ci.sonar" = false }
+fixed = { "ci.sonar" = false }
 forbidden_tools = ["uv", "mkdocs", "kiln"]
 required_validate = [
     "kiln:doctor",

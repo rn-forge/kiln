@@ -49,7 +49,7 @@ def test_flags_match_module_union() -> None:
 
 def test_preview_without_yes_writes_nothing(tmp_path: Path) -> None:
     directory = tmp_path / "preview"
-    new_repo(directory, archetype="python-app", docs="none")
+    new_repo(directory, archetype="python-app")
     assert not (directory / ".rn-forge").exists()
 
 
@@ -57,7 +57,7 @@ def test_preview_json_lists_artifacts_without_writing(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     directory = tmp_path / "preview"
-    new_repo(directory, archetype="python-app", docs="none", json=True)
+    new_repo(directory, archetype="python-app", json=True)
     payload = _last_json(capsys)
     assert payload["root"] == str(directory.resolve())
     assert len(payload["artifacts"]) > 0
@@ -75,7 +75,7 @@ def test_nonempty_directory_is_refused_and_writes_nothing(
     (directory / "x").write_text("x", encoding="utf-8")
 
     with pytest.raises(AppException, match=str(directory)):
-        new_repo(directory, archetype="python-app", docs="none", yes=True)
+        new_repo(directory, archetype="python-app", yes=True)
     assert not (directory / ".rn-forge").exists()
 
 
@@ -99,29 +99,32 @@ def test_untested_flag_value_is_refused_without_allow_untested() -> None:
             allowed = []
 
             [untested]
-            docs = ["external"]
+            backend = ["django"]
             """
         ),
         source="fixture",
     )
 
-    with pytest.raises(AppException, match="--docs"):
+    with pytest.raises(AppException, match="--backend"):
         flag_layer(
             archetype="python-app",
-            docs="external",
+            backend="django",
             manifest=manifest,
             allow_untested=False,
         )
 
     flags = flag_layer(
-        archetype="python-app", docs="external", manifest=manifest, allow_untested=True
+        archetype="python-app",
+        backend="django",
+        manifest=manifest,
+        allow_untested=True,
     )
-    assert flags["docs"]["profile"] == "external"
+    assert flags["archetype"]["backend"] == "django"
 
 
 @pytest.mark.parametrize("value", [None, ""])
 def test_missing_archetype_is_refused(tmp_path: Path, value: str | None) -> None:
-    kwargs: dict[str, Any] = {"docs": "none"}
+    kwargs: dict[str, Any] = {}
     if value is not None:
         kwargs["archetype"] = value
     with pytest.raises(AppException, match="--archetype"):
@@ -167,7 +170,7 @@ def test_a_refused_selector_is_rejected_before_writing(
 ) -> None:
     directory = tmp_path / "repo"
     with pytest.raises(AppException, match=match):
-        new_repo(directory, docs="none", **kwargs)
+        new_repo(directory, **kwargs)
     assert not directory.exists() or not any(directory.iterdir())
 
 
@@ -176,7 +179,6 @@ def test_web_defaults_select_fastapi(archetype: str) -> None:
     manifest = archetypes.load(archetype)
     flags = flag_layer(
         archetype=archetype,
-        docs="none",
         manifest=manifest,
         allow_untested=False,
     )
@@ -205,7 +207,6 @@ def test_explicit_selectors_override_web_defaults(
     manifest = archetypes.load(archetype)
     flags = flag_layer(
         archetype=archetype,
-        docs="none",
         manifest=manifest,
         allow_untested=True,
         **{selector: value},
@@ -224,7 +225,6 @@ def test_django_remains_untested_for_both_web_archetypes(
         new_repo(
             tmp_path / "demo",
             archetype=archetype,
-            docs="none",
             backend="django",
             yes=True,
         )
@@ -235,7 +235,7 @@ def test_django_remains_untested_for_both_web_archetypes(
 def test_yes_creates_and_passes_every_check(tmp_path: Path) -> None:
     """The slow path: `uv init` through the python scaffold, then a full apply."""
     directory = tmp_path / "demo"
-    new_repo(directory, archetype="python-tool", docs="none", yes=True)
+    new_repo(directory, archetype="python-tool", yes=True)
 
     assert (directory / ".rn-forge" / "kiln" / "config.toml").is_file()
     assert (directory / "pyproject.toml").is_file()
@@ -246,7 +246,7 @@ def test_yes_json_artifacts_actions_only_create_insert_or_skip(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     directory = tmp_path / "demo-json"
-    new_repo(directory, archetype="python-tool", docs="none", yes=True, json=True)
+    new_repo(directory, archetype="python-tool", yes=True, json=True)
     payload = _last_json(capsys)
     assert payload["root"] == str(directory.resolve())
     assert len(payload["artifacts"]) > 0
@@ -264,7 +264,6 @@ def test_config_layer_merges_beneath_flags(tmp_path: Path) -> None:
     new_repo(
         directory,
         archetype="python-tool",
-        docs="none",
         config=str(layer_dir),
         yes=True,
     )
@@ -284,7 +283,6 @@ def test_new_with_a_local_config_records_no_source(tmp_path: Path) -> None:
     new_repo(
         directory,
         archetype="python-tool",
-        docs="none",
         config=str(layer_dir),
         yes=True,
     )
@@ -298,7 +296,7 @@ def test_new_with_a_local_config_records_no_source(tmp_path: Path) -> None:
 
 def test_new_pins_kiln(tmp_path: Path, kiln_remote_sha: str) -> None:
     directory = tmp_path / "demo-pinned"
-    new_repo(directory, archetype="python-tool", docs="none", yes=True)
+    new_repo(directory, archetype="python-tool", yes=True)
     written = tomllib.loads(
         (directory / ".rn-forge" / "kiln" / "config.toml").read_text(encoding="utf-8")
     )
@@ -313,7 +311,6 @@ def test_a_config_layer_pin_wins(tmp_path: Path) -> None:
     new_repo(
         directory,
         archetype="python-tool",
-        docs="none",
         config=str(layer_dir),
         yes=True,
     )
@@ -334,7 +331,6 @@ def test_new_takes_the_name_from_config(tmp_path: Path) -> None:
     new_repo(
         directory,
         archetype="python-tool",
-        docs="none",
         config=str(layer_dir),
         yes=True,
     )
@@ -350,7 +346,6 @@ def test_new_refuses_a_git_config(tmp_path: Path) -> None:
         new_repo(
             tmp_path / "git",
             archetype="python-tool",
-            docs="none",
             config="git+https://example.com/x",
         )
 
@@ -359,7 +354,7 @@ def test_new_reads_a_local_config_and_records_nothing(tmp_path: Path) -> None:
     layer_dir = tmp_path / "layer"
     layer_dir.mkdir()
     (layer_dir / "config.toml").write_text(
-        '[docs]\nprofile = "mkdocs"\n', encoding="utf-8"
+        '[docs]\nsite_dir = "public"\n', encoding="utf-8"
     )
     directory = tmp_path / "demo-start"
     new_repo(
@@ -370,7 +365,7 @@ def test_new_reads_a_local_config_and_records_nothing(tmp_path: Path) -> None:
     )
     root = directory / ".rn-forge" / "kiln"
     written = tomllib.loads((root / "config.toml").read_text(encoding="utf-8"))
-    assert written["docs"]["profile"] == "mkdocs"
+    assert written["docs"]["site_dir"] == "public"
     assert "source" not in written
     state = json.loads((root / "state.json").read_text(encoding="utf-8"))
     assert "config_provenance" not in state["metadata"]
@@ -378,7 +373,7 @@ def test_new_reads_a_local_config_and_records_nothing(tmp_path: Path) -> None:
 
 def test_new_pins_the_branch_head(tmp_path: Path, kiln_remote_sha: str) -> None:
     directory = tmp_path / "demo-head"
-    new_repo(directory, archetype="python-tool", docs="none", yes=True)
+    new_repo(directory, archetype="python-tool", yes=True)
     written = tomllib.loads(
         (directory / ".rn-forge" / "kiln" / "config.toml").read_text(encoding="utf-8")
     )

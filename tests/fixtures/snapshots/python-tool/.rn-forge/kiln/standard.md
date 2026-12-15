@@ -3,16 +3,14 @@
 # The repository standard — python-tool
 
 This is `docs/reference/standard-repo.md` from the kiln repo, rendered with this
-repo's archetype, docs profile and task surface filled in. It is the normative
-text for anyone — human or agent — working here. The reasoning behind each rule
-is a kiln ADR; this file states the rule.
+repo's archetype and task surface filled in. It is the normative text for anyone
+— human or agent — working here. The reasoning behind each rule is a kiln ADR;
+this file states the rule.
 
 - **Archetype:** `python-tool` — a `python-app` that installs itself as a tool:
   one uv package, `src/` layout, pytest, ruff and pyright at the root, GitHub
   Actions, a command line declared in `.rn-forge/kiln/config.toml` rather than
   assembled by hand, and the lifecycle verbs declared in `[lifecycle]`.
-- **Docs profile:** `mkdocs` — the full area model, a derived nav, and a strict
-  site build inside `task validate`.
 - **CI:** GitHub Actions, Sonar on, release by tag-exists check.
 
 ## 1. One entrypoint
@@ -299,12 +297,12 @@ model.
 | zizmor, actionlint | `task lint` | S |
 | `pip-audit` | `task lint` | S; ignore list `[ci.checks] pip-audit` |
 | pytest | `task test` | S |
-| Docs strict build | `task docs:build` | D: `[docs] profile = "mkdocs"` |
+| Docs strict build | `task docs:build` | D: every repository |
 | `dependency-review` | action | S |
 | Sonar | `sonar` job | C: `[ci] sonar`, default `true` |
 | Release | `release` job | C: `[ci] release`, default `tag-exists`; `pypi` for `python-lib`; `nx-dispatch` or `npm` for `node-lib`; `none` |
 | `verify-release` | `task ci:verify-release` | D: a release mode other than `none` |
-| Docs deploy | `docs` job | D: `[docs] profile = "mkdocs"` |
+| Docs deploy | `docs` job | D: every repository |
 | `ci-ok` | none | S |
 | `licenses` | `task python:lint:licenses` | C: `[ci.checks] licenses`, default `true`; a table sets `deny` and `ignore` |
 | `secret-scan` | `task ci:secret-scan` | C: `[ci.checks] secret-scan`, default `true` |

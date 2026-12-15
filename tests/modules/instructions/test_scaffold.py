@@ -243,7 +243,6 @@ def _cell(
         commands.new(
             Path(archetype),
             archetype=archetype,
-            docs="none",
             owner="rn-forge",
             yes=True,
             **FLAGS.get(archetype, {}),

@@ -179,7 +179,7 @@ jobs:
     with:
       tag: ${{ needs.release.outputs.tag }}
 {% if release_group == "independent" %}      tags: ${{ needs.release.outputs.tags }}
-{% endif %}{% endif %}{% if docs %}
+{% endif %}{% endif %}
   # Publishes the one Pages site from main after the checks pass: MkDocs, with
   # Compodoc and Storybook assembled under it. deploy-pages replaces the whole
   # site, so every deploy builds all three.
@@ -191,7 +191,7 @@ jobs:
       pages: write
       id-token: write
     uses: ./.github/workflows/_docs.yml # zizmor: ignore[self-repository] actionlint rejects the $/ form
-{% endif %}{% if "umbrella-release" in checks %}
+{% if "umbrella-release" in checks %}
   [[ m.umbrella() ]]
 {% endif %}{% if "release-evidence" in checks %}
   [[ m.evidence() ]]

@@ -43,8 +43,6 @@ def add_package(root: Path, config: KilnConfig, name: str) -> list[Path]:
     Returns:
         The files written, as paths under *root*.
     """
-    if config.docs_profile != "mkdocs":
-        return []
     package = f"packages/{name}"
     urls = project_urls(root / package / "pyproject.toml")
     links = " · ".join(
@@ -75,11 +73,11 @@ def add_package(root: Path, config: KilnConfig, name: str) -> list[Path]:
 def scaffold_adr_index(root: Path, config: KilnConfig) -> None:
     """Write `docs/adr/index.md` when records render and the file is absent.
 
-    Does nothing unless the docs profile is `mkdocs` and a record applies; kiln's
-    block is then appended by the next apply.
+    Does nothing unless a record applies; kiln's block is then appended by the
+    next apply.
     """
     target = root / ADR_INDEX
-    if config.docs_profile != "mkdocs" or not records_for(config) or target.exists():
+    if not records_for(config) or target.exists():
         return
     engine = TemplateEngine.cached(package="rn_forge.kiln.modules.docs")
     target.parent.mkdir(parents=True, exist_ok=True)

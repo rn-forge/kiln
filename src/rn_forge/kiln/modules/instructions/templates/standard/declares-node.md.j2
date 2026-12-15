@@ -87,9 +87,9 @@ declared), `patch-package-exports`, and, for the Pages site, `compodoc` (output
 {% endif %}
 **Once per repository.**
 
-{% if docs %}- GitHub Pages: Settings, Pages, Source: GitHub Actions. The `docs` job
+- GitHub Pages: Settings, Pages, Source: GitHub Actions. The `docs` job
   deploys from `main`.
-{% endif %}- Branch protection or a ruleset on `main` requires the `ci-ok` check and
+- Branch protection or a ruleset on `main` requires the `ci-ok` check and
   nothing else.
 {% if release == "nx-dispatch" or release == "npm" %}- The release pushes its tag as a GitHub App with Contents read and
   write. Install it on the repository and make it an `Always` bypass actor on

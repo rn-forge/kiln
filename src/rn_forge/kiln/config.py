@@ -198,11 +198,6 @@ class KilnConfig:
         return self.document.archetype
 
     @property
-    def docs_profile(self) -> str:
-        """`mkdocs`, `external` or `none`."""
-        return self.docs.profile
-
-    @property
     def docs_site_dir(self) -> str:
         """Where `mkdocs` builds the site: `[docs] site_dir`, else mkdocs's own `site`."""
         return self.docs.site_dir or "site"

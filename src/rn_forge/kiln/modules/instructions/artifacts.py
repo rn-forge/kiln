@@ -197,10 +197,9 @@ def _entrypoint_part(config: KilnConfig) -> str:
 
 
 def _verbs(config: KilnConfig) -> str:
-    mkdocs = config.docs_profile == "mkdocs"
-    verbs = f", plus {_DOCS_VERBS}" if mkdocs else ""
+    verbs = f", plus {_DOCS_VERBS}"
     if config.manifest.layout == "web":
-        verbs += " and `api:dev`" if mkdocs else ", plus `api:dev`"
+        verbs += " and `api:dev`"
         row = backend_row(config)
         verbs += " `api:migrate`" if row is not None and row.manage_py else ""
     if config.manifest.frontend:
@@ -212,7 +211,6 @@ def _archetype_bullet(config: KilnConfig) -> str:
     sonar = "on" if config.ci.sonar else "off"
     return _bullet(
         f"**Archetype:** `{config.archetype}`{_selectors(config)} · "
-        f"**Docs profile:** `{config.docs_profile}` · "
         f"**CI:** GitHub Actions, Sonar {sonar}"
     )
 
@@ -258,7 +256,6 @@ def _api_paragraph(config: KilnConfig) -> str:
 def context(config: KilnConfig) -> dict[str, object]:
     """The template context every `instructions` template renders with."""
     manifest = config.manifest
-    docs = config.docs
     api = api_settings(config)
     web_ui = web_settings(config)
     web_dir = web_ui.web_dir if web_ui else None
@@ -270,7 +267,6 @@ def context(config: KilnConfig) -> dict[str, object]:
         "entrypoint_bullet": _entrypoint_bullet(config),
         "frontend_bullet": _frontend_bullet(config),
         "api_paragraph": _api_paragraph(config),
-        "docs_bullet": _bullet(f"**Docs:** external, at [docs]({docs.external_url})."),
         "developer_tasks": [t for t in public if not t.name.startswith("ci:")],
         "ci_tasks": [t for t in public if t.name.startswith("ci:")],
         "ci_matrix": config.ci_matrix(),
@@ -287,10 +283,7 @@ def context(config: KilnConfig) -> dict[str, object]:
         "lifecycle": config.lifecycle,
         "workspace": manifest.layout == "workspace",
         "packages": [Path(package).name for package in members(config)],
-        "docs_profile": config.docs_profile,
-        "docs": config.docs_profile == "mkdocs",
-        "architecture": config.docs_profile == "mkdocs" and bool(records_for(config)),
-        "external_url": docs.external_url,
+        "architecture": bool(records_for(config)),
         "sonar": config.ci.sonar,
         "release": config.release,
         "npm_publish": config.release == "npm",

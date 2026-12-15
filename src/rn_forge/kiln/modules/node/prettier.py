@@ -33,7 +33,6 @@ def render(config: KilnConfig) -> list[Artifact]:
         "client": client,
         "web_dir": web_ui.web_dir if web_ui else None,
         "kiln_version": __version__,
-        "docs": config.docs_profile == "mkdocs",
         "site_dir": config.docs_site_dir,
     }
     return render_artifacts(

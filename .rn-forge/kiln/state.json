@@ -106,7 +106,7 @@
     },
     ".rn-forge/kiln/standard.md": {
       "begin_marker": null,
-      "content_hash": "e26ff0f58cd19d238cfaad3ff922b7281d70b2bcc155dd0fd7860fc5df2e09e4",
+      "content_hash": "005b5771a6d20a1693c7906081c2b3b6ed09cb489ade3ec483c5935233e3cf37",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -130,7 +130,7 @@
     },
     "AGENTS.md#rn-forge kiln": {
       "begin_marker": "<!-- BEGIN rn-forge kiln -->",
-      "content_hash": "e390b44ab22841d363cfb1b21ae3f761a66bc15d728a05192d3a81c94a1984f3",
+      "content_hash": "930eb67a9d5abfb11efb15848c07160205c28fab666d5d34a01169c1869bdd42",
       "end_marker": "<!-- END rn-forge kiln -->",
       "key_paths": null,
       "kind": "block",
@@ -458,7 +458,7 @@
     }
   },
   "metadata": {
-    "config_hash": "56f42572b3c4fc499b5dee97150275523ad92b6493b41b487159300f1251a174",
+    "config_hash": "3198b4072bcdd9e659c2b3de186dfb834abe5609bec3328398691a36ae4a5e3d",
     "kiln_version": "0.1.0"
   },
   "schema_version": "1"

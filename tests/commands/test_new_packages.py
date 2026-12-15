@@ -49,7 +49,6 @@ def _new_lib(directory: Path, layer: str, **kwargs: Any) -> None:
     commands.new(
         directory,
         archetype="python-lib",
-        docs="mkdocs",
         config=layer,
         owner="rn-forge",
         yes=True,
@@ -95,9 +94,7 @@ def test_same_result_as_generate_package(
     stepwise = tmp_path / "b" / "lib"
     stepwise.parent.mkdir()
     monkeypatch.chdir(stepwise.parent)
-    commands.new(
-        stepwise, archetype="python-lib", docs="mkdocs", owner="rn-forge", yes=True
-    )
+    commands.new(stepwise, archetype="python-lib", owner="rn-forge", yes=True)
     commands.generate_package("alpha", path=stepwise)
     commands.generate_package("beta", path=stepwise, module="rn_forge.beta")
 
@@ -131,9 +128,7 @@ def test_generate_package_writes_the_commented_form(
     tmp_path: Path,
 ) -> None:
     root = tmp_path / "lib"
-    commands.new(
-        root, archetype="python-lib", docs="mkdocs", owner="rn-forge", yes=True
-    )
+    commands.new(root, archetype="python-lib", owner="rn-forge", yes=True)
     commands.generate_package("alpha", path=root)
     commands.generate_package("beta", path=root, module="rn_forge.beta")
 
@@ -158,9 +153,7 @@ def test_new_output_toml_is_taplo_clean(tmp_path: Path, archetype: str) -> None:
     if archetype == "python-lib":
         _new_lib(root, _lib_layer(tmp_path, TWO_PACKAGES + MODULES))
     else:
-        commands.new(
-            root, archetype=archetype, docs="mkdocs", owner="rn-forge", yes=True
-        )
+        commands.new(root, archetype=archetype, owner="rn-forge", yes=True)
     taplo = Path(sys.executable).parent / "taplo"
     files = [
         ".rn-forge/kiln/config.toml",
@@ -220,9 +213,7 @@ def test_a_failing_member_step_leaves_no_directory(
 
 def test_new_with_no_packages_is_unchanged(tmp_path: Path) -> None:
     bare = tmp_path / "bare"
-    commands.new(
-        bare, archetype="python-lib", docs="mkdocs", owner="rn-forge", yes=True
-    )
+    commands.new(bare, archetype="python-lib", owner="rn-forge", yes=True)
     assert not (bare / "packages").exists()
 
     layer = _lib_layer(
@@ -244,7 +235,6 @@ def test_preview_with_packages_writes_nothing(
         commands.new(
             target,
             archetype="python-lib",
-            docs="mkdocs",
             config=layer,
             owner="rn-forge",
             yes=yes,
@@ -259,7 +249,7 @@ def test_new_python_lib_writes_no_member_and_passes_every_check(
     tmp_path: Path,
 ) -> None:
     directory = tmp_path / "lib"
-    new_repo(directory, archetype="python-lib", docs="mkdocs", yes=True)
+    new_repo(directory, archetype="python-lib", yes=True)
 
     assert not list((directory / "packages").glob("*"))
     document = tomllib.loads((directory / "pyproject.toml").read_text(encoding="utf-8"))
@@ -269,7 +259,7 @@ def test_new_python_lib_writes_no_member_and_passes_every_check(
 
 
 def test_new_writes_the_commented_form(tmp_path: Path) -> None:
-    new_repo(tmp_path / "demo", archetype="python-tool", docs="none", yes=True)
+    new_repo(tmp_path / "demo", archetype="python-tool", yes=True)
 
     text = (tmp_path / "demo" / ".rn-forge/kiln/config.toml").read_text(
         encoding="utf-8"

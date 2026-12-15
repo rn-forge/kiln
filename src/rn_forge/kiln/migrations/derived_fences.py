@@ -32,7 +32,7 @@ def migrate(context: Context) -> Migrated:
     """Fence each epic and feature page that holds neither marker."""
     root = context.root
     index = root / "docs" / "specs" / "index.md"
-    if context.config.docs_profile != "mkdocs" or not index.is_file():
+    if not index.is_file():
         return Migrated()
     if not _complete(BOARD_BLOCK, index.read_text(encoding="utf-8")):
         return Migrated()

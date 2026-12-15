@@ -41,7 +41,6 @@ def _lib(repo, **overrides: str | None) -> Path:
     files = {**GOOD, **overrides}
     root = repo(
         archetype="python-lib",
-        docs="mkdocs",
         **{k.replace("/", "__"): v for k, v in files.items() if v is not None},
     )
     config = root / ".rn-forge" / "kiln" / "config.toml"
@@ -132,7 +131,6 @@ def test_the_rendered_python_lib_reports_none(
 def test_an_app_package_with_docs_is_not_allowed(repo) -> None:
     root = repo(
         archetype="python-app",
-        docs="mkdocs",
         **{
             "pyproject.toml": "[tool.uv.workspace]\nmembers = ['packages/*']\n",
             "packages__core__docs__index.md".replace("__", "/"): "# Core\n",
@@ -149,7 +147,6 @@ def test_an_app_package_with_docs_is_not_allowed(repo) -> None:
 def test_an_app_package_without_docs_is_fine(repo) -> None:
     root = repo(
         archetype="python-app",
-        docs="mkdocs",
         **{
             "pyproject.toml": "[tool.uv.workspace]\nmembers = ['packages/*']\n",
             "packages/core/pyproject.toml": "[project]\nname = 'core'\n",

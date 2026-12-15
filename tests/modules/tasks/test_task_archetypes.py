@@ -79,9 +79,9 @@ def _run_commands(root: Path, commands: list[str]) -> int:
 def _quality_root(tmp_path: Path, archetype: str) -> tuple[Path, Path]:
     """A rendered-config root, and the package directory ruff's inputs live in."""
     if archetype == "python-tool":
-        root, pkg = _root(tmp_path, "python-tool", "none"), tmp_path
+        root, pkg = _root(tmp_path, "python-tool"), tmp_path
     elif archetype == "python-lib":
-        root, pkg = _root(tmp_path, "python-lib", "none"), tmp_path / "packages/alpha"
+        root, pkg = _root(tmp_path, "python-lib"), tmp_path / "packages/alpha"
     else:
         extra = 'frontend = "angular"' if archetype == "python-web-app" else ""
         root = _web_root(tmp_path, archetype, "fastapi", extra=extra)
@@ -215,22 +215,6 @@ def test_backend_flag_changes_only_api_yml_and_the_client_wiring(
         if django_artifacts[path] != fastapi_artifacts[path]
     }
     assert differing == {"tasks/api.yml", "tasks/web.yml", "Taskfile.yml"}
-
-
-def test_without_mkdocs_the_rendered_files_carry_no_docs_reference(
-    tmp_path: Path,
-) -> None:
-    root = _root(tmp_path, profile="none")
-    cycle.apply(root)
-    taskfile = (root / "Taskfile.yml").read_text(encoding="utf-8")
-    quality = (root / "tasks" / "quality.yml").read_text(encoding="utf-8")
-    assert "docs:build" not in taskfile
-    assert "docs:" not in taskfile.split("tasks:", 1)[1]
-    assert "quality:lint:docs" not in taskfile
-    assert "docs:lint" not in taskfile
-    assert "lint:docs" not in quality
-    assert not (root / "tasks" / "docs.yml").exists()
-    assert _codes(root) == []
 
 
 @pytest.mark.parametrize(
@@ -607,11 +591,6 @@ def test_docs_publish_runs_mike_builds_and_merges(tmp_path: Path) -> None:
     assert script.index("mike deploy") < script.index("docs:build")
     assert script.index("docs:build") < script.index("git archive")
     assert "packages/{{" not in script
-
-
-def test_docs_publish_is_absent_without_docs(tmp_path: Path) -> None:
-    root = _root(tmp_path, "python-lib", profile="none")
-    assert "docs:publish" not in _ci_tasks(root)["tasks"]  # type: ignore[operator]
 
 
 def test_release_task_always_publishes(tmp_path: Path) -> None:

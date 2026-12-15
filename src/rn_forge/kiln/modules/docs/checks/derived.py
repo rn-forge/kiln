@@ -19,8 +19,6 @@ NAME = "docs-generate"
 
 def check(config: KilnConfig, root: Path) -> list[Finding]:
     """Fail if regenerating a derived region would change a file."""
-    if config.docs_profile != "mkdocs":
-        return []
     packages = docs_members(config)
     return generate.stale(
         root, packages, ci_matrix=config.ci_matrix(every_archetype=True)

@@ -31,7 +31,7 @@ NOTES = "echo notes"
 
 
 def _render(root: Path, archetype: str, **config: object) -> Path:
-    write_config(root, archetype, name="demo", docs="mkdocs", **config)  # type: ignore[arg-type]
+    write_config(root, archetype, name="demo", **config)  # type: ignore[arg-type]
     cycle.apply(root)
     shutil.rmtree(root / "home", ignore_errors=True)
     return root

@@ -30,7 +30,6 @@ def _root(tmp_path: Path, archetype: str, frontend: str) -> Path:
         tmp_path,
         archetype,
         name="demo",
-        docs="mkdocs",
         packages=LIB_PACKAGES if archetype == "python-lib" else None,
         backend="fastapi" if web else None,
         frontend=frontend or None,

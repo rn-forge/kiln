@@ -19,7 +19,7 @@ CELLS: list[tuple[str, dict[str, object]]] = [
     ("python-web-api", {"backend": "fastapi"}),
     ("python-web-app", {"backend": "fastapi", "frontend": "angular"}),
     ("node-lib", {}),
-    ("docs-site", {"docs": "mkdocs", "sonar": False}),
+    ("docs-site", {"sonar": False}),
 ]
 
 
@@ -31,8 +31,7 @@ def test_root_tasks_name_exactly_the_root_verbs(
     config = KilnConfig.load(tmp_path)
     manifest = config.manifest
     node = bool(manifest.frontend) or manifest.layout == "node"
-    docs = config.docs_profile == "mkdocs"
-    context = _context(config, docs=docs, node=node)
+    context = _context(config, node=node)
     assert tuple(task.name for task in root_tasks(context)) == root_verbs(config)
 
 

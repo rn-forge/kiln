@@ -30,9 +30,7 @@ Run = Callable[..., subprocess.CompletedProcess[str]]
 
 
 def _render_cell(root: Path, tail: str = "", release: str = "npm") -> Path:
-    write_config(
-        root, "node-lib", name="demo", docs="mkdocs", release=release, tail=tail
-    )
+    write_config(root, "node-lib", name="demo", release=release, tail=tail)
     cycle.apply(root)
     shutil.rmtree(root / "home", ignore_errors=True)
     return root

@@ -29,7 +29,7 @@ def _kiln_body(root: Path) -> str:
 
 @pytest.fixture
 def root(tmp_path: Path) -> Path:
-    return write_config(tmp_path / "repo", "python-app", name="demo", docs="mkdocs")
+    return write_config(tmp_path / "repo", "python-app", name="demo")
 
 
 def _compose(root: Path, *bodies: str) -> None:
@@ -216,11 +216,11 @@ def test_kiln_block_stays_after_the_tool_sections(root: Path) -> None:
     assert path.read_text(encoding="utf-8") == text
 
 
-def _block(root: Path, archetype: str, docs: str) -> str:
+def _block(root: Path, archetype: str) -> str:
     config = root / ".rn-forge" / "kiln" / "config.toml"
     config.write_text(
         'schema_version = 1\n\n[repository]\nname = "demo"\nowner = "rn-forge"\n'
-        f'archetype = "{archetype}"\n\n[docs]\nprofile = "{docs}"\n',
+        f'archetype = "{archetype}"\n',
         encoding="utf-8",
     )
     return _kiln_body(root)
@@ -255,14 +255,14 @@ coverage.xml
 
 
 def test_python_lib_mkdocs_block_has_the_expected_groups(root: Path) -> None:
-    assert _block(root, "python-lib", "mkdocs") == PYTHON_LIB_BLOCK
+    assert _block(root, "python-lib") == PYTHON_LIB_BLOCK
 
 
 def test_site_dir_is_the_configured_one(root: Path) -> None:
     config = root / ".rn-forge" / "kiln" / "config.toml"
     config.write_text(
         'schema_version = 1\n\n[repository]\nname = "demo"\nowner = "rn-forge"\n'
-        'archetype = "python-lib"\n\n[docs]\nprofile = "mkdocs"\n'
+        'archetype = "python-lib"\n\n[docs]\n'
         'site_dir = "out/site"\n',
         encoding="utf-8",
     )
@@ -270,7 +270,7 @@ def test_site_dir_is_the_configured_one(root: Path) -> None:
 
 
 def test_node_lib_has_no_python_groups(root: Path) -> None:
-    body = _block(root, "node-lib", "mkdocs")
+    body = _block(root, "node-lib")
     assert "# Python tool caches" not in body
     assert "# Coverage output" not in body
     assert "# kiln's own state" in body
@@ -278,41 +278,30 @@ def test_node_lib_has_no_python_groups(root: Path) -> None:
     assert "# Docs build output" in body
 
 
-def test_no_docs_profile_drops_the_docs_group(root: Path) -> None:
-    body = _block(root, "python-lib", "none")
-    assert "# Docs build output" not in body
-    assert ".docs-site/" not in body
-    assert "# Python tool caches" in body
-
-
-def _site_dir_lines(root: Path, docs: str, site_dir: str | None) -> list[str]:
+def _site_dir_lines(root: Path, site_dir: str | None) -> list[str]:
     config = root / ".rn-forge" / "kiln" / "config.toml"
     extra = "" if site_dir is None else f'site_dir = "{site_dir}"\n'
     config.write_text(
         'schema_version = 1\n\n[repository]\nname = "demo"\nowner = "rn-forge"\n'
-        f'archetype = "python-lib"\n\n[docs]\nprofile = "{docs}"\n{extra}',
+        f'archetype = "python-lib"\n\n[docs]\n{extra}',
         encoding="utf-8",
     )
     return _kiln_body(root).splitlines()
 
 
 def test_gitignore_has_one_build_line(root: Path) -> None:
-    lines = _site_dir_lines(root, "mkdocs", "out/site")
+    lines = _site_dir_lines(root, "out/site")
     assert "out/site/" in lines
     assert "site/" not in lines
     assert "# Docs build output ([docs] site_dir)" in lines
 
-    lines = _site_dir_lines(root, "mkdocs", None)
+    lines = _site_dir_lines(root, None)
     assert ".docs-site/" in lines
     assert "site/" not in lines
 
-    lines = _site_dir_lines(root, "mkdocs", "")
+    lines = _site_dir_lines(root, "")
     assert lines.count("site/") == 1
     assert ".docs-site/" not in lines
-
-    lines = _site_dir_lines(root, "none", "out/site")
-    assert not {"out/site/", ".docs-site/", "site/"} & set(lines)
-    assert not [line for line in lines if line.startswith("# Docs build output")]
 
 
 @pytest.mark.parametrize(
@@ -327,7 +316,7 @@ def test_gitignore_has_one_build_line(root: Path) -> None:
     ],
 )
 def test_the_block_lists_the_scratch_root(root: Path, archetype: str) -> None:
-    body = _block(root, archetype, "mkdocs")
+    body = _block(root, archetype)
     assert ".tmp/" in body.splitlines()
     cycle.apply(root)
     subprocess.run(["git", "init", "-q"], cwd=root, check=True)

@@ -22,7 +22,7 @@ def _steps(task: dict[str, object]) -> list[str]:
 
 
 def test_root_verbs_for_a_docs_site_are_the_six(tmp_path: Path) -> None:
-    write_config(tmp_path, "docs-site", docs="mkdocs", sonar=False, release="none")
+    write_config(tmp_path, "docs-site", sonar=False, release="none")
     assert list(root_verbs(KilnConfig.load(tmp_path))) == VERBS
 
 

@@ -254,9 +254,7 @@ def test_httpx_is_a_dev_dependency(tmp_path: Path) -> None:
 def test_new_records_seeded(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.chdir(tmp_path)
     directory = tmp_path / "demo"
-    new_repo(
-        directory, archetype="python-web-api", docs="none", backend="fastapi", yes=True
-    )
+    new_repo(directory, archetype="python-web-api", backend="fastapi", yes=True)
     entries = json.loads(
         (directory / ".rn-forge" / "kiln" / "state.json").read_text(encoding="utf-8")
     )["entries"]

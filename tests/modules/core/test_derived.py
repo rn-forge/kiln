@@ -29,7 +29,7 @@ from rn_forge.kiln.modules.tasks import TASKS
 
 CONFIG = (
     'schema_version = 1\n\n[repository]\nname = "demo"\nowner = "rn-forge"\narchetype = "python-tool"\n'
-    '\n[docs]\nprofile = "mkdocs"\n'
+    "\n[docs]\n"
 )
 BARE = 'schema_version = 1\n\n[repository]\nname = "demo"\nowner = "rn-forge"\narchetype = "python-tool"\n'
 

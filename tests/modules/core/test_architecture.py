@@ -20,7 +20,6 @@ def _ids(
     root = write_config(
         tmp_path,
         archetype,
-        docs="mkdocs",
         backend=backend,
         frontend=frontend,
         packages=LIB_PACKAGES if archetype == "python-lib" else None,

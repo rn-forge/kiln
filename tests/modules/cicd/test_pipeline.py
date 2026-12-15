@@ -67,8 +67,6 @@ def test_python_lib_jobs_and_validate_steps(tmp_path: Path) -> None:
     assert "sonar" not in no_sonar
     no_release = list(_lib_jobs(tmp_path / "r", release="none"))
     assert "release" not in no_release
-    no_docs = _lib_jobs(tmp_path / "d", profile="none")
-    assert "task docs:build" not in [s.get("run") for s in no_docs["validate"]["steps"]]  # type: ignore[attr-defined]
 
 
 def test_plan_job(tmp_path: Path) -> None:
@@ -440,7 +438,6 @@ def test_python_lib_docs_job(tmp_path: Path) -> None:
         "steps.deployment-retry.outputs.page_url }}"
     )
     assert "docs" in jobs["ci-ok"]["needs"]  # type: ignore[operator]
-    assert "docs" not in _lib_jobs(tmp_path / "n", profile="none")
     no_release = _lib_jobs(tmp_path / "r", release="none")
     assert no_release["docs"]["needs"] == ["checks-ok", "plan"]
     assert "needs.release" not in str(no_release["docs"]["if"])
@@ -580,7 +577,6 @@ def _docs_site_files(tmp_path: Path) -> dict[str, str]:
             tmp_path,
             "docs-site",
             name="demo",
-            docs="mkdocs",
             sonar=False,
             release="none",
         )

@@ -19,14 +19,12 @@ ARCHETYPES = ("python-app", "python-tool", "python-lib")
 def _root(
     tmp_path: Path,
     archetype: str = "python-tool",
-    profile: str = "mkdocs",
     extra: str = "",
 ) -> Path:
     return write_config(
         tmp_path,
         archetype,
         name="demo",
-        docs=profile,
         packages=LIB_PACKAGES if archetype == "python-lib" else None,
         docs_extra=extra,
     )
@@ -70,9 +68,6 @@ schema_version = 1
 name = "demo"
 owner = "rn-forge"
 archetype = "{archetype}"
-
-[docs]
-profile = "none"
 
 [archetype."{archetype}"]
 backend = "{backend}"

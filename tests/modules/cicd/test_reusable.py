@@ -57,7 +57,6 @@ def _render(tmp_path: Path, archetype: str) -> tuple[Path, dict[str, str]]:
         root,
         archetype,
         name="demo",
-        docs="mkdocs",
         sonar=True,
         release=release,
         packages=LIB_PACKAGES if archetype == "python-lib" else None,

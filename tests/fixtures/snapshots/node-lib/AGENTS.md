@@ -6,12 +6,11 @@
 
 This repo is generated and checked by [kiln](https://github.com/rn-forge/kiln).
 What it is and how to set it up are in [README.md](README.md). The standard,
-rendered for this repo's archetype and docs profile, is
+rendered for this repo's archetype, is
 [.rn-forge/kiln/standard.md](.rn-forge/kiln/standard.md). Read it before
 changing anything structural.
 
-- **Archetype:** `node-lib` · **Docs profile:** `mkdocs` · **CI:** GitHub
-  Actions, Sonar on
+- **Archetype:** `node-lib` · **CI:** GitHub Actions, Sonar on
 - **Entrypoint:** `task`. Workflows and the gate never invoke `uv`, `mkdocs`,
   `pnpm`, `npx`, `nx`, `ng` or `kiln` directly; a document may name a
   project-scoped native command no verb covers — the ten root verbs are

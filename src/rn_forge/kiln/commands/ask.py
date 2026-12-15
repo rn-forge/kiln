@@ -22,7 +22,6 @@ class Missing:
 
     archetype: str
     owner: str | None
-    docs: str | None
     backend: str | None
     frontend: str | None
     module: str | None
@@ -51,7 +50,6 @@ def fill(
     *,
     archetype: str,
     owner: str | None,
-    docs: str | None,
     backend: str | None,
     frontend: str | None,
     module: str | None,
@@ -73,12 +71,10 @@ def fill(
     specs = {spec.path: spec for spec in catalog.for_archetype(archetype)}
     untested = archetypes.load(archetype).untested
     answers: dict[str, str | None] = {
-        "docs": docs,
         "backend": backend,
         "frontend": frontend,
     }
     paths = {
-        "docs": "docs.profile",
         "backend": "archetype.backend",
         "frontend": "archetype.frontend",
     }
@@ -87,9 +83,9 @@ def fill(
         if answers[flag] is not None or spec is None or spec.choices is None:
             continue
         hidden = [] if allow_untested else untested.get(flag, [])
-        default = "mkdocs" if flag == "docs" else spec.default
+        default = spec.default
         answers[flag] = choose(
-            "Docs profile" if flag == "docs" else flag.capitalize(),
+            flag.capitalize(),
             [Choice(choice) for choice in spec.choices if choice not in hidden],
             default if isinstance(default, str) else None,
         )
@@ -98,7 +94,6 @@ def fill(
     return Missing(
         archetype,
         owner,
-        answers["docs"],
         answers["backend"],
         answers["frontend"],
         module,

@@ -20,7 +20,6 @@ def _root(repo, statuses: dict[int, str], on: bool = True, **files: str) -> Path
     }
     return repo(
         archetype="python-tool",
-        docs="mkdocs",
         tail=SWITCH if on else "",
         **pages,
         **files,

@@ -71,3 +71,26 @@ def test_apply_writes_a_config_without_the_retired_keys(
     commands.apply(force_all=True)
 
     assert "provider" not in (root / CONFIG_PATH).read_text(encoding="utf-8")
+
+
+def test_a_mkdocs_profile_is_dropped(tmp_path: Path) -> None:
+    root = write_config(tmp_path, docs_extra='profile = "mkdocs"')
+
+    config = KilnConfig.load(root)
+
+    assert "profile" not in type(config.document.docs).model_fields
+
+
+@pytest.mark.parametrize(
+    ("line", "key"),
+    [
+        ('profile = "none"', "docs.profile"),
+        ('profile = "external"', "docs.profile"),
+        ('external_url = "https://x"', "docs.external_url"),
+    ],
+)
+def test_another_profile_is_refused(tmp_path: Path, line: str, key: str) -> None:
+    root = write_config(tmp_path, docs_extra=line)
+
+    with pytest.raises(AppException, match=key.replace(".", r"\.")):
+        KilnConfig.load(root)

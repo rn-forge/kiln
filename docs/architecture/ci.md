@@ -199,12 +199,12 @@ cut to the repository's archetype, is under "CI checks" in
 | pytest | `task test` | test | yes | yes | yes | yes |  |  | S |
 | Services, smoke, suites | `task ci:*` | yes |  |  |  |  |  |  | D: a package declares them |
 | Adapters check | `task ci:adapters` | yes |  |  |  |  |  |  | S |
-| Docs strict build | `task docs:build` | yes | yes | yes | yes | yes | yes | yes | D: `[docs] profile = "mkdocs"` |
+| Docs strict build | `task docs:build` | yes | yes | yes | yes | yes | yes | yes | D: every repository |
 | `dependency-review` | action | yes | yes | yes | yes | yes | yes | yes | S |
 | Sonar | `sonar` job | yes | yes | yes | yes | yes | yes |  | C: `[ci] sonar`, default `true` |
 | Release | `release` job | yes | yes | yes | yes | yes | yes |  | C: `[ci] release`, default `tag-exists`; `pypi` for `python-lib`; `nx-dispatch` or `npm` for `node-lib`; `none` |
 | `verify-release` | `task ci:verify-release` | yes | yes | yes | yes | yes | yes |  | D: a release mode other than `none` |
-| Docs deploy | `docs` job | yes | yes | yes | yes | yes | yes | yes | D: `[docs] profile = "mkdocs"` |
+| Docs deploy | `docs` job | yes | yes | yes | yes | yes | yes | yes | D: every repository |
 | Package tarballs | `task ci:smoke` |  |  |  |  |  | yes |  | S |
 | `ci-ok` | none | yes | yes | yes | yes | yes | yes | yes | S |
 | `licenses` | `task python:lint:licenses`; `node-lib`: `task node:lint:licenses` | yes | yes | yes | yes | yes | yes |  | C: `[ci.checks] licenses`, default `true`; a table sets `deny` and `ignore` |

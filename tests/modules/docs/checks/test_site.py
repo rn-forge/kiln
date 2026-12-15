@@ -19,7 +19,6 @@ TABLE = '\n[archetype.python-lib]\npackages = ["packages/alpha", "packages/beta"
 def _repo(repo, root_page: str = "# Root\n", alpha_page: str = "", **extra: str):
     root = repo(
         archetype="python-lib",
-        docs="mkdocs",
         **{
             "mkdocs.yml": "site_name: root\nnav:\n  - Home: index.md\n",
             "docs/index.md": root_page,
@@ -108,7 +107,6 @@ EXCLUDE = "exclude_docs: |\n  _*\n  plans/archive/\n"
 def _excluding_repo(repo, old: str = "", new: str = "", index: str = "# Root\n"):
     return repo(
         archetype="python-app",
-        docs="mkdocs",
         **{
             "mkdocs.yml": (
                 "site_name: root\n" + EXCLUDE + "nav:\n  - Home: index.md\n"
@@ -166,7 +164,6 @@ def test_the_seeded_underscore_exclusion_keeps_todays_behaviour(
 ) -> None:
     root = repo(
         archetype="python-app",
-        docs="mkdocs",
         **{
             "mkdocs.yml": 'site_name: root\nexclude_docs: "_*"\nnav:\n  - Home: index.md\n',
             "docs/index.md": "# Root\n",
@@ -208,7 +205,6 @@ def _link_codes(root: Path) -> list[str]:
 def _ignoring_repo(repo, ignore: str, link: str) -> Path:
     return repo(
         archetype="python-app",
-        docs="mkdocs",
         **{
             "mkdocs.yml": "site_name: root\nnav:\n  - Home: index.md\n",
             "docs/_areas.yml": "areas:\n  - key: packages\n    nav: include\n",

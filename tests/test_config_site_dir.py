@@ -22,8 +22,8 @@ archetype = "python-tool"
     ("docs", "expected"),
     [
         ("", ".docs-site"),
-        ('\n[docs]\nprofile = "mkdocs"\nsite_dir = "out/site"\n', "out/site"),
-        ('\n[docs]\nprofile = "mkdocs"\nsite_dir = ""\n', "site"),
+        ('\n[docs]\nsite_dir = "out/site"\n', "out/site"),
+        ('\n[docs]\nsite_dir = ""\n', "site"),
     ],
 )
 def test_docs_site_dir_follows_the_docs_setting(

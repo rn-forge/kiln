@@ -16,7 +16,7 @@ NAME = "release-evidence"
 
 def check(config: KilnConfig, root: Path) -> list[Finding]:
     """Fail when the newest shipped release has no `security.md`, for a repo recording release evidence."""
-    if config.docs_profile != "mkdocs" or NAME not in config.ci_checks:
+    if NAME not in config.ci_checks:
         return []
     shipped = [
         release

@@ -23,6 +23,7 @@ from rn_forge.kiln.modules.core.checks import generated, pin
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core import CORE, cycle, umbrella
 from rn_forge.kiln.modules.core.cycle import CycleRefused
+from rn_forge.kiln.modules.docs import generate
 from rn_forge.kiln.modules.python import PYTHON
 
 CONFIG = 'schema_version = 1\n\n[repository]\nname = "demo"\nowner = "rn-forge"\narchetype = "python-app"\n'
@@ -48,6 +49,14 @@ def actions(root: Path, home: Path, **kwargs) -> dict[str, Action]:
     return {change.key: change.action for change in cycle.plan(root, **kwargs).changes}
 
 
+def _apply_and_generate(root: Path) -> None:
+    cycle.apply(root)
+    generate.generate(root)
+
+
+DOCS_KEYS = frozenset({".github/workflows/_docs.yml", "mkdocs.yml", "tasks/docs.yml"})
+
+
 def snapshot(root: Path) -> dict[str, bytes]:
     return {
         str(path.relative_to(root)): path.read_bytes()
@@ -61,7 +70,12 @@ def snapshot(root: Path) -> dict[str, bytes]:
 def test_applying_core_into_an_empty_directory_only_creates_and_inserts(
     root: Path, home: Path
 ) -> None:
-    assert actions(root, home) == {
+    planned = {
+        key: action
+        for key, action in actions(root, home).items()
+        if key not in DOCS_KEYS and not key.startswith("docs/")
+    }
+    assert planned == {
         ".editorconfig": Action.CREATE,
         ".mdformat.toml": Action.CREATE,
         ".taplo.toml": Action.CREATE,
@@ -242,7 +256,7 @@ def test_a_freshly_applied_repo_passes_the_generated_check(
 def test_a_second_apply_is_unchanged_and_leaves_state_byte_identical(
     root: Path, home: Path
 ) -> None:
-    cycle.apply(root)
+    _apply_and_generate(root)
     before = (root / STATE).read_bytes()
 
     assert set(actions(root, home).values()) <= {Action.UNCHANGED, Action.SKIP}
@@ -295,7 +309,7 @@ def test_a_hand_edited_artifact_is_drift_and_nothing_is_written(
 
 
 def test_forcing_a_drifted_path_rewrites_only_it(root: Path, home: Path) -> None:
-    cycle.apply(root)
+    _apply_and_generate(root)
     rendered = (root / ".editorconfig").read_bytes()
     (root / ".editorconfig").write_text("root = false\n", encoding="utf-8")
     before = snapshot(root)

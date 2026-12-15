@@ -23,14 +23,10 @@ class DocsModule:
 
     def options(self) -> Sequence[Option]:
         """The `kiln new` flags this module adds."""
-        return (
-            Option(
-                "docs", "docs.profile", "The docs profile: mkdocs, external or none."
-            ),
-        )
+        return ()
 
     def artifacts(self, config: KilnConfig, root: Path) -> Sequence[Artifact]:
-        """The seeded docs tree, for an `mkdocs` repo."""
+        """The seeded docs tree."""
         # Imported here: rendering loads Jinja, which `kiln doctor` must not.
         from rn_forge.kiln.modules.docs import artifacts
 

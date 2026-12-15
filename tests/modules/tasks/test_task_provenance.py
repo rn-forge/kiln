@@ -152,14 +152,6 @@ def test_quality_yml_has_no_docs_task(tmp_path: Path) -> None:
     assert not [key for key in quality if key.startswith("lint:docs")]
 
 
-def test_without_mkdocs_lint_has_no_docs_ref(tmp_path: Path) -> None:
-    root = _root(tmp_path, profile="none")
-    cycle.apply(root)
-    cmds = _unmarked(_load(root, "Taskfile.yml")["tasks"]["lint"]["cmds"])
-    assert not any(c["task"].startswith("docs:") for c in cmds)
-    assert not (root / "tasks" / "docs.yml").exists()
-
-
 @pytest.mark.parametrize(
     "key",
     [

@@ -36,14 +36,11 @@ RECORD_PAGES = {
 REPO = Path(__file__).resolve().parents[3]
 
 
-def _root(
-    tmp_path: Path, archetype: str = "python-tool", profile: str = "mkdocs"
-) -> Path:
+def _root(tmp_path: Path, archetype: str = "python-tool") -> Path:
     return write_config(
         tmp_path,
         archetype,
         name="demo",
-        docs=profile,
         packages=LIB_PACKAGES if archetype == "python-lib" else None,
     )
 
@@ -65,7 +62,6 @@ def _new(
             tmp_path,
             archetype,
             name="demo",
-            docs="mkdocs",
             backend=backend,
             frontend=frontend,
         )
@@ -126,13 +122,8 @@ def test_scaffold_adr_index_leaves_an_existing_index_alone(tmp_path: Path) -> No
     assert index.read_text(encoding="utf-8") == "Mine.\n"
 
 
-@pytest.mark.parametrize(
-    ("archetype", "profile"), [("node-lib", "mkdocs"), ("python-tool", "external")]
-)
-def test_scaffold_adr_index_does_nothing_without_records(
-    tmp_path: Path, archetype: str, profile: str
-) -> None:
-    root = _root(tmp_path, archetype, profile)
+def test_scaffold_adr_index_does_nothing_without_records(tmp_path: Path) -> None:
+    root = _root(tmp_path, "node-lib")
     scaffold_adr_index(root, KilnConfig.load(root))
     assert not (root / "docs").exists()
 
@@ -148,14 +139,6 @@ def test_the_block_survives_an_edit_to_the_seeded_index(tmp_path: Path) -> None:
     after = path.read_text(encoding="utf-8")
     assert after.startswith("A line above.\n")
     assert ADR_BLOCK.extract(after) == block
-
-
-@pytest.mark.parametrize("profile", ["external", "none"])
-def test_profiles_other_than_mkdocs_render_no_records(
-    tmp_path: Path, profile: str
-) -> None:
-    root = _root(tmp_path, profile=profile)
-    assert [a.key for a in DOCS.artifacts(KilnConfig.load(root), root)] == []
 
 
 def test_node_lib_renders_no_records_and_no_block(tmp_path: Path) -> None:

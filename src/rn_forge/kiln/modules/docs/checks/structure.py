@@ -16,9 +16,7 @@ NAME = "docs-structure"
 
 
 def check(config: KilnConfig, root: Path) -> list[Finding]:
-    """Check `docs/` against `docs/_areas.yml`, for a repo with an MkDocs site."""
-    if config.docs_profile != "mkdocs":
-        return []
+    """Check `docs/` against `docs/_areas.yml`."""
     return [
         *check_structure(root, root / "docs"),
         *check_packages(root, config),

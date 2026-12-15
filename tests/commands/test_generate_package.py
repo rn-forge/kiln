@@ -41,9 +41,7 @@ def _new(parent: Path, name: str, archetype: str = "python-lib") -> Path:
     parent.mkdir(parents=True, exist_ok=True)
     with pytest.MonkeyPatch.context() as patch:
         patch.chdir(parent)
-        commands.new(
-            Path(name), archetype=archetype, docs="mkdocs", owner="rn-forge", yes=True
-        )
+        commands.new(Path(name), archetype=archetype, owner="rn-forge", yes=True)
     return parent / name
 
 

@@ -33,7 +33,6 @@ WORKFLOWS = (".github/workflows/ci.yml",)
 def _root(
     tmp_path: Path,
     archetype: str = "python-tool",
-    profile: str = "mkdocs",
     sonar: bool = True,
     release: str | None = None,
 ) -> Path:
@@ -41,7 +40,6 @@ def _root(
         tmp_path,
         archetype,
         name="demo",
-        docs=profile,
         sonar=sonar,
         release=release or ("nx-dispatch" if archetype == "node-lib" else "tag-exists"),
         packages=LIB_PACKAGES if archetype == "python-lib" else None,
@@ -63,9 +61,6 @@ schema_version = 1
 name = "demo"
 owner = "rn-forge"
 archetype = "{archetype}"
-
-[docs]
-profile = "none"
 
 [archetype."{archetype}"]
 backend = "fastapi"

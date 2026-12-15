@@ -34,7 +34,7 @@ STATE = (
 
 def _repo(tmp_path: Path) -> tuple[Path, KilnConfig]:
     root = tmp_path / "repo"
-    write_config(root, docs="mkdocs")
+    write_config(root)
     files = {
         "docs/specs/index.md": (
             "# Specs\n\n<!-- BEGIN derived board -->\n<!-- END derived board -->\n"
@@ -90,7 +90,7 @@ def test_run_protects_every_path_before_it_writes(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     root = tmp_path / "repo"
-    write_config(root, docs="mkdocs")
+    write_config(root)
     config = KilnConfig.load(root)
     seen: list[tuple[str, bool]] = []
     monkeypatch.setattr(migrations, "MIGRATIONS", _stubs(seen))
@@ -116,7 +116,7 @@ def test_a_dry_run_writes_nothing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     root = tmp_path / "repo"
-    write_config(root, docs="mkdocs")
+    write_config(root)
     config = KilnConfig.load(root)
     seen: list[tuple[str, bool]] = []
     monkeypatch.setattr(migrations, "MIGRATIONS", _stubs(seen))

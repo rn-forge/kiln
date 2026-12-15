@@ -15,9 +15,9 @@ _DOCS_GROUP = [
     "mdformat-gfm>=0.4",
     "mdformat-mkdocs>=5.3.0",
 ]
-"""The `docs` dependency group's shared entries, present for every docs profile."""
+"""The `docs` dependency group's shared entries, present for every repository."""
 _DOCS_GROUP_MKDOCS = ["mkdocs-material>=9.6", "mkdocstrings[python]>=0.30"]
-"""Added to the `docs` group only when `docs.profile == "mkdocs"`."""
+"""Added to the `docs` group beside the shared entries."""
 _DOCS_GROUP_MKDOCS_LIB = [
     "mkdocs-material>=9.6",
     "mkdocs-monorepo-plugin>=1.1",
@@ -34,5 +34,4 @@ def docs_group(config: KilnConfig) -> list[str]:
         if config.manifest.layout == "workspace"
         else _DOCS_GROUP_MKDOCS
     )
-    mkdocs = config.docs_profile == "mkdocs"
-    return [*_DOCS_GROUP, *(mkdocs_group if mkdocs else [])]
+    return [*_DOCS_GROUP, *mkdocs_group]

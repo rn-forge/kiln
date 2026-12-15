@@ -61,4 +61,4 @@ def test_a_docs_site_config_records_no_sonar_and_no_release(
     )
     assert config["ci"]["sonar"] is False
     assert config["ci"]["release"] == "none"
-    assert config["docs"]["profile"] == "mkdocs"
+    assert "profile" not in config.get("docs", {})

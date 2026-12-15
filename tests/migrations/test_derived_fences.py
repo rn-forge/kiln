@@ -26,7 +26,6 @@ PAGES = "docs__specs__epics__E1-E10__E1-x__"
 
 def _specs(repo, **extra: str):
     return repo(
-        docs="mkdocs",
         **{
             "docs__specs__index.md": f"# Specs\n\n{BOARD}",
             f"{PAGES}index.md": EPIC,
@@ -83,12 +82,6 @@ def test_a_half_fence_is_left_alone(repo, tmp_path: Path) -> None:
 def test_a_repository_without_a_board_fence_is_left_alone(repo, tmp_path: Path) -> None:
     root = _specs(repo, **{"docs__specs__index.md": "# Specs\n"})
     assert derived_fences.migrate(context(root, tmp_path)).written == frozenset()
-
-
-def test_other_docs_profiles_are_left_alone(repo, tmp_path: Path) -> None:
-    root = _specs(repo)
-    done = derived_fences.migrate(context(root, tmp_path, docs="none"))
-    assert done.written == frozenset()
 
 
 def test_generate_reports_a_missing_fence_and_leaves_the_page(repo) -> None:

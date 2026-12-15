@@ -31,7 +31,7 @@ VIRTUAL: dict[str, dict[str, Any]] = {
     "python-web-api": {"backend": "fastapi"},
     "python-web-app": {"backend": "fastapi", "frontend": "angular"},
     "node-lib": {},
-    "docs-site": {"docs": "mkdocs", "sonar": False},
+    "docs-site": {"sonar": False},
 }
 PACKAGE = ("python-app", "python-tool")
 

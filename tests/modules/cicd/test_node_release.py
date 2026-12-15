@@ -115,7 +115,6 @@ def _independent_files(tmp_path: Path) -> dict[str, str]:
         tmp_path,
         "node-lib",
         name="demo",
-        docs="mkdocs",
         release="npm",
         tail='\n[archetype.node-lib]\nrelease_group = "independent"\n',
     )
@@ -153,7 +152,6 @@ def _node_release(tmp_path: Path, release: str, group: str) -> dict[str, str]:
         tmp_path,
         "node-lib",
         name="demo",
-        docs="mkdocs",
         release=release,
         tail=f'\n[archetype.node-lib]\nrelease_group = "{group}"\n',
     )
@@ -198,7 +196,6 @@ def test_npm_release_needs_node_lib(tmp_path: Path, group: str) -> None:
         tmp_path,
         "python-lib",
         name="demo",
-        docs="mkdocs",
         release="npm",
         packages=LIB_PACKAGES,
     )

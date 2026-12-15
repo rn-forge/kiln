@@ -72,14 +72,11 @@ def _kind(path: str) -> ArtifactKind:
     return ArtifactKind.MANAGED if managed else ArtifactKind.SEEDED
 
 
-def _root(
-    tmp_path: Path, archetype: str = "python-tool", profile: str = "mkdocs"
-) -> Path:
+def _root(tmp_path: Path, archetype: str = "python-tool") -> Path:
     return write_config(
         tmp_path,
         archetype,
         name="demo",
-        docs=profile,
         packages=LIB_PACKAGES if archetype == "python-lib" else None,
     )
 
@@ -202,17 +199,6 @@ def test_site_fails_on_a_broken_link(tmp_path: Path) -> None:
         "# Guides\n\n- [Gone](gone.md)\n", encoding="utf-8"
     )
     assert "docs.broken-link" in _codes(root)
-
-
-@pytest.mark.parametrize("profile", ["none", "external"])
-def test_non_mkdocs_profiles_render_no_docs_artifacts(
-    tmp_path: Path, profile: str
-) -> None:
-    root = _root(tmp_path, profile=profile)
-    config = KilnConfig.load(root)
-    assert DOCS.artifacts(config, root) == []
-    cycle.apply(root)
-    assert not (root / "mkdocs.yml").exists()
 
 
 @pytest.mark.parametrize("archetype", ARCHETYPES)
@@ -358,9 +344,7 @@ def test_an_edited_structure_file_is_drift_and_an_edited_index_is_not(
 def _config_root(
     tmp_path: Path, archetype: str, extra: str = "", **kwargs: Any
 ) -> Path:
-    return write_config(
-        tmp_path, archetype, name="demo", docs="mkdocs", tail=extra, **kwargs
-    )
+    return write_config(tmp_path, archetype, name="demo", tail=extra, **kwargs)
 
 
 def _rendered_mkdocs(root: Path) -> str:
@@ -484,7 +468,7 @@ def test_app_and_tool_seed_the_three_pages(tmp_path: Path, archetype: str) -> No
 
 
 def test_the_module_is_the_name_with_underscores(tmp_path: Path) -> None:
-    root = write_config(tmp_path, "python-tool", name="my-demo-tool", docs="mkdocs")
+    root = write_config(tmp_path, "python-tool", name="my-demo-tool")
     artifacts = {a.key: a for a in DOCS.artifacts(KilnConfig.load(root), root)}
     assert artifacts[PY_API].content == "# Python API\n\n::: my_demo_tool\n"
 
@@ -565,7 +549,7 @@ def _new_with(tmp_path: Path, docs_extra: str, archetype: str = "python-tool") -
     config = root / ".rn-forge" / "kiln" / "config.toml"
     text = config.read_text(encoding="utf-8")
     config.write_text(
-        text.replace('profile = "mkdocs"\n', 'profile = "mkdocs"\n' + docs_extra),
+        text.replace("[docs]\n", "[docs]\n" + docs_extra),
         encoding="utf-8",
     )
     cycle.apply(root)
@@ -879,7 +863,6 @@ def _release_pages(
         tmp_path,
         archetype,
         name="demo",
-        docs="mkdocs",
         release=release,
         tail=tail,
         packages=LIB_PACKAGES if archetype == "python-lib" else None,

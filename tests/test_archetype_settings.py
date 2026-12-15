@@ -46,7 +46,7 @@ DERIVED = [
     ("node-lib", {}, ((), (), None, None, None, "demo")),
     (
         "docs-site",
-        {"docs": "mkdocs", "sonar": False},
+        {"sonar": False},
         ((), (), None, None, None, "demo"),
     ),
 ]

@@ -35,7 +35,6 @@ owner = "rn-forge"
 archetype = "{archetype}"
 
 [docs]
-profile = "{docs}"
 {docs_extra}{ci}"""
 
 LIB_PACKAGES = ["packages/alpha", "packages/beta"]
@@ -54,7 +53,6 @@ def write_config(
     root: Path,
     archetype: str = "python-app",
     *,
-    docs: str = "none",
     docs_extra: str = "",
     name: str = "example",
     release: str | None = None,
@@ -78,7 +76,6 @@ def write_config(
     text = CONFIG.format(
         name=name,
         archetype=archetype,
-        docs=docs,
         docs_extra=f"{docs_extra}\n" if docs_extra else "",
         ci=ci,
     )
@@ -116,7 +113,6 @@ def repo(tmp_path: Path):
 
     def build(
         archetype: str = "python-app",
-        docs: str = "none",
         *,
         at: str = "",
         release: str | None = None,
@@ -133,7 +129,6 @@ def repo(tmp_path: Path):
         write_config(
             root,
             archetype,
-            docs=docs,
             docs_extra=docs_extra,
             name=name,
             release=release,
@@ -224,7 +219,6 @@ def _render(parent: Path, archetype: str) -> Path:
         new_repo(
             Path(archetype),
             archetype=archetype,
-            docs="mkdocs",
             yes=True,
             **FLAGS.get(archetype, {}),
         )

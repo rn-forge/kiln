@@ -156,7 +156,7 @@ CHECKS: tuple[CiCheck, ...] = (
         "docs:build",
         _ALL,
         Switch.STANDARD,
-        'D: `[docs] profile = "mkdocs"`',
+        "D: every repository",
     ),
     _std("dependency-review", "action", _ALL),
     CiCheck(
@@ -186,7 +186,7 @@ CHECKS: tuple[CiCheck, ...] = (
         "`docs` job",
         _ALL,
         Switch.STANDARD,
-        'D: `[docs] profile = "mkdocs"`',
+        "D: every repository",
     ),
     _std("Package tarballs", "ci:smoke", _where(lambda m: m.layout == "node")),
     _std("ci-ok", None, _ALL),

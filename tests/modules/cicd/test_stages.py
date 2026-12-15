@@ -18,7 +18,6 @@ from rn_forge.kiln.modules.tasks import TASKS
 
 
 def _config(root: Path, archetype: str, release: str, **kwargs: Any) -> Path:
-    kwargs.setdefault("docs", "mkdocs")
     kwargs.setdefault("sonar", True)
     frontend = "angular" if archetype == "python-web-app" else None
     return write_config(
@@ -451,16 +450,14 @@ def _docs_render(
     release: str,
     *,
     sonar: bool = True,
-    docs: bool = True,
     extra: str = "",
 ) -> dict[str, str]:
-    root = tmp_path / f"{archetype}-{release}-{sonar}-{docs}"
+    root = tmp_path / f"{archetype}-{release}-{sonar}"
     _config(
         root,
         archetype,
         release,
         sonar=sonar,
-        docs="mkdocs" if docs else "none",
         tail=extra,
     )
     loaded = KilnConfig.load(root)
@@ -563,14 +560,6 @@ def test_docs_is_needed_by_ci_ok(tmp_path: Path, archetype: str) -> None:
     release = _release_for(archetype, "tag-exists")
     jobs = workflows.jobs(_docs_render(tmp_path, archetype, release))
     assert jobs["ci-ok"]["needs"] == ["checks-ok", "release", "verify-release", "docs"]
-
-
-@pytest.mark.parametrize("archetype", ALL_ARCHETYPES)
-def test_no_profile(tmp_path: Path, archetype: str) -> None:
-    release = _release_for(archetype, "tag-exists")
-    jobs = workflows.jobs(_docs_render(tmp_path, archetype, release, docs=False))
-    assert "docs" not in jobs
-    assert "docs" not in jobs["ci-ok"]["needs"]
 
 
 def test_node_lib_gate(tmp_path: Path) -> None:

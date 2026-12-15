@@ -6,12 +6,11 @@
 
 This repo is generated and checked by [kiln](https://github.com/rn-forge/kiln).
 What it is and how to set it up are in [README.md](README.md). The standard,
-rendered for this repo's archetype and docs profile, is
+rendered for this repo's archetype, is
 [.rn-forge/kiln/standard.md](.rn-forge/kiln/standard.md). Read it before
 changing anything structural.
 
-- **Archetype:** `docs-site` · **Docs profile:** `mkdocs` · **CI:** GitHub
-  Actions, Sonar off
+- **Archetype:** `docs-site` · **CI:** GitHub Actions, Sonar off
 - **Entrypoint:** `task`. Never invoke `uv`, `mkdocs` or `kiln` directly, in a
   workflow or in a document — the six root verbs are
   `setup validate lint format build clean`, plus

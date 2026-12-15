@@ -148,27 +148,6 @@ def test_apply_classifies_once_when_refusing_or_forcing_drift(
     assert approved == [(), ("Taskfile.yml",)]
 
 
-def test_apply_initializes_mkdocs_before_doctor(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.chdir(tmp_path)
-    root = tmp_path / "tool"
-    new_repo(root, archetype="python-tool", docs="none", yes=True)
-    assert not (root / "mkdocs.yml").exists()
-    config = root / CONFIG_PATH
-    config.write_text(
-        config.read_text(encoding="utf-8").replace(
-            'profile = "none"', 'profile = "mkdocs"'
-        ),
-        encoding="utf-8",
-    )
-    monkeypatch.chdir(root)
-
-    commands.apply()
-
-    commands.doctor([root], full=True)
-
-
 def test_force_naming_an_unreported_path_is_refused(repo: Path) -> None:
     with pytest.raises(AppException, match=r"\.editorconfig"):
         commands.apply(force=[".editorconfig"])
@@ -189,7 +168,7 @@ def test_apply_does_not_recreate_a_deleted_starter(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     monkeypatch.chdir(tmp_path)
-    new_repo(Path("tool"), archetype="python-tool", docs="mkdocs", yes=True)
+    new_repo(Path("tool"), archetype="python-tool", yes=True)
     root = tmp_path / "tool"
     monkeypatch.chdir(root)
     product = next(root.glob("src/*/product.py"))

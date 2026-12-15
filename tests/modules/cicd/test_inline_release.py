@@ -41,7 +41,6 @@ def _render(
         root,
         archetype,
         name="demo",
-        docs="mkdocs",
         sonar=True,
         release=release,
         packages=LIB_PACKAGES if archetype == "python-lib" else None,

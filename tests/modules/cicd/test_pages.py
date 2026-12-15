@@ -54,12 +54,6 @@ def test_node_lib_renders_no_docs_yml_and_one_docs_job(
     assert job["concurrency"] == {"group": "pages", "cancel-in-progress": False}
 
 
-def test_node_lib_without_mkdocs_has_no_docs_job(tmp_path: Path) -> None:
-    jobs = _ci_jobs(_root(tmp_path, "node-lib", profile="none"))
-    assert "docs" not in jobs
-    assert "docs" not in jobs["ci-ok"]["needs"]  # type: ignore[index,operator]
-
-
 def test_docs_job_steps_in_order(tmp_path: Path) -> None:
     pins = load_pins()
     steps = _docs_job(tmp_path)["steps"]

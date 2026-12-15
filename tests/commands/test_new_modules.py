@@ -38,7 +38,7 @@ STARTER = {
 @pytest.mark.parametrize("archetype", ["python-tool", "python-app"])
 def test_new_wires_cli_and_script(tmp_path: Path, archetype: str) -> None:
     directory = tmp_path / "demo-tool"
-    new_repo(directory, archetype=archetype, docs="none", yes=True)
+    new_repo(directory, archetype=archetype, yes=True)
 
     written = tomllib.loads(
         (directory / ".rn-forge" / "kiln" / "config.toml").read_text(encoding="utf-8")
@@ -57,7 +57,7 @@ def test_new_wires_cli_and_script(tmp_path: Path, archetype: str) -> None:
 def test_new_records_seeded_and_validates(tmp_path: Path) -> None:
     """Slow like its neighbours: runs `uv init`; marks none, as the module note says."""
     directory = tmp_path / "demo-tool"
-    new_repo(directory, archetype="python-tool", docs="none", yes=True)
+    new_repo(directory, archetype="python-tool", yes=True)
 
     paths = {path.format(package="demo_tool") for path in STARTER}
     state_path = directory / ".rn-forge" / "kiln" / "state.json"
@@ -98,7 +98,6 @@ def test_new_with_a_module(tmp_path: Path) -> None:
     new_repo(
         directory,
         archetype="python-tool",
-        docs="mkdocs",
         module="rn_forge.demo",
         yes=True,
     )

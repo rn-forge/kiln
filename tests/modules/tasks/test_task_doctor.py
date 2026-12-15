@@ -83,16 +83,9 @@ def test_root_lint_runs_in_the_exact_order(
         expected[2:2] = ["node:lint", "node:lint:format", "web:client:check"]
         expected.insert(expected.index("python:lint:audit") + 1, "node:lint:audit")
         expected.append("node:lint:licenses")
-    for profile in ("mkdocs", "none"):
-        config = root / ".rn-forge/kiln/config.toml"
-        text = config.read_text(encoding="utf-8")
-        config.write_text(
-            re.sub(r'profile = "\w+"', f'profile = "{profile}"', text),
-            encoding="utf-8",
-        )
-        cycle.apply(root)
-        cmds = _unmarked(_load(root, "Taskfile.yml")["tasks"]["lint"]["cmds"])
-        assert cmds == [{"task": name} for name in expected]
+    cycle.apply(root)
+    cmds = _unmarked(_load(root, "Taskfile.yml")["tasks"]["lint"]["cmds"])
+    assert cmds == [{"task": name} for name in expected]
 
 
 @pytest.mark.parametrize(("archetype", "extra"), ALL_CELLS)
@@ -290,16 +283,6 @@ def test_required_validate_names_kiln_doctor(name: str) -> None:
         "ci:lint:hooks",
     ):
         assert gone not in required
-
-
-def test_without_mkdocs_kiln_yml_still_renders(tmp_path: Path) -> None:
-    root = _root(tmp_path, profile="none")
-    cycle.apply(root)
-    assert (root / "tasks/kiln.yml").is_file()
-    cmds = _unmarked(_load(root, "Taskfile.yml")["tasks"]["lint"]["cmds"])
-    assert {"task": "kiln:doctor"} in cmds
-    assert not (root / "tasks/docs.yml").exists()
-    assert _codes(root) == []
 
 
 TWINE = (

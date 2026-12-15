@@ -10,5 +10,4 @@ tasks:
     desc: "Render docs/releases/release-<n>/security.md from a run's security-evidence record (pass -- <run-id> <n>)."
     cmds:
       - 'set -- {{.CLI_ARGS}}; {{.DEVOPS}} evidence render --run "$1" --release "$2"'
-{% if docs %}      - task: :docs:generate
-{% endif %}
+      - task: :docs:generate

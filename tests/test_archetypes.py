@@ -117,9 +117,7 @@ def test_an_unknown_archetype_is_refused_naming_what_ships() -> None:
 
 
 def test_lifecycle_and_mkdocs_adjust_the_manifest(repo) -> None:
-    archetype = archetypes.for_config(
-        KilnConfig.load(repo(archetype="python-tool", docs="mkdocs"))
-    )
+    archetype = archetypes.for_config(KilnConfig.load(repo(archetype="python-tool")))
     assert "rn-forge-tooling" in archetype.dependencies.required
     assert "docs:build" in archetype.required_validate
 
@@ -330,8 +328,6 @@ def test_required_validate_names_the_docs_tasks(tmp_path, name: str) -> None:
         'owner = "rn-forge"',
         f'archetype = "{name}"',
         "",
-        "[docs]",
-        'profile = "mkdocs"',
     ]
     if name in WEB_ARCHETYPES:
         lines += ["", f'[archetype."{name}"]', 'backend = "fastapi"']
@@ -376,7 +372,7 @@ def test_node_lib_gate(tmp_path) -> None:
 
 
 def test_docs_site_gate(tmp_path) -> None:
-    extra = '\n[docs]\nprofile = "mkdocs"\n\n[ci]\nsonar = false\nrelease = "none"\n'
+    extra = '\n[ci]\nsonar = false\nrelease = "none"\n'
     required = _gate(tmp_path, "docs-site", extra)
     assert "docs:build" in required
     assert not [t for t in required if t.startswith(("python:", "node:"))]
@@ -438,7 +434,7 @@ _CAPABILITIES = [
         False,
         False,
         ["none"],
-        {"docs.profile": "mkdocs", "ci.sonar": False},
+        {"ci.sonar": False},
     ),
 ]
 
@@ -472,7 +468,7 @@ def test_only_python_products_enable_the_python_module(name: str) -> None:
 
 
 def test_bans_leave_a_tooling_root_alone(tmp_path) -> None:
-    write_config(tmp_path, "docs-site", name="demo", docs="mkdocs", sonar=False)
+    write_config(tmp_path, "docs-site", name="demo", sonar=False)
     path = tmp_path / "pyproject.toml"
     path.write_text(
         "[tool.uv]\nno-sources = true\n\n[dependency-groups]\ndev = []\n",

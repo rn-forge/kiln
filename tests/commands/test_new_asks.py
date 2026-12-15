@@ -93,9 +93,7 @@ def _config(directory: Path) -> dict[str, Any]:
 def test_new_asks_for_a_missing_archetype_and_owner(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    terminal = _terminal(
-        monkeypatch, ["acme", ""], [True], selects=["python-tool", "mkdocs"]
-    )
+    terminal = _terminal(monkeypatch, ["acme", ""], [True], selects=["python-tool"])
     asked = tmp_path / "asked" / "demo"
     asked.parent.mkdir()
     commands.new(asked)
@@ -107,7 +105,6 @@ def test_new_asks_for_a_missing_archetype_and_owner(
         flagged,
         archetype="python-tool",
         owner="acme",
-        docs="mkdocs",
         module="demo",
         yes=True,
     )
@@ -115,7 +112,6 @@ def test_new_asks_for_a_missing_archetype_and_owner(
     assert terminal.questions == [
         "Archetype",
         "GitHub owner",
-        "Docs profile",
         "Import module",
     ]
     assert terminal.confirmed == [f"Create {asked}?"]
@@ -129,7 +125,7 @@ def test_new_asks_nothing_a_flag_gave(
 
     commands.new(tmp_path / "demo", archetype="python-tool", owner="acme")
 
-    assert terminal.questions == ["Docs profile", "Import module"]
+    assert terminal.questions == ["Import module"]
 
 
 def test_new_asks_backend_only_where_the_archetype_has_one(
@@ -186,7 +182,7 @@ def test_new_dry_run_does_not_confirm(
 
     commands.new(tmp_path / "demo", archetype="python-tool", owner="acme", dry_run=True)
 
-    assert terminal.questions == ["Docs profile", "Import module"]
+    assert terminal.questions == ["Import module"]
     assert terminal.confirmed == []
     assert not (tmp_path / "demo").exists()
 
@@ -235,23 +231,11 @@ def test_new_asks_for_an_archetype_with_descriptions(
         assert choice.description == archetypes.load(choice.value).description
 
 
-def test_new_asks_for_the_docs_profile_with_a_menu(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    terminal = _terminal(monkeypatch, [""], [False])
-
-    commands.new(tmp_path / "demo", archetype="python-tool", owner="acme")
-
-    assert terminal.defaults["Docs profile"] == "mkdocs"
-    assert all(not c.description for c in terminal.choices["Docs profile"])
-    assert "mkdocs" in [c.value for c in terminal.choices["Docs profile"]]
-
-
 def test_new_prints_a_summary_before_it_confirms(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     terminal = _terminal(monkeypatch, ["acme", "demo_mod"], [False])
-    terminal.selects.extend(["python-tool", "mkdocs"])
+    terminal.selects.extend(["python-tool"])
 
     commands.new(tmp_path / "demo")
 
@@ -259,7 +243,6 @@ def test_new_prints_a_summary_before_it_confirms(
     rows = dict(terminal.rows)
     assert rows["Archetype"] == "python-tool"
     assert rows["Owner"] == "acme"
-    assert rows["Docs"] == "mkdocs"
     assert rows["Module"] == "demo_mod"
     assert "Backend" not in rows
     assert "Frontend" not in rows

@@ -47,7 +47,7 @@ archetype = "python-app"
 archtype = "python-lib"
 
 [docs]
-profile = 3
+site_dir = 3
 """,
     )
     with pytest.raises(ModelValidationError) as caught:
@@ -55,8 +55,8 @@ profile = 3
     kinds = {error.path: error.kind for error in caught.value.errors}
     assert kinds["repository.name"] == "missing"
     assert kinds["repository.archtype"] == "extra_forbidden"
-    assert kinds["docs.profile"] == "literal_error"
-    assert "docs.profile" in caught.value.message
+    assert kinds["docs.site_dir"] == "string_type"
+    assert "docs.site_dir" in caught.value.message
 
 
 def test_a_starting_file_is_merged_under_the_flags_and_lists_replace(
@@ -65,7 +65,7 @@ def test_a_starting_file_is_merged_under_the_flags_and_lists_replace(
     layer = write_layer(
         tmp_path / "profile" / "config.toml",
         {
-            "docs": {"profile": "mkdocs", "site_dir": "public"},
+            "docs": {"site_dir": "public"},
             "tasks": {
                 "includes": [
                     {"namespace": "a", "taskfile": "tasks/a.yml"},
@@ -87,11 +87,7 @@ def test_a_starting_file_is_merged_under_the_flags_and_lists_replace(
         {"namespace": "c", "taskfile": "tasks/c.yml"}
     ]
     assert document["tasks"]["extra_refs"] == {"lint": ["c:lint"]}
-    assert document["docs"] == {
-        "profile": "mkdocs",
-        "site_dir": "site",
-        "external_url": "",
-    }
+    assert document["docs"] == {"site_dir": "site"}
 
 
 def test_a_config_from_a_newer_schema_is_refused_naming_the_version_it_needs(
@@ -177,7 +173,7 @@ raw_imports = "src/demo/process.py"
 def test_new_writes_only_values_that_differ_from_the_default() -> None:
     flags = {
         "repository": {"name": "demo", "owner": "rn-forge", "archetype": "python-app"},
-        "docs": {"profile": "mkdocs"},
+        "docs": {"site_dir": "public"},
     }
 
     resolution = ConfigManager().resolve(flags=flags)
@@ -187,7 +183,7 @@ def test_new_writes_only_values_that_differ_from_the_default() -> None:
         "repository.name",
         "repository.owner",
         "repository.archetype",
-        "docs.profile",
+        "docs.site_dir",
     }
 
 

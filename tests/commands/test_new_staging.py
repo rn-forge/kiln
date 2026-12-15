@@ -40,7 +40,7 @@ def test_success_retains_staging_and_target_equals_workspace(
     tmp_path: Path,
 ) -> None:
     target = tmp_path / "out" / "demo"
-    new_repo(target, archetype="python-tool", docs="none", yes=True)
+    new_repo(target, archetype="python-tool", yes=True)
 
     run = tmp_path / ".staging" / "demo"
     assert all((run / part).is_dir() for part in ("backend", "frontend", "workspace"))
@@ -57,7 +57,7 @@ def test_success_retains_staging_and_target_equals_workspace(
 
 
 def test_workspace_holds_only_reconciled_files(tmp_path: Path) -> None:
-    new_repo(tmp_path / "demo", archetype="python-tool", docs="none", yes=True)
+    new_repo(tmp_path / "demo", archetype="python-tool", yes=True)
 
     run = tmp_path / ".staging" / "demo"
     raw = (run / "backend" / "pyproject.toml").read_text(encoding="utf-8")
@@ -71,7 +71,7 @@ def test_workspace_holds_only_reconciled_files(tmp_path: Path) -> None:
 
 def test_staging_is_ignored_inside_a_git_worktree(tmp_path: Path) -> None:
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
-    new_repo(tmp_path / "demo", archetype="python-tool", docs="none", yes=True)
+    new_repo(tmp_path / "demo", archetype="python-tool", yes=True)
 
     check = subprocess.run(
         ["git", "check-ignore", ".staging/demo/workspace"], cwd=tmp_path, check=False
@@ -93,7 +93,7 @@ def test_failure_retains_staging_and_writes_no_target(
         target.mkdir()
 
     with pytest.raises(AppException, match="boom"):
-        new_repo(target, archetype="python-tool", docs="none", yes=True)
+        new_repo(target, archetype="python-tool", yes=True)
 
     assert (tmp_path / ".staging" / "demo" / "backend" / "pyproject.toml").is_file()
     assert target.exists() is target_exists
@@ -106,7 +106,7 @@ def test_existing_staging_is_refused_untouched(tmp_path: Path) -> None:
     (run / "keep").write_text("review state", encoding="utf-8")
 
     with pytest.raises(AppException, match="already exists"):
-        new_repo(tmp_path / "demo", archetype="python-tool", docs="none", yes=True)
+        new_repo(tmp_path / "demo", archetype="python-tool", yes=True)
 
     assert [p.name for p in run.iterdir()] == ["keep"]
     assert not (tmp_path / "demo").exists()
@@ -116,7 +116,7 @@ def test_success_leaves_a_git_repository_without_commits(
     tmp_path: Path,
 ) -> None:
     target = tmp_path / "demo"
-    new_repo(target, archetype="python-tool", docs="none", yes=True)
+    new_repo(target, archetype="python-tool", yes=True)
 
     top = subprocess.run(
         ["git", "-C", str(target), "rev-parse", "--show-toplevel"],
@@ -139,7 +139,7 @@ def test_success_leaves_a_git_repository_without_commits(
 
 def test_dry_run_writes_no_git(tmp_path: Path) -> None:
     target = tmp_path / "preview"
-    new_repo(target, archetype="python-tool", docs="none", yes=True, dry_run=True)
+    new_repo(target, archetype="python-tool", yes=True, dry_run=True)
     assert not target.exists()
 
 
@@ -150,7 +150,7 @@ def test_failure_or_refusal_creates_no_git(
     full.mkdir()
     (full / "x").write_text("x", encoding="utf-8")
     with pytest.raises(AppException):
-        new_repo(full, archetype="python-tool", docs="none", yes=True)
+        new_repo(full, archetype="python-tool", yes=True)
     assert not (full / ".git").exists()
 
     def boom(*_args: object) -> None:
@@ -159,23 +159,21 @@ def test_failure_or_refusal_creates_no_git(
     monkeypatch.setattr(instructions_scaffold, "scaffold", boom)
     failed = tmp_path / "failed"
     with pytest.raises(AppException, match="boom"):
-        new_repo(failed, archetype="python-tool", docs="none", yes=True)
+        new_repo(failed, archetype="python-tool", yes=True)
     assert not (failed / ".git").exists()
 
 
 def test_json_plan_does_not_list_git(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    new_repo(
-        tmp_path / "demo", archetype="python-tool", docs="none", yes=True, json=True
-    )
+    new_repo(tmp_path / "demo", archetype="python-tool", yes=True, json=True)
     payload = _last_json(capsys)
     assert not any(".git" in str(row).split("/") for row in payload["artifacts"])
 
 
 @pytest.mark.parametrize("archetype", ["python-lib", "python-app"])
 def test_other_archetypes_get_git(tmp_path: Path, archetype: str) -> None:
-    new_repo(tmp_path / "demo", archetype=archetype, docs="none", yes=True)
+    new_repo(tmp_path / "demo", archetype=archetype, yes=True)
     assert (tmp_path / "demo" / ".git").is_dir()
 
 
@@ -185,7 +183,6 @@ def test_no_retention_or_cleanup_flag_and_no_rnf_home(
     assert set(inspect.signature(commands.new).parameters) == {
         "directory",
         "archetype",
-        "docs",
         "backend",
         "frontend",
         "module",
@@ -206,5 +203,5 @@ def test_no_retention_or_cleanup_flag_and_no_rnf_home(
     monkeypatch.delenv("RNF_HOME", raising=False)
     monkeypatch.setattr(instructions_scaffold, "scaffold", stop)
     with pytest.raises(AppException, match="stop"):
-        new_repo(tmp_path / "demo", archetype="python-tool", docs="none", yes=True)
+        new_repo(tmp_path / "demo", archetype="python-tool", yes=True)
     assert seen == [False]

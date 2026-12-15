@@ -146,8 +146,8 @@ def for_config(config: KilnConfig) -> Archetype:
 
     A `python-tool` adds `rn-forge-tooling` to the dependency set,
     the API's `backend` (a web archetype only) adds `rn-forge-<backend>`, and
-    `docs.profile = "mkdocs"` adds the docs gate and an enabled licences check
-    adds its task to `required_validate`.
+    the docs gate and an enabled licences check add their tasks to
+    `required_validate`.
 
     Raises:
         AppException: The config names an archetype this kiln does not ship.
@@ -168,8 +168,7 @@ def for_config(config: KilnConfig) -> Archetype:
         allowed += [_TOOLING] if _TOOLING not in allowed else []
 
     required_validate = list(archetype.required_validate)
-    if config.docs_profile == "mkdocs":
-        required_validate += _MKDOCS_VALIDATE
+    required_validate += _MKDOCS_VALIDATE
     if config.licenses_enabled:
         stack = "node" if archetype.layout == "node" else "python"
         required_validate.append(f"{stack}:lint:licenses")

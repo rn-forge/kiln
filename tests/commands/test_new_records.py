@@ -50,7 +50,7 @@ def test_new_formats_after_apply(
         ),
     )
 
-    new_repo(tmp_path / "demo", archetype=archetype, docs="none", yes=True)
+    new_repo(tmp_path / "demo", archetype=archetype, yes=True)
 
     if archetype == "node-lib":
         assert len(calls) == 1
@@ -101,7 +101,6 @@ def test_new_docs_site_flags_turn_off_sonar_and_release() -> None:
     resolved = resolve_config(
         "demo",
         archetype="docs-site",
-        docs="mkdocs",
         backend=None,
         frontend=None,
         module=None,

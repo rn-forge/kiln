@@ -23,7 +23,6 @@ nav:
 
 def _site(repo, **extra: str):
     return repo(
-        docs="mkdocs",
         **{
             "mkdocs.yml": MKDOCS,
             "docs/index.md": "# Example\n",
@@ -39,11 +38,6 @@ def test_a_stale_nav_is_a_finding(repo) -> None:
     findings = run_check(derived.NAME, root)
     assert [f.code for f in findings] == ["docs.nav-stale"]
     assert "task docs:generate" in findings[0].message
-
-
-def test_a_repo_without_an_mkdocs_site_is_not_checked(repo) -> None:
-    root = repo(docs="none")
-    assert run_check(derived.NAME, root) == []
 
 
 TABLE = "|  |  |\n| -- | -- |\n"
@@ -67,7 +61,6 @@ RELEASE = "# Release 1\n\n" + TABLE + "| **Status** | planned |\n\n" + SCOPE
 
 def _specs(repo, **extra: str):
     return repo(
-        docs="mkdocs",
         **{
             "docs__specs__index.md": SPECS_INDEX,
             "docs__specs__epics__E1-E10__E1-x__index.md": FENCED_EPIC,
@@ -285,7 +278,6 @@ def test_an_epic_with_feature_files_gets_the_features_region(repo) -> None:
 
 def test_an_epic_without_feature_files_gets_no_fence(repo) -> None:
     root = repo(
-        docs="mkdocs",
         **{
             "docs__specs__index.md": SPECS_INDEX,
             "docs__specs__epics__E1-E10__E1-x__index.md": EPIC,

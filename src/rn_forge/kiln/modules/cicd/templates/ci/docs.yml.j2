@@ -17,7 +17,7 @@ jobs:
   [[ m.dependency_review() ]]
 {% if "secret-scan" in check_jobs %}
   [[ m.secret_scan() ]]
-{% endif %}{% if docs %}
+{% endif %}
   # The one Pages deploy, after the barrier.
   docs:
     needs: [[ "[" ~ needs["docs"] | join(", ") ~ "]" ]]
@@ -27,7 +27,7 @@ jobs:
       pages: write
       id-token: write
     uses: ./.github/workflows/_docs.yml # zizmor: ignore[self-repository] actionlint rejects the $/ form
-{% endif %}{% if "umbrella-release" in checks %}
+{% if "umbrella-release" in checks %}
   [[ m.umbrella() ]]
 {% endif %}{% if "release-evidence" in checks %}
   [[ m.evidence() ]]

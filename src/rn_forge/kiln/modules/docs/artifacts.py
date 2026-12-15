@@ -74,9 +74,7 @@ the add-a-package runbook and the Python API reference."""
 
 
 def render(config: KilnConfig, root: Path) -> list[Artifact]:
-    """Render `mkdocs.yml` and the seeded docs tree, for an `mkdocs` repo at *root*."""
-    if config.docs_profile != "mkdocs":
-        return []
+    """Render `mkdocs.yml` and the seeded docs tree, at *root*."""
     engine = TemplateEngine.cached(package="rn_forge.kiln.modules.docs")
     context = seed_context(config)
     scaffolded = ADR_INDEX if records_for(config) else None

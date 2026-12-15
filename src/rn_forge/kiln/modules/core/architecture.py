@@ -59,5 +59,5 @@ RECORDS: tuple[Record, ...] = (
 
 
 def records_for(config: KilnConfig) -> tuple[Record, ...]:
-    """The records that apply to *config*, in `RECORDS` order; the docs profile is not read."""
+    """The records that apply to *config*, in `RECORDS` order."""
     return tuple(record for record in RECORDS if record.applies(config))

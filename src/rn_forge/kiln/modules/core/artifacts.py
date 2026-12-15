@@ -22,7 +22,6 @@ def render(config: KilnConfig) -> list[Artifact]:
     context = {
         "kiln_version": __version__,
         "python": config.manifest.layout != "node",
-        "docs": config.docs_profile == "mkdocs",
         "site_dir": config.docs_site_dir,
     }
     return render_artifacts(

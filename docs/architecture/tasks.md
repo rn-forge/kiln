@@ -50,7 +50,7 @@ file under its own name.
 | `tasks/workspace.yml` | `workspace` | `banner` (internal; the numbered banner `validate` prints before each step), `step` (internal; the numbered marker `lint` prints before each step), `clean` | none | every archetype |
 | `tasks/ci.yml` | `ci` | `lint:workflows` and `secrets:install` (internal); the CI surface | the CI surface | every archetype; the body differs |
 | `tasks/sonar.yml` | `sonar` | `local`, the developer's SonarCloud scan, calling `kiln-devops sonar-local` | `sonar:local` | `[ci] sonar` on |
-| `tasks/docs.yml` | `docs` | `build`, `serve`, `generate` | all three | `[docs] profile = "mkdocs"` |
+| `tasks/docs.yml` | `docs` | `build`, `serve`, `generate` | all three | every repository |
 | `tasks/node.yml` | `node` | install, lint, `lint:audit` (`node-lib`), `lint:licenses` (`node-lib`), test, build, typecheck, e2e, `version` (`node-lib`; the internal primitive behind the root `version`) | none | `python-web-app`, `node-lib` |
 | `tasks/api.yml` | `api` | `dev`, and `migrate` for Django | `api:dev`, `api:migrate` | `python-web-api`, `python-web-app` |
 | `tasks/web.yml` | `web` | `dev` | `web:dev` | `python-web-app` |
@@ -64,17 +64,17 @@ never again.
 | Task | What it does | Archetypes |
 | -- | -- | -- |
 | `setup`, `validate`, `lint`, `format`, `typecheck`, `test`, `test:coverage`, `build`, `clean`, `version` | The ten root verbs | all |
-| `docs:build`, `docs:serve`, `docs:generate` | Build, serve and regenerate the MkDocs site | all with the `mkdocs` profile |
+| `docs:build`, `docs:serve`, `docs:generate` | Build, serve and regenerate the MkDocs site | all |
 | `kiln:diff`, `kiln:apply` | Show or apply the difference from a fresh render | all |
 | `kiln:pin -- <ref>` | Move `[kiln] ref` to another ref (tag, branch or SHA) and re-render with the kiln at that ref: `kiln upgrade --pin-only <ref>`, then `kiln apply` with the kiln at `kiln upgrade --show`. Not rendered in kiln's own repository | all but kiln |
 | `sonar:local` | Run the coverage tests and scan the checked-out branch on SonarCloud, awaiting the quality gate | all with `[ci] sonar` on |
 | `api:dev` (`api:migrate` for Django) | Run the API service | `python-web-api`, `python-web-app` |
 | `web:dev` | Run the frontend dev server | `python-web-app` |
 
-`validate` calls `lint`, `typecheck`, `test` and, with the `mkdocs` profile,
-`docs:build`. In `python-lib`, `build` and `version` take a package name after
-`--`. The rendered `.rn-forge/kiln/standard.md` carries the table for the
-repository's own archetype, with each `desc:` read from the task files.
+`validate` calls `lint`, `typecheck`, `test` and `docs:build`. In `python-lib`,
+`build` and `version` take a package name after `--`. The rendered
+`.rn-forge/kiln/standard.md` carries the table for the repository's own
+archetype, with each `desc:` read from the task files.
 
 ## The CI surface
 
@@ -91,10 +91,10 @@ a task is read from the golden cells' `task --list`.
 | `ci:adapters`, `ci:release:build` | `python-lib` |
 | `ci:internal-ranges` | `python-lib`, with two or more members; always in `node-lib` |
 | `ci:release:sign` | `python-lib`, with `[ci] release = "pypi"` |
-| `ci:docs:publish` | `python-lib`, with the `mkdocs` profile |
+| `ci:docs:publish` | `python-lib` |
 | `ci:test`, `ci:test:has-e2e`, `ci:test:playwright`, `ci:test:playwright-deps`, `ci:smoke`, `ci:sonar:reports` | `node-lib` |
 | `ci:release:state`, `:author`, `:tag`, `:verify`, `:push`, `:github`, `:publish`, `:finalize`, `:latest`, and `ci:verify-release` | `node-lib`, with `[ci] release = "nx-dispatch"` |
-| `ci:docs:site` | `node-lib`, with the `mkdocs` profile |
+| `ci:docs:site` | `node-lib` |
 
 Task names are one grammar: `<namespace>:<level>[:<level>]`, with colons between
 levels and hyphens joining words inside a level. Under `ci:` it is
@@ -118,12 +118,11 @@ removes from it.
 | `python-web-app` | the Python list, plus `node:lint`, `node:typecheck`, `node:test` |
 | `node-lib` | `kiln:doctor`, `ci:lint:workflows`, `quality:lint:markdown`, `quality:lint:toml`, `quality:lint:yaml`, `node:lint`, `node:lint:audit`, `node:typecheck`, `node:test` |
 
-`archetypes.for_config` then adds `docs:build` under the `mkdocs` profile, and
-the licences task (`python:lint:licenses`, or `node:lint:licenses` for
-`node-lib`) when the `licenses` check is on. A concern module may not import a
-sibling, so `for_config` learns the licences switch from
-`KilnConfig.licenses_enabled`, which reads `[ci.checks]` through
-`registry.enabled_names`.
+`archetypes.for_config` then adds `docs:build`, and the licences task
+(`python:lint:licenses`, or `node:lint:licenses` for `node-lib`) when the
+`licenses` check is on. A concern module may not import a sibling, so
+`for_config` learns the licences switch from `KilnConfig.licenses_enabled`,
+which reads `[ci.checks]` through `registry.enabled_names`.
 
 ## Extending the surface
 

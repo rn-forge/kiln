@@ -488,9 +488,6 @@ def test_node_lib_ci_validate_is_public_and_ordered(tmp_path: Path) -> None:
     assert task["desc"].startswith("CI only")
     assert "internal" not in task
     assert task["cmds"] == [*CI_VALIDATE_HEAD, {"task": ":docs:build"}]
-    bare = _root(tmp_path / "none", "node-lib", profile="none")
-    task = _ci_tasks(bare)["tasks"]["validate"]  # type: ignore[index]
-    assert task["cmds"] == CI_VALIDATE_HEAD
 
 
 def test_only_node_lib_and_single_packages_have_a_ci_validate_task(
@@ -591,7 +588,7 @@ def test_kiln_tasks_run_diff_and_apply(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("archetype", ARCHETYPES)
 def test_ten_root_verbs(tmp_path: Path, archetype: str) -> None:
-    root = _root(tmp_path, archetype, profile="none")
+    root = _root(tmp_path, archetype)
     cycle.apply(root)
     result = _run_task(root, "--list", "--json")
     assert result.returncode == 0, result.stderr
@@ -602,9 +599,9 @@ def test_ten_root_verbs(tmp_path: Path, archetype: str) -> None:
         "kiln:pin",
         "kiln:upgrade",
     }
-    assert {n for n in names if not n.startswith(("ci:", "kiln:", "sonar:"))} == set(
-        ROOT_VERBS
-    )
+    assert {
+        n for n in names if not n.startswith(("ci:", "docs:", "kiln:", "sonar:"))
+    } == set(ROOT_VERBS)
     assert not [
         f
         for f in module_findings("tasks", KilnConfig.load(root), root)

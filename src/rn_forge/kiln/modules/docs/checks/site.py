@@ -15,8 +15,6 @@ NAME = "docs-site"
 
 
 def check(config: KilnConfig, root: Path) -> list[Finding]:
-    """Check the site MkDocs would build, for a repo with an MkDocs site."""
-    if config.docs_profile != "mkdocs":
-        return []
+    """Check the site MkDocs would build."""
     packages = docs_members(config)
     return check_site(root, packages=packages)

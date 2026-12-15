@@ -59,6 +59,8 @@ def test_retired_keys_are_not_options(name: str) -> None:
         "ci.hooks.docs",
         "ci.sonar_organization",
         "archetype.admin_ui",
+        "docs.profile",
+        "docs.external_url",
     }
 
     assert retired.isdisjoint(spec.path for spec in catalog.for_archetype(name))
@@ -74,7 +76,7 @@ def test_choices_and_defaults() -> None:
     release = index["ci.release"]
     assert release.default is None
     assert release.default_note
-    assert index["docs.profile"].module == "docs"
+    assert index["docs.site_dir"].module == "docs"
     assert index["repository.name"].module == "core"
     assert "cli" in index
     assert "lifecycle" in index
@@ -122,7 +124,7 @@ def test_catalog_config_round_trips_through_load(tmp_path: Path) -> None:
             "jobs": [{"name": "extra", "uses": "./.github/workflows/extra.yml"}],
             "hooks": {"setup": ["./.github/actions/setup-node"]},
         },
-        docs={"profile": "mkdocs", "mkdocs": {"theme": {"font": {"text": "x"}}}},
+        docs={"mkdocs": {"theme": {"font": {"text": "x"}}}},
         tasks={"includes": [{"namespace": "self", "taskfile": "tasks/self.yml"}]},
         archetype={"python-lib": {"packages": ["packages/a"]}},
     )
@@ -167,7 +169,6 @@ def _render(root: Path) -> str:
 def test_set_paths_names_leaves_not_tables(tmp_path: Path) -> None:
     write_config(
         tmp_path,
-        docs="mkdocs",
         tail=(
             '\n[tasks]\nincludes = [{ namespace = "self", taskfile = "t.yml" }]\n'
             'extra_refs = { test = ["self:check"] }\n'
@@ -176,7 +177,7 @@ def test_set_paths_names_leaves_not_tables(tmp_path: Path) -> None:
 
     paths = catalog.set_paths(KilnConfig.load(tmp_path).document)
 
-    assert {"docs.profile", "tasks.extra_refs"} <= paths
+    assert "tasks.extra_refs" in paths
     assert paths.isdisjoint({"docs", "docs.site_dir", "tasks.extra_refs.test"})
 
 

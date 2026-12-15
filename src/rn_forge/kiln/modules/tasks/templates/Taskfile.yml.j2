@@ -27,8 +27,8 @@ includes:
   quality: tasks/quality.yml
   python: tasks/python.yml
   kiln: tasks/kiln.yml
-{% if docs %}  docs: tasks/docs.yml
-{% endif %}  workspace: tasks/workspace.yml
+  docs: tasks/docs.yml
+  workspace: tasks/workspace.yml
   ci: tasks/ci.yml
 {% if sonar %}  sonar: tasks/sonar.yml
 {% endif %}{% if "release-evidence" in checks %}  release: tasks/release.yml

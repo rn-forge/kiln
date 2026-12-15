@@ -31,7 +31,7 @@ def test_new_without_owner_fails(tmp_path: Path) -> None:
     directory = tmp_path / "demo"
 
     with pytest.raises(AppException) as raised:
-        commands.new(directory, archetype="python-tool", docs="none", yes=True)
+        commands.new(directory, archetype="python-tool", yes=True)
 
     assert raised.value.message.startswith("new.owner-required: ")
     assert "--owner" in raised.value.message
@@ -69,6 +69,6 @@ def test_the_strongest_layer_sets_the_owner(
         kwargs["owner"] = flag_owner
     directory = tmp_path / "demo"
 
-    commands.new(directory, archetype="python-tool", docs="none", yes=True, **kwargs)
+    commands.new(directory, archetype="python-tool", yes=True, **kwargs)
 
     assert _owner_written(directory) == written

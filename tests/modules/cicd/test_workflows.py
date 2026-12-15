@@ -44,15 +44,16 @@ def test_renders_exactly_the_module_s_template_inventory_rows(
     ]
 
 
-def test_without_mkdocs_or_sonar_renders_three_rows(
+def test_without_sonar_renders_the_core_rows(
     tmp_path: Path,
 ) -> None:
-    root = _root(tmp_path, profile="none", sonar=False)
+    root = _root(tmp_path, sonar=False)
     assert list(_rendered(root)) == [
         *CI_KEYS[:3],
         ".github/workflows/_smoke.yml",
         ".github/workflows/_release.yml",
         ".github/workflows/_verify-release.yml",
+        ".github/workflows/_docs.yml",
         ".github/dependabot.yml",
     ]
 

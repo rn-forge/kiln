@@ -14,13 +14,12 @@ __all__ = ["finalizer"]
 
 
 def finalizer(root: Path, config: KilnConfig) -> Callable[[], None]:
-    """Rewrite the TID251 keys, then regenerate derived docs when MkDocs is on."""
+    """Rewrite the TID251 keys, then regenerate derived docs."""
     docs = generate.finalizer(root, config)
 
     def finalize() -> None:
         drop_root_project(root, config)
         bans.reconcile(root, config)
-        if docs is not None:
-            docs()
+        docs()
 
     return finalize
