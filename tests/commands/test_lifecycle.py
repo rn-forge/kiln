@@ -29,6 +29,7 @@ from rn_forge.kiln.modules.core import cycle
 from rn_forge.kiln.modules.core.config.schema import RootConfig
 
 from tests.conftest import INSTALLED_COMMIT, requires
+from rn_forge.kiln.constants import ArchetypeName
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -51,7 +52,7 @@ def repo(
     monkeypatch: pytest.MonkeyPatch,
     rendered_copy: Callable[..., Path],
 ) -> Path:
-    root = rendered_copy("python-tool")
+    root = rendered_copy(ArchetypeName.PYTHON_TOOL)
     cycle.apply(root)
     monkeypatch.chdir(root)
     yield root
@@ -179,7 +180,7 @@ def test_root_config_carries_the_lifecycle_table() -> None:
             "repository": {
                 "name": "x",
                 "owner": "rn-forge",
-                "archetype": "python-tool",
+                "archetype": ArchetypeName.PYTHON_TOOL,
             },
             "lifecycle": {"product": "a:B", "namespace": "self"},
         }

@@ -10,21 +10,15 @@ from pathlib import Path
 import pytest
 
 from rn_forge.commons.fs.documents import YamlUtils
+from rn_forge.kiln import archetypes
+from rn_forge.kiln.constants import BACKUPS, RENDERED
 
 ROOT = Path(__file__).resolve().parents[1]
 FEATURE = (
     ROOT / "docs/specs/epics/E11-E20/E19-formatting-standard/F19.1-yaml-formatter.md"
 )
 BIN = Path(sys.executable).parent
-ARCHETYPES = [
-    "python-app",
-    "python-tool",
-    "python-lib",
-    "python-web-api",
-    "python-web-app",
-    "node-lib",
-    "docs-site",
-]
+ARCHETYPES = list(archetypes.shipped())
 PRUNED = {
     ".git",
     "node_modules",
@@ -38,7 +32,7 @@ PRUNED = {
     ".pytest_cache",
 }
 # kiln's own copies; the rendered `.gitignore` ignores them, so no task sees them.
-IGNORED = (".rn-forge/kiln/backups", ".rn-forge/kiln/rendered")
+IGNORED = (BACKUPS.as_posix(), RENDERED.as_posix())
 
 
 def _settled() -> tuple[dict[str, str], str]:

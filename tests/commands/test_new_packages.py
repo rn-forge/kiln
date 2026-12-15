@@ -16,6 +16,7 @@ from rn_forge.kiln.modules.core.config import catalog
 from rn_forge.kiln.modules.python import scaffold as python_scaffold
 from tests.conftest import new_repo, requires
 from typing import Any
+from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
 
 
 @pytest.fixture(autouse=True)
@@ -48,7 +49,7 @@ MODULES = '\n[archetype.python-lib.modules]\n"packages/beta" = "rn_forge.beta"\n
 def _new_lib(directory: Path, layer: str, **kwargs: Any) -> None:
     commands.new(
         directory,
-        archetype="python-lib",
+        archetype=ArchetypeName.PYTHON_LIB,
         config=layer,
         owner="rn-forge",
         yes=True,
@@ -80,7 +81,7 @@ def test_modules_come_from_the_config(tmp_path: Path) -> None:
     assert (target / "packages/alpha/src/alpha").is_dir()
     assert (target / "packages/beta/src/rn_forge/beta").is_dir()
     config = tomllib.loads(
-        (target / ".rn-forge/kiln/config.toml").read_text(encoding="utf-8")
+        (target / CONFIG_PATH.as_posix()).read_text(encoding="utf-8")
     )
     assert config["archetype"]["modules"] == {"packages/beta": "rn_forge.beta"}
 
@@ -94,7 +95,9 @@ def test_same_result_as_generate_package(
     stepwise = tmp_path / "b" / "lib"
     stepwise.parent.mkdir()
     monkeypatch.chdir(stepwise.parent)
-    commands.new(stepwise, archetype="python-lib", owner="rn-forge", yes=True)
+    commands.new(
+        stepwise, archetype=ArchetypeName.PYTHON_LIB, owner="rn-forge", yes=True
+    )
     commands.generate_package("alpha", path=stepwise)
     commands.generate_package("beta", path=stepwise, module="rn_forge.beta")
 
@@ -102,7 +105,7 @@ def test_same_result_as_generate_package(
         """The committed config without `[source]` (the layer's location) and the
         default `import_contracts` a layer's table writes out."""
         document = tomllib.loads(
-            (root / ".rn-forge/kiln/config.toml").read_text(encoding="utf-8")
+            (root / CONFIG_PATH.as_posix()).read_text(encoding="utf-8")
         )
         document.pop("source", None)
         document["archetype"].pop("import_contracts", None)
@@ -120,7 +123,7 @@ def test_same_result_as_generate_package(
 
 def _commented_form(root: Path) -> tuple[str, str]:
     """The committed `config.toml` and what `catalog.render` makes of its parse."""
-    written = (root / ".rn-forge/kiln/config.toml").read_text(encoding="utf-8")
+    written = (root / CONFIG_PATH.as_posix()).read_text(encoding="utf-8")
     return written, catalog.render(KilnConfig.load(root), header=catalog.CONFIG_HEADER)
 
 
@@ -128,7 +131,7 @@ def test_generate_package_writes_the_commented_form(
     tmp_path: Path,
 ) -> None:
     root = tmp_path / "lib"
-    commands.new(root, archetype="python-lib", owner="rn-forge", yes=True)
+    commands.new(root, archetype=ArchetypeName.PYTHON_LIB, owner="rn-forge", yes=True)
     commands.generate_package("alpha", path=root)
     commands.generate_package("beta", path=root, module="rn_forge.beta")
 
@@ -147,16 +150,18 @@ def test_new_with_packages_writes_the_commented_form(
 
 
 @requires("taplo")
-@pytest.mark.parametrize("archetype", ["python-app", "python-lib"])
+@pytest.mark.parametrize(
+    "archetype", [ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_LIB]
+)
 def test_new_output_toml_is_taplo_clean(tmp_path: Path, archetype: str) -> None:
     root = tmp_path / "out"
-    if archetype == "python-lib":
+    if archetype == ArchetypeName.PYTHON_LIB:
         _new_lib(root, _lib_layer(tmp_path, TWO_PACKAGES + MODULES))
     else:
         commands.new(root, archetype=archetype, owner="rn-forge", yes=True)
     taplo = Path(sys.executable).parent / "taplo"
     files = [
-        ".rn-forge/kiln/config.toml",
+        CONFIG_PATH.as_posix(),
         "pyproject.toml",
         *sorted(
             str(p.relative_to(root)) for p in root.glob("packages/*/pyproject.toml")
@@ -213,7 +218,7 @@ def test_a_failing_member_step_leaves_no_directory(
 
 def test_new_with_no_packages_is_unchanged(tmp_path: Path) -> None:
     bare = tmp_path / "bare"
-    commands.new(bare, archetype="python-lib", owner="rn-forge", yes=True)
+    commands.new(bare, archetype=ArchetypeName.PYTHON_LIB, owner="rn-forge", yes=True)
     assert not (bare / "packages").exists()
 
     layer = _lib_layer(
@@ -234,7 +239,7 @@ def test_preview_with_packages_writes_nothing(
     for yes, dry_run in ((False, False), (True, True)):
         commands.new(
             target,
-            archetype="python-lib",
+            archetype=ArchetypeName.PYTHON_LIB,
             config=layer,
             owner="rn-forge",
             yes=yes,
@@ -249,7 +254,7 @@ def test_new_python_lib_writes_no_member_and_passes_every_check(
     tmp_path: Path,
 ) -> None:
     directory = tmp_path / "lib"
-    new_repo(directory, archetype="python-lib", yes=True)
+    new_repo(directory, archetype=ArchetypeName.PYTHON_LIB, yes=True)
 
     assert not list((directory / "packages").glob("*"))
     document = tomllib.loads((directory / "pyproject.toml").read_text(encoding="utf-8"))
@@ -259,9 +264,7 @@ def test_new_python_lib_writes_no_member_and_passes_every_check(
 
 
 def test_new_writes_the_commented_form(tmp_path: Path) -> None:
-    new_repo(tmp_path / "demo", archetype="python-tool", yes=True)
+    new_repo(tmp_path / "demo", archetype=ArchetypeName.PYTHON_TOOL, yes=True)
 
-    text = (tmp_path / "demo" / ".rn-forge/kiln/config.toml").read_text(
-        encoding="utf-8"
-    )
+    text = (tmp_path / "demo" / CONFIG_PATH.as_posix()).read_text(encoding="utf-8")
     assert '# One of: "default-branch", "every-run".' in text

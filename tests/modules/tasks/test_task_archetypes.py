@@ -30,10 +30,11 @@ from tests.modules.tasks.support import (
     _unmarked,
     _web_root,
 )
+from rn_forge.kiln.constants import ArchetypeName
 
 
 def test_python_web_api_renders_api_yml_and_no_web_yml(tmp_path: Path) -> None:
-    root = _web_root(tmp_path, "python-web-api", "fastapi")
+    root = _web_root(tmp_path, ArchetypeName.PYTHON_WEB_API, "fastapi")
     artifacts = TASKS.artifacts(KilnConfig.load(root), root)
     paths = [a.path for a in artifacts]
     assert "tasks/api.yml" in paths
@@ -42,7 +43,7 @@ def test_python_web_api_renders_api_yml_and_no_web_yml(tmp_path: Path) -> None:
 
 def test_python_web_app_renders_api_yml_and_web_yml(tmp_path: Path) -> None:
     root = _web_root(
-        tmp_path, "python-web-app", "fastapi", extra='frontend = "angular"'
+        tmp_path, ArchetypeName.PYTHON_WEB_APP, "fastapi", extra='frontend = "angular"'
     )
     artifacts = TASKS.artifacts(KilnConfig.load(root), root)
     paths = [a.path for a in artifacts]
@@ -78,12 +79,17 @@ def _run_commands(root: Path, commands: list[str]) -> int:
 
 def _quality_root(tmp_path: Path, archetype: str) -> tuple[Path, Path]:
     """A rendered-config root, and the package directory ruff's inputs live in."""
-    if archetype == "python-tool":
-        root, pkg = _root(tmp_path, "python-tool"), tmp_path
-    elif archetype == "python-lib":
-        root, pkg = _root(tmp_path, "python-lib"), tmp_path / "packages/alpha"
+    if archetype == ArchetypeName.PYTHON_TOOL:
+        root, pkg = _root(tmp_path, ArchetypeName.PYTHON_TOOL), tmp_path
+    elif archetype == ArchetypeName.PYTHON_LIB:
+        root, pkg = (
+            _root(tmp_path, ArchetypeName.PYTHON_LIB),
+            tmp_path / "packages/alpha",
+        )
     else:
-        extra = 'frontend = "angular"' if archetype == "python-web-app" else ""
+        extra = (
+            'frontend = "angular"' if archetype == ArchetypeName.PYTHON_WEB_APP else ""
+        )
         root = _web_root(tmp_path, archetype, "fastapi", extra=extra)
         pkg = tmp_path / KilnConfig.load(root).settings.api_dir
     (pkg / "src").mkdir(parents=True)
@@ -91,7 +97,12 @@ def _quality_root(tmp_path: Path, archetype: str) -> tuple[Path, Path]:
     return root, pkg
 
 
-QUALITY_ARCHETYPES = ("python-tool", "python-lib", "python-web-api", "python-web-app")
+QUALITY_ARCHETYPES = (
+    ArchetypeName.PYTHON_TOOL,
+    ArchetypeName.PYTHON_LIB,
+    ArchetypeName.PYTHON_WEB_API,
+    ArchetypeName.PYTHON_WEB_APP,
+)
 
 
 @pytest.mark.parametrize("archetype", QUALITY_ARCHETYPES)
@@ -124,7 +135,7 @@ def test_a_member_local_cache_is_outside_ruff_s_inputs(
 
 def test_task_list_json_shows_api_and_web_verbs(tmp_path: Path) -> None:
     root = _web_root(
-        tmp_path, "python-web-app", "fastapi", extra='frontend = "angular"'
+        tmp_path, ArchetypeName.PYTHON_WEB_APP, "fastapi", extra='frontend = "angular"'
     )
     cycle.apply(root)
     result = _run_task(root, "--list", "--json")
@@ -140,7 +151,7 @@ def test_task_list_json_shows_api_and_web_verbs(tmp_path: Path) -> None:
 
 
 def test_only_a_web_app_has_the_dev_verb(tmp_path: Path) -> None:
-    root = _web_root(tmp_path, "python-web-api", "fastapi")
+    root = _web_root(tmp_path, ArchetypeName.PYTHON_WEB_API, "fastapi")
     cycle.apply(root)
     result = _run_task(root, "--list", "--json")
     assert result.returncode == 0, result.stderr
@@ -149,7 +160,9 @@ def test_only_a_web_app_has_the_dev_verb(tmp_path: Path) -> None:
 
 
 def test_django_backend_also_lists_api_migrate(tmp_path: Path) -> None:
-    root = _web_root(tmp_path, "python-web-app", "django", extra='frontend = "angular"')
+    root = _web_root(
+        tmp_path, ArchetypeName.PYTHON_WEB_APP, "django", extra='frontend = "angular"'
+    )
     cycle.apply(root)
     result = _run_task(root, "--list", "--json")
     assert result.returncode == 0, result.stderr
@@ -159,8 +172,8 @@ def test_django_backend_also_lists_api_migrate(tmp_path: Path) -> None:
 
 def test_task_layout_passes_on_both_web_archetypes(tmp_path: Path) -> None:
     for archetype, extra in (
-        ("python-web-api", ""),
-        ("python-web-app", 'frontend = "angular"'),
+        (ArchetypeName.PYTHON_WEB_API, ""),
+        (ArchetypeName.PYTHON_WEB_APP, 'frontend = "angular"'),
     ):
         root = _web_root(tmp_path / archetype, archetype, "fastapi", extra=extra)
         cycle.apply(root)
@@ -173,7 +186,7 @@ def test_a_workflow_calling_pnpm_directly_fails_ci_entrypoint(
     from rn_forge.kiln.modules.cicd.checks import entrypoint
 
     root = _web_root(
-        tmp_path, "python-web-app", "fastapi", extra='frontend = "angular"'
+        tmp_path, ArchetypeName.PYTHON_WEB_APP, "fastapi", extra='frontend = "angular"'
     )
     cycle.apply(root)
     workflow = root / ".github" / "workflows" / "ci.yml"
@@ -192,11 +205,14 @@ def test_backend_flag_changes_only_api_yml_and_the_client_wiring(
     tmp_path: Path,
 ) -> None:
     django_root = _web_root(
-        tmp_path / "django", "python-web-app", "django", extra='frontend = "angular"'
+        tmp_path / "django",
+        ArchetypeName.PYTHON_WEB_APP,
+        "django",
+        extra='frontend = "angular"',
     )
     fastapi_root = _web_root(
         tmp_path / "fastapi",
-        "python-web-app",
+        ArchetypeName.PYTHON_WEB_APP,
         "fastapi",
         extra='frontend = "angular"',
     )
@@ -227,7 +243,7 @@ def test_backend_flag_changes_only_api_yml_and_the_client_wiring(
 def test_api_dev_names_the_missing_app_file_and_export(
     tmp_path: Path, extra: str, app_path: str
 ) -> None:
-    root = _web_root(tmp_path, "python-web-api", "fastapi", extra=extra)
+    root = _web_root(tmp_path, ArchetypeName.PYTHON_WEB_API, "fastapi", extra=extra)
     cycle.apply(root)
 
     result = _run_task(root, "api:dev")
@@ -245,7 +261,7 @@ def test_api_dev_names_the_missing_app_file_and_export(
 
 
 def test_kiln_writes_nothing_under_src_or_tests(tmp_path: Path) -> None:
-    root = _web_root(tmp_path, "python-web-api", "fastapi")
+    root = _web_root(tmp_path, ArchetypeName.PYTHON_WEB_API, "fastapi")
     cycle.apply(root)
     written = [p.relative_to(root).parts for p in root.rglob("*") if p.is_file()]
     assert [p for p in written if "src" in p or "tests" in p] == []
@@ -273,7 +289,7 @@ def _docs_build_cmds(tmp_path: Path, archetype: str, packages: list[str]) -> lis
 def test_python_lib_builds_one_standalone_site_per_package(
     tmp_path: Path,
 ) -> None:
-    cmds = _docs_build_cmds(tmp_path, "python-lib", ["alpha", "beta"])
+    cmds = _docs_build_cmds(tmp_path, ArchetypeName.PYTHON_LIB, ["alpha", "beta"])
     assert len(cmds) == 3
     assert cmds[1] == (
         "site=$(mktemp -d) && uv run --group docs mkdocs build --strict"
@@ -285,7 +301,11 @@ def test_python_lib_builds_one_standalone_site_per_package(
 
 @pytest.mark.parametrize(
     ("archetype", "packages"),
-    [("python-lib", []), ("python-app", ["core"]), ("python-tool", [])],
+    [
+        (ArchetypeName.PYTHON_LIB, []),
+        (ArchetypeName.PYTHON_APP, ["core"]),
+        (ArchetypeName.PYTHON_TOOL, []),
+    ],
 )
 def test_other_cases_build_only_the_root_site(
     tmp_path: Path, archetype: str, packages: list[str]
@@ -304,7 +324,7 @@ QUALITY_PER_PACKAGE = (
 
 
 def _quality_tasks(tmp_path: Path, packages: bool) -> dict[str, list[object]]:
-    root = _root(tmp_path, "python-lib")
+    root = _root(tmp_path, ArchetypeName.PYTHON_LIB)
     config = root / ".rn-forge" / "kiln" / "config.toml"
     text = config.read_text(encoding="utf-8")
     if not packages:
@@ -331,11 +351,11 @@ def test_a_python_lib_with_packages_renders_no_such_command(
 
 
 FULL_CELLS = (
-    ("python-app", ""),
-    ("python-tool", ""),
-    ("python-lib", ""),
-    ("python-web-api", ""),
-    ("python-web-app", 'frontend = "angular"'),
+    (ArchetypeName.PYTHON_APP, ""),
+    (ArchetypeName.PYTHON_TOOL, ""),
+    (ArchetypeName.PYTHON_LIB, ""),
+    (ArchetypeName.PYTHON_WEB_API, ""),
+    (ArchetypeName.PYTHON_WEB_APP, 'frontend = "angular"'),
 )
 
 
@@ -369,7 +389,7 @@ def test_ci_yml_is_rendered_for_every_archetype(tmp_path: Path) -> None:
 
 
 def test_ci_tasks_are_described_and_not_internal(tmp_path: Path) -> None:
-    tasks = _ci_tasks(_root(tmp_path, "python-lib"))["tasks"]
+    tasks = _ci_tasks(_root(tmp_path, ArchetypeName.PYTHON_LIB))["tasks"]
     for name in ("plan", "adapters", "test"):
         assert tasks[name]["desc"], name  # type: ignore[index]
         assert "internal" not in tasks[name], name  # type: ignore[operator]
@@ -393,7 +413,7 @@ def test_devops_is_kiln_devops(tmp_path: Path) -> None:
         extra='\n[archetype."python-tool"]\nmodule = "rn_forge.kiln"\n',
     )
     assert _root_vars(own)["DEVOPS"] == "uv run kiln-devops"
-    member = _root(tmp_path / "member", "python-lib")
+    member = _root(tmp_path / "member", ArchetypeName.PYTHON_LIB)
     config = member / ".rn-forge" / "kiln" / "config.toml"
     config.write_text(
         config.read_text(encoding="utf-8").replace(
@@ -415,7 +435,7 @@ def test_sonar_target_is_a_public_task_everywhere(tmp_path: Path) -> None:
 
 
 def test_ci_tasks_pass_task_layout_and_list(tmp_path: Path) -> None:
-    root = _root(tmp_path, "python-lib")
+    root = _root(tmp_path, ArchetypeName.PYTHON_LIB)
     cycle.apply(root)
     assert _codes(root) == []
     listed = _run_task(root, "--list-all", "--json")
@@ -427,14 +447,14 @@ def test_ci_tasks_pass_task_layout_and_list(tmp_path: Path) -> None:
 def test_integration_smoke_and_suite_are_described_and_not_internal(
     tmp_path: Path,
 ) -> None:
-    tasks = _ci_tasks(_root(tmp_path, "python-lib"))["tasks"]
+    tasks = _ci_tasks(_root(tmp_path, ArchetypeName.PYTHON_LIB))["tasks"]
     for name in ("integration", "smoke", "suites"):
         assert tasks[name]["desc"], name  # type: ignore[index]
         assert "internal" not in tasks[name], name  # type: ignore[operator]
 
 
 def test_commands_follow_the_story(tmp_path: Path) -> None:
-    tasks = _ci_tasks(_root(tmp_path, "python-lib"))["tasks"]
+    tasks = _ci_tasks(_root(tmp_path, ArchetypeName.PYTHON_LIB))["tasks"]
     assert tasks["smoke"]["cmds"] == ['{{.DEVOPS}} smoke {{.CLI_ARGS}} "${EXTRA:-}"']  # type: ignore[index]
     assert tasks["suites"]["cmds"] == [  # type: ignore[index]
         'eval "set -- $SUITE_ARGS"\nuv run pytest "$@"\n'
@@ -449,7 +469,7 @@ def test_commands_follow_the_story(tmp_path: Path) -> None:
 def test_ci_tasks_pass_test_arguments_as_separate_words(
     tmp_path: Path, name: str, var: str, cli: list[str]
 ) -> None:
-    root = _root(tmp_path, "python-lib")
+    root = _root(tmp_path, ArchetypeName.PYTHON_LIB)
     cycle.apply(root)
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
@@ -488,7 +508,9 @@ def test_ci_tasks_pass_test_arguments_as_separate_words(
 
 
 def test_release_sign_task(tmp_path: Path) -> None:
-    pypi = _root(tmp_path / "pypi", "python-lib", extra='\n[ci]\nrelease = "pypi"\n')
+    pypi = _root(
+        tmp_path / "pypi", ArchetypeName.PYTHON_LIB, extra='\n[ci]\nrelease = "pypi"\n'
+    )
     task = _ci_tasks(pypi)["tasks"]["release:sign"]  # type: ignore[index]
     script = "\n".join(task["cmds"])
     assert task["desc"]
@@ -500,12 +522,12 @@ def test_release_sign_task(tmp_path: Path) -> None:
     assert "-eq 5" in script
     assert "exit 1" in script
     assert "::warning::Signing $file failed on attempt $attempt." in script
-    plain = _ci_tasks(_root(tmp_path / "plain", "python-lib"))["tasks"]
+    plain = _ci_tasks(_root(tmp_path / "plain", ArchetypeName.PYTHON_LIB))["tasks"]
     assert "release:sign" not in plain  # type: ignore[operator]
 
 
 def _libs_root(tmp_path: Path) -> Path:
-    root = _root(tmp_path, "python-lib")
+    root = _root(tmp_path, ArchetypeName.PYTHON_LIB)
     config = root / ".rn-forge" / "kiln" / "config.toml"
     config.write_text(
         config.read_text(encoding="utf-8").replace(
@@ -519,7 +541,7 @@ def _libs_root(tmp_path: Path) -> Path:
 def test_ci_tasks_take_the_directory_from_package_dir(
     tmp_path: Path,
 ) -> None:
-    tasks = _ci_tasks(_root(tmp_path, "python-lib"))["tasks"]
+    tasks = _ci_tasks(_root(tmp_path, ArchetypeName.PYTHON_LIB))["tasks"]
     for name in ("test",):
         text = "\n".join(tasks[name]["cmds"])  # type: ignore[index]
         assert "packages/{{.CLI_ARGS}}" not in text, name
@@ -558,7 +580,7 @@ def test_the_libs_fixture_renders_and_validates(tmp_path: Path) -> None:
 
 
 def test_packages_dir_layout_renders_as_before(tmp_path: Path) -> None:
-    root = _root(tmp_path, "python-lib")
+    root = _root(tmp_path, ArchetypeName.PYTHON_LIB)
     cmds = YamlUtils.load(
         {a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)}[
             "tasks/python.yml"
@@ -573,7 +595,7 @@ def test_packages_dir_layout_renders_as_before(tmp_path: Path) -> None:
 
 
 def test_docs_publish_runs_mike_builds_and_merges(tmp_path: Path) -> None:
-    task = _ci_tasks(_root(tmp_path, "python-lib"))["tasks"]["docs:publish"]  # type: ignore[index]
+    task = _ci_tasks(_root(tmp_path, ArchetypeName.PYTHON_LIB))["tasks"]["docs:publish"]  # type: ignore[index]
     assert task["desc"]
     assert "internal" not in task
     script = "\n".join(task["cmds"])
@@ -594,7 +616,7 @@ def test_docs_publish_runs_mike_builds_and_merges(tmp_path: Path) -> None:
 
 
 def test_release_task_always_publishes(tmp_path: Path) -> None:
-    tasks = _ci_tasks(_root(tmp_path, "python-lib"))["tasks"]
+    tasks = _ci_tasks(_root(tmp_path, ArchetypeName.PYTHON_LIB))["tasks"]
     for name in ("release:build", "release:publish"):
         assert "PUBLISH" not in "\n".join(tasks[name]["cmds"])  # type: ignore[index]
     publish = "\n".join(tasks["release:publish"]["cmds"])  # type: ignore[index]
@@ -641,7 +663,7 @@ def test_web_archetypes_run_it_too(tmp_path: Path, archetype: str, extra: str) -
 def test_the_workspace_variant_runs_it_once_at_the_root(
     tmp_path: Path,
 ) -> None:
-    root = _root(tmp_path, "python-lib")
+    root = _root(tmp_path, ArchetypeName.PYTHON_LIB)
     cycle.apply(root)
     task_text = YamlUtils.serialize(_ci_rendered(root)["lint:workflows"])
     assert "for:" not in task_text
@@ -681,7 +703,7 @@ def _root_lint_steps(root: Path) -> list[str]:
 def _fastapi_app(tmp_path: Path, extra: str = "") -> Path:
     return _web_root(
         tmp_path,
-        "python-web-app",
+        ArchetypeName.PYTHON_WEB_APP,
         "fastapi",
         extra=f'frontend = "angular"\n{extra}',
     )
@@ -692,12 +714,15 @@ def test_web_app_renders_the_client_task(tmp_path: Path) -> None:
     assert "internal" not in tasks["client"]
     assert tasks["client"]["desc"] == CLIENT_DESC
 
-    api = _web_root(tmp_path / "api", "python-web-api", "fastapi")
+    api = _web_root(tmp_path / "api", ArchetypeName.PYTHON_WEB_API, "fastapi")
     paths = [a.path for a in TASKS.artifacts(KilnConfig.load(api), api)]
     assert "tasks/web.yml" not in paths
 
     django = _web_root(
-        tmp_path / "django", "python-web-app", "django", extra='frontend = "angular"'
+        tmp_path / "django",
+        ArchetypeName.PYTHON_WEB_APP,
+        "django",
+        extra='frontend = "angular"',
     )
     assert "client" not in _web_tasks(django)
 
@@ -731,7 +756,10 @@ def test_validate_checks_the_client_is_current(tmp_path: Path) -> None:
     )
 
     django = _web_root(
-        tmp_path / "django", "python-web-app", "django", extra='frontend = "angular"'
+        tmp_path / "django",
+        ArchetypeName.PYTHON_WEB_APP,
+        "django",
+        extra='frontend = "angular"',
     )
     assert "web:client:check" not in _root_lint_steps(django)
     assert "client:check" not in _web_tasks(django)

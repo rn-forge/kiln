@@ -17,7 +17,7 @@ from rn_forge.commons.fs.documents import ConfigFormat, DocumentUtils
 from rn_forge.commons.runtime.console import OutputMode, console
 from rn_forge.commons.runtime.subprocess import Process
 
-from rn_forge.kiln.constants import CONFIG_PATH, STATE_PATH
+from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH, STATE_PATH
 from rn_forge.kiln import commands
 from rn_forge.kiln.commands import output
 from rn_forge.kiln.config import KilnConfig
@@ -39,7 +39,13 @@ OLD_NGKIT = (
     "https://github.com/rn-forge/ngkit/releases/download/v0.4.0/rn-forge-ng-0.4.0.tgz"
 )
 RELOCK = ("pnpm", "install", "--lockfile-only")
-FLAGS = {"repository": {"name": "demo", "owner": "rn-forge", "archetype": "python-app"}}
+FLAGS = {
+    "repository": {
+        "name": "demo",
+        "owner": "rn-forge",
+        "archetype": ArchetypeName.PYTHON_APP,
+    }
+}
 
 
 def _write_layer(path: Path, document: dict[str, object]) -> Path:
@@ -139,7 +145,7 @@ def repo(
     monkeypatch: pytest.MonkeyPatch,
     rendered_copy: Callable[..., Path],
 ) -> Iterator[Repo]:
-    root = rendered_copy("python-tool")
+    root = rendered_copy(ArchetypeName.PYTHON_TOOL)
     monkeypatch.chdir(root)
     commands.upgrade("a" * 40, pin_only=True)
     cycle.apply(root)

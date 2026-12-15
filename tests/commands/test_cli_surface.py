@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 from rn_forge.kiln import commands
 from rn_forge.kiln.modules.python import scaffold as python_scaffold
+from rn_forge.kiln.constants import ArchetypeName
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -125,7 +126,7 @@ def test_apply_prints_no_verbose_lines(
 
     root = tmp_path / "repo"
     shutil.copytree(
-        rendered("python-tool"),
+        rendered(ArchetypeName.PYTHON_TOOL),
         root,
         ignore=shutil.ignore_patterns(".venv", ".uv-cache", ".git", "__pycache__"),
     )
@@ -183,7 +184,7 @@ def test_generate_docs_writes_the_derived_pages(
 
     root = tmp_path / "repo"
     shutil.copytree(
-        rendered("python-tool"),
+        rendered(ArchetypeName.PYTHON_TOOL),
         root,
         ignore=shutil.ignore_patterns(".venv", ".uv-cache", ".git", "__pycache__"),
     )

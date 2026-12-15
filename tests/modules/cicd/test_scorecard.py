@@ -18,6 +18,7 @@ from tests.modules.cicd.support import (
     _updates,
     _with_ci,
 )
+from rn_forge.kiln.constants import ArchetypeName
 
 
 SCORECARD = ".github/workflows/scorecard.yml"
@@ -27,12 +28,12 @@ def _scorecard_root(tmp_path: Path, archetype: str) -> Path:
     return _with_ci(_root(tmp_path, archetype), "\n[ci.checks]\nscorecard = true\n")
 
 
-@pytest.mark.parametrize("archetype", [*ARCHETYPES, "node-lib"])
+@pytest.mark.parametrize("archetype", [*ARCHETYPES, ArchetypeName.NODE_LIB])
 def test_absent_by_default(tmp_path: Path, archetype: str) -> None:
     assert SCORECARD not in _rendered(_root(tmp_path, archetype))
 
 
-@pytest.mark.parametrize("archetype", [*ARCHETYPES, "node-lib"])
+@pytest.mark.parametrize("archetype", [*ARCHETYPES, ArchetypeName.NODE_LIB])
 def test_scorecard_workflow_triggers_and_permissions(
     tmp_path: Path, archetype: str
 ) -> None:
@@ -67,14 +68,14 @@ def test_scorecard_workflow_triggers_and_permissions(
     assert upload["with"] == {"sarif_file": "results.sarif"}
 
 
-@pytest.mark.parametrize("archetype", [*ARCHETYPES, "node-lib"])
+@pytest.mark.parametrize("archetype", [*ARCHETYPES, ArchetypeName.NODE_LIB])
 def test_not_gating(tmp_path: Path, archetype: str) -> None:
     jobs = _ci_jobs(_scorecard_root(tmp_path, archetype))
     assert "scorecard" not in jobs
     assert "scorecard" not in jobs["ci-ok"]["needs"]
 
 
-@pytest.mark.parametrize("archetype", [*ARCHETYPES, "node-lib"])
+@pytest.mark.parametrize("archetype", [*ARCHETYPES, ArchetypeName.NODE_LIB])
 def test_scorecard_pins_have_full_sha(tmp_path: Path, archetype: str) -> None:
     root = _scorecard_root(tmp_path, archetype)
     assert "ci.unpinned" not in _codes(root)
@@ -88,7 +89,7 @@ def test_scorecard_pins_have_full_sha(tmp_path: Path, archetype: str) -> None:
 def test_generated_job_name(tmp_path: Path) -> None:
     assert "scorecard" in GENERATED_JOBS
     extra = f'\n[[ci.jobs]]\nname = "scorecard"\nuses = "{CALL}"\n'
-    root = _with_ci(_root(tmp_path, "python-lib"), extra)
+    root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_LIB), extra)
     with pytest.raises(AppException):
         KilnConfig.load(root)
 
@@ -101,7 +102,7 @@ def _unique_uses(pins: dict[str, dict[str, str]]) -> list[str]:
     return sorted({t["uses"] for t in pins.values() if "uses" in t})
 
 
-@pytest.mark.parametrize("archetype", ARCHETYPES + ("node-lib",))
+@pytest.mark.parametrize("archetype", ARCHETYPES + (ArchetypeName.NODE_LIB,))
 def test_github_actions_entry(tmp_path: Path, archetype: str) -> None:
     updates = _updates(_root(tmp_path, archetype))
     entry = updates["github-actions"]
@@ -113,7 +114,7 @@ def test_github_actions_entry(tmp_path: Path, archetype: str) -> None:
     )
 
 
-@pytest.mark.parametrize("archetype", ARCHETYPES + ("node-lib",))
+@pytest.mark.parametrize("archetype", ARCHETYPES + (ArchetypeName.NODE_LIB,))
 def test_ignore_covers_every_pin(tmp_path: Path, archetype: str) -> None:
     names = [
         i["dependency-name"]

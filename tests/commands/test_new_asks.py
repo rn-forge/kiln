@@ -10,6 +10,7 @@ from rn_forge.commons.runtime.console import Choice, OutputMode, console
 from rn_forge.kiln import archetypes, commands
 from collections.abc import Sequence
 from typing import Any
+from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
 
 
 @pytest.fixture(autouse=True)
@@ -86,14 +87,16 @@ def _terminal(
 
 
 def _config(directory: Path) -> dict[str, Any]:
-    text = (directory / ".rn-forge/kiln/config.toml").read_text(encoding="utf-8")
+    text = (directory / CONFIG_PATH.as_posix()).read_text(encoding="utf-8")
     return tomllib.loads(text)
 
 
 def test_new_asks_for_a_missing_archetype_and_owner(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    terminal = _terminal(monkeypatch, ["acme", ""], [True], selects=["python-tool"])
+    terminal = _terminal(
+        monkeypatch, ["acme", ""], [True], selects=[ArchetypeName.PYTHON_TOOL]
+    )
     asked = tmp_path / "asked" / "demo"
     asked.parent.mkdir()
     commands.new(asked)
@@ -103,7 +106,7 @@ def test_new_asks_for_a_missing_archetype_and_owner(
     monkeypatch.chdir(flagged.parent)
     commands.new(
         flagged,
-        archetype="python-tool",
+        archetype=ArchetypeName.PYTHON_TOOL,
         owner="acme",
         module="demo",
         yes=True,
@@ -123,7 +126,7 @@ def test_new_asks_nothing_a_flag_gave(
 ) -> None:
     terminal = _terminal(monkeypatch, [""], [False])
 
-    commands.new(tmp_path / "demo", archetype="python-tool", owner="acme")
+    commands.new(tmp_path / "demo", archetype=ArchetypeName.PYTHON_TOOL, owner="acme")
 
     assert terminal.questions == ["Import module"]
 
@@ -132,12 +135,12 @@ def test_new_asks_backend_only_where_the_archetype_has_one(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     web = _terminal(monkeypatch, [""], [False])
-    commands.new(tmp_path / "web", archetype="python-web-app", owner="acme")
+    commands.new(tmp_path / "web", archetype=ArchetypeName.PYTHON_WEB_APP, owner="acme")
     assert "Backend" in web.questions
     assert "Frontend" in web.questions
 
     tool = _terminal(monkeypatch, [""], [False])
-    commands.new(tmp_path / "tool", archetype="python-tool", owner="acme")
+    commands.new(tmp_path / "tool", archetype=ArchetypeName.PYTHON_TOOL, owner="acme")
     assert "Backend" not in tool.questions
     assert "Frontend" not in tool.questions
 
@@ -146,7 +149,9 @@ def test_new_hides_untested_values(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     hidden = _terminal(monkeypatch, [""], [False])
-    commands.new(tmp_path / "hidden", archetype="python-web-app", owner="acme")
+    commands.new(
+        tmp_path / "hidden", archetype=ArchetypeName.PYTHON_WEB_APP, owner="acme"
+    )
     offered = [c.value for key in ("Backend", "Frontend") for c in hidden.choices[key]]
     assert "django" not in offered
     assert "react" not in offered
@@ -154,7 +159,7 @@ def test_new_hides_untested_values(
     shown = _terminal(monkeypatch, [""], [False])
     commands.new(
         tmp_path / "shown",
-        archetype="python-web-app",
+        archetype=ArchetypeName.PYTHON_WEB_APP,
         owner="acme",
         allow_untested=True,
     )
@@ -169,7 +174,7 @@ def test_new_declined_writes_nothing(
     _terminal(monkeypatch, [""], [False])
     directory = tmp_path / "demo"
 
-    commands.new(directory, archetype="python-tool", owner="acme")
+    commands.new(directory, archetype=ArchetypeName.PYTHON_TOOL, owner="acme")
 
     assert not directory.exists()
     assert not (tmp_path / ".staging" / "demo").exists()
@@ -180,7 +185,12 @@ def test_new_dry_run_does_not_confirm(
 ) -> None:
     terminal = _terminal(monkeypatch, [""])
 
-    commands.new(tmp_path / "demo", archetype="python-tool", owner="acme", dry_run=True)
+    commands.new(
+        tmp_path / "demo",
+        archetype=ArchetypeName.PYTHON_TOOL,
+        owner="acme",
+        dry_run=True,
+    )
 
     assert terminal.questions == ["Import module"]
     assert terminal.confirmed == []
@@ -210,7 +220,9 @@ def test_new_with_yes_or_json_never_asks(
     assert "--archetype is required" in raised.value.message
 
     with pytest.raises(AppException) as owner:
-        commands.new(tmp_path / "demo", archetype="python-tool", **{flag: True})
+        commands.new(
+            tmp_path / "demo", archetype=ArchetypeName.PYTHON_TOOL, **{flag: True}
+        )
     assert owner.value.message.startswith("new.owner-required: ")
 
     assert terminal.questions == []
@@ -225,7 +237,7 @@ def test_new_asks_for_an_archetype_with_descriptions(
 
     choices = terminal.choices["Archetype"]
     assert [c.value for c in choices] == list(archetypes.shipped())
-    assert len(choices) == 7
+    assert len(choices) == len(archetypes.shipped())
     for choice in choices:
         assert choice.description
         assert choice.description == archetypes.load(choice.value).description
@@ -235,13 +247,13 @@ def test_new_prints_a_summary_before_it_confirms(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     terminal = _terminal(monkeypatch, ["acme", "demo_mod"], [False])
-    terminal.selects.extend(["python-tool"])
+    terminal.selects.extend([ArchetypeName.PYTHON_TOOL])
 
     commands.new(tmp_path / "demo")
 
     assert terminal.events == ["table", "confirm"]
     rows = dict(terminal.rows)
-    assert rows["Archetype"] == "python-tool"
+    assert rows["Archetype"] == ArchetypeName.PYTHON_TOOL
     assert rows["Owner"] == "acme"
     assert rows["Module"] == "demo_mod"
     assert "Backend" not in rows
@@ -255,7 +267,9 @@ def test_new_summary_omits_what_is_none(
     config.write_text('[repository]\nowner = "acme"\n', encoding="utf-8")
     terminal = _terminal(monkeypatch, [""], [False])
 
-    commands.new(tmp_path / "demo", archetype="python-tool", config=str(config))
+    commands.new(
+        tmp_path / "demo", archetype=ArchetypeName.PYTHON_TOOL, config=str(config)
+    )
 
     assert "table" in terminal.events
     assert "Owner" not in dict(terminal.rows)
@@ -269,7 +283,7 @@ def test_new_prints_no_summary_with_yes_or_dry_run(
 
     commands.new(
         tmp_path / "demo",
-        archetype="python-tool",
+        archetype=ArchetypeName.PYTHON_TOOL,
         owner="acme",
         module="demo",
         **{flag: True},
@@ -287,7 +301,11 @@ def test_new_prints_next_steps_on_success(
     directory = tmp_path / "demo"
 
     commands.new(
-        directory, archetype="python-tool", owner="acme", module="demo", yes=True
+        directory,
+        archetype=ArchetypeName.PYTHON_TOOL,
+        owner="acme",
+        module="demo",
+        yes=True,
     )
 
     out = "".join(capsys.readouterr().out.split())
@@ -307,7 +325,7 @@ def test_new_prints_no_next_steps_with_json(
 
     commands.new(
         directory,
-        archetype="python-tool",
+        archetype=ArchetypeName.PYTHON_TOOL,
         owner="acme",
         module="demo",
         yes=True,

@@ -19,6 +19,7 @@ from tests.modules.cicd.support import (
     _root,
     _with_ci,
 )
+from rn_forge.kiln.constants import ArchetypeName
 
 
 def _review_jobs(root: Path) -> dict[str, dict[str, object]]:
@@ -68,6 +69,6 @@ def test_ci_ok_needs_dependency_review(
 def test_declared_jobs_cannot_take_the_name(tmp_path: Path) -> None:
     assert "dependency-review" in GENERATED_JOBS
     extra = f'\n[[ci.jobs]]\nname = "dependency-review"\nuses = "{CALL}"\n'
-    root = _with_ci(_root(tmp_path, "python-tool"), extra)
+    root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), extra)
     with pytest.raises(AppException):
         KilnConfig.load(root)

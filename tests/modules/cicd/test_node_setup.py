@@ -19,6 +19,7 @@ from tests.modules.cicd.support import (
     _web_root,
     _with_ci,
 )
+from rn_forge.kiln.constants import ArchetypeName
 
 
 def _updates_of(content: str) -> list[str]:
@@ -27,7 +28,7 @@ def _updates_of(content: str) -> list[str]:
 
 
 def _node_lib_action(tmp_path: Path, hooks: str = "") -> dict[str, object]:
-    root = _root(tmp_path, "node-lib")
+    root = _root(tmp_path, ArchetypeName.NODE_LIB)
     if hooks:
         root = _with_ci(root, hooks)
     return YamlUtils.load(_rendered(root)[SETUP_ACTION])
@@ -79,11 +80,11 @@ def test_hooks_follow_the_setup_task_step(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("archetype", "extra"),
     [
-        ("python-app", ""),
-        ("python-tool", ""),
-        ("python-lib", ""),
-        ("python-web-api", ""),
-        ("python-web-app", 'frontend = "angular"'),
+        (ArchetypeName.PYTHON_APP, ""),
+        (ArchetypeName.PYTHON_TOOL, ""),
+        (ArchetypeName.PYTHON_LIB, ""),
+        (ArchetypeName.PYTHON_WEB_API, ""),
+        (ArchetypeName.PYTHON_WEB_APP, 'frontend = "angular"'),
     ],
 )
 def test_other_archetypes_render_no_node_lib_action(
@@ -92,7 +93,7 @@ def test_other_archetypes_render_no_node_lib_action(
     rendered = _rendered(_cell_root(tmp_path, archetype, extra))
     assert "start-ci-run" not in rendered[SETUP_ACTION]
     assert "registry-url" not in rendered[SETUP_ACTION]
-    if archetype != "python-web-app":
+    if archetype != ArchetypeName.PYTHON_WEB_APP:
         assert "npm" not in _updates_of(rendered[".github/dependabot.yml"])
 
 
@@ -100,7 +101,7 @@ def test_node_lib_dependabot_adds_npm_beside_uv(
     tmp_path: Path,
 ) -> None:
     updates = YamlUtils.load(
-        _rendered(_root(tmp_path, "node-lib"))[".github/dependabot.yml"]
+        _rendered(_root(tmp_path, ArchetypeName.NODE_LIB))[".github/dependabot.yml"]
     )["updates"]
     by_ecosystem = {u["package-ecosystem"]: u for u in updates}
     assert set(by_ecosystem) == {"github-actions", "uv", "npm"}
@@ -167,7 +168,9 @@ runs:
 
 
 def _web_app_action(tmp_path: Path) -> dict[str, object]:
-    root = _web_root(tmp_path, "python-web-app", extra='frontend = "angular"')
+    root = _web_root(
+        tmp_path, ArchetypeName.PYTHON_WEB_APP, extra='frontend = "angular"'
+    )
     return YamlUtils.load(_rendered(root)[SETUP_ACTION])
 
 
@@ -196,7 +199,13 @@ def test_setup_node_reads_nvmrc_and_caches_pnpm(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    "archetype", ["python-app", "python-tool", "python-lib", "python-web-api"]
+    "archetype",
+    [
+        ArchetypeName.PYTHON_APP,
+        ArchetypeName.PYTHON_TOOL,
+        ArchetypeName.PYTHON_LIB,
+        ArchetypeName.PYTHON_WEB_API,
+    ],
 )
 def test_other_python_archetypes_render_no_pnpm_step(
     tmp_path: Path, archetype: str
@@ -207,7 +216,9 @@ def test_other_python_archetypes_render_no_pnpm_step(
 
 
 def test_node_lib_action_is_byte_identical_to_before(tmp_path: Path) -> None:
-    text = _rendered(_root(tmp_path, "node-lib"))[SETUP_ACTION].split("\n", 1)[1]
+    text = _rendered(_root(tmp_path, ArchetypeName.NODE_LIB))[SETUP_ACTION].split(
+        "\n", 1
+    )[1]
     pinned = re.sub(r"(uses: [\w./-]+)@[0-9a-f]{40} # \S+", r"\1@PIN", text)
     assert pinned == NODE_LIB_ACTION_BEFORE
 
@@ -227,22 +238,27 @@ def test_both_node_cells_carry_the_same_npm_block(tmp_path: Path) -> None:
         parsed = YamlUtils.load(_rendered(root)[".github/dependabot.yml"])
         return {u["package-ecosystem"]: u for u in parsed["updates"]}
 
-    lib = updates(_root(tmp_path / "lib", "node-lib"))
+    lib = updates(_root(tmp_path / "lib", ArchetypeName.NODE_LIB))
     app = updates(
-        _web_root(tmp_path / "app", "python-web-app", extra='frontend = "angular"')
+        _web_root(
+            tmp_path / "app", ArchetypeName.PYTHON_WEB_APP, extra='frontend = "angular"'
+        )
     )
     assert "npm" in lib
     assert app["npm"] == lib["npm"]
 
 
-@pytest.mark.parametrize("archetype", ["python-app", "python-tool", "python-lib"])
+@pytest.mark.parametrize(
+    "archetype",
+    [ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_TOOL, ArchetypeName.PYTHON_LIB],
+)
 def test_python_cells_have_no_npm_block(tmp_path: Path, archetype: str) -> None:
     assert "npm" not in _updates_of(_rendered(_root(tmp_path, archetype))[DEPENDABOT])
 
 
 def test_web_app_sonar_reads_the_web_lcov_report(tmp_path: Path) -> None:
     properties = _rendered(
-        _web_root(tmp_path, "python-web-app", extra='frontend = "angular"')
+        _web_root(tmp_path, ArchetypeName.PYTHON_WEB_APP, extra='frontend = "angular"')
     )["sonar-project.properties"].splitlines()
     assert "sonar.javascript.lcov.reportPaths=coverage/web/lcov.info" in properties
     assert (
@@ -255,18 +271,21 @@ def test_sonar_report_path_keeps_the_project_name(tmp_path: Path) -> None:
     properties = _rendered(
         _web_root(
             tmp_path,
-            "python-web-app",
+            ArchetypeName.PYTHON_WEB_APP,
             extra='frontend = "angular"\nweb_dir = "apps/frontend"',
         )
     )["sonar-project.properties"]
     assert "sonar.javascript.lcov.reportPaths=coverage/web/lcov.info" in properties
 
 
-@pytest.mark.parametrize("archetype", ["python-web-api", "python-tool", "node-lib"])
+@pytest.mark.parametrize(
+    "archetype",
+    [ArchetypeName.PYTHON_WEB_API, ArchetypeName.PYTHON_TOOL, ArchetypeName.NODE_LIB],
+)
 def test_other_archetypes_name_no_web_report(tmp_path: Path, archetype: str) -> None:
     root = (
         _web_root(tmp_path, archetype)
-        if archetype == "python-web-api"
+        if archetype == ArchetypeName.PYTHON_WEB_API
         else _root(tmp_path, archetype)
     )
     properties = _rendered(root)["sonar-project.properties"]
@@ -277,7 +296,11 @@ def test_other_archetypes_name_no_web_report(tmp_path: Path, archetype: str) -> 
 def test_gate_comment_is_one_text_for_every_archetype(
     tmp_path: Path,
 ) -> None:
-    for archetype in ("node-lib", "python-app", "python-lib"):
+    for archetype in (
+        ArchetypeName.NODE_LIB,
+        ArchetypeName.PYTHON_APP,
+        ArchetypeName.PYTHON_LIB,
+    ):
         ci = _rendered(_root(tmp_path / archetype, archetype))[
             ".github/workflows/ci.yml"
         ]
@@ -288,12 +311,19 @@ def test_setup_uv_pin_is_v10_3_0(tmp_path: Path) -> None:
     sha = "1c37ad07a6a961277cf70c0d37d6f313000f5884"
     assert UPSTREAM_PINS["setup-uv"] == (sha, "v10.3.0")
     uses = f"astral-sh/setup-uv@{sha} # v10.3.0"
-    cases = [(a, _root(tmp_path / a, a)) for a in (*ARCHETYPES, "node-lib")]
+    cases = [(a, _root(tmp_path / a, a)) for a in (*ARCHETYPES, ArchetypeName.NODE_LIB)]
     cases += [
-        ("python-web-api", _web_root(tmp_path / "api", "python-web-api")),
         (
-            "python-web-app",
-            _web_root(tmp_path / "app", "python-web-app", extra='frontend = "angular"'),
+            ArchetypeName.PYTHON_WEB_API,
+            _web_root(tmp_path / "api", ArchetypeName.PYTHON_WEB_API),
+        ),
+        (
+            ArchetypeName.PYTHON_WEB_APP,
+            _web_root(
+                tmp_path / "app",
+                ArchetypeName.PYTHON_WEB_APP,
+                extra='frontend = "angular"',
+            ),
         ),
     ]
     for archetype, root in cases:
@@ -302,12 +332,19 @@ def test_setup_uv_pin_is_v10_3_0(tmp_path: Path) -> None:
 
 
 def test_setup_uv_ignores_nothing_to_cache(tmp_path: Path) -> None:
-    cases = [(a, _root(tmp_path / a, a)) for a in (*ARCHETYPES, "node-lib")]
+    cases = [(a, _root(tmp_path / a, a)) for a in (*ARCHETYPES, ArchetypeName.NODE_LIB)]
     cases += [
-        ("python-web-api", _web_root(tmp_path / "api", "python-web-api")),
         (
-            "python-web-app",
-            _web_root(tmp_path / "app", "python-web-app", extra='frontend = "angular"'),
+            ArchetypeName.PYTHON_WEB_API,
+            _web_root(tmp_path / "api", ArchetypeName.PYTHON_WEB_API),
+        ),
+        (
+            ArchetypeName.PYTHON_WEB_APP,
+            _web_root(
+                tmp_path / "app",
+                ArchetypeName.PYTHON_WEB_APP,
+                extra='frontend = "angular"',
+            ),
         ),
     ]
     for archetype, root in cases:

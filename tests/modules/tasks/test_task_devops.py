@@ -17,21 +17,22 @@ from tests.modules.tasks.support import (
     _run_task,
     _web_root,
 )
+from rn_forge.kiln.constants import ArchetypeName
 
 
 @pytest.mark.parametrize(
     ("archetype", "extra", "has"),
     [
-        ("node-lib", "", True),
-        ("python-web-app", 'frontend = "angular"', True),
-        ("python-lib", "", False),
-        ("python-tool", "", False),
+        (ArchetypeName.NODE_LIB, "", True),
+        (ArchetypeName.PYTHON_WEB_APP, 'frontend = "angular"', True),
+        (ArchetypeName.PYTHON_LIB, "", False),
+        (ArchetypeName.PYTHON_TOOL, "", False),
     ],
 )
 def test_dist_tasks_render_for_node_cells_only(
     tmp_path: Path, archetype: str, extra: str, has: bool
 ) -> None:
-    if archetype == "python-web-app":
+    if archetype == ArchetypeName.PYTHON_WEB_APP:
         root = _web_root(tmp_path, archetype, "fastapi", extra=extra)
     else:
         root = _root(tmp_path, archetype)
@@ -59,14 +60,18 @@ def test_release_github_writes_notes_with_kiln_devops(
 
 @pytest.mark.parametrize(
     ("archetype", "has"),
-    [("node-lib", True), ("python-web-app", True), ("python-lib", False)],
+    [
+        (ArchetypeName.NODE_LIB, True),
+        (ArchetypeName.PYTHON_WEB_APP, True),
+        (ArchetypeName.PYTHON_LIB, False),
+    ],
 )
 def test_consumer_task_renders_for_node_cells_only(
     tmp_path: Path, archetype: str, has: bool
 ) -> None:
     root = (
         _web_root(tmp_path, archetype, "fastapi")
-        if archetype == "python-web-app"
+        if archetype == ArchetypeName.PYTHON_WEB_APP
         else _root(tmp_path, archetype)
     )
     tasks = _ci_tasks(root)["tasks"]
@@ -119,7 +124,7 @@ def _python_test_cmds(root: Path) -> list[object]:
 def test_workspace_test_takes_a_package_and_pytest_args(
     tmp_path: Path,
 ) -> None:
-    root = _root(tmp_path, "python-lib")
+    root = _root(tmp_path, ArchetypeName.PYTHON_LIB)
     cmd = "\n".join(str(c) for c in _python_test_cmds(root))
     assert "set -- {{.CLI_ARGS}}" in cmd
     assert "task test: unknown package '$package'; one of: {{.PACKAGES}}" in cmd
@@ -129,10 +134,13 @@ def test_workspace_test_takes_a_package_and_pytest_args(
 
 
 def test_single_package_test_passes_args_to_pytest(tmp_path: Path) -> None:
-    tool = _root(tmp_path / "tool", "python-tool")
+    tool = _root(tmp_path / "tool", ArchetypeName.PYTHON_TOOL)
     assert _python_test_cmds(tool) == ["uv run pytest -q {{.CLI_ARGS}}"]
     web = _web_root(
-        tmp_path / "web", "python-web-app", "fastapi", extra='frontend = "angular"'
+        tmp_path / "web",
+        ArchetypeName.PYTHON_WEB_APP,
+        "fastapi",
+        extra='frontend = "angular"',
     )
     config = KilnConfig.load(web)
     assert _python_test_cmds(web) == [
@@ -143,7 +151,8 @@ def test_single_package_test_passes_args_to_pytest(tmp_path: Path) -> None:
 
 def test_no_args_form_is_unchanged(tmp_path: Path) -> None:
     cmd = "\n".join(
-        str(c) for c in _python_test_cmds(_root(tmp_path / "a", "python-lib"))
+        str(c)
+        for c in _python_test_cmds(_root(tmp_path / "a", ArchetypeName.PYTHON_LIB))
     )
     assert "|| [ $? -eq 5 ]" in cmd
     overridden = _root(
@@ -155,7 +164,7 @@ def test_no_args_form_is_unchanged(tmp_path: Path) -> None:
 
 @requires("task")
 def test_unknown_package_fails_naming_it(tmp_path: Path) -> None:
-    root = _root(tmp_path, "python-lib")
+    root = _root(tmp_path, ArchetypeName.PYTHON_LIB)
     cycle.apply(root)
     result = _run_task(root, "test", "--", "nope")
     # Task reports a failed command as its own 201, not the command's status.

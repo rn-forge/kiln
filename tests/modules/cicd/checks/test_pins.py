@@ -12,6 +12,7 @@ from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.cicd.checks import pins
 from rn_forge.kiln.modules.core import cycle
 from tests.modules.cicd.support import _root
+from rn_forge.kiln.constants import ArchetypeName
 
 PINNED = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1"
 
@@ -71,7 +72,7 @@ def test_yml_and_yaml_are_both_read(repo) -> None:
 
 
 def test_a_managed_workflow_is_not_scanned(tmp_path: Path) -> None:
-    root = _root(tmp_path, "python-app")
+    root = _root(tmp_path, ArchetypeName.PYTHON_APP)
     cycle.apply(root)
     ci = root / ".github/workflows/ci.yml"
     ci.write_text(
@@ -82,7 +83,7 @@ def test_a_managed_workflow_is_not_scanned(tmp_path: Path) -> None:
 
 
 def test_a_repository_workflow_beside_managed_ones_is_scanned(tmp_path: Path) -> None:
-    root = _root(tmp_path, "python-app")
+    root = _root(tmp_path, ArchetypeName.PYTHON_APP)
     cycle.apply(root)
     extra = root / ".github/workflows/extra.yml"
     extra.write_text(

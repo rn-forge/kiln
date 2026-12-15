@@ -32,6 +32,7 @@ from rn_forge.kiln.modules.python.config import (
 from rn_forge.kiln.modules.registry import builtin
 from rn_forge.kiln.modules.tasks.config import TasksConfig
 from tests.conftest import write_config
+from rn_forge.kiln.constants import ArchetypeName
 
 SRC = Path(__file__).resolve().parents[1] / "src" / "rn_forge" / "kiln"
 
@@ -64,7 +65,7 @@ def test_config_reads_sections_without_getattr() -> None:
 
 
 def test_sections_default_as_today(tmp_path: Path) -> None:
-    write_config(tmp_path, "python-tool", tail='\n[kiln]\nref = "v1.2.3"\n')
+    write_config(tmp_path, ArchetypeName.PYTHON_TOOL, tail='\n[kiln]\nref = "v1.2.3"\n')
     config = KilnConfig.load(tmp_path)
     assert config.ci == CiConfig()
     assert config.docs == DocsConfig()
@@ -73,29 +74,29 @@ def test_sections_default_as_today(tmp_path: Path) -> None:
 
 
 CELLS = [
-    ("python-app", {}, (False, False, False, False, (), None, None)),
+    (ArchetypeName.PYTHON_APP, {}, (False, False, False, False, (), None, None)),
     (
-        "python-lib",
+        ArchetypeName.PYTHON_LIB,
         {"packages": ["packages/a"]},
         (True, False, False, False, ("packages/a",), None, None),
     ),
     (
-        "python-web-api",
+        ArchetypeName.PYTHON_WEB_API,
         {"backend": "fastapi"},
         (False, True, False, False, (), "demo-api", "demo_api"),
     ),
     (
-        "python-web-app",
+        ArchetypeName.PYTHON_WEB_APP,
         {"backend": "fastapi", "frontend": "angular"},
         (False, True, True, False, (), "demo-api", "demo_api"),
     ),
-    ("node-lib", {}, (False, False, False, True, (), None, None)),
+    (ArchetypeName.NODE_LIB, {}, (False, False, False, True, (), None, None)),
     (
-        "docs-site",
+        ArchetypeName.DOCS_SITE,
         {"sonar": False},
         (False, False, False, False, (), None, None),
     ),
-    ("python-tool", {}, (False, False, False, False, (), None, None)),
+    (ArchetypeName.PYTHON_TOOL, {}, (False, False, False, False, (), None, None)),
 ]
 
 
@@ -142,7 +143,7 @@ def test_module_name_is_the_one_conversion() -> None:
 def test_web_project_is_the_nx_project(tmp_path: Path) -> None:
     write_config(
         tmp_path,
-        "python-web-app",
+        ArchetypeName.PYTHON_WEB_APP,
         name="demo",
         backend="fastapi",
         frontend="angular",
@@ -155,18 +156,18 @@ INDEPENDENT = '\n[archetype.node-lib]\nrelease_group = "independent"\n'
 
 
 def test_release_group_defaults_to_fixed(tmp_path: Path) -> None:
-    write_config(tmp_path / "lib", "node-lib", name="demo")
-    write_config(tmp_path / "app", "python-app", name="demo")
+    write_config(tmp_path / "lib", ArchetypeName.NODE_LIB, name="demo")
+    write_config(tmp_path / "app", ArchetypeName.PYTHON_APP, name="demo")
     assert KilnConfig.load(tmp_path / "lib").settings.release_group == "fixed"
     assert part(KilnConfig.load(tmp_path / "app"), NodeReleasePart) is None
 
 
 def test_release_group_reads_the_node_lib_table(tmp_path: Path) -> None:
-    write_config(tmp_path / "ok", "node-lib", name="demo", tail=INDEPENDENT)
+    write_config(tmp_path / "ok", ArchetypeName.NODE_LIB, name="demo", tail=INDEPENDENT)
     assert KilnConfig.load(tmp_path / "ok").settings.release_group == "independent"
     write_config(
         tmp_path / "bad",
-        "node-lib",
+        ArchetypeName.NODE_LIB,
         name="demo",
         tail=INDEPENDENT.replace("independent", "loose"),
     )
@@ -245,9 +246,11 @@ def test_only_python_tool_installs_itself(tmp_path: Path) -> None:
             root,
             name,
             name="demo",
-            sonar=False if name == "docs-site" else None,
+            sonar=False if name == ArchetypeName.DOCS_SITE else None,
         )
-        assert KilnConfig.load(root).lifecycle is (name == "python-tool"), name
+        assert KilnConfig.load(root).lifecycle is (name == ArchetypeName.PYTHON_TOOL), (
+            name
+        )
 
 
 def test_repository_has_no_lifecycle_field() -> None:

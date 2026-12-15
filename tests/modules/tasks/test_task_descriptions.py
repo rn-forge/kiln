@@ -11,6 +11,7 @@ from tests.modules.tasks.support import (
     _root,
     _web_root,
 )
+from rn_forge.kiln.constants import ArchetypeName
 
 
 PYTHON_DESCS = {
@@ -95,19 +96,22 @@ def test_python_web_app_descs_name_both_halves(tmp_path: Path) -> None:
     assert _descs(root) == WEB_APP_DESCS
 
 
-@pytest.mark.parametrize("archetype", ["python-app", "python-tool", "python-web-api"])
+@pytest.mark.parametrize(
+    "archetype",
+    [ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_TOOL, ArchetypeName.PYTHON_WEB_API],
+)
 def test_other_python_cells_keep_their_descs(tmp_path: Path, archetype: str) -> None:
     root = (
         _root(tmp_path, archetype)
-        if archetype != "python-web-api"
-        else _web_root(tmp_path, "python-web-api", "fastapi")
+        if archetype != ArchetypeName.PYTHON_WEB_API
+        else _web_root(tmp_path, ArchetypeName.PYTHON_WEB_API, "fastapi")
     )
     cycle.apply(root)
     assert _descs(root) == PYTHON_DESCS
 
 
 def test_python_lib_keeps_its_descs(tmp_path: Path) -> None:
-    root = _root(tmp_path, "python-lib")
+    root = _root(tmp_path, ArchetypeName.PYTHON_LIB)
     cycle.apply(root)
     expected = {
         **PYTHON_DESCS,
@@ -156,19 +160,19 @@ LINT_NODE_LIB = (
 
 
 LINT_CELLS = (
-    ("python-app", LINT_PYTHON),
-    ("python-tool", LINT_PYTHON),
-    ("python-lib", LINT_PYTHON),
-    ("python-web-api", LINT_PYTHON),
-    ("python-web-app", LINT_WEB_APP),
-    ("node-lib", LINT_NODE_LIB),
+    (ArchetypeName.PYTHON_APP, LINT_PYTHON),
+    (ArchetypeName.PYTHON_TOOL, LINT_PYTHON),
+    (ArchetypeName.PYTHON_LIB, LINT_PYTHON),
+    (ArchetypeName.PYTHON_WEB_API, LINT_PYTHON),
+    (ArchetypeName.PYTHON_WEB_APP, LINT_WEB_APP),
+    (ArchetypeName.NODE_LIB, LINT_NODE_LIB),
 )
 
 
 def _lint_root(tmp_path: Path, archetype: str, extra: str = "") -> Path:
-    if archetype == "python-web-api":
+    if archetype == ArchetypeName.PYTHON_WEB_API:
         return _web_root(tmp_path, archetype, "fastapi", extra=extra)
-    if archetype == "python-web-app":
+    if archetype == ArchetypeName.PYTHON_WEB_APP:
         return _web_root(
             tmp_path, archetype, "fastapi", extra=f'frontend = "angular"{extra}'
         )
@@ -198,7 +202,7 @@ def test_lint_without_licences(tmp_path: Path, archetype: str, lead: str) -> Non
 
 
 def test_workspace_verbs(tmp_path: Path) -> None:
-    root = _root(tmp_path, "python-lib")
+    root = _root(tmp_path, ArchetypeName.PYTHON_LIB)
     cycle.apply(root)
     tasks = _load(root, "Taskfile.yml")["tasks"]
     assert (

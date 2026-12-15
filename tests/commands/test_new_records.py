@@ -11,6 +11,7 @@ from rn_forge.kiln.modules.core import tooling
 from rn_forge.kiln.modules.python import scaffold as python_scaffold
 from tests.conftest import new_repo
 from typing import Any
+from rn_forge.kiln.constants import ArchetypeName, STATE_PATH
 
 
 @pytest.fixture(autouse=True)
@@ -25,7 +26,9 @@ def _reset_console_mode() -> Any:
     console.set_mode(OutputMode.PLAIN)
 
 
-@pytest.mark.parametrize("archetype", ["node-lib", "python-tool"])
+@pytest.mark.parametrize(
+    "archetype", [ArchetypeName.NODE_LIB, ArchetypeName.PYTHON_TOOL]
+)
 def test_new_formats_after_apply(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, archetype: str
 ) -> None:
@@ -39,7 +42,9 @@ def test_new_formats_after_apply(
     monkeypatch.setattr(
         node_scaffold,
         "scaffold_node",
-        lambda _raw, config: frontend if config.archetype == "node-lib" else None,
+        lambda _raw, config: (
+            frontend if config.archetype == ArchetypeName.NODE_LIB else None
+        ),
     )
     monkeypatch.setattr(node_scaffold, "reconcile_node", lambda *_: None)
     monkeypatch.setattr(
@@ -52,7 +57,7 @@ def test_new_formats_after_apply(
 
     new_repo(tmp_path / "demo", archetype=archetype, yes=True)
 
-    if archetype == "node-lib":
+    if archetype == ArchetypeName.NODE_LIB:
         assert len(calls) == 1
         assert calls[0][1] is True
     else:
@@ -62,15 +67,15 @@ def test_new_formats_after_apply(
 @pytest.mark.parametrize(
     ("archetype", "expected"),
     [
-        ("python-lib", {"pyproject.toml"}),
-        ("node-lib", {"package.json", "nx.json"}),
+        (ArchetypeName.PYTHON_LIB, {"pyproject.toml"}),
+        (ArchetypeName.NODE_LIB, {"package.json", "nx.json"}),
     ],
 )
 def test_new_records_the_scaffolded_files(
     rendered: Callable[[str], Path], archetype: str, expected: set[str]
 ) -> None:
     root = rendered(archetype)
-    state = json.loads((root / ".rn-forge/kiln/state.json").read_text("utf-8"))
+    state = json.loads((root / STATE_PATH.as_posix()).read_text("utf-8"))
     scaffolded = state["metadata"]["scaffolded"]
     assert scaffolded == sorted(scaffolded)
     assert {"README.md"} | expected <= set(scaffolded)
@@ -81,12 +86,14 @@ def test_new_records_the_scaffolded_files(
     assert not [p for p in scaffolded if p.startswith(forbidden)]
 
 
-@pytest.mark.parametrize("archetype", ["python-lib", "node-lib"])
+@pytest.mark.parametrize(
+    "archetype", [ArchetypeName.PYTHON_LIB, ArchetypeName.NODE_LIB]
+)
 def test_neither_instruction_file_is_scaffolded(
     rendered: Callable[[str], Path], archetype: str
 ) -> None:
     root = rendered(archetype)
-    state = json.loads((root / ".rn-forge/kiln/state.json").read_text("utf-8"))
+    state = json.loads((root / STATE_PATH.as_posix()).read_text("utf-8"))
     paths = {e["path"] for e in state["entries"].values()}
     assert "CLAUDE.md" not in state["metadata"]["scaffolded"]
     assert "AGENTS.md" not in state["metadata"]["scaffolded"]
@@ -100,7 +107,7 @@ def test_new_docs_site_flags_turn_off_sonar_and_release() -> None:
 
     resolved = resolve_config(
         "demo",
-        archetype="docs-site",
+        archetype=ArchetypeName.DOCS_SITE,
         backend=None,
         frontend=None,
         module=None,

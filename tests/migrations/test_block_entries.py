@@ -8,7 +8,7 @@ from rn_forge.commons.fs.state import StateStore
 from rn_forge.commons.generation import Action, ArtifactKind, StateEntry
 from tests.migrations.support import context
 
-from rn_forge.kiln.constants import STATE_PATH
+from rn_forge.kiln.constants import ArchetypeName, STATE_PATH
 from rn_forge.kiln import migrations
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.migrations import block_entries
@@ -76,7 +76,7 @@ def test_the_state_metadata_is_kept(tmp_path: Path) -> None:
 
 
 def test_fenced_file_with_old_state_converts_under_force(repo, tmp_path: Path) -> None:
-    root = repo(archetype="python-app")
+    root = repo(archetype=ArchetypeName.PYTHON_APP)
     cycle.apply(root)
     store = _store(root)
     entries = store.load()

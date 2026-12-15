@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 from rn_forge.commons.fs.documents import DocumentUtils
-from rn_forge.kiln.constants import ROOT_VERBS, STATE_PATH, WEB_APP_VERBS
+from rn_forge.kiln.constants import ArchetypeName, ROOT_VERBS, STATE_PATH, WEB_APP_VERBS
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core import cycle
@@ -28,13 +28,16 @@ from tests.modules.tasks.support import (
 
 REACH_CELLS = [
     *RENDER_CELLS,
-    ("python-app", "\n[ci.checks]\nlicenses = true\n"),
-    ("python-app", '\n[tasks]\n[tasks.extra_refs]\nvalidate = ["workspace:clean"]\n'),
+    (ArchetypeName.PYTHON_APP, "\n[ci.checks]\nlicenses = true\n"),
+    (
+        ArchetypeName.PYTHON_APP,
+        '\n[tasks]\n[tasks.extra_refs]\nvalidate = ["workspace:clean"]\n',
+    ),
 ]
 
 
 def _applied(tmp_path: Path, archetype: str, extra: str) -> Path:
-    if archetype == "node-lib":
+    if archetype == ArchetypeName.NODE_LIB:
         root = _node_lib_root(tmp_path)
     else:
         root = _ci_root(tmp_path, archetype, extra)
@@ -52,7 +55,9 @@ def test_the_root_taskfile_holds_exactly_the_root_verbs(
     tmp_path: Path, archetype: str, extra: str
 ) -> None:
     root = _applied(tmp_path, archetype, extra)
-    expected = ROOT_VERBS + (WEB_APP_VERBS if archetype == "python-web-app" else ())
+    expected = ROOT_VERBS + (
+        WEB_APP_VERBS if archetype == ArchetypeName.PYTHON_WEB_APP else ()
+    )
     assert sorted(task_specs(_load(root, "Taskfile.yml"))) == sorted(expected)
 
 

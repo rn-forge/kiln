@@ -3,14 +3,15 @@
 from __future__ import annotations
 
 from rn_forge.kiln.modules.cicd import controls, registry
+from rn_forge.kiln.constants import ArchetypeName
 
 ALL = (
-    "python-lib",
-    "python-tool",
-    "python-app",
-    "python-web-api",
-    "python-web-app",
-    "node-lib",
+    ArchetypeName.PYTHON_LIB,
+    ArchetypeName.PYTHON_TOOL,
+    ArchetypeName.PYTHON_APP,
+    ArchetypeName.PYTHON_WEB_API,
+    ArchetypeName.PYTHON_WEB_APP,
+    ArchetypeName.NODE_LIB,
 )
 
 
@@ -40,7 +41,7 @@ def test_control_names_are_unique() -> None:
 
 
 def test_catalog_lists_every_control_in_order() -> None:
-    lines = controls.render_catalog("node-lib").splitlines()
+    lines = controls.render_catalog(ArchetypeName.NODE_LIB).splitlines()
     assert lines[0] == "| Control | Effect | Result from | Evidence |"
     assert len(lines) == 2 + len(controls.CONTROLS)
     for line, control in zip(lines[2:], controls.CONTROLS, strict=True):
@@ -51,10 +52,14 @@ def test_catalog_lists_every_control_in_order() -> None:
 def test_catalog_names_only_the_archetypes_checks() -> None:
     audit = "Dependency audit"
     assert (
-        _cell("python-web-app", audit) == "Dependency audit (`pip-audit`, `pnpm-audit`)"
+        _cell(ArchetypeName.PYTHON_WEB_APP, audit)
+        == "Dependency audit (`pip-audit`, `pnpm-audit`)"
     )
-    assert _cell("node-lib", audit) == "Dependency audit (`pnpm-audit`)"
-    assert "pip-audit" not in controls.render_catalog("node-lib")
-    assert _cell("python-tool", "Source scan") == "Source scan (ruff check and format)"
+    assert _cell(ArchetypeName.NODE_LIB, audit) == "Dependency audit (`pnpm-audit`)"
+    assert "pip-audit" not in controls.render_catalog(ArchetypeName.NODE_LIB)
+    assert (
+        _cell(ArchetypeName.PYTHON_TOOL, "Source scan")
+        == "Source scan (ruff check and format)"
+    )
     for archetype in ALL:
         assert _cell(archetype, "Push protection") == "Push protection"

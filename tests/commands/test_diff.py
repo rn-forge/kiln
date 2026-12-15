@@ -22,6 +22,7 @@ from rn_forge.commons.runtime.console import OutputMode, console
 
 from rn_forge.kiln import commands
 from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.constants import ArchetypeName
 
 
 @pytest.fixture
@@ -29,7 +30,7 @@ def repo(
     monkeypatch: pytest.MonkeyPatch,
     rendered_copy: Callable[..., Path],
 ) -> Path:
-    root = rendered_copy("python-tool")
+    root = rendered_copy(ArchetypeName.PYTHON_TOOL)
     cycle.apply(root)
     monkeypatch.chdir(root)
     yield root
@@ -98,7 +99,7 @@ def reference(
     monkeypatch: pytest.MonkeyPatch,
     rendered_copy: Callable[..., Path],
 ) -> Path:
-    root = rendered_copy("python-lib", "reference")
+    root = rendered_copy(ArchetypeName.PYTHON_LIB, "reference")
     monkeypatch.chdir(root)
     yield root
     console.set_mode(OutputMode.PLAIN)

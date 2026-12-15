@@ -14,6 +14,7 @@ from rn_forge.kiln import checks
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core.checks import generated
 from rn_forge.kiln.modules.core.checks.generated import digest
+from rn_forge.kiln.constants import STATE_PATH
 
 BEGIN = "<!-- BEGIN rn-forge kiln -->"
 END = "<!-- END rn-forge kiln -->"
@@ -99,7 +100,7 @@ def test_state_that_hashes_itself_is_reported(repo, write_state) -> None:
     write_state(
         {
             "self": {
-                "path": ".rn-forge/kiln/state.json",
+                "path": STATE_PATH.as_posix(),
                 "kind": "managed",
                 "content_hash": "0",
             }

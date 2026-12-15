@@ -17,7 +17,7 @@ from rn_forge.commons.fs.paths import PathUtils
 from rn_forge.commons.generation import Action, ArtifactKind, StateEntry
 from rn_forge.commons.fs.state import StateStore
 
-from rn_forge.kiln.constants import BACKUPS, RENDERED
+from rn_forge.kiln.constants import BACKUPS, RENDERED, STATE_PATH
 from rn_forge.kiln import checks
 from rn_forge.kiln.modules.core.checks import generated, pin
 from rn_forge.kiln.config import KilnConfig
@@ -27,7 +27,7 @@ from rn_forge.kiln.modules.docs import generate
 from rn_forge.kiln.modules.python import PYTHON
 
 CONFIG = 'schema_version = 1\n\n[repository]\nname = "demo"\nowner = "rn-forge"\narchetype = "python-app"\n'
-STATE = Path(".rn-forge/kiln/state.json")
+STATE = Path(STATE_PATH.as_posix())
 TAPLO = Path(sys.executable).parent / "taplo"
 
 
@@ -122,7 +122,7 @@ def test_applying_core_into_an_empty_directory_only_creates_and_inserts(
         "sonar-project.properties",
         "AGENTS.md",
         ".rn-forge/kiln/standard.md",
-        ".rn-forge/kiln/state.json",
+        STATE_PATH.as_posix(),
     ):
         assert (root / path).is_file(), path
     assert ".rn-forge/kiln/backups/" in (root / ".gitignore").read_text(

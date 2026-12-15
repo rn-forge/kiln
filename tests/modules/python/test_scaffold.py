@@ -44,6 +44,7 @@ from rn_forge.kiln.modules.python.scaffold import (
     scaffold_backend,
 )
 from rn_forge.kiln.modules.python.uv_init import SAMPLE_TEST, sample_test
+from rn_forge.kiln.constants import ArchetypeName
 
 TAPLO = Path(sys.executable).parent / "taplo"
 
@@ -57,7 +58,7 @@ def scaffold(root: Path, config: KilnConfig) -> None:
 
 
 def _root(tmp_path: Path, archetype: str) -> Path:
-    is_lib = archetype == "python-lib"
+    is_lib = archetype == ArchetypeName.PYTHON_LIB
     return write_config(
         tmp_path,
         archetype,
@@ -84,7 +85,9 @@ def _mismatches(config: KilnConfig, root: Path) -> list[str]:
     return found
 
 
-@pytest.mark.parametrize("archetype", ["python-app", "python-tool"])
+@pytest.mark.parametrize(
+    "archetype", [ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_TOOL]
+)
 def test_scaffold_then_reconcile_passes_check_8a(
     tmp_path: Path, archetype: str
 ) -> None:
@@ -99,7 +102,7 @@ def test_scaffold_then_reconcile_passes_check_8a(
 def test_scaffold_a_workspace_passes_check_8a_at_root_and_members(
     tmp_path: Path,
 ) -> None:
-    root = _root(tmp_path, "python-lib")
+    root = _root(tmp_path, ArchetypeName.PYTHON_LIB)
     config = KilnConfig.load(root)
     scaffold(root, config)
     assert (root / "pyproject.toml").is_file()
@@ -110,14 +113,17 @@ def test_scaffold_a_workspace_passes_check_8a_at_root_and_members(
 
 def test_scaffold_never_leaves_a_git_tree_or_a_readme(tmp_path: Path) -> None:
     """Scaffolding shells out to `uv init` alone; it never templates its output (D16)."""
-    root = _root(tmp_path, "python-app")
+    root = _root(tmp_path, ArchetypeName.PYTHON_APP)
     config = KilnConfig.load(root)
     scaffold(root, config)
     assert not (root / ".git").exists()
     assert not (root / "README.md").exists()
 
 
-@pytest.mark.parametrize("archetype", ["python-app", "python-tool", "python-lib"])
+@pytest.mark.parametrize(
+    "archetype",
+    [ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_TOOL, ArchetypeName.PYTHON_LIB],
+)
 def test_rn_forge_deps_passes_after_scaffold(tmp_path: Path, archetype: str) -> None:
     root = _root(tmp_path, archetype)
     config = KilnConfig.load(root)
@@ -125,7 +131,9 @@ def test_rn_forge_deps_passes_after_scaffold(tmp_path: Path, archetype: str) -> 
     assert rn_forge_deps.check(config, root) == []
 
 
-@pytest.mark.parametrize("archetype", ["python-app", "python-tool"])
+@pytest.mark.parametrize(
+    "archetype", [ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_TOOL]
+)
 def test_root_dependencies_match_archetype_order(
     tmp_path: Path, archetype: str
 ) -> None:
@@ -140,7 +148,13 @@ def test_root_dependencies_match_archetype_order(
 
 
 @pytest.mark.parametrize(
-    "archetype", ["python-tool", "python-app", "python-web-api", "python-web-app"]
+    "archetype",
+    [
+        ArchetypeName.PYTHON_TOOL,
+        ArchetypeName.PYTHON_APP,
+        ArchetypeName.PYTHON_WEB_API,
+        ArchetypeName.PYTHON_WEB_APP,
+    ],
 )
 def test_no_root_declares_an_index(tmp_path: Path, archetype: str) -> None:
     root = _root(tmp_path, archetype)
@@ -160,7 +174,7 @@ def test_no_root_declares_an_index(tmp_path: Path, archetype: str) -> None:
 def test_workspace_members_carry_dependencies_root_does_not(
     tmp_path: Path,
 ) -> None:
-    root = _root(tmp_path, "python-lib")
+    root = _root(tmp_path, ArchetypeName.PYTHON_LIB)
     config = KilnConfig.load(root)
     scaffold(root, config)
     required = archetypes.for_config(config).dependencies.required
@@ -175,7 +189,7 @@ def test_workspace_members_carry_dependencies_root_does_not(
 
 
 def test_root_docs_group_carries_the_mkdocs_entries(tmp_path: Path) -> None:
-    root = _root(tmp_path, "python-tool")
+    root = _root(tmp_path, ArchetypeName.PYTHON_TOOL)
     config = KilnConfig.load(root)
     scaffold(root, config)
     document = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
@@ -186,7 +200,7 @@ def test_root_docs_group_carries_the_mkdocs_entries(tmp_path: Path) -> None:
 
 
 def test_check_8a_still_passes(tmp_path: Path) -> None:
-    root = _root(tmp_path, "python-tool")
+    root = _root(tmp_path, ArchetypeName.PYTHON_TOOL)
     config = KilnConfig.load(root)
     scaffold(root, config)
     assert _mismatches(config, root) == []
@@ -201,7 +215,9 @@ def test_live_uv_capture_matches_the_fixture() -> None:
     assert uv_gitignore() == UV_FIXTURE.read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("archetype", ["python-tool", "python-lib"])
+@pytest.mark.parametrize(
+    "archetype", [ArchetypeName.PYTHON_TOOL, ArchetypeName.PYTHON_LIB]
+)
 def test_scaffold_seeds_the_uv_body_once_at_the_root(
     tmp_path: Path, archetype: str
 ) -> None:
@@ -222,9 +238,9 @@ def test_scaffold_seeds_the_uv_body_once_at_the_root(
 @pytest.mark.parametrize(
     ("archetype", "relative"),
     [
-        ("python-tool", "pyproject.toml"),
-        ("python-lib", "pyproject.toml"),
-        ("python-lib", "packages/demo-alpha/pyproject.toml"),
+        (ArchetypeName.PYTHON_TOOL, "pyproject.toml"),
+        (ArchetypeName.PYTHON_LIB, "pyproject.toml"),
+        (ArchetypeName.PYTHON_LIB, "packages/demo-alpha/pyproject.toml"),
     ],
 )
 def test_dependency_lists_are_multiline_and_tables_spaced(
@@ -251,9 +267,9 @@ def test_dependency_lists_are_multiline_and_tables_spaced(
 
 
 _TAPLO_CELLS = [
-    ("python-tool", "pyproject.toml"),
-    ("python-lib", "pyproject.toml"),
-    ("python-lib", "packages/demo-alpha/pyproject.toml"),
+    (ArchetypeName.PYTHON_TOOL, "pyproject.toml"),
+    (ArchetypeName.PYTHON_LIB, "pyproject.toml"),
+    (ArchetypeName.PYTHON_LIB, "packages/demo-alpha/pyproject.toml"),
 ]
 
 
@@ -324,7 +340,7 @@ def test_readable_toml_round_trips_and_keeps_comments(
 ) -> None:
     raw = tmp_path / "raw"
     raw.mkdir()
-    root = _root(tmp_path / "config", "python-lib")
+    root = _root(tmp_path / "config", ArchetypeName.PYTHON_LIB)
     config = KilnConfig.load(root)
     scaffold_backend(raw, config)
     member = raw / "packages" / "demo-alpha" / "pyproject.toml"
@@ -346,7 +362,7 @@ def test_readable_toml_round_trips_and_keeps_comments(
 
 
 def test_apply_does_not_reformat_repo_owned_toml(tmp_path: Path) -> None:
-    root = _root(tmp_path, "python-tool")
+    root = _root(tmp_path, ArchetypeName.PYTHON_TOOL)
     scaffold(root, KilnConfig.load(root))
     pyproject = root / "pyproject.toml"
     dense = pyproject.read_text(encoding="utf-8") + '\n[tool.demo]\nx = ["a", "b"]\n'
@@ -359,10 +375,10 @@ def test_apply_does_not_reformat_repo_owned_toml(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("archetype", "packages"),
     [
-        ("python-app", {".": "demo-tool"}),
-        ("python-tool", {".": "demo-tool"}),
+        (ArchetypeName.PYTHON_APP, {".": "demo-tool"}),
+        (ArchetypeName.PYTHON_TOOL, {".": "demo-tool"}),
         (
-            "python-lib",
+            ArchetypeName.PYTHON_LIB,
             {"packages/demo-alpha": "demo-alpha", "packages/demo-beta": "demo-beta"},
         ),
     ],
@@ -397,7 +413,7 @@ def test_sample_test_fits_at_a_long_name() -> None:
 
 
 def _bare_lib(tmp_path: Path) -> Path:
-    return write_config(tmp_path, "python-lib", name="demo-lib")
+    return write_config(tmp_path, ArchetypeName.PYTHON_LIB, name="demo-lib")
 
 
 def test_a_python_lib_with_no_packages_is_a_bare_workspace(
@@ -411,7 +427,8 @@ def test_a_python_lib_with_no_packages_is_a_bare_workspace(
 
 
 @pytest.mark.parametrize(
-    ("archetype", "expected"), [("python-lib", True), ("python-tool", False)]
+    ("archetype", "expected"),
+    [(ArchetypeName.PYTHON_LIB, True), (ArchetypeName.PYTHON_TOOL, False)],
 )
 def test_only_python_lib_gets_the_monorepo_plugin(
     tmp_path: Path, archetype: str, expected: bool
@@ -425,7 +442,7 @@ def test_only_python_lib_gets_the_monorepo_plugin(
 
 
 def test_the_python_lib_docs_group_is_pinned(tmp_path: Path) -> None:
-    root = _root(tmp_path, "python-lib")
+    root = _root(tmp_path, ArchetypeName.PYTHON_LIB)
     scaffold(root, KilnConfig.load(root))
     rendered = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
     assert rendered["dependency-groups"]["docs"] == [
@@ -442,9 +459,9 @@ def test_the_python_lib_docs_group_is_pinned(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("archetype", "scripts"),
     [
-        ("python-tool", {"demo-tool": "demo_tool.main:app"}),
-        ("python-app", {"demo-tool": "demo_tool.main:app"}),
-        ("python-lib", None),
+        (ArchetypeName.PYTHON_TOOL, {"demo-tool": "demo_tool.main:app"}),
+        (ArchetypeName.PYTHON_APP, {"demo-tool": "demo_tool.main:app"}),
+        (ArchetypeName.PYTHON_LIB, None),
     ],
 )
 def test_scaffold_points_project_scripts_at_the_app(
@@ -483,7 +500,7 @@ def _toml(path: Path) -> dict[str, Any]:
 def _scaffolded(tmp_path: Path, archetype: str) -> tuple[Path, KilnConfig]:
     root = (
         _web_api(tmp_path)
-        if archetype == "python-web-api"
+        if archetype == ArchetypeName.PYTHON_WEB_API
         else _root(tmp_path, archetype)
     )
     config = KilnConfig.load(root)
@@ -497,9 +514,9 @@ def _add_package(root: Path, config: KilnConfig, name: str) -> Path:
 
 
 def test_readme_is_set_where_a_readme_is_seeded(tmp_path: Path) -> None:
-    app, _ = _scaffolded(tmp_path / "app", "python-app")
-    lib, _ = _scaffolded(tmp_path / "lib", "python-lib")
-    api, _ = _scaffolded(tmp_path / "api", "python-web-api")
+    app, _ = _scaffolded(tmp_path / "app", ArchetypeName.PYTHON_APP)
+    lib, _ = _scaffolded(tmp_path / "lib", ArchetypeName.PYTHON_LIB)
+    api, _ = _scaffolded(tmp_path / "api", ArchetypeName.PYTHON_WEB_API)
 
     assert _toml(app / "pyproject.toml")["project"]["readme"] == "README.md"
     for member in ("demo-alpha", "demo-beta"):
@@ -511,9 +528,9 @@ def test_readme_is_set_where_a_readme_is_seeded(tmp_path: Path) -> None:
 
 
 def test_every_package_is_typed(tmp_path: Path) -> None:
-    app, _ = _scaffolded(tmp_path / "app", "python-app")
-    lib, _ = _scaffolded(tmp_path / "lib", "python-lib")
-    api, api_config = _scaffolded(tmp_path / "api", "python-web-api")
+    app, _ = _scaffolded(tmp_path / "app", ArchetypeName.PYTHON_APP)
+    lib, _ = _scaffolded(tmp_path / "lib", ArchetypeName.PYTHON_LIB)
+    api, api_config = _scaffolded(tmp_path / "api", ArchetypeName.PYTHON_WEB_API)
 
     assert (app / "src" / "demo_tool" / "py.typed").is_file()
     assert (
@@ -524,7 +541,7 @@ def test_every_package_is_typed(tmp_path: Path) -> None:
 
 
 def test_lib_members_are_libraries(tmp_path: Path) -> None:
-    root, config = _scaffolded(tmp_path, "python-lib")
+    root, config = _scaffolded(tmp_path, ArchetypeName.PYTHON_LIB)
     added = _add_package(root, config, "demo-gamma")
 
     for member, module in (
@@ -536,7 +553,10 @@ def test_lib_members_are_libraries(tmp_path: Path) -> None:
         assert "def main" not in init
 
 
-@pytest.mark.parametrize("archetype", ["python-app", "python-tool", "python-web-api"])
+@pytest.mark.parametrize(
+    "archetype",
+    [ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_TOOL, ArchetypeName.PYTHON_WEB_API],
+)
 def test_app_package_keeps_no_uv_init_stub(tmp_path: Path, archetype: str) -> None:
     root, _ = _scaffolded(tmp_path, archetype)
 
@@ -553,15 +573,15 @@ def test_app_package_keeps_no_uv_init_stub(tmp_path: Path, archetype: str) -> No
 
 
 def test_console_script_still_points_at_main_app(tmp_path: Path) -> None:
-    app, _ = _scaffolded(tmp_path, "python-app")
+    app, _ = _scaffolded(tmp_path, ArchetypeName.PYTHON_APP)
     scripts = _toml(app / "pyproject.toml")["project"]["scripts"]
     assert list(scripts.values()) == ["demo_tool.main:app"]
 
 
 def test_python_version_sits_at_the_workspace_root(tmp_path: Path) -> None:
-    app, _ = _scaffolded(tmp_path / "app", "python-app")
-    lib, lib_config = _scaffolded(tmp_path / "lib", "python-lib")
-    api, _ = _scaffolded(tmp_path / "api", "python-web-api")
+    app, _ = _scaffolded(tmp_path / "app", ArchetypeName.PYTHON_APP)
+    lib, lib_config = _scaffolded(tmp_path / "lib", ArchetypeName.PYTHON_LIB)
+    api, _ = _scaffolded(tmp_path / "api", ArchetypeName.PYTHON_WEB_API)
     added = _add_package(lib, lib_config, "demo-gamma")
 
     assert (app / ".python-version").is_file()
@@ -577,8 +597,8 @@ def test_python_version_sits_at_the_workspace_root(tmp_path: Path) -> None:
 
 
 def test_lib_root_points_tools_at_packages(tmp_path: Path) -> None:
-    lib, _ = _scaffolded(tmp_path / "lib", "python-lib")
-    app, _ = _scaffolded(tmp_path / "app", "python-app")
+    lib, _ = _scaffolded(tmp_path / "lib", ArchetypeName.PYTHON_LIB)
+    app, _ = _scaffolded(tmp_path / "app", ArchetypeName.PYTHON_APP)
 
     document = _toml(lib / "pyproject.toml")
     assert document["tool"]["pyright"]["include"] == ["packages"]
@@ -596,12 +616,14 @@ def _uv(path: Path) -> dict[str, Any]:
 
 
 def _scaffolded_tool(tmp_path: Path) -> Path:
-    write_config(tmp_path, "python-tool", name="demo-tool")
+    write_config(tmp_path, ArchetypeName.PYTHON_TOOL, name="demo-tool")
     scaffold(tmp_path, KilnConfig.load(tmp_path))
     return tmp_path
 
 
-@pytest.mark.parametrize("kind", ["python-app", "lifecycle", "python-web-api"])
+@pytest.mark.parametrize(
+    "kind", [ArchetypeName.PYTHON_APP, "lifecycle", ArchetypeName.PYTHON_WEB_API]
+)
 def test_application_roots_ignore_sources(tmp_path: Path, kind: str) -> None:
     if kind == "lifecycle":
         root = _scaffolded_tool(tmp_path)
@@ -612,21 +634,21 @@ def test_application_roots_ignore_sources(tmp_path: Path, kind: str) -> None:
 
 
 def test_members_do_not_set_it(tmp_path: Path) -> None:
-    root, config = _scaffolded(tmp_path, "python-web-api")
+    root, config = _scaffolded(tmp_path, ArchetypeName.PYTHON_WEB_API)
 
     (member,) = members(config)
     assert "no-sources" not in _uv(root / member / "pyproject.toml")
 
 
 def test_python_lib_keeps_sources(tmp_path: Path) -> None:
-    root, _ = _scaffolded(tmp_path, "python-lib")
+    root, _ = _scaffolded(tmp_path, ArchetypeName.PYTHON_LIB)
 
     for path in root.rglob("pyproject.toml"):
         assert "no-sources" not in _uv(path)
 
 
 def test_build_backend_survives(tmp_path: Path) -> None:
-    root, _ = _scaffolded(tmp_path, "python-app")
+    root, _ = _scaffolded(tmp_path, ArchetypeName.PYTHON_APP)
 
     uv = _uv(root / "pyproject.toml")
     assert "build-backend" in uv
@@ -637,7 +659,10 @@ def test_addopts_runs_on_every_core() -> None:
     assert PYTEST_ADDOPTS == "-ra --import-mode=importlib -n auto"
 
 
-@pytest.mark.parametrize("archetype", ["python-app", "python-tool", "python-lib"])
+@pytest.mark.parametrize(
+    "archetype",
+    [ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_TOOL, ArchetypeName.PYTHON_LIB],
+)
 def test_a_scaffolded_root_writes_the_merged_groups(
     tmp_path: Path, archetype: str
 ) -> None:
@@ -655,7 +680,7 @@ def test_a_scaffolded_root_writes_the_merged_groups(
 def _commons_lib(tmp_path: Path, packages: list[str]) -> tuple[Path, KilnConfig]:
     write_config(
         tmp_path,
-        "python-lib",
+        ArchetypeName.PYTHON_LIB,
         name="demo-lib",
         packages=[f"packages/{p}" for p in packages],
     )
@@ -686,7 +711,7 @@ def test_a_lone_required_member_passes_the_check(tmp_path: Path) -> None:
 
 
 def test_lib_members_have_no_ruff_table(tmp_path: Path) -> None:
-    root, _ = _scaffolded(tmp_path, "python-lib")
+    root, _ = _scaffolded(tmp_path, ArchetypeName.PYTHON_LIB)
     for member in ("demo-alpha", "demo-beta"):
         document = _toml(root / "packages" / member / "pyproject.toml")
         assert "ruff" not in document["tool"]
@@ -695,13 +720,13 @@ def test_lib_members_have_no_ruff_table(tmp_path: Path) -> None:
 
 
 def test_other_archetypes_keep_theirs(tmp_path: Path) -> None:
-    root, _ = _scaffolded(tmp_path, "python-app")
+    root, _ = _scaffolded(tmp_path, ArchetypeName.PYTHON_APP)
     ignores = _toml(root / "pyproject.toml")["tool"]["ruff"]["lint"]["per-file-ignores"]
     assert sorted(ignores["tests/*"]) == ["ANN", "D", "PLR2004", "S101", "TID251"]
 
 
 def test_kiln_new_packages_keep_their_starter(tmp_path: Path) -> None:
-    root, config = _scaffolded(tmp_path, "python-lib")
+    root, config = _scaffolded(tmp_path, ArchetypeName.PYTHON_LIB)
     cycle.apply(root, starters="")
     for package in ("demo-alpha", "demo-beta"):
         module = package.replace("-", "_")
@@ -719,7 +744,9 @@ def _pyprojects(root: Path) -> list[Path]:
     return [root / "pyproject.toml", *sorted(root.glob("packages/*/pyproject.toml"))]
 
 
-@pytest.mark.parametrize("archetype", ["python-tool", "python-lib"])
+@pytest.mark.parametrize(
+    "archetype", [ArchetypeName.PYTHON_TOOL, ArchetypeName.PYTHON_LIB]
+)
 def test_every_table_follows_a_blank_line(
     archetype: str, rendered: Callable[[str], Path]
 ) -> None:
@@ -732,7 +759,9 @@ def test_every_table_follows_a_blank_line(
                 assert lines[number - 1] or line, f"{path}:{number + 1}"
 
 
-@pytest.mark.parametrize("archetype", ["python-tool", "python-lib"])
+@pytest.mark.parametrize(
+    "archetype", [ArchetypeName.PYTHON_TOOL, ArchetypeName.PYTHON_LIB]
+)
 def test_pyright_keys_are_sorted(
     archetype: str, rendered: Callable[[str], Path]
 ) -> None:
@@ -740,13 +769,13 @@ def test_pyright_keys_are_sorted(
     keys = list(tomllib.loads(text)["tool"]["pyright"])
     assert keys == sorted(keys)
     expected = ["reportMissingTypeStubs", "typeCheckingMode", "venv", "venvPath"]
-    if archetype == "python-lib":
+    if archetype == ArchetypeName.PYTHON_LIB:
         expected = ["include", *expected]
     assert keys == expected
 
 
 def test_tidy_is_idempotent(tmp_path: Path, rendered: Callable[[str], Path]) -> None:
-    source = (rendered("python-tool") / "pyproject.toml").read_bytes()
+    source = (rendered(ArchetypeName.PYTHON_TOOL) / "pyproject.toml").read_bytes()
     copy = tmp_path / "pyproject.toml"
     copy.write_bytes(source)
     python_pyproject.tidy(copy)
@@ -757,9 +786,9 @@ def test_tidy_is_idempotent(tmp_path: Path, rendered: Callable[[str], Path]) -> 
 @pytest.mark.parametrize(
     ("archetype", "backend", "extra"),
     [
-        ("python-web-api", "fastapi", ""),
-        ("python-web-api", "django", ""),
-        ("python-web-app", "fastapi", 'frontend = "angular"'),
+        (ArchetypeName.PYTHON_WEB_API, "fastapi", ""),
+        (ArchetypeName.PYTHON_WEB_API, "django", ""),
+        (ArchetypeName.PYTHON_WEB_APP, "fastapi", 'frontend = "angular"'),
     ],
 )
 def test_web_api_member_has_no_console_script(
@@ -792,6 +821,6 @@ backend = "{backend}"
 
 
 def test_package_preflight_refuses_a_bad_name(tmp_path: Path) -> None:
-    root = _root(tmp_path, "python-lib")
+    root = _root(tmp_path, ArchetypeName.PYTHON_LIB)
     with pytest.raises(AppException, match="generate.invalid-name"):
         python_scaffold.package_preflight(root, KilnConfig.load(root), "Bad_Name")

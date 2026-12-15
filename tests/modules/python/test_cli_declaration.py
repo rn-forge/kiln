@@ -10,6 +10,7 @@ from rn_forge.commons.generation import Artifact, ArtifactKind
 
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.python import artifacts
+from rn_forge.kiln.constants import ArchetypeName
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -31,7 +32,12 @@ def test_a_lifecycle_repository_gets_a_packaged_cli_declaration(
     tmp_path: Path,
 ) -> None:
     config = KilnConfig.load(
-        write_config(tmp_path, "python-tool", name="python-tool", tail=TAIL)
+        write_config(
+            tmp_path,
+            ArchetypeName.PYTHON_TOOL,
+            name=ArchetypeName.PYTHON_TOOL,
+            tail=TAIL,
+        )
     )
 
     [declaration] = _declarations(config)
@@ -45,7 +51,9 @@ def test_a_lifecycle_repository_gets_a_packaged_cli_declaration(
 
 
 def test_a_repository_without_lifecycle_gets_none(tmp_path: Path) -> None:
-    config = KilnConfig.load(write_config(tmp_path, "python-app", name="demo"))
+    config = KilnConfig.load(
+        write_config(tmp_path, ArchetypeName.PYTHON_APP, name="demo")
+    )
 
     assert _declarations(config) == []
 

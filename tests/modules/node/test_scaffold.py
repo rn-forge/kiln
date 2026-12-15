@@ -39,6 +39,7 @@ from rn_forge.kiln.modules.node.scaffold import (
 )
 from rn_forge.kiln.modules.core.tooling import write_root
 from rn_forge.kiln.modules.python.scaffold import reconcile_backend, scaffold_backend
+from rn_forge.kiln.constants import ArchetypeName
 
 
 def scaffold(root: Path, config: KilnConfig) -> None:
@@ -62,7 +63,7 @@ def _root(tmp_path: Path, *, extra: str = "", frontend: str = "angular") -> Path
     root = tmp_path / "root"
     write_config(
         root,
-        "python-web-app",
+        ArchetypeName.PYTHON_WEB_APP,
         name="demo",
         backend="fastapi",
         frontend=frontend,
@@ -265,9 +266,9 @@ def _lib_root(tmp_path: Path) -> Path:
 
 
 def test_node_lib_is_shipped_and_loads() -> None:
-    assert "node-lib" in archetypes.shipped()
-    manifest = archetypes.load("node-lib")
-    assert manifest.name == "node-lib"
+    assert ArchetypeName.NODE_LIB in archetypes.shipped()
+    manifest = archetypes.load(ArchetypeName.NODE_LIB)
+    assert manifest.name == ArchetypeName.NODE_LIB
     assert manifest.dependencies.required == []
     assert manifest.dependencies.allowed == []
     assert manifest.modules == [
@@ -792,7 +793,7 @@ def _django_root(tmp_path: Path) -> Path:
     root = tmp_path / "django"
     write_config(
         root,
-        "python-web-app",
+        ArchetypeName.PYTHON_WEB_APP,
         name="demo",
         backend="django",
         frontend="angular",

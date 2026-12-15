@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 import pytest
+from rn_forge.kiln.constants import ArchetypeName
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -71,7 +72,7 @@ def test_cutover_runbook_is_listed_in_the_index() -> None:
 
 def test_runbook_names_migrate() -> None:
     text = RUNBOOK.read_text(encoding="utf-8")
-    assert "node-lib" in text
+    assert ArchetypeName.NODE_LIB in text
     assert "nx migrate" in text
     assert "pnpm audit" in text
 

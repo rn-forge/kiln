@@ -16,6 +16,7 @@ from rn_forge.kiln.modules.python.pyproject import (
     drop_root_project,
     reconcile_pyproject,
 )
+from rn_forge.kiln.constants import ArchetypeName
 
 ROOT = """[project]
 name = "repo"
@@ -27,13 +28,13 @@ members = []
 """
 
 VIRTUAL: dict[str, dict[str, Any]] = {
-    "python-lib": {"packages": []},
-    "python-web-api": {"backend": "fastapi"},
-    "python-web-app": {"backend": "fastapi", "frontend": "angular"},
-    "node-lib": {},
-    "docs-site": {"sonar": False},
+    ArchetypeName.PYTHON_LIB: {"packages": []},
+    ArchetypeName.PYTHON_WEB_API: {"backend": "fastapi"},
+    ArchetypeName.PYTHON_WEB_APP: {"backend": "fastapi", "frontend": "angular"},
+    ArchetypeName.NODE_LIB: {},
+    ArchetypeName.DOCS_SITE: {"sonar": False},
 }
-PACKAGE = ("python-app", "python-tool")
+PACKAGE = (ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_TOOL)
 
 
 def _config(root: Path, archetype: str) -> KilnConfig:
@@ -79,7 +80,7 @@ def test_reconcile_keeps_the_project_table_on_a_package_root(
 
 
 def test_drop_root_project_removes_the_table_once(tmp_path: Path) -> None:
-    root, config = _root(tmp_path, "python-web-app")
+    root, config = _root(tmp_path, ArchetypeName.PYTHON_WEB_APP)
     (root / "pyproject.toml").write_text(
         ROOT + '\n[tool.pyright]\nvenv = ".venv"\n', encoding="utf-8"
     )
@@ -92,7 +93,7 @@ def test_drop_root_project_removes_the_table_once(tmp_path: Path) -> None:
 
 
 def test_drop_root_project_leaves_a_package_root_alone(tmp_path: Path) -> None:
-    root, config = _root(tmp_path, "python-tool")
+    root, config = _root(tmp_path, ArchetypeName.PYTHON_TOOL)
     before = (root / "pyproject.toml").read_bytes()
 
     assert drop_root_project(root, config) is False
@@ -102,7 +103,7 @@ def test_drop_root_project_leaves_a_package_root_alone(tmp_path: Path) -> None:
 def test_apply_removes_the_root_project_table(
     rendered_copy: Callable[..., Path], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    root = rendered_copy("python-lib")
+    root = rendered_copy(ArchetypeName.PYTHON_LIB)
     pyproject = root / "pyproject.toml"
     pyproject.write_text(
         '[project]\nname = "repo"\nversion = "0.1.0"\n\n'

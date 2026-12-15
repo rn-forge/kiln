@@ -16,9 +16,14 @@ from tests.modules.cicd.support import (
     _rendered,
     _sonar_root,
 )
+from rn_forge.kiln.constants import ArchetypeName
 
 
-EVIDENCE_ARCHETYPES = (*ARCHETYPES, "python-web-api", "python-web-app")
+EVIDENCE_ARCHETYPES = (
+    *ARCHETYPES,
+    ArchetypeName.PYTHON_WEB_API,
+    ArchetypeName.PYTHON_WEB_APP,
+)
 CONTROLS_PATH = ".rn-forge/kiln/security-controls.json"
 EVIDENCE_IF = (
     "${{ !cancelled() && github.event_name == 'push' && "
@@ -42,7 +47,7 @@ def _tasks(root: Path) -> dict[str, object]:
     return _ci_tasks_text_of(root)["tasks"]  # type: ignore[return-value]
 
 
-@pytest.mark.parametrize("archetype", [*EVIDENCE_ARCHETYPES, "node-lib"])
+@pytest.mark.parametrize("archetype", [*EVIDENCE_ARCHETYPES, ArchetypeName.NODE_LIB])
 def test_evidence_is_off_by_default(tmp_path: Path, archetype: str) -> None:
     root = _evidence_root(tmp_path, archetype, False)
     assert "evidence" not in _ci_jobs(root)
@@ -120,7 +125,9 @@ def test_controls_file_lists_every_control(tmp_path: Path, archetype: str) -> No
 
 def test_controls_file_marks_scorecard_off_as_not_running(tmp_path: Path) -> None:
     def scorecard(path: Path, extra: str) -> object:
-        rows = _manifest(_evidence_root(path, "python-tool", True, extra))["controls"]
+        rows = _manifest(_evidence_root(path, ArchetypeName.PYTHON_TOOL, True, extra))[
+            "controls"
+        ]
         return next(r for r in rows if r["name"] == "Scorecard")["runs"]  # type: ignore[index,union-attr]
 
     assert scorecard(tmp_path / "off", "") is False
@@ -135,14 +142,18 @@ def test_lint_step_is_the_validate_jobs_step(tmp_path: Path, archetype: str) -> 
 
 
 def test_release_evidence_task_runs_the_collector(tmp_path: Path) -> None:
-    task = _tasks(_evidence_root(tmp_path, "python-tool", True))["release:evidence"]
+    task = _tasks(_evidence_root(tmp_path, ArchetypeName.PYTHON_TOOL, True))[
+        "release:evidence"
+    ]
     (cmd,) = task["cmds"]  # type: ignore[index]
     assert "evidence collect" in cmd
     assert "--controls .rn-forge/kiln/security-controls.json" in cmd
     assert '>> "$GITHUB_STEP_SUMMARY"' in cmd
 
 
-@pytest.mark.parametrize("archetype", ["python-lib", "python-tool"])
+@pytest.mark.parametrize(
+    "archetype", [ArchetypeName.PYTHON_LIB, ArchetypeName.PYTHON_TOOL]
+)
 @requires("zizmor", "actionlint")
 def test_actionlint_and_zizmor_accept_the_evidence_job(
     tmp_path: Path, archetype: str

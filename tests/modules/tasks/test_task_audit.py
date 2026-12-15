@@ -25,6 +25,7 @@ from tests.modules.tasks.support import (
     _unmarked,
     _web_root,
 )
+from rn_forge.kiln.constants import ArchetypeName
 
 
 AUDIT_PREFIX = (
@@ -172,7 +173,12 @@ def test_command_override_is_refused(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    "name", [n for n in archetypes.shipped() if n not in ("node-lib", "docs-site")]
+    "name",
+    [
+        n
+        for n in archetypes.shipped()
+        if n not in (ArchetypeName.NODE_LIB, ArchetypeName.DOCS_SITE)
+    ],
 )
 def test_required_validate_gains_it(name: str) -> None:
     required = archetypes.load(name).required_validate
@@ -206,13 +212,13 @@ GUARDED = (
 
 @pytest.mark.parametrize(
     ("archetype", "extra"),
-    [(a, "") for a in (*ARCHETYPES, "node-lib")] + list(WEB_CELLS),
+    [(a, "") for a in (*ARCHETYPES, ArchetypeName.NODE_LIB)] + list(WEB_CELLS),
 )
 def test_no_guarded_check_is_overridable(
     tmp_path: Path, archetype: str, extra: str
 ) -> None:
     bad = '\n[tasks]\n[tasks.command_overrides]\n"x:y" = "true"\n'
-    if archetype in WEB_CELLS[0] or archetype == "python-web-app":
+    if archetype in WEB_CELLS[0] or archetype == ArchetypeName.PYTHON_WEB_APP:
         root = _web_root(tmp_path, archetype, "fastapi", extra=extra + bad)
     else:
         root = _root(tmp_path, archetype, extra=bad)

@@ -21,6 +21,7 @@ from tests.modules.tasks.support import fake_uvx
 
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.constants import ArchetypeName
 
 pytestmark = requires("task", "git", "bash")
 
@@ -39,21 +40,23 @@ def _render(root: Path, archetype: str, **config: object) -> Path:
 
 @pytest.fixture(scope="module")
 def tool_cell(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    return _render(tmp_path_factory.mktemp("tool"), "python-tool")
+    return _render(tmp_path_factory.mktemp("tool"), ArchetypeName.PYTHON_TOOL)
 
 
 @pytest.fixture(scope="module")
 def lib_cell(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return _render(
         tmp_path_factory.mktemp("lib"),
-        "python-lib",
+        ArchetypeName.PYTHON_LIB,
         packages=["packages/golden-alpha", "packages/golden-beta"],
     )
 
 
 @pytest.fixture(scope="module")
 def web_cell(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    return _render(tmp_path_factory.mktemp("web"), "python-web-api", backend="fastapi")
+    return _render(
+        tmp_path_factory.mktemp("web"), ArchetypeName.PYTHON_WEB_API, backend="fastapi"
+    )
 
 
 def _stub(bin_dir: Path, name: str, body: str) -> None:

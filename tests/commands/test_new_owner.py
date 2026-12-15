@@ -8,6 +8,7 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import OutputMode, console
 from rn_forge.kiln import commands
 from typing import Any
+from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
 
 
 @pytest.fixture(autouse=True)
@@ -23,7 +24,7 @@ def _reset_console_mode() -> Any:
 
 
 def _owner_written(directory: Path) -> str:
-    text = (directory / ".rn-forge/kiln/config.toml").read_text(encoding="utf-8")
+    text = (directory / CONFIG_PATH.as_posix()).read_text(encoding="utf-8")
     return tomllib.loads(text)["repository"]["owner"]
 
 
@@ -31,7 +32,7 @@ def test_new_without_owner_fails(tmp_path: Path) -> None:
     directory = tmp_path / "demo"
 
     with pytest.raises(AppException) as raised:
-        commands.new(directory, archetype="python-tool", yes=True)
+        commands.new(directory, archetype=ArchetypeName.PYTHON_TOOL, yes=True)
 
     assert raised.value.message.startswith("new.owner-required: ")
     assert "--owner" in raised.value.message
@@ -41,7 +42,9 @@ def test_new_without_owner_fails(tmp_path: Path) -> None:
 def test_new_without_owner_exits_non_zero(tmp_path: Path) -> None:
     from rn_forge.kiln import main
 
-    code = main.app(["new", str(tmp_path / "demo"), "--archetype", "python-tool"])
+    code = main.app(
+        ["new", str(tmp_path / "demo"), "--archetype", ArchetypeName.PYTHON_TOOL]
+    )
 
     assert code != 0
 
@@ -69,6 +72,6 @@ def test_the_strongest_layer_sets_the_owner(
         kwargs["owner"] = flag_owner
     directory = tmp_path / "demo"
 
-    commands.new(directory, archetype="python-tool", yes=True, **kwargs)
+    commands.new(directory, archetype=ArchetypeName.PYTHON_TOOL, yes=True, **kwargs)
 
     assert _owner_written(directory) == written

@@ -11,16 +11,9 @@ from tests.conftest import LIB_PACKAGES, write_config
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.config import KilnConfig, root_verbs
 from rn_forge.kiln.modules.instructions.artifacts import render
+from rn_forge.kiln.constants import ArchetypeName
 
-CASES = [
-    "python-app",
-    "python-tool",
-    "python-lib",
-    "python-web-api",
-    "python-web-app",
-    "node-lib",
-    "docs-site",
-]
+CASES = list(archetypes.shipped())
 
 COUNT_WORDS = {6: "six", 10: "ten"}
 
@@ -29,11 +22,11 @@ def _bullet(root: Path, archetype: str) -> tuple[KilnConfig, str]:
     write_config(
         root,
         archetype,
-        release="none" if archetype == "docs-site" else None,
-        sonar=archetype != "docs-site",
-        packages=LIB_PACKAGES if archetype == "python-lib" else None,
+        release="none" if archetype == ArchetypeName.DOCS_SITE else None,
+        sonar=archetype != ArchetypeName.DOCS_SITE,
+        packages=LIB_PACKAGES if archetype == ArchetypeName.PYTHON_LIB else None,
         backend="fastapi" if archetype.startswith("python-web") else None,
-        frontend="angular" if archetype == "python-web-app" else None,
+        frontend="angular" if archetype == ArchetypeName.PYTHON_WEB_APP else None,
     )
     config = KilnConfig.load(root)
     block = next(a for a in render(config) if a.path == "AGENTS.md").content

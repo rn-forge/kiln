@@ -17,8 +17,15 @@ from rn_forge.kiln.modules.core.config.catalog import set_paths
 from rn_forge.kiln.modules.core.config.manager import ConfigManager
 from rn_forge.kiln.modules.core.config.schema import SCHEMA_VERSION
 from rn_forge.kiln.modules.python.config import LibSettings
+from rn_forge.kiln.constants import ArchetypeName
 
-FLAGS = {"repository": {"name": "demo", "owner": "rn-forge", "archetype": "python-app"}}
+FLAGS = {
+    "repository": {
+        "name": "demo",
+        "owner": "rn-forge",
+        "archetype": ArchetypeName.PYTHON_APP,
+    }
+}
 
 
 def write_config(root: Path, text: str) -> Path:
@@ -103,7 +110,8 @@ def test_a_config_from_a_newer_schema_is_refused_naming_the_version_it_needs(
 
 
 @pytest.mark.parametrize(
-    ("archetype", "lifecycle"), [("python-tool", True), ("python-app", False)]
+    ("archetype", "lifecycle"),
+    [(ArchetypeName.PYTHON_TOOL, True), (ArchetypeName.PYTHON_APP, False)],
 )
 def test_new_python_tool_installs_itself(archetype: str, lifecycle: bool) -> None:
     resolution = ConfigManager().resolve(
@@ -172,7 +180,11 @@ raw_imports = "src/demo/process.py"
 
 def test_new_writes_only_values_that_differ_from_the_default() -> None:
     flags = {
-        "repository": {"name": "demo", "owner": "rn-forge", "archetype": "python-app"},
+        "repository": {
+            "name": "demo",
+            "owner": "rn-forge",
+            "archetype": ArchetypeName.PYTHON_APP,
+        },
         "docs": {"site_dir": "public"},
     }
 
@@ -240,7 +252,7 @@ archetype = "{archetype}"
 
 def test_the_archetypes_model_validates_its_table(tmp_path: Path) -> None:
     root = _archetype_config(
-        tmp_path, "python-web-app", '\n[archetype]\nfrontend = "react"\n'
+        tmp_path, ArchetypeName.PYTHON_WEB_APP, '\n[archetype]\nfrontend = "react"\n'
     )
 
     config = ConfigManager().load(root)
@@ -250,14 +262,18 @@ def test_the_archetypes_model_validates_its_table(tmp_path: Path) -> None:
 
 
 def test_a_missing_table_gets_the_models_defaults(tmp_path: Path) -> None:
-    config = ConfigManager().load(_archetype_config(tmp_path, "python-web-app", ""))
+    config = ConfigManager().load(
+        _archetype_config(tmp_path, ArchetypeName.PYTHON_WEB_APP, "")
+    )
 
     assert config.settings.api_dir == "apps/api"
     assert config.settings.model_fields_set == set()
 
 
 def test_a_key_of_another_archetype_is_unknown(tmp_path: Path) -> None:
-    root = _archetype_config(tmp_path, "python-lib", '\n[archetype]\napi_dir = "x"\n')
+    root = _archetype_config(
+        tmp_path, ArchetypeName.PYTHON_LIB, '\n[archetype]\napi_dir = "x"\n'
+    )
 
     with pytest.raises(AppException, match=r"archetype\.api_dir"):
         ConfigManager().load(root)
@@ -265,18 +281,18 @@ def test_a_key_of_another_archetype_is_unknown(tmp_path: Path) -> None:
 
 def test_an_old_named_table_loads(tmp_path: Path) -> None:
     root = _archetype_config(
-        tmp_path, "python-lib", "\n[archetype.python-lib]\npackages = []\n"
+        tmp_path, ArchetypeName.PYTHON_LIB, "\n[archetype.python-lib]\npackages = []\n"
     )
 
     assert isinstance(ConfigManager().load(root).settings, LibSettings)
 
 
 def test_a_flat_flag_overrides_an_old_start_file() -> None:
-    repository = {**FLAGS["repository"], "archetype": "python-web-app"}
+    repository = {**FLAGS["repository"], "archetype": ArchetypeName.PYTHON_WEB_APP}
     flags = {"repository": repository, "archetype": {"backend": "django"}}
     start = {
         "repository": repository,
-        "archetype": {"python-web-app": {"backend": "fastapi"}},
+        "archetype": {ArchetypeName.PYTHON_WEB_APP: {"backend": "fastapi"}},
     }
 
     config = ConfigManager().resolve(flags=flags, start=start)

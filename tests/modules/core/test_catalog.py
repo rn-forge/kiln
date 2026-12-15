@@ -14,11 +14,14 @@ from rn_forge.kiln.modules.core.config.manager import ConfigManager
 from rn_forge.kiln.modules.core.config.schema import RootConfig
 from tests.conftest import write_config
 from tests.test_config_owners import CELLS
+from rn_forge.kiln.constants import ArchetypeName
 
 CONFIG = Path(".rn-forge") / "kiln" / "config.toml"
 
 
-def _config(name: str = "python-tool", **sections: dict[str, object]) -> KilnConfig:
+def _config(
+    name: str = ArchetypeName.PYTHON_TOOL, **sections: dict[str, object]
+) -> KilnConfig:
     flags: dict[str, object] = {
         "repository": {"name": "demo", "owner": "rn-forge", "archetype": name},
         **sections,
@@ -67,7 +70,9 @@ def test_retired_keys_are_not_options(name: str) -> None:
 
 
 def test_choices_and_defaults() -> None:
-    index = {spec.path: spec for spec in catalog.for_archetype("python-tool")}
+    index = {
+        spec.path: spec for spec in catalog.for_archetype(ArchetypeName.PYTHON_TOOL)
+    }
 
     doctor_full = index["ci.doctor_full"]
     assert doctor_full.choices == ("default-branch", "every-run")
@@ -83,7 +88,9 @@ def test_choices_and_defaults() -> None:
 
 
 def test_raw_imports_is_described() -> None:
-    index = {spec.path: spec for spec in catalog.for_archetype("python-tool")}
+    index = {
+        spec.path: spec for spec in catalog.for_archetype(ArchetypeName.PYTHON_TOOL)
+    }
 
     spec = index["archetype.raw_imports"]
     assert spec.description.strip()
@@ -93,7 +100,9 @@ def test_raw_imports_is_described() -> None:
 def test_commented_render(tmp_path: Path) -> None:
     text = _written(tmp_path, _config())
 
-    spec = {s.path: s for s in catalog.for_archetype("python-tool")}["ci.doctor_full"]
+    spec = {s.path: s for s in catalog.for_archetype(ArchetypeName.PYTHON_TOOL)}[
+        "ci.doctor_full"
+    ]
     expected = [f"# {line}" for line in spec.description.splitlines()]
     expected += [
         '# One of: "default-branch", "every-run".',
@@ -112,21 +121,21 @@ def test_none_default_commented(tmp_path: Path) -> None:
     assert not [line for line in text.splitlines() if line.startswith("release =")]
 
     pinned = _written(
-        tmp_path / "pinned", _config("python-lib", ci={"release": "pypi"})
+        tmp_path / "pinned", _config(ArchetypeName.PYTHON_LIB, ci={"release": "pypi"})
     )
     assert 'release = "pypi"' in pinned.splitlines()
 
 
 def test_catalog_config_round_trips_through_load(tmp_path: Path) -> None:
     config = _config(
-        "python-lib",
+        ArchetypeName.PYTHON_LIB,
         ci={
             "jobs": [{"name": "extra", "uses": "./.github/workflows/extra.yml"}],
             "hooks": {"setup": ["./.github/actions/setup-node"]},
         },
         docs={"mkdocs": {"theme": {"font": {"text": "x"}}}},
         tasks={"includes": [{"namespace": "self", "taskfile": "tasks/self.yml"}]},
-        archetype={"python-lib": {"packages": ["packages/a"]}},
+        archetype={ArchetypeName.PYTHON_LIB: {"packages": ["packages/a"]}},
     )
     first = _written(tmp_path, config)
 
@@ -139,7 +148,9 @@ def test_catalog_config_round_trips_through_load(tmp_path: Path) -> None:
 
 
 def test_repository_name_description_says_which_files_follow_it() -> None:
-    specs = {spec.path: spec for spec in catalog.for_archetype("python-tool")}
+    specs = {
+        spec.path: spec for spec in catalog.for_archetype(ArchetypeName.PYTHON_TOOL)
+    }
 
     description = specs["repository.name"].description
     assert "generated files follow" in description
@@ -237,7 +248,7 @@ def test_the_source_layer_is_gone() -> None:
 
 
 def test_archetype_options_are_flat() -> None:
-    paths = [spec.path for spec in catalog.for_archetype("python-web-app")]
+    paths = [spec.path for spec in catalog.for_archetype(ArchetypeName.PYTHON_WEB_APP)]
 
     assert "archetype.frontend" in paths
     assert "archetype.api_dir" in paths

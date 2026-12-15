@@ -17,6 +17,7 @@ from rn_forge.kiln.migrations import Migrated
 from rn_forge.kiln.migrations.base import Context
 from rn_forge.kiln.modules.core import cycle, umbrella
 from rn_forge.kiln.modules.docs import generate
+from rn_forge.kiln.constants import STATE_PATH
 
 apply = importlib.import_module("rn_forge.kiln.commands.apply")
 
@@ -43,7 +44,7 @@ def _repo(tmp_path: Path) -> tuple[Path, KilnConfig]:
         f"{EPICS}/E1-E10/E1-x/F1.1-a.md": FEATURE,
         f"{EPICS}/E12-y/index.md": "# E12\n",
         "README.md": f"[e]({EPICS}/E12-y/index.md)\n",
-        ".rn-forge/kiln/state.json": STATE,
+        STATE_PATH.as_posix(): STATE,
     }
     for name, content in files.items():
         path = root / name

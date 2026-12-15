@@ -13,12 +13,13 @@ from rn_forge.commons.findings import Finding
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.node.angular import NX_VERSION
 from rn_forge.kiln.modules.node.checks import nx_version
+from rn_forge.kiln.constants import ArchetypeName
 
 
 def _repo(
     tmp_path: Path,
     nx: str | None,
-    archetype: str = "node-lib",
+    archetype: str = ArchetypeName.NODE_LIB,
     section: str = "devDependencies",
 ) -> Path:
     write_config(tmp_path, archetype, name="demo")
@@ -60,7 +61,10 @@ def test_dependencies_are_read_too(tmp_path: Path) -> None:
 
 
 def test_other_archetypes_and_missing_nx_pass(tmp_path: Path) -> None:
-    assert _findings(_repo(tmp_path / "a", "23.1.0", archetype="python-app")) == []
+    assert (
+        _findings(_repo(tmp_path / "a", "23.1.0", archetype=ArchetypeName.PYTHON_APP))
+        == []
+    )
     assert _findings(_repo(tmp_path / "b", None)) == []
 
 

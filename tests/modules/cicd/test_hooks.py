@@ -22,6 +22,7 @@ from tests.modules.cicd.support import (
     _web_root,
     _with_ci,
 )
+from rn_forge.kiln.constants import ArchetypeName
 
 
 UMBRELLA = "\n[ci.checks]\numbrella-release = true\n"
@@ -34,14 +35,16 @@ GOLDEN_RENDER = (
 
 
 def test_node_off_renders_no_node_steps(tmp_path: Path) -> None:
-    action = _action(_root(tmp_path, "python-tool"))
+    action = _action(_root(tmp_path, ArchetypeName.PYTHON_TOOL))
     assert "pnpm/action-setup" not in action
     assert "actions/setup-node" not in action
 
 
 def test_web_app_keeps_node(tmp_path: Path) -> None:
     web = _action(
-        _web_root(tmp_path / "web", "python-web-app", extra='frontend = "angular"')
+        _web_root(
+            tmp_path / "web", ArchetypeName.PYTHON_WEB_APP, extra='frontend = "angular"'
+        )
     )
     assert "pnpm/action-setup" in web
     assert "actions/setup-node" in web
@@ -52,11 +55,11 @@ def test_web_app_keeps_node(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("archetype", "extra"),
     [
-        ("node-lib", ""),
-        ("python-tool", ""),
-        ("python-lib", ""),
-        ("python-app", ""),
-        ("python-tool", UMBRELLA),
+        (ArchetypeName.NODE_LIB, ""),
+        (ArchetypeName.PYTHON_TOOL, ""),
+        (ArchetypeName.PYTHON_LIB, ""),
+        (ArchetypeName.PYTHON_APP, ""),
+        (ArchetypeName.PYTHON_TOOL, UMBRELLA),
     ],
 )
 def test_every_rendered_job_is_reserved(
@@ -71,7 +74,9 @@ def test_every_rendered_job_is_reserved(
 
 def test_no_declared_jobs_is_unchanged(tmp_path: Path) -> None:
     roots = [_root(tmp_path / a, a) for a in ARCHETYPES] + [
-        _web_root(tmp_path / "web", "python-web-app", extra='frontend = "angular"')
+        _web_root(
+            tmp_path / "web", ArchetypeName.PYTHON_WEB_APP, extra='frontend = "angular"'
+        )
     ]
     for root in roots:
         plain = _rendered(root)[".github/workflows/ci.yml"]
@@ -86,7 +91,7 @@ def _hook_steps(action: str) -> list[dict[str, str]]:
 
 
 def test_setup_hooks_render_last_and_in_order(tmp_path: Path) -> None:
-    root = _with_ci(_root(tmp_path, "python-tool"), HOOKS)
+    root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), HOOKS)
     steps = _hook_steps(_action(root))
     assert steps[-3]["name"] == "Install go-task"
     assert steps[-2:] == [
@@ -96,7 +101,9 @@ def test_setup_hooks_render_last_and_in_order(tmp_path: Path) -> None:
 
 
 def test_hooks_follow_the_node_steps(tmp_path: Path) -> None:
-    root = _web_root(tmp_path, "python-web-app", extra='frontend = "angular"')
+    root = _web_root(
+        tmp_path, ArchetypeName.PYTHON_WEB_APP, extra='frontend = "angular"'
+    )
     plain = _hook_steps(_action(root))
     steps = _hook_steps(_action(_with_ci(root, HOOKS)))
     assert steps[: len(plain)] == plain
@@ -108,7 +115,7 @@ def test_hooks_follow_the_node_steps(tmp_path: Path) -> None:
 
 
 def test_no_hooks_is_byte_identical(tmp_path: Path) -> None:
-    root = _root(tmp_path, "python-tool")
+    root = _root(tmp_path, ArchetypeName.PYTHON_TOOL)
     plain = _action(root)
     empty = _action(_with_ci(root, "hooks = { setup = [] }\n"))
     assert plain == empty
@@ -118,7 +125,9 @@ def test_no_hooks_is_byte_identical(tmp_path: Path) -> None:
 
 def test_web_app_still_renders_node_steps(tmp_path: Path) -> None:
     web = _action(
-        _web_root(tmp_path / "web", "python-web-app", extra='frontend = "angular"')
+        _web_root(
+            tmp_path / "web", ArchetypeName.PYTHON_WEB_APP, extra='frontend = "angular"'
+        )
     )
     assert "pnpm/action-setup" in web
     assert "actions/setup-node" in web
@@ -126,7 +135,7 @@ def test_web_app_still_renders_node_steps(tmp_path: Path) -> None:
 
 
 def test_node_key_is_refused(tmp_path: Path) -> None:
-    root = _with_ci(_root(tmp_path, "python-tool"), "node = true\n")
+    root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), "node = true\n")
     with pytest.raises(AppException):
         KilnConfig.load(root)
 
@@ -144,7 +153,8 @@ def test_node_key_is_refused(tmp_path: Path) -> None:
 )
 def test_bad_hook_paths_are_refused(tmp_path: Path, path: str) -> None:
     root = _with_ci(
-        _root(tmp_path, "python-tool"), f'\n[ci.hooks]\nsetup = ["{path}"]\n'
+        _root(tmp_path, ArchetypeName.PYTHON_TOOL),
+        f'\n[ci.hooks]\nsetup = ["{path}"]\n',
     )
     with pytest.raises(AppException):
         KilnConfig.load(root)
@@ -152,13 +162,13 @@ def test_bad_hook_paths_are_refused(tmp_path: Path, path: str) -> None:
 
 def test_duplicate_hooks_are_refused(tmp_path: Path) -> None:
     extra = '\n[ci.hooks]\nsetup = ["./.github/actions/a", "./.github/actions/a"]\n'
-    root = _with_ci(_root(tmp_path, "python-tool"), extra)
+    root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), extra)
     with pytest.raises(AppException):
         KilnConfig.load(root)
 
 
 def test_declared_job_renders_as_a_call(tmp_path: Path) -> None:
-    root = _with_ci(_root(tmp_path, "python-tool"), GOLDEN_RENDER)
+    root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), GOLDEN_RENDER)
     jobs = _ci_jobs(root)
     assert jobs["golden-render"] == {
         "needs": "validate",
@@ -175,7 +185,7 @@ def test_declared_job_renders_as_a_call(tmp_path: Path) -> None:
 
 def test_declared_job_defaults_to_every_event(tmp_path: Path) -> None:
     extra = f'\n[[ci.jobs]]\nname = "extra"\nuses = "{CALL}"\n'
-    job = _ci_jobs(_with_ci(_root(tmp_path, "python-tool"), extra))["extra"]
+    job = _ci_jobs(_with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), extra))["extra"]
     assert "if" not in job
 
 
@@ -184,7 +194,7 @@ def test_declared_job_with_two_events_ors_them(tmp_path: Path) -> None:
         f'\n[[ci.jobs]]\nname = "extra"\nuses = "{CALL}"\n'
         'events = ["push", "workflow_dispatch"]\n'
     )
-    job = _ci_jobs(_with_ci(_root(tmp_path, "python-tool"), extra))["extra"]
+    job = _ci_jobs(_with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), extra))["extra"]
     assert job["if"] == (
         "${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}"
     )
@@ -204,14 +214,14 @@ def test_declared_job_with_two_events_ors_them(tmp_path: Path) -> None:
 )
 def test_bad_uses_is_refused(tmp_path: Path, uses: str) -> None:
     extra = f'\n[[ci.jobs]]\nname = "extra"\nuses = "{uses}"\n'
-    root = _with_ci(_root(tmp_path, "python-tool"), extra)
+    root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), extra)
     with pytest.raises(AppException):
         KilnConfig.load(root)
 
 
 def test_task_key_is_refused(tmp_path: Path) -> None:
     extra = f'\n[[ci.jobs]]\nname = "extra"\nuses = "{CALL}"\ntask = "validate"\n'
-    root = _with_ci(_root(tmp_path, "python-tool"), extra)
+    root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), extra)
     with pytest.raises(AppException):
         KilnConfig.load(root)
 
@@ -233,21 +243,21 @@ def test_task_key_is_refused(tmp_path: Path) -> None:
 )
 def test_job_name_collision_is_refused(tmp_path: Path, name: str) -> None:
     extra = f'\n[[ci.jobs]]\nname = "{name}"\nuses = "{CALL}"\n'
-    root = _with_ci(_root(tmp_path, "python-tool"), extra)
+    root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), extra)
     with pytest.raises(AppException):
         KilnConfig.load(root)
 
 
 def test_duplicate_declared_names_are_refused(tmp_path: Path) -> None:
     extra = f'\n[[ci.jobs]]\nname = "a"\nuses = "{CALL}"\n' * 2
-    root = _with_ci(_root(tmp_path, "python-tool"), extra)
+    root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), extra)
     with pytest.raises(AppException):
         KilnConfig.load(root)
 
 
 @requires("actionlint")
 def test_actionlint_passes_on_a_declared_call(tmp_path: Path) -> None:
-    root = _with_ci(_root(tmp_path, "python-tool"), HOOKS + GOLDEN_RENDER)
+    root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), HOOKS + GOLDEN_RENDER)
     cycle.apply(root)
     for name in ("a", "b"):
         action = root / ".github" / "actions" / name / "action.yml"
@@ -280,11 +290,11 @@ def test_actionlint_passes_on_a_declared_call(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("archetype", "extra"),
     [
-        ("python-app", ""),
-        ("python-tool", ""),
-        ("python-lib", ""),
-        ("python-web-api", ""),
-        ("python-web-app", 'frontend = "angular"'),
+        (ArchetypeName.PYTHON_APP, ""),
+        (ArchetypeName.PYTHON_TOOL, ""),
+        (ArchetypeName.PYTHON_LIB, ""),
+        (ArchetypeName.PYTHON_WEB_API, ""),
+        (ArchetypeName.PYTHON_WEB_APP, 'frontend = "angular"'),
     ],
 )
 def test_every_cell_passes_ci_pins_and_ci_hooks(

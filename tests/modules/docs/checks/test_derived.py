@@ -11,6 +11,7 @@ from rn_forge.kiln import checks
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.docs import generate
 from rn_forge.kiln.modules.docs.checks import derived
+from rn_forge.kiln.constants import ArchetypeName
 
 MKDOCS = """\
 site_name: example
@@ -184,7 +185,9 @@ def _lib(repo, archetype: str, table: str):
 
 def test_the_nav_check_passes_python_lib_packages(repo) -> None:
     root = _lib(
-        repo, "python-lib", '\n[archetype.python-lib]\npackages = ["packages/a"]\n'
+        repo,
+        ArchetypeName.PYTHON_LIB,
+        '\n[archetype.python-lib]\npackages = ["packages/a"]\n',
     )
     assert generate.generate(root, ("packages/a",))[0] == [root / "mkdocs.yml"]
     assert "!include packages/a/mkdocs.yml" in (root / "mkdocs.yml").read_text()
@@ -192,7 +195,7 @@ def test_the_nav_check_passes_python_lib_packages(repo) -> None:
 
 
 def test_a_web_archetypes_api_dir_is_not_a_package_site(repo) -> None:
-    root = _lib(repo, "python-web-api", "")
+    root = _lib(repo, ArchetypeName.PYTHON_WEB_API, "")
     generate.generate(root)
     assert run_check(derived.NAME, root) == []
     assert "!include" not in (root / "mkdocs.yml").read_text()

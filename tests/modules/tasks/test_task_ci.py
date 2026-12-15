@@ -31,6 +31,7 @@ from tests.modules.tasks.support import (
     _secrets_root,
     _unmarked,
 )
+from rn_forge.kiln.constants import ArchetypeName
 
 
 CI_LINT_CHECKS = {
@@ -75,7 +76,7 @@ def test_every_archetype_renders_ci_yml(
 
 
 def _include_namespaces(tmp_path: Path, archetype: str, extra: str) -> set[str]:
-    if archetype == "node-lib":
+    if archetype == ArchetypeName.NODE_LIB:
         root = _node_lib_root(tmp_path)
     else:
         root = _ci_root(tmp_path, archetype, extra)
@@ -96,7 +97,9 @@ def test_every_reserved_namespace_is_rendered_somewhere(tmp_path: Path) -> None:
     for index, (archetype, extra) in enumerate(RENDER_CELLS):
         rendered |= _include_namespaces(tmp_path / str(index), archetype, extra)
     root = _secrets_root(
-        tmp_path / "evidence", "python-tool", "\n[ci.checks]\nrelease-evidence = true\n"
+        tmp_path / "evidence",
+        ArchetypeName.PYTHON_TOOL,
+        "\n[ci.checks]\nrelease-evidence = true\n",
     )
     taskfile = TASKS.artifacts(KilnConfig.load(root), root)
     rendered |= set(
@@ -129,22 +132,22 @@ def test_only_python_lib_has_the_pipeline_tasks(
     document = _load(root, "tasks/ci.yml")
     assert "sonar:target" in document["tasks"]
     single = {"release:state", "release:source", "release:publish"}
-    if archetype != "python-lib":
+    if archetype != ArchetypeName.PYTHON_LIB:
         assert single <= set(document["tasks"])
     others = {
         k
         for k in document["tasks"]
         if not k.startswith("lint:")
         and k not in {"sonar:target", "secret-scan", "secrets:install"}
-        and not (archetype != "python-lib" and k in single)
+        and not (archetype != ArchetypeName.PYTHON_LIB and k in single)
     }
-    if archetype == "python-lib":
+    if archetype == ArchetypeName.PYTHON_LIB:
         assert others == CI_PIPELINE_TASKS
         assert not any("internal" in document["tasks"][k] for k in others)
     else:
         dist = (
             {"dist:resolve", "dist:verify", "consumer"}
-            if archetype == "python-web-app"
+            if archetype == ArchetypeName.PYTHON_WEB_APP
             else set()
         )
         assert others == SINGLE_PIPELINE_TASKS | dist
@@ -248,7 +251,7 @@ def test_workspace_install_has_no_pnpm(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(
     ("archetype", "extra"),
-    [(a, "") for a in ARCHETYPES] + [("python-web-api", "")],
+    [(a, "") for a in ARCHETYPES] + [(ArchetypeName.PYTHON_WEB_API, "")],
 )
 def test_only_python_web_app_renders_node_yml(
     tmp_path: Path, archetype: str, extra: str
@@ -299,7 +302,7 @@ def test_node_yml_adds_typecheck_and_e2e_for_node_lib(
 @pytest.mark.parametrize("name", ["typecheck", "e2e"])
 def test_node_lib_overrides_take_the_new_keys(tmp_path: Path, name: str) -> None:
     config = '\n[tasks]\n[tasks.command_overrides]\n"node:{}" = "echo hi"\n'
-    root = _root(tmp_path, "node-lib", extra=config.format(name))
+    root = _root(tmp_path, ArchetypeName.NODE_LIB, extra=config.format(name))
     cycle.apply(root)
     assert _load(root, "tasks/node.yml")["tasks"][name]["cmds"] == ["echo hi"]
 
@@ -351,7 +354,7 @@ def test_node_lib_coverage_stays_node_only(tmp_path: Path) -> None:
 
 
 def test_python_web_api_coverage_calls_no_node(tmp_path: Path) -> None:
-    root = _root(tmp_path, "python-web-api")
+    root = _root(tmp_path, ArchetypeName.PYTHON_WEB_API)
     cycle.apply(root)
     tasks = _load(root, "Taskfile.yml")["tasks"]
     assert tasks["test:coverage"]["cmds"] == [{"task": "python:test:coverage"}]
@@ -441,7 +444,7 @@ def test_one_name_per_idea(tmp_path: Path) -> None:
         for path, text in files.items():
             used = set(re.findall(r"ci:[\w:-]+", text))
             assert not used & set(CI_OLD_NAMES), (archetype, path.name)
-    node = _ci_rendered(_secrets_root(tmp_path / "node", "node-lib"))
+    node = _ci_rendered(_secrets_root(tmp_path / "node", ArchetypeName.NODE_LIB))
     assert "version" not in node
     node_yml = YamlUtils.load(
         (tmp_path / "node" / "tasks/node.yml").read_text(encoding="utf-8")
@@ -469,14 +472,16 @@ def test_single_member_ci_test_does_not_forward_cli_args(
     root = _ci_root(tmp_path, archetype, extra)
     rendered = {a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)}
     test = YamlUtils.load(rendered["tasks/ci.yml"])["tasks"]["test"]
-    if archetype == "python-lib":
+    if archetype == ArchetypeName.PYTHON_LIB:
         assert all("vars" not in c for c in test["cmds"] if isinstance(c, dict))
         return
     assert test["cmds"] == ["task test"]
 
 
 @requires("task")
-@pytest.mark.parametrize("archetype", ["python-app", "python-web-app"])
+@pytest.mark.parametrize(
+    "archetype", [ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_WEB_APP]
+)
 def test_single_member_ci_test_runs_pytest_without_the_member(
     tmp_path: Path, archetype: str
 ) -> None:

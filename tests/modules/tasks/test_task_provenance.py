@@ -20,6 +20,7 @@ from tests.modules.tasks.support import (
     _ci_root,
     _unmarked,
 )
+from rn_forge.kiln.constants import ArchetypeName
 
 
 SBOM_CELLS = [(a, "") for a in ARCHETYPES] + list(WEB_CELLS)
@@ -42,7 +43,7 @@ def test_build_writes_an_sbom(tmp_path: Path, archetype: str, extra: str) -> Non
     assert text.index("uv build") < text.index("uv export")
     assert EXPORT in line
     assert re.search(r'-o "?dist/\S*\.cdx\.json"?$', line), line
-    if archetype == "python-lib":
+    if archetype == ArchetypeName.PYTHON_LIB:
         assert text.index("for package in") < text.index("uv export")
         assert '--package "$package"' in line
         assert "dist/$package.cdx.json" in line
@@ -64,7 +65,7 @@ def test_build_override_is_untouched(tmp_path: Path) -> None:
 
 
 def test_lib_release_is_split(tmp_path: Path) -> None:
-    tasks = _ci_tasks(_root(tmp_path, "python-lib"))["tasks"]
+    tasks = _ci_tasks(_root(tmp_path, ArchetypeName.PYTHON_LIB))["tasks"]
     assert "release" not in tasks
     build = "\n".join(tasks["release:build"]["cmds"])  # type: ignore[index]
     publish = "\n".join(tasks["release:publish"]["cmds"])  # type: ignore[index]
@@ -82,7 +83,7 @@ def test_lib_release_is_split(tmp_path: Path) -> None:
 
 
 def test_lib_publish_calls_release_publish(tmp_path: Path) -> None:
-    tasks = _ci_tasks(_root(tmp_path, "python-lib"))["tasks"]
+    tasks = _ci_tasks(_root(tmp_path, ArchetypeName.PYTHON_LIB))["tasks"]
     publish = "\n".join(tasks["release:publish"]["cmds"])  # type: ignore[index]
     assert 'if [ ! -d "dist/$name" ]; then' in publish
     assert "continue" in publish
@@ -96,7 +97,7 @@ def test_lib_publish_calls_release_publish(tmp_path: Path) -> None:
 
 
 def test_lib_publish_carries_the_changelog(tmp_path: Path) -> None:
-    tasks = _ci_tasks(_root(tmp_path, "python-lib"))["tasks"]
+    tasks = _ci_tasks(_root(tmp_path, ArchetypeName.PYTHON_LIB))["tasks"]
     publish = "\n".join(tasks["release:publish"]["cmds"])  # type: ignore[index]
     assert 'notes="$(mktemp)"' in publish
     assert '{{.DEVOPS}} notes "$dir/CHANGELOG.md" "$version" > "$notes"' in publish
@@ -105,7 +106,7 @@ def test_lib_publish_carries_the_changelog(tmp_path: Path) -> None:
         ' --target "$GITHUB_SHA" --notes-file "$notes" dist/"$name"/*'
     ) in publish.replace('"$tag"', '"$name-v$version"')
     assert "--generate-notes" not in publish
-    for archetype in ("python-app", "python-tool"):
+    for archetype in (ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_TOOL):
         single = _ci_tasks(_root(tmp_path / archetype, archetype))["tasks"]
         assert "--notes-file" not in "\n".join(single["release:publish"]["cmds"])  # type: ignore[index]
 
@@ -119,7 +120,7 @@ def test_single_package_release_tasks(tmp_path: Path) -> None:
             " dist/*.whl dist/*.tar.gz dist/*.cdx.json"
         ],
     }
-    for archetype in ("python-app", "python-tool"):
+    for archetype in (ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_TOOL):
         tasks = _ci_tasks(_root(tmp_path / archetype, archetype))["tasks"]
         for name, cmds in expected.items():
             assert tasks[name]["cmds"] == cmds, (archetype, name)  # type: ignore[index]
@@ -129,14 +130,16 @@ def test_single_package_release_tasks(tmp_path: Path) -> None:
 
 def test_lib_build_reports_how_many_it_built(tmp_path: Path) -> None:
     build = "\n".join(
-        _ci_tasks(_root(tmp_path, "python-lib"))["tasks"]["release:build"]["cmds"]  # type: ignore[index]
+        _ci_tasks(_root(tmp_path, ArchetypeName.PYTHON_LIB))["tasks"]["release:build"][
+            "cmds"
+        ]  # type: ignore[index]
     )
     assert "built=" in build
     assert "$GITHUB_OUTPUT" in build
 
 
 def test_lib_publish_uploads_the_sbom(tmp_path: Path) -> None:
-    tasks = _ci_tasks(_root(tmp_path, "python-lib"))["tasks"]
+    tasks = _ci_tasks(_root(tmp_path, ArchetypeName.PYTHON_LIB))["tasks"]
     publish = "\n".join(tasks["release:publish"]["cmds"])  # type: ignore[index]
     assert publish.count('dist/"$name"/*') == 1
     build = "\n".join(tasks["release:build"]["cmds"])  # type: ignore[index]

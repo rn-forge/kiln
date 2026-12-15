@@ -20,6 +20,7 @@ from tests.modules.tasks.support import (
     _root,
     _secrets_root,
 )
+from rn_forge.kiln.constants import ArchetypeName
 
 
 def _reports_run(
@@ -149,7 +150,7 @@ def test_sonar_runs_the_root_verb(tmp_path: Path) -> None:
 
 
 def test_node_lib_reports(tmp_path: Path) -> None:
-    root = _secrets_root(tmp_path, "node-lib")
+    root = _secrets_root(tmp_path, ArchetypeName.NODE_LIB)
     tasks = _ci_rendered(root)
     assert "coverage" not in tasks
     assert tasks["sonar:reports"].get("internal") is not True
@@ -187,7 +188,10 @@ def test_ignored_ids_render(tmp_path: Path) -> None:
 
 def test_workspace_test_tolerates_no_tests(tmp_path: Path) -> None:
     guard = "|| [ $? -eq 5 ]"
-    for archetype, guarded in (("python-lib", True), ("python-app", False)):
+    for archetype, guarded in (
+        (ArchetypeName.PYTHON_LIB, True),
+        (ArchetypeName.PYTHON_APP, False),
+    ):
         root = _root(tmp_path / archetype, archetype)
         rendered = {
             a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)

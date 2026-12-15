@@ -14,6 +14,7 @@ from tests.modules.tasks.support import (
     _node_lib_root,
     _root,
 )
+from rn_forge.kiln.constants import ArchetypeName
 
 
 RELEASE_TASKS = (
@@ -69,7 +70,7 @@ def _release_run(
 
 
 def test_release_tasks_are_described_and_public(tmp_path: Path) -> None:
-    root = write_config(tmp_path, "node-lib", name="demo", release="npm")
+    root = write_config(tmp_path, ArchetypeName.NODE_LIB, name="demo", release="npm")
     tasks = _ci_tasks(root)["tasks"]
     for name in RELEASE_TASKS:
         assert tasks[name]["desc"].startswith("CI only"), name  # type: ignore[index]

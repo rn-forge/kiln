@@ -12,32 +12,35 @@ from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.cicd import CICD, registry
 from rn_forge.kiln.modules.cicd.config import CiJob
 from tests.modules.cicd.support import _root
+from rn_forge.kiln.constants import ArchetypeName
 
 CALL = "./.github/workflows/call.yml"
 ARCHETYPES = (
-    "python-lib",
-    "python-tool",
-    "python-app",
-    "python-web-api",
-    "python-web-app",
-    "node-lib",
+    ArchetypeName.PYTHON_LIB,
+    ArchetypeName.PYTHON_TOOL,
+    ArchetypeName.PYTHON_APP,
+    ArchetypeName.PYTHON_WEB_API,
+    ArchetypeName.PYTHON_WEB_APP,
+    ArchetypeName.NODE_LIB,
 )
 
 
-def _write(tmp_path: Path, archetype: str = "python-lib", extra: str = "") -> Path:
+def _write(
+    tmp_path: Path, archetype: str = ArchetypeName.PYTHON_LIB, extra: str = ""
+) -> Path:
     config = tmp_path / ".rn-forge" / "kiln" / "config.toml"
     config.parent.mkdir(parents=True)
-    release = "nx-dispatch" if archetype == "node-lib" else "tag-exists"
+    release = "nx-dispatch" if archetype == ArchetypeName.NODE_LIB else "tag-exists"
     text = (
         f'schema_version = 1\n\n[repository]\nname = "demo"\nowner = "rn-forge"\narchetype = "{archetype}"\n\n'
         f"[ci]\nsonar = true\n"
         f'release = "{release}"\n'
     )
-    if archetype == "python-lib":
+    if archetype == ArchetypeName.PYTHON_LIB:
         text += '\n[archetype."python-lib"]\npackages = ["packages/alpha", "packages/beta"]\n'
-    if archetype in {"python-web-api", "python-web-app"}:
+    if archetype in {ArchetypeName.PYTHON_WEB_API, ArchetypeName.PYTHON_WEB_APP}:
         text += f'\n[archetype."{archetype}"]\n'
-        if archetype == "python-web-app":
+        if archetype == ArchetypeName.PYTHON_WEB_APP:
             text += 'frontend = "angular"\n'
     config.write_text(text + extra, encoding="utf-8")
     return tmp_path
@@ -71,13 +74,17 @@ def test_scoped_defaults_false() -> None:
 
 
 def test_unscoped_job_renders_as_before(tmp_path: Path) -> None:
-    root = _write(tmp_path, "python-tool", _job("x", 'events = ["pull_request"]\n'))
+    root = _write(
+        tmp_path, ArchetypeName.PYTHON_TOOL, _job("x", 'events = ["pull_request"]\n')
+    )
     job = _jobs(root)["x"]
     assert job["needs"] == "validate"
     assert job["if"] == "${{ github.event_name == 'pull_request' }}"
 
 
-@pytest.mark.parametrize("archetype", ["python-tool", "python-lib"])
+@pytest.mark.parametrize(
+    "archetype", [ArchetypeName.PYTHON_TOOL, ArchetypeName.PYTHON_LIB]
+)
 def test_scoped_job_needs_plan_on_python(tmp_path: Path, archetype: str) -> None:
     root = _write(tmp_path, archetype, _job("x", "scoped = true\n"))
     job = _jobs(root)["x"]
@@ -87,7 +94,7 @@ def test_scoped_job_needs_plan_on_python(tmp_path: Path, archetype: str) -> None
 
 def test_scoped_job_joins_its_events_in_parentheses(tmp_path: Path) -> None:
     extra = _job("x", 'scoped = true\nevents = ["pull_request", "push"]\n')
-    job = _jobs(_write(tmp_path, "python-tool", extra))["x"]
+    job = _jobs(_write(tmp_path, ArchetypeName.PYTHON_TOOL, extra))["x"]
     assert job["if"] == (
         "${{ needs.plan.outputs.packages != '[]' && "
         "(github.event_name == 'pull_request' || github.event_name == 'push') }}"
@@ -96,7 +103,7 @@ def test_scoped_job_joins_its_events_in_parentheses(tmp_path: Path) -> None:
 
 def test_scoped_job_on_node_lib_reads_docs_only(tmp_path: Path) -> None:
     extra = _job("x", 'scoped = true\nevents = ["pull_request"]\n')
-    job = _jobs(_write(tmp_path, "node-lib", extra))["x"]
+    job = _jobs(_write(tmp_path, ArchetypeName.NODE_LIB, extra))["x"]
     assert job["needs"] == "validate"
     assert job["if"] == (
         "${{ needs.validate.outputs.docs-only != 'true' && "
@@ -105,7 +112,7 @@ def test_scoped_job_on_node_lib_reads_docs_only(tmp_path: Path) -> None:
 
 
 def test_scoped_job_is_refused_on_docs_site(tmp_path: Path) -> None:
-    root = _root(tmp_path, "docs-site", sonar=False, release="none")
+    root = _root(tmp_path, ArchetypeName.DOCS_SITE, sonar=False, release="none")
     config = root / ".rn-forge" / "kiln" / "config.toml"
     plain = config.read_text(encoding="utf-8")
     config.write_text(plain + _job("x"), encoding="utf-8")
@@ -179,7 +186,7 @@ def test_plan_job_step(tmp_path: Path) -> None:
     assert "task ci:internal-ranges" not in _plan_steps(one_root)
 
     for archetype in ARCHETYPES:
-        if archetype == "python-lib":
+        if archetype == ArchetypeName.PYTHON_LIB:
             continue
         root = _write(tmp_path / archetype, archetype)
         assert "task ci:internal-ranges" not in _ci(root)
@@ -204,7 +211,7 @@ def test_same_steps(tmp_path: Path, archetype: str) -> None:
 
 def _barrier(archetype: str, sonar: bool) -> list[str]:
     needs = ["validate", "dependency-review"]
-    if archetype == "node-lib":
+    if archetype == ArchetypeName.NODE_LIB:
         needs += ["test-cloud", "test-local", "smoke"]
     else:
         needs += ["plan", "test", "integration", "smoke", "suites"]
@@ -242,7 +249,7 @@ def test_release_waits_on_the_barrier(tmp_path: Path, archetype: str) -> None:
     release = jobs["release"]
     # node-lib's inactive test job is always skipped, so its release needs the barrier only.
     assert release["needs"] == (
-        ["checks-ok"] if archetype == "node-lib" else ["plan", "checks-ok"]
+        ["checks-ok"] if archetype == ArchetypeName.NODE_LIB else ["plan", "checks-ok"]
     )
     condition = str(release["if"])
     assert "needs.checks-ok.result == 'success'" in condition
@@ -250,7 +257,7 @@ def test_release_waits_on_the_barrier(tmp_path: Path, archetype: str) -> None:
     assert "always()" not in condition
     assert "needs.sonar" not in condition
     assert "needs.validate" not in condition
-    if archetype == "python-lib":
+    if archetype == ArchetypeName.PYTHON_LIB:
         assert "release-order != '[]'" in condition
 
 

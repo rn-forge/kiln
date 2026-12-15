@@ -11,21 +11,26 @@ from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core import cycle
 from rn_forge.kiln.modules.tasks import TASKS
 from tests.conftest import module_findings, LIB_PACKAGES, git, write_config
+from rn_forge.kiln.constants import ArchetypeName
 
 
-ARCHETYPES = ("python-app", "python-tool", "python-lib")
+ARCHETYPES = (
+    ArchetypeName.PYTHON_APP,
+    ArchetypeName.PYTHON_TOOL,
+    ArchetypeName.PYTHON_LIB,
+)
 
 
 def _root(
     tmp_path: Path,
-    archetype: str = "python-tool",
+    archetype: str = ArchetypeName.PYTHON_TOOL,
     extra: str = "",
 ) -> Path:
     return write_config(
         tmp_path,
         archetype,
         name="demo",
-        packages=LIB_PACKAGES if archetype == "python-lib" else None,
+        packages=LIB_PACKAGES if archetype == ArchetypeName.PYTHON_LIB else None,
         docs_extra=extra,
     )
 
@@ -97,8 +102,8 @@ def _root_vars(root: Path) -> dict[str, str]:
 
 
 WEB_CELLS = (
-    ("python-web-api", ""),
-    ("python-web-app", 'frontend = "angular"'),
+    (ArchetypeName.PYTHON_WEB_API, ""),
+    (ArchetypeName.PYTHON_WEB_APP, 'frontend = "angular"'),
 )
 
 
@@ -136,7 +141,7 @@ def _load(root: Path, path: str) -> dict:
 
 ALL_CELLS = [(a, "") for a in ARCHETYPES] + list(WEB_CELLS)
 
-RENDER_CELLS = [*ALL_CELLS, ("node-lib", "")]
+RENDER_CELLS = [*ALL_CELLS, (ArchetypeName.NODE_LIB, "")]
 
 
 NODE_CHECKS = {
@@ -154,17 +159,20 @@ NODE_CHECKS = {
 NODE_AUDITS = {"lint:audit", "lint:licenses"}
 
 
-NODE_CELL = ("python-web-app", 'frontend = "angular"')
+NODE_CELL = (ArchetypeName.PYTHON_WEB_APP, 'frontend = "angular"')
 
 
 def _node_root(tmp_path: Path, extra: str = "") -> Path:
     return _web_root(
-        tmp_path, "python-web-app", "fastapi", extra=f'frontend = "angular"{extra}'
+        tmp_path,
+        ArchetypeName.PYTHON_WEB_APP,
+        "fastapi",
+        extra=f'frontend = "angular"{extra}',
     )
 
 
 def _node_lib_root(tmp_path: Path) -> Path:
-    return _root(tmp_path, "node-lib")
+    return _root(tmp_path, ArchetypeName.NODE_LIB)
 
 
 def _commit(repo: Path, *files: str) -> str:
@@ -183,12 +191,19 @@ PNPM_ECHO = 'for a in "$@"; do printf "<%s>" "$a"; done; echo'
 PNPM_ECHO_TARBALL = PNPM_ECHO + "; mkdir -p dist/tarballs; : > dist/tarballs/x.tgz"
 
 
-SIX_ARCHETYPES = (*ARCHETYPES, "python-web-api", "python-web-app", "node-lib")
+SIX_ARCHETYPES = (
+    *ARCHETYPES,
+    ArchetypeName.PYTHON_WEB_API,
+    ArchetypeName.PYTHON_WEB_APP,
+    ArchetypeName.NODE_LIB,
+)
 
 
 def _secrets_root(tmp_path: Path, archetype: str, ci: str = "") -> Path:
     if archetype.startswith("python-web"):
-        extra = 'frontend = "angular"' if archetype == "python-web-app" else ""
+        extra = (
+            'frontend = "angular"' if archetype == ArchetypeName.PYTHON_WEB_APP else ""
+        )
         root = _web_root(tmp_path, archetype, "fastapi", extra=extra)
     else:
         root = _root(tmp_path, archetype)
@@ -200,7 +215,7 @@ def _secrets_root(tmp_path: Path, archetype: str, ci: str = "") -> Path:
 
 CI_CELLS = (
     *((a, "") for a in SIX_ARCHETYPES),
-    ("python-lib", '\n[ci]\nrelease = "pypi"\n'),
+    (ArchetypeName.PYTHON_LIB, '\n[ci]\nrelease = "pypi"\n'),
     *((a, "\n[ci.checks]\numbrella-release = true\n") for a in SIX_ARCHETYPES),
     *((a, "\n[ci.checks]\nrelease-evidence = true\n") for a in SIX_ARCHETYPES),
 )

@@ -16,35 +16,38 @@ from tests.modules.cicd.support import (
     _with_ci,
 )
 from tests.modules.cicd.test_umbrella import _umbrella_root
+from rn_forge.kiln.constants import ArchetypeName
 
 _JOBS = '\n[[ci.jobs]]\nname = "golden"\nuses = "./.github/workflows/golden.yml"\n'
 
 
 def _case(tmp_path: Path, name: str) -> Path:
     match name:
-        case "python-app":
-            return _root(tmp_path, "python-app")
-        case "python-lib":
-            return _root(tmp_path, "python-lib")
-        case "node-lib":
-            return _root(tmp_path, "node-lib")
-        case "docs-site":
-            return _root(tmp_path, "docs-site", sonar=False, release="none")
+        case ArchetypeName.PYTHON_APP:
+            return _root(tmp_path, ArchetypeName.PYTHON_APP)
+        case ArchetypeName.PYTHON_LIB:
+            return _root(tmp_path, ArchetypeName.PYTHON_LIB)
+        case ArchetypeName.NODE_LIB:
+            return _root(tmp_path, ArchetypeName.NODE_LIB)
+        case ArchetypeName.DOCS_SITE:
+            return _root(tmp_path, ArchetypeName.DOCS_SITE, sonar=False, release="none")
         case "web-sonar":
-            return _sonar_root(tmp_path, "python-web-app")
+            return _sonar_root(tmp_path, ArchetypeName.PYTHON_WEB_APP)
         case "web-no-sonar":
-            return _root(tmp_path, "python-web-app", sonar=False)
+            return _root(tmp_path, ArchetypeName.PYTHON_WEB_APP, sonar=False)
         case "required-jobs":
-            return _with_ci(_root(tmp_path, "python-app"), _JOBS)
+            return _with_ci(_root(tmp_path, ArchetypeName.PYTHON_APP), _JOBS)
         case _:
-            return _umbrella_root(tmp_path, "python-tool", True, evidence=True)
+            return _umbrella_root(
+                tmp_path, ArchetypeName.PYTHON_TOOL, True, evidence=True
+            )
 
 
 CASES = (
-    "python-app",
-    "python-lib",
-    "node-lib",
-    "docs-site",
+    ArchetypeName.PYTHON_APP,
+    ArchetypeName.PYTHON_LIB,
+    ArchetypeName.NODE_LIB,
+    ArchetypeName.DOCS_SITE,
     "web-sonar",
     "web-no-sonar",
     "required-jobs",

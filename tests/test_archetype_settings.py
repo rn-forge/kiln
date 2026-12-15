@@ -24,28 +24,29 @@ from rn_forge.kiln.config import (
 from rn_forge.kiln.modules.node.config import NodeReleasePart, WebPart
 from rn_forge.kiln.modules.python.config import ApiPart
 from tests.conftest import write_config
+from rn_forge.kiln.constants import ArchetypeName
 
 DERIVED = [
-    ("python-app", {}, ((), (), None, None, None, "demo")),
-    ("python-tool", {}, ((), (), None, None, None, "demo")),
+    (ArchetypeName.PYTHON_APP, {}, ((), (), None, None, None, "demo")),
+    (ArchetypeName.PYTHON_TOOL, {}, ((), (), None, None, None, "demo")),
     (
-        "python-lib",
+        ArchetypeName.PYTHON_LIB,
         {"packages": ["packages/a"]},
         (("packages/a",), ("packages/a",), None, None, None, "demo"),
     ),
     (
-        "python-web-api",
+        ArchetypeName.PYTHON_WEB_API,
         {"backend": "fastapi"},
         (("apps/api",), (), "demo-api", "demo_api", None, "demo"),
     ),
     (
-        "python-web-app",
+        ArchetypeName.PYTHON_WEB_APP,
         {"backend": "fastapi", "frontend": "angular"},
         (("apps/api",), (), "demo-api", "demo_api", "web", "demo"),
     ),
-    ("node-lib", {}, ((), (), None, None, None, "demo")),
+    (ArchetypeName.NODE_LIB, {}, ((), (), None, None, None, "demo")),
     (
-        "docs-site",
+        ArchetypeName.DOCS_SITE,
         {"sonar": False},
         ((), (), None, None, None, "demo"),
     ),
@@ -74,12 +75,12 @@ def test_derived_values_per_archetype(
 def test_part_is_the_settings_or_none(tmp_path: Path) -> None:
     write_config(
         tmp_path / "app",
-        "python-web-app",
+        ArchetypeName.PYTHON_WEB_APP,
         name="demo",
         backend="fastapi",
         frontend="angular",
     )
-    write_config(tmp_path / "lib", "node-lib", name="demo")
+    write_config(tmp_path / "lib", ArchetypeName.NODE_LIB, name="demo")
     app = KilnConfig.load(tmp_path / "app")
     lib = KilnConfig.load(tmp_path / "lib")
     assert part(app, ApiPart) is app.settings
@@ -93,7 +94,7 @@ def test_part_is_the_settings_or_none(tmp_path: Path) -> None:
 def test_member_module_reads_the_modules_table(tmp_path: Path) -> None:
     write_config(
         tmp_path,
-        "python-lib",
+        ArchetypeName.PYTHON_LIB,
         name="demo",
         packages=["packages/rn-forge-commons"],
         tail='\n[archetype.modules]\n"packages/rn-forge-commons" = "rn_forge.commons"\n',
@@ -106,12 +107,12 @@ def test_member_module_reads_the_modules_table(tmp_path: Path) -> None:
 def test_named_accessors_match_the_part(tmp_path: Path) -> None:
     write_config(
         tmp_path / "web",
-        "python-web-app",
+        ArchetypeName.PYTHON_WEB_APP,
         name="demo",
         backend="fastapi",
         frontend="angular",
     )
-    write_config(tmp_path / "app", "python-app", name="demo")
+    write_config(tmp_path / "app", ArchetypeName.PYTHON_APP, name="demo")
     web = KilnConfig.load(tmp_path / "web")
     app = KilnConfig.load(tmp_path / "app")
     assert api_settings(web) is web.settings

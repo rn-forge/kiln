@@ -10,6 +10,7 @@ from pathlib import Path
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.cicd import registry
 from tests.conftest import write_config
+from rn_forge.kiln.constants import ArchetypeName
 
 REPO = Path(__file__).resolve().parents[1]
 COMPOSITION = [
@@ -29,9 +30,9 @@ def test_the_independence_contract_ignores_only_composition() -> None:
 
 
 def test_config_composes_the_ci_facts(tmp_path: Path) -> None:
-    config = KilnConfig.load(write_config(tmp_path, "python-lib"))
+    config = KilnConfig.load(write_config(tmp_path, ArchetypeName.PYTHON_LIB))
     assert config.ci_checks == registry.enabled_names(
         config.ci, config.archetype, len(members(config))
     )
-    assert config.ci_matrix() == registry.render_matrix("python-lib")
+    assert config.ci_matrix() == registry.render_matrix(ArchetypeName.PYTHON_LIB)
     assert config.ci_matrix(every_archetype=True) == registry.render_matrix(None)

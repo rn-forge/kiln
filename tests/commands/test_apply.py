@@ -25,7 +25,7 @@ from rn_forge.commons.runtime.console import OutputMode, console
 
 from tests.conftest import new_repo, snapshot
 
-from rn_forge.kiln.constants import CONFIG_PATH
+from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH, STATE_PATH
 from rn_forge.kiln import checks, commands
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core.config import catalog
@@ -39,7 +39,7 @@ def repo(
     rendered_copy: Callable[..., Path],
 ) -> Path:
     """A copy of the rendered `python-tool` repo, applied once more."""
-    root = rendered_copy("python-tool")
+    root = rendered_copy(ArchetypeName.PYTHON_TOOL)
     (root / "CLAUDE.md").write_text("@AGENTS.md\n", encoding="utf-8")
     cycle.apply(root)
     monkeypatch.chdir(root)
@@ -168,7 +168,7 @@ def test_apply_does_not_recreate_a_deleted_starter(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     monkeypatch.chdir(tmp_path)
-    new_repo(Path("tool"), archetype="python-tool", yes=True)
+    new_repo(Path("tool"), archetype=ArchetypeName.PYTHON_TOOL, yes=True)
     root = tmp_path / "tool"
     monkeypatch.chdir(root)
     product = next(root.glob("src/*/product.py"))
@@ -189,7 +189,7 @@ def test_apply_does_not_recreate_a_deleted_starter(
 
 
 def test_apply_keeps_the_scaffolded_list(repo: Path) -> None:
-    state = repo / ".rn-forge/kiln/state.json"
+    state = repo / STATE_PATH.as_posix()
     before = json.loads(state.read_text("utf-8"))["metadata"]["scaffolded"]
     assert before
     cycle.apply(repo)
@@ -237,7 +237,7 @@ def test_apply_moves_the_block(repo: Path) -> None:
     claude = (repo / "CLAUDE.md").read_text(encoding="utf-8")
     assert KILN_BLOCK.extract(claude) is None
     assert claude == claude_before
-    state = json.loads((repo / ".rn-forge/kiln/state.json").read_text(encoding="utf-8"))
+    state = json.loads((repo / STATE_PATH.as_posix()).read_text(encoding="utf-8"))
     assert _NEW_KEY in state["entries"]
     assert _OLD_KEY not in state["entries"]
 

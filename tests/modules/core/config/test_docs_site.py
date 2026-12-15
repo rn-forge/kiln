@@ -9,6 +9,7 @@ from rn_forge.commons.exceptions import AppException
 
 from rn_forge.kiln.modules.core.config.manager import ConfigManager
 from tests.conftest import write_config
+from rn_forge.kiln.constants import ArchetypeName
 
 
 def _load(root: Path):
@@ -16,25 +17,25 @@ def _load(root: Path):
 
 
 def test_a_docs_site_config_with_its_defaults_loads(tmp_path: Path) -> None:
-    write_config(tmp_path, "docs-site", sonar=False, release="none")
+    write_config(tmp_path, ArchetypeName.DOCS_SITE, sonar=False, release="none")
     config = _load(tmp_path)
     assert config.manifest.layout == "docs"
     assert config.release == "none"
 
 
 def test_a_docs_site_release_defaults_to_none(tmp_path: Path) -> None:
-    write_config(tmp_path, "docs-site", sonar=False)
+    write_config(tmp_path, ArchetypeName.DOCS_SITE, sonar=False)
     assert _load(tmp_path).release == "none"
 
 
 def test_a_docs_site_refuses_sonar(tmp_path: Path) -> None:
-    write_config(tmp_path, "docs-site", sonar=True, release="none")
+    write_config(tmp_path, ArchetypeName.DOCS_SITE, sonar=True, release="none")
     with pytest.raises(AppException, match=r"ci\.sonar"):
         _load(tmp_path)
 
 
 def test_a_docs_site_refuses_a_release_other_than_none(tmp_path: Path) -> None:
-    write_config(tmp_path, "docs-site", sonar=False, release="tag-exists")
+    write_config(tmp_path, ArchetypeName.DOCS_SITE, sonar=False, release="tag-exists")
     with pytest.raises(AppException, match=r"ci\.release"):
         _load(tmp_path)
 
@@ -42,7 +43,7 @@ def test_a_docs_site_refuses_a_release_other_than_none(tmp_path: Path) -> None:
 def test_a_fixed_value_is_refused_with_the_manifests_message(
     tmp_path: Path,
 ) -> None:
-    write_config(tmp_path, "docs-site", sonar=True, release="none")
+    write_config(tmp_path, ArchetypeName.DOCS_SITE, sonar=True, release="none")
     with pytest.raises(AppException) as error:
         _load(tmp_path)
     assert error.value.message == (

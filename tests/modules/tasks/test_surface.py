@@ -13,14 +13,15 @@ from tests.conftest import LIB_PACKAGES, write_config
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core import cycle
 from rn_forge.kiln.modules.tasks import surface
+from rn_forge.kiln.constants import ArchetypeName
 
 CELLS = (
-    ("python-app", ""),
-    ("python-tool", ""),
-    ("python-lib", ""),
-    ("python-web-api", ""),
-    ("python-web-app", "angular"),
-    ("node-lib", ""),
+    (ArchetypeName.PYTHON_APP, ""),
+    (ArchetypeName.PYTHON_TOOL, ""),
+    (ArchetypeName.PYTHON_LIB, ""),
+    (ArchetypeName.PYTHON_WEB_API, ""),
+    (ArchetypeName.PYTHON_WEB_APP, "angular"),
+    (ArchetypeName.NODE_LIB, ""),
 )
 
 
@@ -30,7 +31,7 @@ def _root(tmp_path: Path, archetype: str, frontend: str) -> Path:
         tmp_path,
         archetype,
         name="demo",
-        packages=LIB_PACKAGES if archetype == "python-lib" else None,
+        packages=LIB_PACKAGES if archetype == ArchetypeName.PYTHON_LIB else None,
         backend="fastapi" if web else None,
         frontend=frontend or None,
     )

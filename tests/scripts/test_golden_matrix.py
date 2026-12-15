@@ -19,18 +19,19 @@ from tests.conftest import git
 from rn_forge.commons.fs.documents import YamlUtils
 
 from rn_forge.kiln import archetypes
+from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "golden_matrix.py"
 
 NAMES = [
-    "python-app",
-    "python-tool",
-    "python-lib",
+    ArchetypeName.PYTHON_APP,
+    ArchetypeName.PYTHON_TOOL,
+    ArchetypeName.PYTHON_LIB,
     "python-web-api-backend=fastapi",
     "python-web-app-backend=fastapi-frontend=angular",
-    "node-lib",
-    "docs-site",
+    ArchetypeName.NODE_LIB,
+    ArchetypeName.DOCS_SITE,
 ]
 
 
@@ -61,10 +62,10 @@ def test_goldens_directory_is_gitignored() -> None:
 
 @pytest.mark.network
 def test_render_one_cell(matrix: ModuleType, tmp_path: Path) -> None:
-    cell = next(c for c in matrix.CELLS if c.name == "python-app")
+    cell = next(c for c in matrix.CELLS if c.name == ArchetypeName.PYTHON_APP)
     dest = tmp_path / cell.name
     matrix.render_cell(cell, dest, ["uv", "run", "--project", str(ROOT), "kiln"])
-    for relative in (".rn-forge/kiln/config.toml", "Taskfile.yml", "pyproject.toml"):
+    for relative in (CONFIG_PATH.as_posix(), "Taskfile.yml", "pyproject.toml"):
         assert (dest / relative).is_file(), relative
 
 
@@ -191,14 +192,25 @@ def _write(root: Path, files: dict[str, str]) -> None:
 
 
 def test_normalize_maps_the_cell_name_to_the_archetype(matrix: ModuleType) -> None:
-    assert matrix.normalize("golden-app", "golden-app", "python-app") == "python-app"
-    assert matrix.normalize("golden_app", "golden-app", "python-app") == "python_app"
+    assert (
+        matrix.normalize("golden-app", "golden-app", ArchetypeName.PYTHON_APP)
+        == ArchetypeName.PYTHON_APP
+    )
+    assert (
+        matrix.normalize("golden_app", "golden-app", ArchetypeName.PYTHON_APP)
+        == "python_app"
+    )
     # The cell side maps its own name to itself, so an archetype equal to it stays.
     text = 'archetype = "python-app"\n'
-    assert matrix.normalize(text, "python-app", "python-app") == text
+    assert (
+        matrix.normalize(text, ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_APP)
+        == text
+    )
     for word in ("Generated", "Seeded"):
         assert (
-            matrix.normalize(f"# {word} by kiln 1.2.3 from", "golden-app", "python-app")
+            matrix.normalize(
+                f"# {word} by kiln 1.2.3 from", "golden-app", ArchetypeName.PYTHON_APP
+            )
             == f"# {word} by kiln <version> from"
         )
 
@@ -488,9 +500,9 @@ def _matrix_goldens(
 ) -> None:
     python = _py_cell() if python is None else python
     for cell in matrix.CELLS:
-        if cell.archetype == "node-lib":
+        if cell.archetype == ArchetypeName.NODE_LIB:
             _write(root / "working" / cell.name, _parity_files())
-        elif cell.archetype == "python-web-app":
+        elif cell.archetype == ArchetypeName.PYTHON_WEB_APP:
             _write(root / "working" / cell.name, {**python, **web_files})
         else:
             _write(root / "working" / cell.name, python)
@@ -530,7 +542,9 @@ def test_main_parity_errors_when_a_cell_is_not_rendered(
     assert matrix.main(["parity"]) == 1
     assert "golden:render" in capsys.readouterr().err
     # One cell present, the other absent: still an error, never success.
-    lib_name = next(c.name for c in matrix.CELLS if c.archetype == "node-lib")
+    lib_name = next(
+        c.name for c in matrix.CELLS if c.archetype == ArchetypeName.NODE_LIB
+    )
     _write(tmp_path / "working" / lib_name, _parity_files())
     assert matrix.main(["parity"]) == 1
 
@@ -613,7 +627,7 @@ def test_a_pyright_value_difference_names_cell_and_key(
     matrix: ModuleType, tmp_path: Path
 ) -> None:
     cells = _py_cells(
-        tmp_path, **{"python-app": _py_cell(pyright="reportFoo = true\n")}
+        tmp_path, **{ArchetypeName.PYTHON_APP: _py_cell(pyright="reportFoo = true\n")}
     )
     assert matrix.python_parity_cells(cells) == ["python-app: tool.pyright differs"]
 
@@ -625,8 +639,8 @@ def test_a_missing_or_extra_task_names_cell_and_task(
     cells = _py_cells(
         tmp_path,
         **{
-            "python-app": _py_cell(tasks=short),
-            "python-lib": _py_cell(tasks=[*PY_TASKS, "deploy"]),
+            ArchetypeName.PYTHON_APP: _py_cell(tasks=short),
+            ArchetypeName.PYTHON_LIB: _py_cell(tasks=[*PY_TASKS, "deploy"]),
         },
     )
     assert matrix.python_parity_cells(cells) == [
@@ -641,11 +655,13 @@ def test_python_lib_extras_are_allowed_only_there(
     extras = {**LIB_EXTRAS, "glob": "tests/*"}
     assert (
         matrix.python_parity_cells(
-            _py_cells(tmp_path / "a", **{"python-lib": _py_cell(**LIB_EXTRAS)})
+            _py_cells(
+                tmp_path / "a", **{ArchetypeName.PYTHON_LIB: _py_cell(**LIB_EXTRAS)}
+            )
         )
         == []
     )
-    other = _py_cells(tmp_path / "b", **{"python-app": _py_cell(**extras)})
+    other = _py_cells(tmp_path / "b", **{ArchetypeName.PYTHON_APP: _py_cell(**extras)})
     assert matrix.python_parity_cells(other) == [
         "python-app: tool.pyright differs",
         "python-app: tool.pytest differs",
@@ -653,7 +669,7 @@ def test_python_lib_extras_are_allowed_only_there(
     ]
     # A lib with another extra dev entry is still reported.
     odd = {**LIB_EXTRAS, "dev": LIB_EXTRAS["dev"] + ', "mypy"'}
-    cells = _py_cells(tmp_path / "c", **{"python-lib": _py_cell(**odd)})
+    cells = _py_cells(tmp_path / "c", **{ArchetypeName.PYTHON_LIB: _py_cell(**odd)})
     assert matrix.python_parity_cells(cells) == [
         "python-lib: dependency-groups.dev differs"
     ]
@@ -662,16 +678,22 @@ def test_python_lib_extras_are_allowed_only_there(
 def test_only_the_tests_glob_spelling_may_differ_in_ruff(
     matrix: ModuleType, tmp_path: Path
 ) -> None:
-    cells = _py_cells(tmp_path / "a", **{"python-app": _py_cell(glob="**/tests/*")})
+    cells = _py_cells(
+        tmp_path / "a", **{ArchetypeName.PYTHON_APP: _py_cell(glob="**/tests/*")}
+    )
     assert matrix.python_parity_cells(cells) == []
-    cells = _py_cells(tmp_path / "b", **{"python-app": _py_cell(glob="src/*")})
+    cells = _py_cells(
+        tmp_path / "b", **{ArchetypeName.PYTHON_APP: _py_cell(glob="src/*")}
+    )
     assert matrix.python_parity_cells(cells) == ["python-app: tool.ruff differs"]
 
 
 def test_a_missing_file_or_table_is_a_line(matrix: ModuleType, tmp_path: Path) -> None:
     cells = _py_cells(tmp_path)
-    (cells["python-app"] / "tasks" / "python.yml").unlink()
-    (cells["python-lib"] / "pyproject.toml").write_text("[project]\nname='x'\n")
+    (cells[ArchetypeName.PYTHON_APP] / "tasks" / "python.yml").unlink()
+    (cells[ArchetypeName.PYTHON_LIB] / "pyproject.toml").write_text(
+        "[project]\nname='x'\n"
+    )
     lines = matrix.python_parity_cells(cells)
     assert "python-app: tasks/python.yml missing" in lines
     assert "python-lib: tool.ruff differs" in lines
@@ -688,7 +710,7 @@ def test_main_parity_runs_both_checks(
     _matrix_goldens(matrix, tmp_path, _parity_files())
     assert matrix.main(["parity"]) == 0
     # A Python difference alone fails.
-    app = next(c.name for c in matrix.CELLS if c.archetype == "python-app")
+    app = next(c.name for c in matrix.CELLS if c.archetype == ArchetypeName.PYTHON_APP)
     _write(tmp_path / "working" / app, _py_cell(pyright="reportFoo = true\n"))
     assert matrix.main(["parity"]) == 1
     assert f"{app}: tool.pyright differs" in capsys.readouterr().out
@@ -706,7 +728,9 @@ def test_main_parity_errors_when_a_python_cell_is_missing(
 ) -> None:
     monkeypatch.setattr(matrix, "GOLDENS", tmp_path)
     _matrix_goldens(matrix, tmp_path, _parity_files())
-    tool = next(c.name for c in matrix.CELLS if c.archetype == "python-tool")
+    tool = next(
+        c.name for c in matrix.CELLS if c.archetype == ArchetypeName.PYTHON_TOOL
+    )
     shutil.rmtree(tmp_path / "working" / tool)
     capsys.readouterr()
     assert matrix.main(["parity"]) == 1
@@ -722,7 +746,7 @@ def test_the_policy_names_the_python_check() -> None:
         ROOT / "docs/specs/epics/E1-E10/E4-generator/F4.4-render-matrix.md"
     ).read_text(encoding="utf-8")
     policy = page.split("## Template review policy")[1].split("\n## ")[0]
-    assert "python-tool" in policy
+    assert ArchetypeName.PYTHON_TOOL in policy
     assert "tasks/python.yml" in policy
 
 
@@ -783,12 +807,12 @@ def test_snapshot_render_starts_no_subprocess(
 def test_snapshot_files_exclude_run_state(
     matrix: ModuleType, snapshots: dict[str, dict[str, bytes]]
 ) -> None:
-    files = snapshots["python-tool"]
+    files = snapshots[ArchetypeName.PYTHON_TOOL]
     for key in files:
         for entry in matrix.SNAPSHOT_EXCLUDED:
             assert key != entry and not key.startswith(entry)
     for kept in (
-        ".rn-forge/kiln/config.toml",
+        CONFIG_PATH.as_posix(),
         "Taskfile.yml",
         ".github/workflows/ci.yml",
     ):
@@ -798,20 +822,23 @@ def test_snapshot_files_exclude_run_state(
 def test_snapshot_pins_the_kiln_ref(
     matrix: ModuleType, snapshots: dict[str, dict[str, bytes]]
 ) -> None:
-    config = snapshots["python-tool"][".rn-forge/kiln/config.toml"].decode()
+    config = snapshots[ArchetypeName.PYTHON_TOOL][CONFIG_PATH.as_posix()].decode()
     assert f'ref = "{matrix.SNAPSHOT_REF}"' in config
 
 
 def test_snapshot_render_is_repeatable(
     matrix: ModuleType, snapshots: dict[str, dict[str, bytes]]
 ) -> None:
-    assert matrix.snapshot_files(_cell(matrix, "node-lib")) == snapshots["node-lib"]
+    assert (
+        matrix.snapshot_files(_cell(matrix, ArchetypeName.NODE_LIB))
+        == snapshots[ArchetypeName.NODE_LIB]
+    )
 
 
 def test_write_snapshots_replaces_each_cell(
     matrix: ModuleType, snapshots: dict[str, dict[str, bytes]], tmp_path: Path
 ) -> None:
-    stale = tmp_path / "python-app" / "stale.txt"
+    stale = tmp_path / ArchetypeName.PYTHON_APP / "stale.txt"
     stale.parent.mkdir(parents=True)
     stale.write_text("old")
     matrix.write_snapshots(tmp_path)
@@ -858,16 +885,16 @@ def test_committed_snapshot_files_are_tracked(matrix: ModuleType) -> None:
 def test_snapshot_diff_names_changed_added_and_removed_files(
     matrix: ModuleType, snapshots: dict[str, dict[str, bytes]], tmp_path: Path
 ) -> None:
-    files = snapshots["python-app"]
+    files = snapshots[ArchetypeName.PYTHON_APP]
     for relative, data in files.items():
-        target = tmp_path / "python-app" / relative
+        target = tmp_path / ArchetypeName.PYTHON_APP / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
     first, second = sorted(files)[:2]
-    (tmp_path / "python-app" / first).write_bytes(files[first] + b"x")
-    (tmp_path / "python-app" / second).unlink()
-    (tmp_path / "python-app" / "extra.txt").write_text("extra")
-    assert matrix.snapshot_diff(_cell(matrix, "python-app"), tmp_path) == [
+    (tmp_path / ArchetypeName.PYTHON_APP / first).write_bytes(files[first] + b"x")
+    (tmp_path / ArchetypeName.PYTHON_APP / second).unlink()
+    (tmp_path / ArchetypeName.PYTHON_APP / "extra.txt").write_text("extra")
+    assert matrix.snapshot_diff(_cell(matrix, ArchetypeName.PYTHON_APP), tmp_path) == [
         f"changed: python-app/{first}",
         f"added: python-app/{second}",
         "removed: python-app/extra.txt",

@@ -7,6 +7,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
 
 
 @pytest.mark.parametrize(
@@ -25,13 +26,13 @@ import pytest
 def test_a_docs_site_repository_has_no_code_files(
     rendered: Callable[[str], Path], path: str
 ) -> None:
-    assert not (rendered("docs-site") / path).exists()
+    assert not (rendered(ArchetypeName.DOCS_SITE) / path).exists()
 
 
 def test_a_docs_site_repository_renders_its_docs_and_instructions(
     rendered: Callable[[str], Path],
 ) -> None:
-    root = rendered("docs-site")
+    root = rendered(ArchetypeName.DOCS_SITE)
     for path in (
         "README.md",
         "AGENTS.md",
@@ -48,7 +49,9 @@ def test_a_docs_site_pyproject_has_no_dependencies(
     rendered: Callable[[str], Path],
 ) -> None:
     document = tomllib.loads(
-        (rendered("docs-site") / "pyproject.toml").read_text(encoding="utf-8")
+        (rendered(ArchetypeName.DOCS_SITE) / "pyproject.toml").read_text(
+            encoding="utf-8"
+        )
     )
     assert not document.get("project", {}).get("dependencies")
 
@@ -57,7 +60,7 @@ def test_a_docs_site_config_records_no_sonar_and_no_release(
     rendered: Callable[[str], Path],
 ) -> None:
     config = tomllib.loads(
-        (rendered("docs-site") / ".rn-forge/kiln/config.toml").read_text("utf-8")
+        (rendered(ArchetypeName.DOCS_SITE) / CONFIG_PATH.as_posix()).read_text("utf-8")
     )
     assert config["ci"]["sonar"] is False
     assert config["ci"]["release"] == "none"

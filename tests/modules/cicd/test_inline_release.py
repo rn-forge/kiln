@@ -11,15 +11,19 @@ from rn_forge.commons.fs.documents import YamlUtils
 
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.cicd import CICD
+from rn_forge.kiln.constants import ArchetypeName
 
-DEFAULT_RELEASE = {"python-lib": "pypi", "node-lib": "nx-dispatch"}
+DEFAULT_RELEASE = {
+    ArchetypeName.PYTHON_LIB: "pypi",
+    ArchetypeName.NODE_LIB: "nx-dispatch",
+}
 ARCHETYPES = (
-    "python-tool",
-    "python-app",
-    "python-web-api",
-    "python-web-app",
-    "python-lib",
-    "node-lib",
+    ArchetypeName.PYTHON_TOOL,
+    ArchetypeName.PYTHON_APP,
+    ArchetypeName.PYTHON_WEB_API,
+    ArchetypeName.PYTHON_WEB_APP,
+    ArchetypeName.PYTHON_LIB,
+    ArchetypeName.NODE_LIB,
 )
 CI_YML = ".github/workflows/ci.yml"
 RELEASE_YML = ".github/workflows/_release.yml"
@@ -43,8 +47,8 @@ def _render(
         name="demo",
         sonar=True,
         release=release,
-        packages=LIB_PACKAGES if archetype == "python-lib" else None,
-        frontend="angular" if archetype == "python-web-app" else None,
+        packages=LIB_PACKAGES if archetype == ArchetypeName.PYTHON_LIB else None,
+        frontend="angular" if archetype == ArchetypeName.PYTHON_WEB_APP else None,
     )
     loaded = KilnConfig.load(root)
     return {a.path: a.content for a in CICD.artifacts(loaded, root)}
@@ -56,7 +60,7 @@ def _release_job(files: dict[str, str]) -> dict[str, Any]:
 
 @pytest.mark.parametrize("release", ["pypi", "tag-exists"])
 def test_no_reusable_release(tmp_path: Path, release: str) -> None:
-    files = _render(tmp_path, "python-lib", release)
+    files = _render(tmp_path, ArchetypeName.PYTHON_LIB, release)
     assert RELEASE_YML not in files
     job = _release_job(files)
     assert job["steps"]
@@ -65,7 +69,7 @@ def test_no_reusable_release(tmp_path: Path, release: str) -> None:
 
 @pytest.mark.parametrize("release", ["pypi", "tag-exists"])
 def test_same_steps(tmp_path: Path, release: str) -> None:
-    job = _release_job(_render(tmp_path, "python-lib", release))
+    job = _release_job(_render(tmp_path, ArchetypeName.PYTHON_LIB, release))
     pypi = release == "pypi"
     expected = [
         *COMMON_STEPS,
@@ -99,7 +103,13 @@ def test_upload_in_top_level(tmp_path: Path, archetype: str) -> None:
 
 @pytest.mark.parametrize(
     "archetype",
-    ["python-tool", "python-app", "python-web-api", "python-web-app", "node-lib"],
+    [
+        ArchetypeName.PYTHON_TOOL,
+        ArchetypeName.PYTHON_APP,
+        ArchetypeName.PYTHON_WEB_API,
+        ArchetypeName.PYTHON_WEB_APP,
+        ArchetypeName.NODE_LIB,
+    ],
 )
 def test_others_unchanged(tmp_path: Path, archetype: str) -> None:
     files = _render(tmp_path, archetype)

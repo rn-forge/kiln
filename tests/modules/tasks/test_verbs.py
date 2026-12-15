@@ -11,15 +11,16 @@ from rn_forge.kiln.modules.tasks.artifacts import _context, render  # pyright: i
 from rn_forge.kiln.modules.tasks.config import root_verbs
 from rn_forge.kiln.modules.tasks.verbs import root_tasks
 from tests.conftest import LIB_PACKAGES, write_config
+from rn_forge.kiln.constants import ArchetypeName
 
 CELLS: list[tuple[str, dict[str, object]]] = [
-    ("python-app", {}),
-    ("python-tool", {}),
-    ("python-lib", {"packages": LIB_PACKAGES}),
-    ("python-web-api", {"backend": "fastapi"}),
-    ("python-web-app", {"backend": "fastapi", "frontend": "angular"}),
-    ("node-lib", {}),
-    ("docs-site", {"sonar": False}),
+    (ArchetypeName.PYTHON_APP, {}),
+    (ArchetypeName.PYTHON_TOOL, {}),
+    (ArchetypeName.PYTHON_LIB, {"packages": LIB_PACKAGES}),
+    (ArchetypeName.PYTHON_WEB_API, {"backend": "fastapi"}),
+    (ArchetypeName.PYTHON_WEB_APP, {"backend": "fastapi", "frontend": "angular"}),
+    (ArchetypeName.NODE_LIB, {}),
+    (ArchetypeName.DOCS_SITE, {"sonar": False}),
 ]
 
 
@@ -40,7 +41,13 @@ def test_root_tasks_name_exactly_the_root_verbs(
     [
         c
         for c in CELLS
-        if c[0] in ("python-app", "python-web-app", "node-lib", "docs-site")
+        if c[0]
+        in (
+            ArchetypeName.PYTHON_APP,
+            ArchetypeName.PYTHON_WEB_APP,
+            ArchetypeName.NODE_LIB,
+            ArchetypeName.DOCS_SITE,
+        )
     ],
 )
 def test_header_lists_the_forbidden_tools(

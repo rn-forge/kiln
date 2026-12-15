@@ -15,6 +15,7 @@ from rn_forge.kiln.modules.docs.checks import site, structure
 from rn_forge.kiln.modules.docs.mkdocs import read_mkdocs
 from rn_forge.kiln.modules.docs.packages import check_packages
 from rn_forge.kiln.modules.docs.pages import nav_pages
+from rn_forge.kiln.constants import ArchetypeName
 
 PKG = "packages/alpha"
 TABLE = '\n[archetype.python-lib]\npackages = ["packages/alpha"]\n'
@@ -40,7 +41,7 @@ GOOD = {
 def _lib(repo, **overrides: str | None) -> Path:
     files = {**GOOD, **overrides}
     root = repo(
-        archetype="python-lib",
+        archetype=ArchetypeName.PYTHON_LIB,
         **{k.replace("/", "__"): v for k, v in files.items() if v is not None},
     )
     config = root / ".rn-forge" / "kiln" / "config.toml"
@@ -124,13 +125,13 @@ def test_a_generated_reference_is_not_naming_checked(repo) -> None:
 def test_the_rendered_python_lib_reports_none(
     rendered: Callable[[str], Path],
 ) -> None:
-    root = rendered("python-lib")
+    root = rendered(ArchetypeName.PYTHON_LIB)
     assert check_packages(root, KilnConfig.load(root)) == []
 
 
 def test_an_app_package_with_docs_is_not_allowed(repo) -> None:
     root = repo(
-        archetype="python-app",
+        archetype=ArchetypeName.PYTHON_APP,
         **{
             "pyproject.toml": "[tool.uv.workspace]\nmembers = ['packages/*']\n",
             "packages__core__docs__index.md".replace("__", "/"): "# Core\n",
@@ -146,7 +147,7 @@ def test_an_app_package_with_docs_is_not_allowed(repo) -> None:
 
 def test_an_app_package_without_docs_is_fine(repo) -> None:
     root = repo(
-        archetype="python-app",
+        archetype=ArchetypeName.PYTHON_APP,
         **{
             "pyproject.toml": "[tool.uv.workspace]\nmembers = ['packages/*']\n",
             "packages/core/pyproject.toml": "[project]\nname = 'core'\n",

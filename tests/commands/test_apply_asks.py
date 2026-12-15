@@ -16,6 +16,7 @@ from rn_forge.kiln import commands
 from rn_forge.kiln.modules.core import cycle
 
 from tests.conftest import snapshot
+from rn_forge.kiln.constants import ArchetypeName
 
 DRIFTED = ("Taskfile.yml", ".editorconfig")
 
@@ -26,7 +27,7 @@ def repo(
     rendered_copy: Callable[..., Path],
 ) -> Path:
     """A copy of the rendered `python-tool` repo with two drifted files."""
-    root = rendered_copy("python-tool")
+    root = rendered_copy(ArchetypeName.PYTHON_TOOL)
     (root / "CLAUDE.md").write_text("@AGENTS.md\n", encoding="utf-8")
     cycle.apply(root)
     monkeypatch.chdir(root)

@@ -33,6 +33,7 @@ from tests.modules.cicd.support import (
     _step_index,
     _with_ci,
 )
+from rn_forge.kiln.constants import ArchetypeName
 
 
 SUBJECTS = "dist/*.whl\ndist/*.tar.gz\ndist/*.cdx.json\n"
@@ -41,7 +42,9 @@ SUBJECTS = "dist/*.whl\ndist/*.tar.gz\ndist/*.cdx.json\n"
 LIB_SUBJECTS = "dist/*/*.whl\ndist/*/*.tar.gz\ndist/*/*.cdx.json\n"
 
 
-SINGLE_RELEASE_CELLS = [(a, e) for a, e in SECURITY_CELLS if a != "python-lib"]
+SINGLE_RELEASE_CELLS = [
+    (a, e) for a, e in SECURITY_CELLS if a != ArchetypeName.PYTHON_LIB
+]
 
 
 @pytest.mark.parametrize(("archetype", "extra"), SECURITY_CELLS)
@@ -187,14 +190,18 @@ def test_every_run_sets_the_variable(tmp_path: Path, archetype: str) -> None:
 
 
 def test_bad_value_is_refused(tmp_path: Path) -> None:
-    root = _with_ci(_root(tmp_path, "python-tool"), 'doctor_full = "always"\n')
+    root = _with_ci(
+        _root(tmp_path, ArchetypeName.PYTHON_TOOL), 'doctor_full = "always"\n'
+    )
     with pytest.raises(AppException, match=r"ci\.doctor_full"):
         KilnConfig.load(root)
 
 
 @requires("actionlint")
 def test_actionlint_passes_on_every_run(tmp_path: Path) -> None:
-    root = _with_ci(_root(tmp_path, "python-app"), 'doctor_full = "every-run"\n')
+    root = _with_ci(
+        _root(tmp_path, ArchetypeName.PYTHON_APP), 'doctor_full = "every-run"\n'
+    )
     cycle.apply(root)
     result = subprocess.run(
         ["actionlint", ".github/workflows/ci.yml"],
@@ -221,7 +228,7 @@ def test_dispatch_takes_testpypi(tmp_path: Path) -> None:
             }
         }
     }
-    plain = _ci_text(_root(tmp_path / "plain", "python-lib"))["on"]
+    plain = _ci_text(_root(tmp_path / "plain", ArchetypeName.PYTHON_LIB))["on"]
     assert plain["workflow_dispatch"] == {}  # type: ignore[index]
 
 
@@ -252,14 +259,14 @@ def test_release_steps_pass_testpypi(tmp_path: Path) -> None:
 
 
 def test_pypi_needs_a_workspace(tmp_path: Path) -> None:
-    root = _pypi_root(tmp_path, "python-tool")
+    root = _pypi_root(tmp_path, ArchetypeName.PYTHON_TOOL)
     with pytest.raises(AppException, match=r"ci\.release"):
         KilnConfig.load(root)
 
 
 @pytest.mark.parametrize("sonar", [True, False])
 def test_pypi_keeps_every_tag_exists_job(tmp_path: Path, sonar: bool) -> None:
-    plain = _ci_jobs(_root(tmp_path / "plain", "python-lib", sonar=sonar))
+    plain = _ci_jobs(_root(tmp_path / "plain", ArchetypeName.PYTHON_LIB, sonar=sonar))
     pypi = _ci_jobs(_pypi_root(tmp_path / "pypi", sonar=sonar))
     assert list(pypi) == list(plain)
     assert pypi["ci-ok"]["needs"] == plain["ci-ok"]["needs"]
@@ -271,18 +278,18 @@ def test_pypi_keeps_every_tag_exists_job(tmp_path: Path, sonar: bool) -> None:
 
 def test_declared_job_can_write_contents(tmp_path: Path) -> None:
     extra = f'\n[[ci.jobs]]\nname = "extra"\nuses = "{CALL}"\ncontents = "write"\n'
-    job = _ci_jobs(_with_ci(_root(tmp_path, "python-tool"), extra))["extra"]
+    job = _ci_jobs(_with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), extra))["extra"]
     assert job["permissions"] == {"contents": "write"}
 
 
 def test_declared_job_reads_by_default(tmp_path: Path) -> None:
     extra = f'\n[[ci.jobs]]\nname = "extra"\nuses = "{CALL}"\n'
-    job = _ci_jobs(_with_ci(_root(tmp_path, "python-tool"), extra))["extra"]
+    job = _ci_jobs(_with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), extra))["extra"]
     assert job["permissions"] == {"contents": "read"}
 
 
 def test_bad_contents_is_refused(tmp_path: Path) -> None:
     extra = f'\n[[ci.jobs]]\nname = "extra"\nuses = "{CALL}"\ncontents = "admin"\n'
-    root = _with_ci(_root(tmp_path, "python-tool"), extra)
+    root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), extra)
     with pytest.raises(AppException):
         KilnConfig.load(root)

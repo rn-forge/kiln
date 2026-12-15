@@ -13,14 +13,17 @@ from rn_forge.kiln import checks
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.devops import uv
 from rn_forge.kiln.modules.python.checks import workspace_ci
+from rn_forge.kiln.constants import ArchetypeName
 
 
-def _repo(tmp_path: Path, table: str, archetype: str = "python-lib") -> Path:
+def _repo(
+    tmp_path: Path, table: str, archetype: str = ArchetypeName.PYTHON_LIB
+) -> Path:
     write_config(
         tmp_path,
         archetype,
         name="demo",
-        packages=["packages/auth"] if archetype == "python-lib" else None,
+        packages=["packages/auth"] if archetype == ArchetypeName.PYTHON_LIB else None,
     )
     (tmp_path / "pyproject.toml").write_text(
         '[project]\nname = "demo"\nversion = "1"\n\n'
@@ -100,5 +103,7 @@ def test_workspace_ci_follows_banned_api_in_the_registry() -> None:
 
 
 def test_other_archetypes_are_not_read(tmp_path: Path) -> None:
-    root = _repo(tmp_path, '[tool.workspace-ci.redis]\nimage = "r"\n', "python-app")
+    root = _repo(
+        tmp_path, '[tool.workspace-ci.redis]\nimage = "r"\n', ArchetypeName.PYTHON_APP
+    )
     assert _findings(root) == []

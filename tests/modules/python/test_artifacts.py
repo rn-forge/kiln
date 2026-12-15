@@ -20,8 +20,13 @@ from rn_forge.kiln.config import KilnConfig, docs_members
 from rn_forge.kiln.modules.core import cycle
 from rn_forge.kiln.modules.docs import generate
 from rn_forge.kiln.modules.python import PYTHON
+from rn_forge.kiln.constants import ArchetypeName
 
-ARCHETYPES = ("python-app", "python-tool", "python-lib")
+ARCHETYPES = (
+    ArchetypeName.PYTHON_APP,
+    ArchetypeName.PYTHON_TOOL,
+    ArchetypeName.PYTHON_LIB,
+)
 
 
 def _importlinter(config: KilnConfig, root: Path) -> list[Artifact]:
@@ -34,7 +39,7 @@ def _root(tmp_path: Path, archetype: str) -> Path:
         tmp_path,
         archetype,
         name="demo",
-        packages=LIB_PACKAGES if archetype == "python-lib" else None,
+        packages=LIB_PACKAGES if archetype == ArchetypeName.PYTHON_LIB else None,
     )
 
 
@@ -46,7 +51,7 @@ def test_renders_exactly_the_module_s_template_inventory_row(
     config = KilnConfig.load(_root(tmp_path, archetype))
     artifacts = PYTHON.artifacts(config, tmp_path)
     expected = [".importlinter"]
-    if archetype == "python-tool":
+    if archetype == ArchetypeName.PYTHON_TOOL:
         expected.append("src/demo/cli.toml")
     assert [a.path for a in artifacts] == expected
     assert artifacts[0].kind is ArtifactKind.BLOCK
@@ -90,7 +95,7 @@ def test_lint_imports_passes_on_the_rendered_importlinter(
 
     src_dirs = (
         [str(source / "src")]
-        if archetype != "python-lib"
+        if archetype != ArchetypeName.PYTHON_LIB
         else [
             str(source / "packages" / "lib-alpha" / "src"),
             str(source / "packages" / "lib-beta" / "src"),
@@ -130,7 +135,7 @@ def _web_root(tmp_path: Path, archetype: str, backend: str, extra: str = "") -> 
 
 
 def test_python_web_api_root_package_is_the_api_member(tmp_path: Path) -> None:
-    root = _web_root(tmp_path, "python-web-api", "fastapi")
+    root = _web_root(tmp_path, ArchetypeName.PYTHON_WEB_API, "fastapi")
     config = KilnConfig.load(root)
     [artifact] = PYTHON.artifacts(config, root)
     assert "root_package = demo_api" in artifact.content
@@ -139,7 +144,7 @@ def test_python_web_api_root_package_is_the_api_member(tmp_path: Path) -> None:
 def test_python_web_api_fastapi_forbids_django_not_fastapi(
     tmp_path: Path,
 ) -> None:
-    root = _web_root(tmp_path, "python-web-api", "fastapi")
+    root = _web_root(tmp_path, ArchetypeName.PYTHON_WEB_API, "fastapi")
     config = KilnConfig.load(root)
     [artifact] = PYTHON.artifacts(config, root)
     forbidden = artifact.content.split("forbidden_modules =")[1].split(
@@ -155,7 +160,9 @@ def test_python_web_api_fastapi_forbids_django_not_fastapi(
 def test_python_web_app_django_forbids_fastapi_not_django(
     tmp_path: Path,
 ) -> None:
-    root = _web_root(tmp_path, "python-web-app", "django", extra='frontend = "angular"')
+    root = _web_root(
+        tmp_path, ArchetypeName.PYTHON_WEB_APP, "django", extra='frontend = "angular"'
+    )
     config = KilnConfig.load(root)
     [artifact] = PYTHON.artifacts(config, root)
     forbidden = artifact.content.split("forbidden_modules =")[1].split(
@@ -170,10 +177,16 @@ def test_backend_flag_only_changes_the_importlinter_forbidden_list(
 ) -> None:
     """`backend` never changes topology — only .importlinter's forbidden list."""
     django_root = _web_root(
-        tmp_path / "django", "python-web-app", "django", extra='frontend = "angular"'
+        tmp_path / "django",
+        ArchetypeName.PYTHON_WEB_APP,
+        "django",
+        extra='frontend = "angular"',
     )
     fastapi_root = _web_root(
-        tmp_path / "fastapi", "python-web-app", "fastapi", extra='frontend = "angular"'
+        tmp_path / "fastapi",
+        ArchetypeName.PYTHON_WEB_APP,
+        "fastapi",
+        extra='frontend = "angular"',
     )
     [django_artifact] = PYTHON.artifacts(KilnConfig.load(django_root), django_root)
     [fastapi_artifact] = PYTHON.artifacts(KilnConfig.load(fastapi_root), fastapi_root)
@@ -194,12 +207,14 @@ MODULE_TAIL = 'modules = { "packages/alpha" = "rn_forge.alpha" }\n'
 def _lib(
     tmp_path: Path, tail: str = "", packages: list[str] = LIB_PACKAGES
 ) -> KilnConfig:
-    write_config(tmp_path, "python-lib", name="demo", packages=packages, tail=tail)
+    write_config(
+        tmp_path, ArchetypeName.PYTHON_LIB, name="demo", packages=packages, tail=tail
+    )
     return KilnConfig.load(tmp_path)
 
 
 def test_module_defaults_from_the_path(tmp_path: Path) -> None:
-    config = KilnConfig.load(_root(tmp_path, "python-lib"))
+    config = KilnConfig.load(_root(tmp_path, ArchetypeName.PYTHON_LIB))
     assert member_module(config, "packages/alpha") == "alpha"
     assert member_module(config, "packages/rn-forge-cli") == "rn_forge_cli"
 
@@ -272,7 +287,9 @@ def test_own_renders_only_the_root(tmp_path: Path) -> None:
     )
 
 
-@pytest.mark.parametrize("archetype", ["python-app", "python-tool"])
+@pytest.mark.parametrize(
+    "archetype", [ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_TOOL]
+)
 def test_own_is_python_lib_only(tmp_path: Path, archetype: str) -> None:
     with pytest.raises(AppException):
         write_config(
@@ -304,10 +321,12 @@ archetype = "{archetype}"
 
 
 def test_module_defaults_from_the_name(tmp_path: Path) -> None:
-    assert package_module(_single(tmp_path, "python-tool")) == "demo_tool"
+    assert package_module(_single(tmp_path, ArchetypeName.PYTHON_TOOL)) == "demo_tool"
 
 
-@pytest.mark.parametrize("archetype", ["python-tool", "python-app"])
+@pytest.mark.parametrize(
+    "archetype", [ArchetypeName.PYTHON_TOOL, ArchetypeName.PYTHON_APP]
+)
 def test_single_module_is_read_from_config(tmp_path: Path, archetype: str) -> None:
     config = _single(
         tmp_path,
@@ -321,13 +340,18 @@ def test_an_invalid_module_is_a_config_error(tmp_path: Path) -> None:
     with pytest.raises(AppException):
         _single(
             tmp_path,
-            "python-tool",
+            ArchetypeName.PYTHON_TOOL,
             body='\n[archetype."python-tool"]\nmodule = "Rn-Forge"\n',
         )
 
 
 @pytest.mark.parametrize(
-    "archetype", ["python-lib", "python-web-api", "python-web-app"]
+    "archetype",
+    [
+        ArchetypeName.PYTHON_LIB,
+        ArchetypeName.PYTHON_WEB_API,
+        ArchetypeName.PYTHON_WEB_APP,
+    ],
 )
 def test_module_is_single_package_only(tmp_path: Path, archetype: str) -> None:
     with pytest.raises(AppException):
@@ -341,7 +365,7 @@ def test_module_is_single_package_only(tmp_path: Path, archetype: str) -> None:
 def test_importlinter_names_the_declared_tool_module(tmp_path: Path) -> None:
     config = _single(
         tmp_path,
-        "python-tool",
+        ArchetypeName.PYTHON_TOOL,
         body='\n[archetype."python-tool"]\nmodule = "rn_forge.demo"\n',
     )
     [artifact] = _importlinter(config, tmp_path)
@@ -359,7 +383,7 @@ def _lint_demo(
     from importlinter import cli as importlinter_cli
 
     config_root = tmp_path / "config"
-    write_config(config_root, "python-app", name="demo")
+    write_config(config_root, ArchetypeName.PYTHON_APP, name="demo")
     config = KilnConfig.load(config_root)
     [artifact] = _importlinter(config, config_root)
     assert artifact.block is not None
@@ -436,14 +460,14 @@ def test_an_entry_point_importing_domain_keeps_the_layers_contract(
 
 
 def test_python_lib_renders_no_layers_contract(tmp_path: Path) -> None:
-    config = KilnConfig.load(_root(tmp_path, "python-lib"))
+    config = KilnConfig.load(_root(tmp_path, ArchetypeName.PYTHON_LIB))
     [artifact] = _importlinter(config, tmp_path)
     assert "dependencies-point-inward" not in artifact.content
     assert "type = layers" not in artifact.content
 
 
 def test_the_web_archetypes_render_it_for_their_api_member(tmp_path: Path) -> None:
-    root = _web_root(tmp_path, "python-web-api", "fastapi")
+    root = _web_root(tmp_path, ArchetypeName.PYTHON_WEB_API, "fastapi")
     [artifact] = PYTHON.artifacts(KilnConfig.load(root), root)
     assert "[importlinter:contract:dependencies-point-inward]" in artifact.content
     assert "containers =\n    demo_api\n" in artifact.content
@@ -452,7 +476,7 @@ def test_the_web_archetypes_render_it_for_their_api_member(tmp_path: Path) -> No
 def test_the_layers_contract_renders_for_a_python_app(
     tmp_path: Path,
 ) -> None:
-    write_config(tmp_path, "python-app", name="demo")
+    write_config(tmp_path, ArchetypeName.PYTHON_APP, name="demo")
     config = KilnConfig.load(tmp_path)
     [artifact] = _importlinter(config, tmp_path)
     assert "[importlinter:contract:dependencies-point-inward]" in artifact.content
@@ -473,7 +497,7 @@ def _lint_demo_api(
     from importlinter import cli as importlinter_cli
 
     config_root = tmp_path / "config"
-    root = _web_root(config_root, "python-web-api", "fastapi")
+    root = _web_root(config_root, ArchetypeName.PYTHON_WEB_API, "fastapi")
     config = KilnConfig.load(root)
     [artifact] = PYTHON.artifacts(config, root)
     assert artifact.block is not None
@@ -563,14 +587,17 @@ def test_http_importing_fastapi_keeps_the_framework_contract(
 
 def test_only_fastapi_cells_carry_the_framework_contract(tmp_path: Path) -> None:
     marker = f"[importlinter:contract:{FRAMEWORK_CONTRACT}]"
-    api = _web_root(tmp_path / "api", "python-web-api", "fastapi")
+    api = _web_root(tmp_path / "api", ArchetypeName.PYTHON_WEB_API, "fastapi")
     [artifact] = PYTHON.artifacts(KilnConfig.load(api), api)
     assert marker in artifact.content
     django = _web_root(
-        tmp_path / "django", "python-web-app", "django", extra='frontend = "angular"'
+        tmp_path / "django",
+        ArchetypeName.PYTHON_WEB_APP,
+        "django",
+        extra='frontend = "angular"',
     )
     [artifact] = PYTHON.artifacts(KilnConfig.load(django), django)
     assert marker not in artifact.content
-    app = _root(tmp_path / "app", "python-app")
+    app = _root(tmp_path / "app", ArchetypeName.PYTHON_APP)
     [artifact] = _importlinter(KilnConfig.load(app), app)
     assert marker not in artifact.content

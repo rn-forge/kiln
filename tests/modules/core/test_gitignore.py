@@ -16,6 +16,7 @@ from tests.conftest import write_config
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core import cycle, gitignore
 from rn_forge.kiln.modules.core.artifacts import GITIGNORE_BLOCK, render
+from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH, STATE_PATH
 
 SCAFFOLD = Path(__file__).resolve().parents[2] / "fixtures" / "scaffold"
 UV_BODY = (SCAFFOLD / "uv" / ".gitignore").read_text(encoding="utf-8")
@@ -29,7 +30,7 @@ def _kiln_body(root: Path) -> str:
 
 @pytest.fixture
 def root(tmp_path: Path) -> Path:
-    return write_config(tmp_path / "repo", "python-app", name="demo")
+    return write_config(tmp_path / "repo", ArchetypeName.PYTHON_APP, name="demo")
 
 
 def _compose(root: Path, *bodies: str) -> None:
@@ -154,8 +155,8 @@ TRACKED = (
     "apps/api/src/demo_api/app.py",
     "apps/api/tests/test_app.py",
     "demo.code-workspace",
-    ".rn-forge/kiln/config.toml",
-    ".rn-forge/kiln/state.json",
+    CONFIG_PATH.as_posix(),
+    STATE_PATH.as_posix(),
     ".vscode/extensions.json",
 )
 
@@ -255,7 +256,7 @@ coverage.xml
 
 
 def test_python_lib_mkdocs_block_has_the_expected_groups(root: Path) -> None:
-    assert _block(root, "python-lib") == PYTHON_LIB_BLOCK
+    assert _block(root, ArchetypeName.PYTHON_LIB) == PYTHON_LIB_BLOCK
 
 
 def test_site_dir_is_the_configured_one(root: Path) -> None:
@@ -270,7 +271,7 @@ def test_site_dir_is_the_configured_one(root: Path) -> None:
 
 
 def test_node_lib_has_no_python_groups(root: Path) -> None:
-    body = _block(root, "node-lib")
+    body = _block(root, ArchetypeName.NODE_LIB)
     assert "# Python tool caches" not in body
     assert "# Coverage output" not in body
     assert "# kiln's own state" in body
@@ -307,12 +308,12 @@ def test_gitignore_has_one_build_line(root: Path) -> None:
 @pytest.mark.parametrize(
     "archetype",
     [
-        "python-app",
-        "python-tool",
-        "python-lib",
-        "python-web-api",
-        "python-web-app",
-        "node-lib",
+        ArchetypeName.PYTHON_APP,
+        ArchetypeName.PYTHON_TOOL,
+        ArchetypeName.PYTHON_LIB,
+        ArchetypeName.PYTHON_WEB_API,
+        ArchetypeName.PYTHON_WEB_APP,
+        ArchetypeName.NODE_LIB,
     ],
 )
 def test_the_block_lists_the_scratch_root(root: Path, archetype: str) -> None:

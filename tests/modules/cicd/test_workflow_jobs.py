@@ -24,6 +24,7 @@ from tests.modules.cicd.support import (
     _step_index,
     _web_root,
 )
+from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
 
 
 def _assert_checks_out_first(workflow: str, where: str) -> None:
@@ -46,7 +47,9 @@ def test_every_job_checks_out_before_the_setup_action(
     tmp_path: Path,
 ) -> None:
     roots = [_root(tmp_path / archetype, archetype) for archetype in ARCHETYPES] + [
-        _web_root(tmp_path / "web", "python-web-app", extra='frontend = "angular"'),
+        _web_root(
+            tmp_path / "web", ArchetypeName.PYTHON_WEB_APP, extra='frontend = "angular"'
+        ),
     ]
     for root in roots:
         for path, content in _rendered(root).items():
@@ -76,8 +79,10 @@ def test_kiln_and_rendered_repos_check_out_first(
 
 def test_every_job_has_a_timeout(tmp_path: Path) -> None:
     roots = [_root(tmp_path / archetype, archetype) for archetype in ARCHETYPES] + [
-        _web_root(tmp_path / "api", "python-web-api"),
-        _web_root(tmp_path / "web", "python-web-app", extra='frontend = "angular"'),
+        _web_root(tmp_path / "api", ArchetypeName.PYTHON_WEB_API),
+        _web_root(
+            tmp_path / "web", ArchetypeName.PYTHON_WEB_APP, extra='frontend = "angular"'
+        ),
     ]
     for root in roots:
         workflows = {
@@ -98,8 +103,10 @@ def _ci_ok_roots(tmp_path: Path) -> list[Path]:
     return [_root(tmp_path / archetype, archetype) for archetype in ARCHETYPES] + [
         _root(tmp_path / "nosonar", sonar=False),
         _root(tmp_path / "norelease", release="none"),
-        _web_root(tmp_path / "api", "python-web-api"),
-        _web_root(tmp_path / "web", "python-web-app", extra='frontend = "angular"'),
+        _web_root(tmp_path / "api", ArchetypeName.PYTHON_WEB_API),
+        _web_root(
+            tmp_path / "web", ArchetypeName.PYTHON_WEB_APP, extra='frontend = "angular"'
+        ),
     ]
 
 
@@ -269,7 +276,7 @@ def test_uv_cache_follows_the_kiln_pin(tmp_path: Path) -> None:
     )
     assert install["with"]["cache-dependency-glob"].split() == [
         "**/uv.lock",
-        ".rn-forge/kiln/config.toml",
+        CONFIG_PATH.as_posix(),
     ]
 
 
@@ -288,6 +295,6 @@ def test_ci_sets_the_variable_on_default_branch_pushes(
         jobs = workflows.jobs(_rendered(root))
         step = next(s for s in jobs["validate"]["steps"] if s["name"] == "Validate")
         assert step["run"] == (
-            "task lint" if archetype == "python-lib" else "task ci:validate"
+            "task lint" if archetype == ArchetypeName.PYTHON_LIB else "task ci:validate"
         )
         assert step["env"]["KILN_DOCTOR_FULL"] == KILN_DOCTOR_FULL_EXPRESSION, archetype

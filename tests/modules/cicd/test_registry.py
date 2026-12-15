@@ -4,20 +4,24 @@ from __future__ import annotations
 
 from typing import Any
 
+import pytest
+
+from rn_forge.kiln import archetypes
+from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.cicd import registry
 from rn_forge.kiln.modules.cicd.config import CiConfig
 from rn_forge.kiln.modules.cicd.registry import Switch
 
-COLUMNS = ("lib", "tool", "app", "web-api", "web-app", "node-lib", "docs-site")
-ALL = (
-    "python-lib",
-    "python-tool",
-    "python-app",
-    "python-web-api",
-    "python-web-app",
-    "node-lib",
-    "docs-site",
+COLUMNS = (
+    "lib",
+    "tool",
+    "app",
+    "web-api",
+    "web-app",
+    ArchetypeName.NODE_LIB,
+    ArchetypeName.DOCS_SITE,
 )
+ALL = archetypes.shipped()
 
 
 def _check(name: str) -> registry.CiCheck:
@@ -68,26 +72,34 @@ def test_configured_rows_have_keys() -> None:
 
 def test_check_enabled_by_archetype_and_switch() -> None:
     pip_audit = _check("pip-audit")
-    assert registry.enabled(pip_audit, _ci({}), "node-lib", 1) is False
-    assert registry.enabled(pip_audit, _ci({}), "python-lib", 1) is True
+    assert registry.enabled(pip_audit, _ci({}), ArchetypeName.NODE_LIB, 1) is False
+    assert registry.enabled(pip_audit, _ci({}), ArchetypeName.PYTHON_LIB, 1) is True
 
     licenses = _check("licenses")
-    assert registry.enabled(licenses, _ci({}), "python-lib", 1) is True
+    assert registry.enabled(licenses, _ci({}), ArchetypeName.PYTHON_LIB, 1) is True
     assert (
-        registry.enabled(licenses, _ci({"licenses": False}), "python-lib", 1) is False
+        registry.enabled(
+            licenses, _ci({"licenses": False}), ArchetypeName.PYTHON_LIB, 1
+        )
+        is False
     )
-    assert registry.enabled(licenses, _ci({"licenses": {"deny": []}}), "python-lib", 1)
+    assert registry.enabled(
+        licenses, _ci({"licenses": {"deny": []}}), ArchetypeName.PYTHON_LIB, 1
+    )
     scorecard = _check("scorecard")
-    assert registry.enabled(scorecard, _ci({}), "python-app", 1) is False
+    assert registry.enabled(scorecard, _ci({}), ArchetypeName.PYTHON_APP, 1) is False
     assert (
-        registry.enabled(scorecard, _ci({"scorecard": True}), "python-app", 1) is True
+        registry.enabled(
+            scorecard, _ci({"scorecard": True}), ArchetypeName.PYTHON_APP, 1
+        )
+        is True
     )
 
     ranges = _check("internal-ranges")
-    assert registry.enabled(ranges, _ci({}), "python-lib", 2) is True
-    assert registry.enabled(ranges, _ci({}), "python-lib", 1) is False
-    assert registry.enabled(ranges, _ci({}), "node-lib", 0) is True
-    assert registry.enabled(ranges, _ci({}), "python-app", 5) is False
+    assert registry.enabled(ranges, _ci({}), ArchetypeName.PYTHON_LIB, 2) is True
+    assert registry.enabled(ranges, _ci({}), ArchetypeName.PYTHON_LIB, 1) is False
+    assert registry.enabled(ranges, _ci({}), ArchetypeName.NODE_LIB, 0) is True
+    assert registry.enabled(ranges, _ci({}), ArchetypeName.PYTHON_APP, 5) is False
 
 
 def test_matrix_rows_match_the_page() -> None:
@@ -102,22 +114,24 @@ def test_matrix_rows_match_the_page() -> None:
 
 
 def test_matrix_for_one_archetype() -> None:
-    table = registry.render_matrix("node-lib")
+    table = registry.render_matrix(ArchetypeName.NODE_LIB)
     lines = table.splitlines()
     assert lines[0] == "| Check | Verb | Switch and key |"
-    expected = [c for c in registry.CHECKS if "node-lib" in c.archetypes]
+    expected = [c for c in registry.CHECKS if ArchetypeName.NODE_LIB in c.archetypes]
     assert len(lines) == 2 + len(expected)
     assert "pip-audit" not in table
     assert "`task node:lint:licenses`" in table
     assert "lib |" not in lines[0]
-    assert registry.for_archetype("node-lib") == expected
+    assert registry.for_archetype(ArchetypeName.NODE_LIB) == expected
     assert all(a in ALL for c in registry.CHECKS for a in c.archetypes)
 
 
 def test_registry_row() -> None:
     row = _check("pnpm-audit")
     assert row.switch is Switch.STANDARD
-    assert row.archetypes == frozenset({"python-web-app", "node-lib"})
+    assert row.archetypes == frozenset(
+        {ArchetypeName.PYTHON_WEB_APP, ArchetypeName.NODE_LIB}
+    )
     assert row.verb == "`task node:lint:audit`"
     assert "pnpm-audit" not in registry.configured_names()
     assert registry.configured_names() == {
@@ -130,7 +144,9 @@ def test_registry_row() -> None:
 
 
 def test_the_registry() -> None:
-    assert _check("pnpm-audit").archetypes == frozenset({"python-web-app", "node-lib"})
+    assert _check("pnpm-audit").archetypes == frozenset(
+        {ArchetypeName.PYTHON_WEB_APP, ArchetypeName.NODE_LIB}
+    )
 
 
 def _verb_of_row(name: str) -> str:
@@ -161,26 +177,270 @@ def test_plain_verbs_unchanged() -> None:
         )
 
 
-def test_enabled_names() -> None:
+ENABLED = {
+    ("default", ArchetypeName.PYTHON_LIB, 1): frozenset(
+        {
+            "Adapters check",
+            "Docs deploy",
+            "Docs strict build",
+            "Markdown, TOML and YAML formatting",
+            "Release",
+            "Services, smoke, suites",
+            "Sonar",
+            "ci-ok",
+            "dependency-review",
+            "kiln doctor",
+            "licenses",
+            "lint-imports",
+            "pip-audit",
+            "pyright strict",
+            "pytest",
+            "ruff check and format",
+            "secret-scan",
+            "verify-release",
+            "zizmor, actionlint",
+        }
+    ),
+    ("default", ArchetypeName.PYTHON_LIB, 2): frozenset(
+        {
+            "Adapters check",
+            "Docs deploy",
+            "Docs strict build",
+            "Markdown, TOML and YAML formatting",
+            "Release",
+            "Services, smoke, suites",
+            "Sonar",
+            "ci-ok",
+            "dependency-review",
+            "internal-ranges",
+            "kiln doctor",
+            "licenses",
+            "lint-imports",
+            "pip-audit",
+            "pyright strict",
+            "pytest",
+            "ruff check and format",
+            "secret-scan",
+            "verify-release",
+            "zizmor, actionlint",
+        }
+    ),
+    ("default", ArchetypeName.NODE_LIB, 1): frozenset(
+        {
+            "Docs deploy",
+            "Docs strict build",
+            "Markdown, TOML and YAML formatting",
+            "Nx lint, typecheck, test, build",
+            "Package tarballs",
+            "Release",
+            "Sonar",
+            "ci-ok",
+            "dependency-review",
+            "internal-ranges",
+            "kiln doctor",
+            "licenses",
+            "pnpm-audit",
+            "secret-scan",
+            "verify-release",
+            "zizmor, actionlint",
+        }
+    ),
+    ("default", ArchetypeName.DOCS_SITE, 1): frozenset(
+        {
+            "Docs deploy",
+            "Docs strict build",
+            "Markdown, TOML and YAML formatting",
+            "ci-ok",
+            "dependency-review",
+            "kiln doctor",
+            "secret-scan",
+            "zizmor, actionlint",
+        }
+    ),
+    ("on", ArchetypeName.PYTHON_LIB, 1): frozenset(
+        {
+            "Adapters check",
+            "Docs deploy",
+            "Docs strict build",
+            "Markdown, TOML and YAML formatting",
+            "Release",
+            "Services, smoke, suites",
+            "Sonar",
+            "ci-ok",
+            "dependency-review",
+            "kiln doctor",
+            "licenses",
+            "lint-imports",
+            "pip-audit",
+            "pyright strict",
+            "pytest",
+            "release-evidence",
+            "ruff check and format",
+            "scorecard",
+            "secret-scan",
+            "umbrella-release",
+            "verify-release",
+            "zizmor, actionlint",
+        }
+    ),
+    ("on", ArchetypeName.PYTHON_LIB, 2): frozenset(
+        {
+            "Adapters check",
+            "Docs deploy",
+            "Docs strict build",
+            "Markdown, TOML and YAML formatting",
+            "Release",
+            "Services, smoke, suites",
+            "Sonar",
+            "ci-ok",
+            "dependency-review",
+            "internal-ranges",
+            "kiln doctor",
+            "licenses",
+            "lint-imports",
+            "pip-audit",
+            "pyright strict",
+            "pytest",
+            "release-evidence",
+            "ruff check and format",
+            "scorecard",
+            "secret-scan",
+            "umbrella-release",
+            "verify-release",
+            "zizmor, actionlint",
+        }
+    ),
+    ("on", ArchetypeName.NODE_LIB, 1): frozenset(
+        {
+            "Docs deploy",
+            "Docs strict build",
+            "Markdown, TOML and YAML formatting",
+            "Nx lint, typecheck, test, build",
+            "Package tarballs",
+            "Release",
+            "Sonar",
+            "ci-ok",
+            "dependency-review",
+            "internal-ranges",
+            "kiln doctor",
+            "licenses",
+            "pnpm-audit",
+            "release-evidence",
+            "scorecard",
+            "secret-scan",
+            "umbrella-release",
+            "verify-release",
+            "zizmor, actionlint",
+        }
+    ),
+    ("on", ArchetypeName.DOCS_SITE, 1): frozenset(
+        {
+            "Docs deploy",
+            "Docs strict build",
+            "Markdown, TOML and YAML formatting",
+            "ci-ok",
+            "dependency-review",
+            "kiln doctor",
+            "scorecard",
+            "secret-scan",
+            "zizmor, actionlint",
+        }
+    ),
+    ("off", ArchetypeName.PYTHON_LIB, 1): frozenset(
+        {
+            "Adapters check",
+            "Docs deploy",
+            "Docs strict build",
+            "Markdown, TOML and YAML formatting",
+            "Release",
+            "Services, smoke, suites",
+            "Sonar",
+            "ci-ok",
+            "dependency-review",
+            "kiln doctor",
+            "lint-imports",
+            "pip-audit",
+            "pyright strict",
+            "pytest",
+            "ruff check and format",
+            "verify-release",
+            "zizmor, actionlint",
+        }
+    ),
+    ("off", ArchetypeName.PYTHON_LIB, 2): frozenset(
+        {
+            "Adapters check",
+            "Docs deploy",
+            "Docs strict build",
+            "Markdown, TOML and YAML formatting",
+            "Release",
+            "Services, smoke, suites",
+            "Sonar",
+            "ci-ok",
+            "dependency-review",
+            "internal-ranges",
+            "kiln doctor",
+            "lint-imports",
+            "pip-audit",
+            "pyright strict",
+            "pytest",
+            "ruff check and format",
+            "verify-release",
+            "zizmor, actionlint",
+        }
+    ),
+    ("off", ArchetypeName.NODE_LIB, 1): frozenset(
+        {
+            "Docs deploy",
+            "Docs strict build",
+            "Markdown, TOML and YAML formatting",
+            "Nx lint, typecheck, test, build",
+            "Package tarballs",
+            "Release",
+            "Sonar",
+            "ci-ok",
+            "dependency-review",
+            "internal-ranges",
+            "kiln doctor",
+            "pnpm-audit",
+            "verify-release",
+            "zizmor, actionlint",
+        }
+    ),
+    ("off", ArchetypeName.DOCS_SITE, 1): frozenset(
+        {
+            "Docs deploy",
+            "Docs strict build",
+            "Markdown, TOML and YAML formatting",
+            "ci-ok",
+            "dependency-review",
+            "kiln doctor",
+            "zizmor, actionlint",
+        }
+    ),
+}
+
+
+def _checks(setting: str) -> dict[str, Any]:
     switchable = registry.configured_names()
-    settings = (
-        {},
-        dict.fromkeys(switchable, True),
-        dict.fromkeys(switchable, False),
-    )
-    for checks in settings:
-        ci = _ci(checks)
-        for archetype in ALL:
-            for members in (1, 2):
-                assert registry.enabled_names(ci, archetype, members) == {
-                    c.name
-                    for c in registry.CHECKS
-                    if registry.enabled(c, ci, archetype, members)
-                }
+    return {
+        "default": {},
+        "on": dict.fromkeys(switchable, True),
+        "off": dict.fromkeys(switchable, False),
+    }[setting]
+
+
+@pytest.mark.parametrize(("setting", "archetype", "members"), list(ENABLED))
+def test_enabled_names(setting: str, archetype: str, members: int) -> None:
+    ci = _ci(_checks(setting))
+    expected = ENABLED[(setting, archetype, members)]
+    assert registry.enabled_names(ci, archetype, members) == expected
 
 
 def test_matrix_docs_site_column_ticks_the_docs_only_checks() -> None:
-    ticked = {c.name for c in registry.CHECKS if "docs-site" in c.archetypes}
+    ticked = {
+        c.name for c in registry.CHECKS if ArchetypeName.DOCS_SITE in c.archetypes
+    }
     assert ticked == {
         "Markdown, TOML and YAML formatting",
         "kiln doctor",
@@ -198,7 +458,7 @@ def test_matrix_docs_site_column_ticks_the_docs_only_checks() -> None:
 
 
 def test_matrix_for_docs_site_lists_only_its_checks() -> None:
-    table = registry.render_matrix("docs-site")
+    table = registry.render_matrix(ArchetypeName.DOCS_SITE)
     assert "ruff" not in table
     assert "Sonar" not in table
     assert "`task docs:build`" in table

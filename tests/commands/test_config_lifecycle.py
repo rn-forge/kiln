@@ -15,6 +15,7 @@ import pytest
 from rn_forge.commons.runtime.console import OutputMode, console
 
 from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.constants import ArchetypeName
 
 CONFIG_PATH = Path(".rn-forge") / "kiln" / "config.toml"
 STATE_PATH = Path(".rn-forge") / "kiln" / "state.json"
@@ -25,7 +26,7 @@ def repo(
     monkeypatch: pytest.MonkeyPatch,
     rendered_copy: Callable[..., Path],
 ) -> Path:
-    root = rendered_copy("python-tool")
+    root = rendered_copy(ArchetypeName.PYTHON_TOOL)
     cycle.apply(root)
     monkeypatch.chdir(root)
     yield root

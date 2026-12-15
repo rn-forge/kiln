@@ -13,6 +13,7 @@ from tests.migrations.support import context
 
 from rn_forge.kiln.migrations import epic_ranges
 from rn_forge.kiln.migrations.base import Move
+from rn_forge.kiln.constants import STATE_PATH
 
 EPICS = "docs/specs/epics"
 
@@ -188,14 +189,14 @@ def test_migrate_skips_managed_and_binary_files(tmp_path: Path) -> None:
         f"{EPICS}/E3-x/index.md": "# E3\n",
         "docs/specs/_structure.md": text,
         "docs/blob.bin": b"\xff\xfe\x00",
-        ".rn-forge/kiln/state.json": state("managed"),
+        STATE_PATH.as_posix(): state("managed"),
     }
     root = _repo(tmp_path / "a", files)
     epic_ranges.migrate(context(root, tmp_path))
     assert _text(root, "docs/specs/_structure.md") == text
     assert (root / "docs/blob.bin").read_bytes() == b"\xff\xfe\x00"
 
-    files[".rn-forge/kiln/state.json"] = state("seeded")
+    files[STATE_PATH.as_posix()] = state("seeded")
     root = _repo(tmp_path / "b", files)
     epic_ranges.migrate(context(root, tmp_path))
     assert _text(root, "docs/specs/_structure.md") == ("see specs/epics/E1-E10/E3-x/\n")

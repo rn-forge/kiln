@@ -14,6 +14,7 @@ from tests.conftest import run_check
 from rn_forge.kiln import checks
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.cicd.checks import entrypoint
+from rn_forge.kiln.constants import ArchetypeName
 
 CLEAN = """
 jobs:
@@ -86,16 +87,22 @@ FIX_CI = (
 
 
 def test_node_lib_exempts_fix_ci(repo) -> None:
-    root = repo(archetype="node-lib", **{".github__workflows__ci.yml": FIX_CI})
+    root = repo(
+        archetype=ArchetypeName.NODE_LIB, **{".github__workflows__ci.yml": FIX_CI}
+    )
     assert run(root) == []
 
 
 def test_the_exemption_is_an_exact_match(repo) -> None:
     other = FIX_CI.replace("fix-ci", "fix-ci --verbose")
-    root = repo(archetype="node-lib", **{".github__workflows__ci.yml": other})
+    root = repo(
+        archetype=ArchetypeName.NODE_LIB, **{".github__workflows__ci.yml": other}
+    )
     assert any("invokes `pnpm` directly" in line for line in run(root))
 
 
 def test_python_web_app_gets_no_exemption(repo) -> None:
-    root = repo(archetype="python-web-app", **{".github__workflows__ci.yml": FIX_CI})
+    root = repo(
+        archetype=ArchetypeName.PYTHON_WEB_APP, **{".github__workflows__ci.yml": FIX_CI}
+    )
     assert any("invokes `pnpm` directly" in line for line in run(root))

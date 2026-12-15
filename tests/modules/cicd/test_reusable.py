@@ -13,15 +13,16 @@ from rn_forge.commons.fs.documents import YamlUtils
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.cicd import CICD
 from rn_forge.kiln.modules.cicd.checks import entrypoint, hooks, pins
+from rn_forge.kiln.constants import ArchetypeName
 
 
 ALL_ARCHETYPES = (
-    "python-tool",
-    "python-app",
-    "python-web-api",
-    "python-web-app",
-    "python-lib",
-    "node-lib",
+    ArchetypeName.PYTHON_TOOL,
+    ArchetypeName.PYTHON_APP,
+    ArchetypeName.PYTHON_WEB_API,
+    ArchetypeName.PYTHON_WEB_APP,
+    ArchetypeName.PYTHON_LIB,
+    ArchetypeName.NODE_LIB,
 )
 STAGES = ("integration", "smoke", "sonar", "release", "verify-release", "docs")
 INLINE = (
@@ -50,17 +51,18 @@ SONAR_IF = (
 
 def _render(tmp_path: Path, archetype: str) -> tuple[Path, dict[str, str]]:
     root = tmp_path / archetype
-    release = {"python-lib": "pypi", "node-lib": "nx-dispatch"}.get(
-        archetype, "tag-exists"
-    )
+    release = {
+        ArchetypeName.PYTHON_LIB: "pypi",
+        ArchetypeName.NODE_LIB: "nx-dispatch",
+    }.get(archetype, "tag-exists")
     write_config(
         root,
         archetype,
         name="demo",
         sonar=True,
         release=release,
-        packages=LIB_PACKAGES if archetype == "python-lib" else None,
-        frontend="angular" if archetype == "python-web-app" else None,
+        packages=LIB_PACKAGES if archetype == ArchetypeName.PYTHON_LIB else None,
+        frontend="angular" if archetype == ArchetypeName.PYTHON_WEB_APP else None,
     )
     loaded = KilnConfig.load(root)
     return root, {a.path: a.content for a in CICD.artifacts(loaded, root)}
@@ -74,8 +76,8 @@ def _expected(archetype: str) -> list[str]:
     return [
         s
         for s in STAGES
-        if not (s == "integration" and archetype == "node-lib")
-        and not (s == "release" and archetype == "python-lib")
+        if not (s == "integration" and archetype == ArchetypeName.NODE_LIB)
+        and not (s == "release" and archetype == ArchetypeName.PYTHON_LIB)
     ]
 
 
@@ -114,15 +116,15 @@ def test_caller_jobs_use_reusable_workflows(tmp_path: Path, archetype: str) -> N
                 "needs.plan.outputs.packages != '[]'",
                 "needs.validate.outputs.docs-only != 'true'",
             )
-            if archetype == "node-lib"
+            if archetype == ArchetypeName.NODE_LIB
             else SONAR_IF
         )
-    if archetype != "node-lib":
+    if archetype != ArchetypeName.NODE_LIB:
         for stage in ("integration", "smoke"):
             assert jobs[stage]["with"] == {
                 "matrix": f"${{{{ needs.plan.outputs.{stage} }}}}"
             }
-    if "verify-release" in jobs and archetype != "python-lib":
+    if "verify-release" in jobs and archetype != ArchetypeName.PYTHON_LIB:
         assert jobs["verify-release"]["with"] == {
             "tag": "${{ needs.release.outputs.tag }}"
         }
@@ -132,7 +134,9 @@ def test_caller_jobs_use_reusable_workflows(tmp_path: Path, archetype: str) -> N
 def test_stay_inline(tmp_path: Path, archetype: str) -> None:
     _, files = _render(tmp_path, archetype)
     jobs = _raw_jobs(files)
-    inline = INLINE + (INLINE_PYTHON_LIB if archetype == "python-lib" else ())
+    inline = INLINE + (
+        INLINE_PYTHON_LIB if archetype == ArchetypeName.PYTHON_LIB else ()
+    )
     for name in inline:
         if name in jobs:
             assert "uses" not in jobs[name], name

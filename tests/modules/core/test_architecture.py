@@ -9,6 +9,7 @@ from tests.conftest import LIB_PACKAGES, write_config
 
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core.architecture import RECORDS, records_for
+from rn_forge.kiln.constants import ArchetypeName
 
 
 def _ids(
@@ -22,7 +23,7 @@ def _ids(
         archetype,
         backend=backend,
         frontend=frontend,
-        packages=LIB_PACKAGES if archetype == "python-lib" else None,
+        packages=LIB_PACKAGES if archetype == ArchetypeName.PYTHON_LIB else None,
     )
     return [record.id for record in records_for(KilnConfig.load(root))]
 
@@ -30,10 +31,10 @@ def _ids(
 @pytest.mark.parametrize(
     ("archetype", "expected"),
     [
-        ("python-app", ["ARCH-0001", "ARCH-0002"]),
-        ("python-tool", ["ARCH-0001", "ARCH-0002"]),
-        ("python-lib", ["ARCH-0003"]),
-        ("node-lib", []),
+        (ArchetypeName.PYTHON_APP, ["ARCH-0001", "ARCH-0002"]),
+        (ArchetypeName.PYTHON_TOOL, ["ARCH-0001", "ARCH-0002"]),
+        (ArchetypeName.PYTHON_LIB, ["ARCH-0003"]),
+        (ArchetypeName.NODE_LIB, []),
     ],
 )
 def test_each_cell_gets_its_records(
@@ -45,14 +46,19 @@ def test_each_cell_gets_its_records(
 @pytest.mark.parametrize(
     ("archetype", "backend", "frontend", "expected"),
     [
-        ("python-web-api", "fastapi", None, ["ARCH-0001", "ARCH-0002", "ARCH-0004"]),
         (
-            "python-web-app",
+            ArchetypeName.PYTHON_WEB_API,
+            "fastapi",
+            None,
+            ["ARCH-0001", "ARCH-0002", "ARCH-0004"],
+        ),
+        (
+            ArchetypeName.PYTHON_WEB_APP,
             "fastapi",
             "angular",
             ["ARCH-0001", "ARCH-0002", "ARCH-0004", "ARCH-0005"],
         ),
-        ("python-web-api", "django", None, ["ARCH-0001", "ARCH-0002"]),
+        (ArchetypeName.PYTHON_WEB_API, "django", None, ["ARCH-0001", "ARCH-0002"]),
     ],
 )
 def test_each_web_cell_gets_its_records(

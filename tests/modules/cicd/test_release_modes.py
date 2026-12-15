@@ -5,16 +5,17 @@ from __future__ import annotations
 import pytest
 
 from rn_forge.kiln.modules.cicd.config import CiConfig, resolve_release
+from rn_forge.kiln.constants import ArchetypeName
 
 
 @pytest.mark.parametrize(
     ("archetype", "expected"),
     [
-        ("python-app", "tag-exists"),
-        ("python-lib", "tag-exists"),
-        ("python-web-app", "tag-exists"),
-        ("node-lib", "nx-dispatch"),
-        ("docs-site", "none"),
+        (ArchetypeName.PYTHON_APP, "tag-exists"),
+        (ArchetypeName.PYTHON_LIB, "tag-exists"),
+        (ArchetypeName.PYTHON_WEB_APP, "tag-exists"),
+        (ArchetypeName.NODE_LIB, "nx-dispatch"),
+        (ArchetypeName.DOCS_SITE, "none"),
     ],
 )
 def test_release_defaults_to_the_manifests_first_mode(
@@ -26,11 +27,11 @@ def test_release_defaults_to_the_manifests_first_mode(
 @pytest.mark.parametrize(
     ("archetype", "mode"),
     [
-        ("python-app", "pypi"),
-        ("python-web-api", "npm"),
-        ("node-lib", "tag-exists"),
-        ("docs-site", "tag-exists"),
-        ("python-lib", "nx-dispatch"),
+        (ArchetypeName.PYTHON_APP, "pypi"),
+        (ArchetypeName.PYTHON_WEB_API, "npm"),
+        (ArchetypeName.NODE_LIB, "tag-exists"),
+        (ArchetypeName.DOCS_SITE, "tag-exists"),
+        (ArchetypeName.PYTHON_LIB, "nx-dispatch"),
     ],
 )
 def test_a_mode_the_manifest_does_not_list_is_refused(

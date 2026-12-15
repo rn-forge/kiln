@@ -18,6 +18,7 @@ from rn_forge.kiln.modules.node.angular import NGKIT_RANGE, add_ngkit
 from rn_forge.kiln.modules.node.scaffold import reconcile_node
 from rn_forge.kiln.modules.core.tooling import write_root
 from rn_forge.kiln.modules.python.scaffold import reconcile_backend, scaffold_backend
+from rn_forge.kiln.constants import ArchetypeName
 
 
 def scaffold(root: Path, config: KilnConfig) -> None:
@@ -48,7 +49,9 @@ backend = "fastapi"
 """
 
 
-def _config(root: Path, *, archetype: str = "python-web-app", extra: str) -> KilnConfig:
+def _config(
+    root: Path, *, archetype: str = ArchetypeName.PYTHON_WEB_APP, extra: str
+) -> KilnConfig:
     path = root / ".rn-forge" / "kiln" / "config.toml"
     path.parent.mkdir(parents=True)
     path.write_text(
@@ -161,7 +164,7 @@ def test_no_ngkit_dependency_gives_nothing(tmp_path: Path) -> None:
 
 
 def test_other_archetype_or_frontend_gives_nothing(tmp_path: Path) -> None:
-    api = _config(tmp_path / "api", archetype="python-web-api", extra="")
+    api = _config(tmp_path / "api", archetype=ArchetypeName.PYTHON_WEB_API, extra="")
     _stock(tmp_path / "api", "apps/web")
     assert _starter(api, tmp_path / "api") == ()
     react = _config(tmp_path / "react", extra='frontend = "react"')
@@ -253,7 +256,7 @@ def test_add_ngkit_adds_the_ngkit_dependency(tmp_path: Path) -> None:
 @requires("pnpm")
 @pytest.mark.network
 def test_new_records_seeded(rendered) -> None:
-    directory = rendered("python-web-app")
+    directory = rendered(ArchetypeName.PYTHON_WEB_APP)
     entries = json.loads(
         (directory / ".rn-forge" / "kiln" / "state.json").read_text(encoding="utf-8")
     )["entries"]

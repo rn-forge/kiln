@@ -19,6 +19,7 @@ from tests.modules.cicd.support import (
     _rendered,
     _root,
 )
+from rn_forge.kiln.constants import ArchetypeName
 
 
 def test_package_job_matches_ngkit(tmp_path: Path) -> None:
@@ -49,9 +50,9 @@ def test_package_job_matches_ngkit(tmp_path: Path) -> None:
 
 
 def test_ci_ok_needs_smoke_even_without_sonar(tmp_path: Path) -> None:
-    on = _ci_jobs(_root(tmp_path / "on", "node-lib"))
+    on = _ci_jobs(_root(tmp_path / "on", ArchetypeName.NODE_LIB))
     assert on["checks-ok"]["needs"][-2:] == ["sonar", "secret-scan"]  # type: ignore[index]
-    off = _ci_jobs(_root(tmp_path / "off", "node-lib", sonar=False))
+    off = _ci_jobs(_root(tmp_path / "off", ArchetypeName.NODE_LIB, sonar=False))
     assert off["checks-ok"]["needs"][-2:] == ["smoke", "secret-scan"]  # type: ignore[index]
     assert off["ci-ok"]["needs"] == ["checks-ok", "release", "verify-release", "docs"]  # type: ignore[index]
     assert "smoke" in off
@@ -81,7 +82,7 @@ def test_nx_dispatch_is_refused_elsewhere(tmp_path: Path, archetype: str) -> Non
 
 @pytest.mark.parametrize("release", ["tag-exists", "pypi"])
 def test_node_lib_refuses_the_other_modes(tmp_path: Path, release: str) -> None:
-    root = _root(tmp_path, "node-lib", release=release)
+    root = _root(tmp_path, ArchetypeName.NODE_LIB, release=release)
     with pytest.raises(AppException, match=r"ci\.release"):
         KilnConfig.load(root)
 
@@ -89,7 +90,7 @@ def test_node_lib_refuses_the_other_modes(tmp_path: Path, release: str) -> None:
 def test_release_none_renders_no_release_yml_and_no_release_tasks(
     tmp_path: Path,
 ) -> None:
-    root = _root(tmp_path, "node-lib", release="none")
+    root = _root(tmp_path, ArchetypeName.NODE_LIB, release="none")
     rendered = _rendered(root)
     assert RELEASE_YML not in rendered
     jobs = YamlUtils.load(rendered[CI_YML])["jobs"]
@@ -104,7 +105,7 @@ def test_release_none_renders_no_release_yml_and_no_release_tasks(
 def test_the_rendered_run_lines_name_no_forbidden_tool(
     tmp_path: Path,
 ) -> None:
-    root = _root(tmp_path, "node-lib")
+    root = _root(tmp_path, ArchetypeName.NODE_LIB)
     cycle.apply(root)
     codes = [f.code for f in checks.run(root)]
     assert not [c for c in codes if c.startswith("ci.entrypoint")], codes
@@ -113,7 +114,7 @@ def test_the_rendered_run_lines_name_no_forbidden_tool(
 def _independent_files(tmp_path: Path) -> dict[str, str]:
     root = write_config(
         tmp_path,
-        "node-lib",
+        ArchetypeName.NODE_LIB,
         name="demo",
         release="npm",
         tail='\n[archetype.node-lib]\nrelease_group = "independent"\n',
@@ -150,7 +151,7 @@ def test_independent_verify_release_takes_the_tags(tmp_path: Path) -> None:
 def _node_release(tmp_path: Path, release: str, group: str) -> dict[str, str]:
     root = write_config(
         tmp_path,
-        "node-lib",
+        ArchetypeName.NODE_LIB,
         name="demo",
         release=release,
         tail=f'\n[archetype.node-lib]\nrelease_group = "{group}"\n',
@@ -194,7 +195,7 @@ def test_npm_release_publishes_by_trusted_publishing(
 def test_npm_release_needs_node_lib(tmp_path: Path, group: str) -> None:
     root = write_config(
         tmp_path,
-        "python-lib",
+        ArchetypeName.PYTHON_LIB,
         name="demo",
         release="npm",
         packages=LIB_PACKAGES,

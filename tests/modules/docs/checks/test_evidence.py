@@ -7,6 +7,7 @@ from pathlib import Path
 from tests.conftest import run_check
 
 from rn_forge.kiln.modules.docs.checks import evidence
+from rn_forge.kiln.constants import ArchetypeName
 
 SWITCH = "\n[ci.checks]\nrelease-evidence = true\n"
 SHIPPED = "# Release {n}\n\n|  |  |\n| -- | -- |\n| **Status** | {status} |\n"
@@ -19,7 +20,7 @@ def _root(repo, statuses: dict[int, str], on: bool = True, **files: str) -> Path
         for n, s in statuses.items()
     }
     return repo(
-        archetype="python-tool",
+        archetype=ArchetypeName.PYTHON_TOOL,
         tail=SWITCH if on else "",
         **pages,
         **files,

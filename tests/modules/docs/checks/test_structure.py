@@ -13,6 +13,7 @@ from tests.conftest import run_check
 from rn_forge.kiln import checks
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.docs.checks import site, structure
+from rn_forge.kiln.constants import ArchetypeName
 
 ROOT = Path(__file__).resolve().parents[4]
 
@@ -31,7 +32,7 @@ def test_an_include_area_needs_no_directory(tmp_path: Path) -> None:
 
 def _excluding_repo(repo, old: str = "", new: str = "", underscore: str = "") -> Path:
     return repo(
-        archetype="python-app",
+        archetype=ArchetypeName.PYTHON_APP,
         **{
             "mkdocs.yml": "site_name: root\nexclude_docs: |\n  _*\n  plans/archive/\n",
             "docs/_areas.yml": "areas:\n  - key: packages\n    nav: include\n",

@@ -13,6 +13,7 @@ from rn_forge.kiln import archetypes
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.devops.notes import stamp_unreleased
 from rn_forge.kiln.modules.python import ranges
+from rn_forge.kiln.constants import ArchetypeName
 
 COMMONS = "rn-forge-commons"
 OLD = "rn-forge-commons>=0.9.0,<0.10"
@@ -21,7 +22,7 @@ NEW = archetypes.requirement(COMMONS)
 
 @pytest.fixture
 def root(rendered_copy: Callable[..., Path]) -> Path:
-    return rendered_copy("python-tool")
+    return rendered_copy(ArchetypeName.PYTHON_TOOL)
 
 
 def _dependencies(root: Path, *entries: str) -> None:
@@ -74,7 +75,7 @@ def test_a_floor_at_or_above_the_table_is_left_alone(root: Path) -> None:
 def test_non_rn_forge_and_workspace_members_are_left_alone(
     rendered_copy: Callable[..., Path],
 ) -> None:
-    root = rendered_copy("python-lib")
+    root = rendered_copy(ArchetypeName.PYTHON_LIB)
     path = root / "packages/lib-alpha/pyproject.toml"
     document = DocumentUtils.read_document(path)
     document["project"]["name"] = COMMONS

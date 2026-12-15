@@ -14,6 +14,7 @@ from rn_forge.kiln import checks, commands
 from rn_forge.kiln.modules.python import replacements
 from rn_forge.kiln.modules.python.checks import banned_api
 from rn_forge.kiln.modules.python.replacements import Replacement
+from rn_forge.kiln.constants import ArchetypeName
 
 RMTREE = Replacement(
     "shutil.rmtree",
@@ -27,7 +28,7 @@ FLOOR = re.compile(r"rn-forge-commons>=[0-9.]+")
 
 @pytest.fixture
 def repo(monkeypatch: pytest.MonkeyPatch, rendered_copy: Callable[..., Path]) -> Path:
-    root = rendered_copy("python-tool")
+    root = rendered_copy(ArchetypeName.PYTHON_TOOL)
     monkeypatch.chdir(root)
     monkeypatch.setattr(replacements, "load_map", lambda: (RMTREE,))
     return root

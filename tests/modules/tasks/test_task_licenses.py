@@ -12,6 +12,7 @@ from tests.modules.tasks.support import (
     _root,
     _unmarked,
 )
+from rn_forge.kiln.constants import ArchetypeName
 
 
 LICENSES_REF = {"task": "python:lint:licenses"}
@@ -23,7 +24,7 @@ LICENSES_DENY = " ".join(
 
 
 def test_python_lint_licenses_task(tmp_path: Path) -> None:
-    root = _root(tmp_path, "python-lib")
+    root = _root(tmp_path, ArchetypeName.PYTHON_LIB)
     cycle.apply(root)
     root_tasks, python = _rendered_yaml(root)
     cmds = _unmarked(root_tasks["lint"]["cmds"])
@@ -89,7 +90,9 @@ def test_node_lint_licenses_task(tmp_path: Path) -> None:
 
 
 def test_node_licenses_off_removes_lint_task(tmp_path: Path) -> None:
-    root = _root(tmp_path, "node-lib", extra="\n[ci.checks]\nlicenses = false\n")
+    root = _root(
+        tmp_path, ArchetypeName.NODE_LIB, extra="\n[ci.checks]\nlicenses = false\n"
+    )
     cycle.apply(root)
     root_tasks, node = _node_lib_rendered(root)
     assert "lint:licenses" not in node
@@ -111,7 +114,7 @@ def test_node_lint_audit_task(tmp_path: Path) -> None:
 
 
 def test_python_archetypes_have_none(tmp_path: Path) -> None:
-    for archetype in ("python-tool",):
+    for archetype in (ArchetypeName.PYTHON_TOOL,):
         sub = tmp_path / archetype
         sub.mkdir()
         root = _root(sub, archetype)

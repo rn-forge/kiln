@@ -32,11 +32,12 @@ from rn_forge.kiln import commands, main
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.docs.nav import NAV_BLOCK
 from rn_forge.kiln.modules.docs.scaffold import PACKAGE_SEEDS
+from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH, STATE_PATH
 
 HTTPS = "https://github.com/rn-forge/golden-lib"
 
 
-def _new(parent: Path, name: str, archetype: str = "python-lib") -> Path:
+def _new(parent: Path, name: str, archetype: str = ArchetypeName.PYTHON_LIB) -> Path:
     """`kiln new` into `parent/name`, staging beneath *parent*."""
     parent.mkdir(parents=True, exist_ok=True)
     with pytest.MonkeyPatch.context() as patch:
@@ -122,7 +123,7 @@ def test_the_command_is_declared_as_generate_package() -> None:
 
 
 def test_config_keeps_its_comments(generated: Path) -> None:
-    text = (generated / ".rn-forge/kiln/config.toml").read_text(encoding="utf-8")
+    text = (generated / CONFIG_PATH.as_posix()).read_text(encoding="utf-8")
     assert text.startswith("# The one hand-authored input kiln reads")
 
 
@@ -223,7 +224,7 @@ def test_json_lists_the_paths_written_and_the_apply_result(
     payload = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
     assert payload["root"] == str(root.resolve())
     assert {
-        ".rn-forge/kiln/config.toml",
+        CONFIG_PATH.as_posix(),
         "pyproject.toml",
         "packages/alpha/pyproject.toml",
         "packages/alpha/mkdocs.yml",
@@ -319,7 +320,7 @@ def test_a_name_that_is_not_kebab_case_fails_with_invalid_name(
 def test_a_python_app_fails_with_unsupported_archetype_and_writes_nothing(
     tmp_path: Path,
 ) -> None:
-    root = _new(tmp_path, "app", archetype="python-app")
+    root = _new(tmp_path, "app", archetype=ArchetypeName.PYTHON_APP)
     tree = _tree(root)
     with _refused("generate.unsupported-archetype"):
         _generate(root, "alpha")
@@ -342,7 +343,7 @@ def test_generate_package_with_a_module(tmp_path: Path) -> None:
     assert "::: rn_forge.cli" in (member / "docs/reference/api.md").read_text(
         encoding="utf-8"
     )
-    config = _toml(root / ".rn-forge/kiln/config.toml")
+    config = _toml(root / CONFIG_PATH.as_posix())
     assert config["archetype"]["modules"] == {"packages/rn-forge-cli": "rn_forge.cli"}
     assert (
         member_module(KilnConfig.load(root), "packages/rn-forge-cli") == "rn_forge.cli"
@@ -354,7 +355,7 @@ def test_generate_package_with_a_module(tmp_path: Path) -> None:
 def test_generate_package_without_a_module_is_unchanged(
     generated: Path,
 ) -> None:
-    config = _toml(generated / ".rn-forge/kiln/config.toml")
+    config = _toml(generated / CONFIG_PATH.as_posix())
     assert config["archetype"].get("modules", {}) == {}
     assert (generated / "packages/golden-alpha/src/golden_alpha/py.typed").is_file()
 
@@ -407,7 +408,7 @@ def test_generate_package_writes_no_ruff_table(generated: Path) -> None:
 
 def test_drift_refuses_before_any_write(tmp_path: Path) -> None:
     root = _lib(tmp_path, None)
-    state = json.loads((root / ".rn-forge/kiln/state.json").read_text("utf-8"))
+    state = json.loads((root / STATE_PATH.as_posix()).read_text("utf-8"))
     entries = state.get("entries", state.get("files", state))
     managed = next(
         key
@@ -422,6 +423,4 @@ def test_drift_refuses_before_any_write(tmp_path: Path) -> None:
     with pytest.raises(AppException):
         _generate(root, "demo-new")
     assert snapshot(root) == before
-    assert "packages/demo-new" not in (root / ".rn-forge/kiln/config.toml").read_text(
-        "utf-8"
-    )
+    assert "packages/demo-new" not in (root / CONFIG_PATH.as_posix()).read_text("utf-8")

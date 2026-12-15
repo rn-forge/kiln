@@ -25,6 +25,7 @@ import typer
 import typer.main
 from rn_forge.commons.findings import Finding
 from rn_forge.commons.generation import Action
+from rn_forge.kiln.constants import ArchetypeName
 
 if TYPE_CHECKING:
     from rn_forge.kiln.config import KilnConfig
@@ -54,7 +55,7 @@ dependencies = []
 
 def write_config(
     root: Path,
-    archetype: str = "python-app",
+    archetype: str = ArchetypeName.PYTHON_APP,
     *,
     docs_extra: str = "",
     name: str = "example",
@@ -115,7 +116,7 @@ def repo(tmp_path: Path):
     """
 
     def build(
-        archetype: str = "python-app",
+        archetype: str = ArchetypeName.PYTHON_APP,
         *,
         at: str = "",
         release: str | None = None,
@@ -174,14 +175,14 @@ def write_state(tmp_path: Path):
 
 # The flags `kiln new` needs for an archetype beyond `--archetype` and `--docs`.
 FLAGS: dict[str, dict[str, str]] = {
-    "python-web-api": {"backend": "fastapi"},
-    "python-web-app": {"backend": "fastapi", "frontend": "angular"},
+    ArchetypeName.PYTHON_WEB_API: {"backend": "fastapi"},
+    ArchetypeName.PYTHON_WEB_APP: {"backend": "fastapi", "frontend": "angular"},
 }
 
 
 # The archetypes whose `kiln new` runs a slow Nx workspace build; one copy is
 # built per test run and shared by every xdist worker.
-SHARED_ARCHETYPES = ("node-lib", "python-web-app")
+SHARED_ARCHETYPES = (ArchetypeName.NODE_LIB, ArchetypeName.PYTHON_WEB_APP)
 
 
 @pytest.fixture(scope="session")
@@ -234,7 +235,7 @@ def _render(parent: Path, archetype: str) -> Path:
             **FLAGS.get(archetype, {}),
         )
     root = parent / archetype
-    if archetype == "python-lib":
+    if archetype == ArchetypeName.PYTHON_LIB:
         for args in (
             ("init", "-q"),
             ("remote", "add", "origin", "https://github.com/rn-forge/python-lib"),

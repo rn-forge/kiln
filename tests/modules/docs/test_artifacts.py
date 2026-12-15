@@ -37,8 +37,13 @@ from rn_forge.kiln.modules.tasks import TASKS
 from rn_forge.kiln.modules.instructions.scaffold import (
     scaffold as instructions_scaffold,
 )
+from rn_forge.kiln.constants import ArchetypeName, STATE_PATH
 
-ARCHETYPES = ("python-app", "python-tool", "python-lib")
+ARCHETYPES = (
+    ArchetypeName.PYTHON_APP,
+    ArchetypeName.PYTHON_TOOL,
+    ArchetypeName.PYTHON_LIB,
+)
 
 RELEASING = "docs/runbooks/releasing.md"
 RELEASING_REPO = "docs/runbooks/releasing-repo.md"
@@ -62,7 +67,7 @@ def _seeds(archetype: str, release: str | None = None) -> tuple[str, ...]:
     seeds = tuple(p for p in SEEDS if p != ADR_INDEX)
     if release == "none":
         seeds = tuple(p for p in seeds if p not in (RELEASING, RELEASING_REPO))
-    if archetype == "python-lib":
+    if archetype == ArchetypeName.PYTHON_LIB:
         return tuple(p for p in seeds if not p.startswith("docs/reference/"))
     return tuple(p for p in seeds if p != "docs/runbooks/adding-a-package.md")
 
@@ -72,12 +77,12 @@ def _kind(path: str) -> ArtifactKind:
     return ArtifactKind.MANAGED if managed else ArtifactKind.SEEDED
 
 
-def _root(tmp_path: Path, archetype: str = "python-tool") -> Path:
+def _root(tmp_path: Path, archetype: str = ArchetypeName.PYTHON_TOOL) -> Path:
     return write_config(
         tmp_path,
         archetype,
         name="demo",
-        packages=LIB_PACKAGES if archetype == "python-lib" else None,
+        packages=LIB_PACKAGES if archetype == ArchetypeName.PYTHON_LIB else None,
     )
 
 
@@ -87,7 +92,9 @@ def _origin(root: Path, url: str) -> None:
         subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
 
 
-def _new(tmp_path: Path, archetype: str = "python-tool", origin: str = "") -> Path:
+def _new(
+    tmp_path: Path, archetype: str = ArchetypeName.PYTHON_TOOL, origin: str = ""
+) -> Path:
     """Scaffold and apply into an empty directory, as `kiln new` will."""
     root = _root(tmp_path, archetype)
     if origin:
@@ -96,7 +103,9 @@ def _new(tmp_path: Path, archetype: str = "python-tool", origin: str = "") -> Pa
     instructions_scaffold(root, config)
     scaffold_adr_index(root, config)
     cycle.apply(root)
-    generate.generate(root, members(config) if archetype == "python-lib" else ())
+    generate.generate(
+        root, members(config) if archetype == ArchetypeName.PYTHON_LIB else ()
+    )
     return root
 
 
@@ -118,7 +127,7 @@ def test_renders_exactly_the_module_s_template_inventory_row(
             (f"docs/adr/kiln/{name}.md", ArtifactKind.MANAGED)
             for name in (
                 ("ARCH-0003",)
-                if archetype == "python-lib"
+                if archetype == ArchetypeName.PYTHON_LIB
                 else ("ARCH-0001", "ARCH-0002")
             )
         ),
@@ -209,13 +218,13 @@ def test_mkdocs_build_strict_passes_on_the_rendered_tree(
     from mkdocs.config import load_config
 
     root = _new(tmp_path / "repo", archetype)
-    if archetype != "python-lib":
+    if archetype != ArchetypeName.PYTHON_LIB:
         # `python-api.md` documents the product's module, which `_new` leaves out.
         (root / "src" / "demo").mkdir(parents=True, exist_ok=True)
         (root / "src" / "demo" / "__init__.py").write_text(
             '"""Demo."""\n', encoding="utf-8"
         )
-    if archetype == "python-lib":
+    if archetype == ArchetypeName.PYTHON_LIB:
         # The `monorepo` plugin is a docs-group dependency of the generated
         # repo, not of kiln; its own gate builds the real site.
         mkdocs = root / "mkdocs.yml"
@@ -295,7 +304,7 @@ def test_structure_files_are_managed_and_indexes_and_areas_are_seeded(
     kinds = {a.key: a.kind for a in DOCS.artifacts(KilnConfig.load(root), root)}
     seeds = _seeds(archetype)
     structures = [path for path in seeds if path.endswith("/_structure.md")]
-    assert len(structures) == (7 if archetype == "python-lib" else 8)
+    assert len(structures) == (7 if archetype == ArchetypeName.PYTHON_LIB else 8)
     assert all(kinds[path] is ArtifactKind.MANAGED for path in structures)
     others = [path for path in seeds if path not in (*structures, RELEASING)]
     assert kinds[RELEASING] is ArtifactKind.MANAGED
@@ -355,7 +364,7 @@ def _rendered_mkdocs(root: Path) -> str:
 def test_a_python_lib_root_body_has_monorepo_glob_paths_and_snippets(
     tmp_path: Path,
 ) -> None:
-    body = _rendered_mkdocs(_config_root(tmp_path, "python-lib"))
+    body = _rendered_mkdocs(_config_root(tmp_path, ArchetypeName.PYTHON_LIB))
     assert "  - search\n  - monorepo\n  - mkdocstrings:" in body
     assert "paths: [packages/*/src]" in body
     assert "  - pymdownx.snippets:\n      check_paths: true\n" in body
@@ -364,10 +373,10 @@ def test_a_python_lib_root_body_has_monorepo_glob_paths_and_snippets(
 @pytest.mark.parametrize(
     ("archetype", "extra", "paths"),
     [
-        ("python-app", "", "[src]"),
-        ("python-tool", "", "[src]"),
+        (ArchetypeName.PYTHON_APP, "", "[src]"),
+        (ArchetypeName.PYTHON_TOOL, "", "[src]"),
         (
-            "python-app",
+            ArchetypeName.PYTHON_APP,
             '\n[archetype."python-app"]\npackages = ["packages/core"]\n',
             "[src, packages/core/src]",
         ),
@@ -389,7 +398,7 @@ def test_python_lib_adds_the_packages_area_and_the_package_docs_section(
         root = _config_root(tmp_path / archetype, archetype)
         return {a.key: a.content for a in DOCS.artifacts(KilnConfig.load(root), root)}
 
-    lib, tool = rendered("python-lib"), rendered("python-tool")
+    lib, tool = rendered(ArchetypeName.PYTHON_LIB), rendered(ArchetypeName.PYTHON_TOOL)
     assert "key: packages" not in lib["docs/_areas.yml"]
     assert "## Package docs" in lib["docs/_structure.md"]
     assert "packages" not in tool["docs/_areas.yml"]
@@ -399,7 +408,7 @@ def test_python_lib_adds_the_packages_area_and_the_package_docs_section(
 def test_structure_names_the_instruction_files_by_audience(
     tmp_path: Path,
 ) -> None:
-    root = _config_root(tmp_path, "python-lib")
+    root = _config_root(tmp_path, ArchetypeName.PYTHON_LIB)
     rendered = {a.key: a.content for a in DOCS.artifacts(KilnConfig.load(root), root)}
     text = " ".join(rendered["docs/_structure.md"].split())
     assert (
@@ -433,9 +442,11 @@ def test_python_lib_seeds_no_reference_area_and_the_others_keep_it(
         root = _config_root(tmp_path / archetype, archetype)
         return {a.key for a in DOCS.artifacts(KilnConfig.load(root), root)}
 
-    assert not {k for k in keys("python-lib") if k.startswith("docs/reference/")}
+    assert not {
+        k for k in keys(ArchetypeName.PYTHON_LIB) if k.startswith("docs/reference/")
+    }
     assert {"docs/reference/index.md", "docs/reference/_structure.md"} <= keys(
-        "python-app"
+        ArchetypeName.PYTHON_APP
     )
 
 
@@ -447,7 +458,7 @@ PY_API = "docs/reference/python-api.md"
 def _seed_root(tmp_path: Path, archetype: str) -> Path:
     extra = (
         '\n[archetype."python-web-api"]\nbackend = "fastapi"\n'
-        if archetype == "python-web-api"
+        if archetype == ArchetypeName.PYTHON_WEB_API
         else ""
     )
     return _config_root(tmp_path, archetype, extra)
@@ -458,7 +469,9 @@ def _rendered(tmp_path: Path, archetype: str) -> dict[str, str]:
     return {a.key: a.content for a in DOCS.artifacts(KilnConfig.load(root), root)}
 
 
-@pytest.mark.parametrize("archetype", ["python-app", "python-tool"])
+@pytest.mark.parametrize(
+    "archetype", [ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_TOOL]
+)
 def test_app_and_tool_seed_the_three_pages(tmp_path: Path, archetype: str) -> None:
     root = _seed_root(tmp_path, archetype)
     artifacts = {a.key: a for a in DOCS.artifacts(KilnConfig.load(root), root)}
@@ -468,12 +481,14 @@ def test_app_and_tool_seed_the_three_pages(tmp_path: Path, archetype: str) -> No
 
 
 def test_the_module_is_the_name_with_underscores(tmp_path: Path) -> None:
-    root = write_config(tmp_path, "python-tool", name="my-demo-tool")
+    root = write_config(tmp_path, ArchetypeName.PYTHON_TOOL, name="my-demo-tool")
     artifacts = {a.key: a for a in DOCS.artifacts(KilnConfig.load(root), root)}
     assert artifacts[PY_API].content == "# Python API\n\n::: my_demo_tool\n"
 
 
-@pytest.mark.parametrize("archetype", ["python-lib", "python-web-api"])
+@pytest.mark.parametrize(
+    "archetype", [ArchetypeName.PYTHON_LIB, ArchetypeName.PYTHON_WEB_API]
+)
 def test_lib_and_web_seed_two_pages(tmp_path: Path, archetype: str) -> None:
     root = _seed_root(tmp_path, archetype)
     artifacts = {a.key: a for a in DOCS.artifacts(KilnConfig.load(root), root)}
@@ -481,13 +496,13 @@ def test_lib_and_web_seed_two_pages(tmp_path: Path, archetype: str) -> None:
         assert artifacts[path].kind is ArtifactKind.SEEDED, path
     assert PY_API not in artifacts
     has = "task build -- <package>" in artifacts[DEV].content
-    assert has is (archetype == "python-lib")
+    assert has is (archetype == ArchetypeName.PYTHON_LIB)
 
 
-@pytest.mark.parametrize("archetype", [*ARCHETYPES, "python-web-api"])
+@pytest.mark.parametrize("archetype", [*ARCHETYPES, ArchetypeName.PYTHON_WEB_API])
 def test_indexes_link_the_pages(tmp_path: Path, archetype: str) -> None:
     pages = _rendered(tmp_path, archetype)
-    lib = archetype == "python-lib"
+    lib = archetype == ArchetypeName.PYTHON_LIB
     assert "[Development](development.md)" in pages["docs/guides/index.md"]
     runbooks = pages["docs/runbooks/index.md"]
     assert "[Recovering From Drift](recovering-from-drift.md)" in runbooks
@@ -498,7 +513,7 @@ def test_indexes_link_the_pages(tmp_path: Path, archetype: str) -> None:
         )
     reference = "- [Reference](reference/python-api.md) — the generated Python API.\n"
     assert (reference in pages["docs/index.md"]) is (
-        archetype in ("python-app", "python-tool")
+        archetype in (ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_TOOL)
     )
 
 
@@ -527,13 +542,13 @@ def test_seeds_the_ideas_index_not_ideas_md(tmp_path: Path, archetype: str) -> N
 
 
 def test_seeded_ideas_index_is_the_template(tmp_path: Path) -> None:
-    rendered = _rendered(tmp_path, "python-tool")
+    rendered = _rendered(tmp_path, ArchetypeName.PYTHON_TOOL)
     assert rendered["docs/specs/ideas/index.md"] == IDEAS_INDEX
 
 
 # `mkdocs.yml` is a managed artifact rendered from the config.
 
-STATE = Path(".rn-forge/kiln/state.json")
+STATE = Path(STATE_PATH.as_posix())
 
 
 def _entry(root: Path, key: str) -> dict[str, object]:
@@ -544,7 +559,9 @@ def _generated(root: Path) -> list[str]:
     return [f.code for f in generated.check(KilnConfig.load(root), root)]
 
 
-def _new_with(tmp_path: Path, docs_extra: str, archetype: str = "python-tool") -> Path:
+def _new_with(
+    tmp_path: Path, docs_extra: str, archetype: str = ArchetypeName.PYTHON_TOOL
+) -> Path:
     root = _config_root(tmp_path, archetype, "")
     config = root / ".rn-forge" / "kiln" / "config.toml"
     text = config.read_text(encoding="utf-8")
@@ -643,7 +660,7 @@ def test_docs_mkdocs_table(tmp_path: Path) -> None:
 def test_unknown_mkdocs_key_is_refused(tmp_path: Path) -> None:
     for key in ("nav = []", 'repo_url = "x"', "theme = { palette = [] }"):
         root = _config_root(
-            tmp_path / key[:3], "python-tool", f"\n[docs.mkdocs]\n{key}\n"
+            tmp_path / key[:3], ArchetypeName.PYTHON_TOOL, f"\n[docs.mkdocs]\n{key}\n"
         )
         with pytest.raises(AppException):
             KilnConfig.load(root)
@@ -653,12 +670,14 @@ def test_unknown_mkdocs_key_is_refused(tmp_path: Path) -> None:
         'extra = { e = "f" }\nextra_css = ["g"]\nextra_javascript = ["h"]\n'
         'site_description = "i"\n'
     )
-    root = _config_root(tmp_path / "ok", "python-tool", f"\n[docs.mkdocs]\n{allowed}")
+    root = _config_root(
+        tmp_path / "ok", ArchetypeName.PYTHON_TOOL, f"\n[docs.mkdocs]\n{allowed}"
+    )
     KilnConfig.load(root)
 
 
 def test_site_dir_only_when_given(tmp_path: Path) -> None:
-    root = _config_root(tmp_path, "python-lib", packages=LIB_PACKAGES)
+    root = _config_root(tmp_path, ArchetypeName.PYTHON_LIB, packages=LIB_PACKAGES)
     rendered = {a.key: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)}
     docs = rendered["tasks/docs.yml"]
 
@@ -696,7 +715,9 @@ def test_add_page_cycle(tmp_path: Path, archetype: str) -> None:
         index.read_text(encoding="utf-8") + "\n- [New](new.md)\n", encoding="utf-8"
     )
 
-    packages = members(KilnConfig.load(root)) if archetype == "python-lib" else ()
+    packages = (
+        members(KilnConfig.load(root)) if archetype == ArchetypeName.PYTHON_LIB else ()
+    )
     generate.generate(root, packages)
     assert _generated(root) == []
     assert generate.stale(root, packages) == []
@@ -719,7 +740,9 @@ def test_add_page_cycle(tmp_path: Path, archetype: str) -> None:
 GITHUB = "https://github.com/rn-forge/pykit.git"
 
 
-def _mkdocs_origin(tmp_path: Path, origin: str, archetype: str = "python-tool") -> str:
+def _mkdocs_origin(
+    tmp_path: Path, origin: str, archetype: str = ArchetypeName.PYTHON_TOOL
+) -> str:
     root = _config_root(tmp_path, archetype, "")
     if origin:
         _origin(root, origin)
@@ -741,7 +764,7 @@ def test_mkdocs_urls_come_from_config(tmp_path: Path, origin: str) -> None:
 
 
 def test_mkdocs_urls_need_no_git(tmp_path: Path) -> None:
-    root = _config_root(tmp_path, "python-tool", "")
+    root = _config_root(tmp_path, ArchetypeName.PYTHON_TOOL, "")
     assert not (root / ".git").exists()
 
     cycle.apply(root)
@@ -750,7 +773,7 @@ def test_mkdocs_urls_need_no_git(tmp_path: Path) -> None:
 
 
 def test_owner_is_the_configured_one(tmp_path: Path) -> None:
-    root = _config_root(tmp_path, "python-tool", "")
+    root = _config_root(tmp_path, ArchetypeName.PYTHON_TOOL, "")
     config = root / ".rn-forge" / "kiln" / "config.toml"
     config.write_text(
         config.read_text(encoding="utf-8").replace("rn-forge", "some-owner"),
@@ -782,7 +805,7 @@ def test_rendered_site_builds_strictly(tmp_path: Path) -> None:
     from mkdocs.commands.build import build
     from mkdocs.config import load_config
 
-    root = _new(tmp_path / "repo", "python-tool", origin=GITHUB)
+    root = _new(tmp_path / "repo", ArchetypeName.PYTHON_TOOL, origin=GITHUB)
     (root / "src" / "demo").mkdir(parents=True, exist_ok=True)
     (root / "src" / "demo" / "__init__.py").write_text(
         '"""Demo."""\n', encoding="utf-8"
@@ -841,7 +864,7 @@ def test_releases_structure_names_the_evidence_page_when_recorded(
     tmp_path: Path, on: bool
 ) -> None:
     tail = "\n[ci.checks]\nrelease-evidence = true\n" if on else ""
-    root = _config_root(tmp_path, "python-tool", tail)
+    root = _config_root(tmp_path, ArchetypeName.PYTHON_TOOL, tail)
     rendered = {a.key: a.content for a in DOCS.artifacts(KilnConfig.load(root), root)}
     text = " ".join(rendered["docs/releases/_structure.md"].split())
     for phrase in (
@@ -854,7 +877,7 @@ def test_releases_structure_names_the_evidence_page_when_recorded(
 
 def _release_pages(
     tmp_path: Path,
-    archetype: str = "python-tool",
+    archetype: str = ArchetypeName.PYTHON_TOOL,
     release: str | None = None,
     tail: str = "",
     **kwargs: Any,
@@ -865,7 +888,7 @@ def _release_pages(
         name="demo",
         release=release,
         tail=tail,
-        packages=LIB_PACKAGES if archetype == "python-lib" else None,
+        packages=LIB_PACKAGES if archetype == ArchetypeName.PYTHON_LIB else None,
         **kwargs,
     )
     return {a.key: a.content for a in DOCS.artifacts(KilnConfig.load(root), root)}
@@ -896,13 +919,13 @@ def test_a_release_none_repo_renders_neither_page(tmp_path: Path) -> None:
 
 
 def test_a_python_lib_names_the_package_tag_and_bump(tmp_path: Path) -> None:
-    page = _release_pages(tmp_path, "python-lib", release="pypi")[RELEASING]
+    page = _release_pages(tmp_path, ArchetypeName.PYTHON_LIB, release="pypi")[RELEASING]
     assert "<package>-v<version>" in page
     assert "task version -- <patch|minor|major|x.y.z> <package>" in page
 
 
 def test_a_node_lib_names_the_app_secrets_and_the_head_rule(tmp_path: Path) -> None:
-    page = _release_pages(tmp_path, "node-lib")[RELEASING]
+    page = _release_pages(tmp_path, ArchetypeName.NODE_LIB)[RELEASING]
     assert "RELEASE_APP_CLIENT_ID" in page
     assert "RELEASE_APP_PRIVATE_KEY" in page
     assert "not at `HEAD`" in page
@@ -910,7 +933,7 @@ def test_a_node_lib_names_the_app_secrets_and_the_head_rule(tmp_path: Path) -> N
 
 
 def test_a_pypi_repo_names_the_trusted_publisher(tmp_path: Path) -> None:
-    pypi = _release_pages(tmp_path, "python-lib", release="pypi")[RELEASING]
+    pypi = _release_pages(tmp_path, ArchetypeName.PYTHON_LIB, release="pypi")[RELEASING]
     assert "trusted publisher" in pypi
     assert "PyPI" in pypi
     assert "RELEASE_APP_CLIENT_ID" not in pypi
@@ -958,10 +981,10 @@ def test_an_edited_releasing_page_is_drift_and_an_edited_companion_is_not(
 @pytest.mark.parametrize(
     ("archetype", "release"),
     [
-        ("python-tool", None),
-        ("python-lib", "pypi"),
-        ("node-lib", None),
-        ("node-lib", "npm"),
+        (ArchetypeName.PYTHON_TOOL, None),
+        (ArchetypeName.PYTHON_LIB, "pypi"),
+        (ArchetypeName.NODE_LIB, None),
+        (ArchetypeName.NODE_LIB, "npm"),
     ],
 )
 def test_the_releasing_page_names_no_tool_command(
@@ -974,16 +997,22 @@ def test_the_releasing_page_names_no_tool_command(
             assert not re.match(r"\s*(uv|pytest|ruff|mkdocs|kiln|pnpm)\b", line)
 
 
-@pytest.mark.parametrize("archetype", ["python-tool", "python-lib", "node-lib"])
+@pytest.mark.parametrize(
+    "archetype",
+    [ArchetypeName.PYTHON_TOOL, ArchetypeName.PYTHON_LIB, ArchetypeName.NODE_LIB],
+)
 def test_releasing_names_the_stamped_heading(tmp_path: Path, archetype: str) -> None:
-    release = "pypi" if archetype == "python-lib" else None
+    release = "pypi" if archetype == ArchetypeName.PYTHON_LIB else None
     page = _release_pages(tmp_path, archetype, release=release)[RELEASING]
     assert "## [x.y.z] - YYYY-MM-DD" in page
 
 
-@pytest.mark.parametrize("archetype", ["python-tool", "python-lib", "node-lib"])
+@pytest.mark.parametrize(
+    "archetype",
+    [ArchetypeName.PYTHON_TOOL, ArchetypeName.PYTHON_LIB, ArchetypeName.NODE_LIB],
+)
 def test_releasing_carries_the_dependabot_steps(tmp_path: Path, archetype: str) -> None:
-    release = "pypi" if archetype == "python-lib" else None
+    release = "pypi" if archetype == ArchetypeName.PYTHON_LIB else None
     page = _release_pages(tmp_path, archetype, release=release)[RELEASING]
     assert "## Dependabot updates" in page
     assert page.index("## Dependabot updates") < page.index("## Cutting a release")
@@ -995,19 +1024,19 @@ def test_releasing_carries_the_dependabot_steps(tmp_path: Path, archetype: str) 
 @pytest.mark.parametrize(
     ("archetype", "node"),
     [
-        ("python-tool", False),
-        ("python-lib", False),
-        ("node-lib", True),
-        ("python-web-app", True),
+        (ArchetypeName.PYTHON_TOOL, False),
+        (ArchetypeName.PYTHON_LIB, False),
+        (ArchetypeName.NODE_LIB, True),
+        (ArchetypeName.PYTHON_WEB_APP, True),
     ],
 )
 def test_the_dependabot_lockfile_step_names_pnpm_only_for_a_node_repo(
     tmp_path: Path, archetype: str, node: bool
 ) -> None:
     kwargs: dict[str, Any] = {}
-    if archetype == "python-lib":
+    if archetype == ArchetypeName.PYTHON_LIB:
         kwargs["release"] = "pypi"
-    if archetype == "python-web-app":
+    if archetype == ArchetypeName.PYTHON_WEB_APP:
         kwargs.update(backend="fastapi", frontend="angular")
     page = _release_pages(tmp_path, archetype, **kwargs)[RELEASING]
     for name in ("uv.lock", "pyproject.toml"):

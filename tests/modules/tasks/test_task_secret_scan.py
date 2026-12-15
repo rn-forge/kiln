@@ -13,6 +13,7 @@ from tests.modules.tasks.support import (
     _root,
     _secrets_root,
 )
+from rn_forge.kiln.constants import ArchetypeName
 
 
 def _gitleaks_pin() -> dict[str, dict[str, str]]:
@@ -34,7 +35,9 @@ def test_task_renders_for_every_archetype(tmp_path: Path, archetype: str) -> Non
 
 
 def test_install_verifies_the_sha(tmp_path: Path) -> None:
-    install = _ci_rendered(_secrets_root(tmp_path, "python-tool"))["secrets:install"]
+    install = _ci_rendered(_secrets_root(tmp_path, ArchetypeName.PYTHON_TOOL))[
+        "secrets:install"
+    ]
     assert install["status"] == ["test -x .rn-forge/kiln/rendered/bin/gitleaks"]
     (script,) = install["cmds"]
     pin = _gitleaks_pin()
@@ -72,21 +75,25 @@ def test_secret_scan_off_removes_tasks(tmp_path: Path, archetype: str) -> None:
 
 
 def test_internal_ranges_task_only_for_python_lib(tmp_path: Path) -> None:
-    tasks = _ci_rendered(_applied(tmp_path / "lib", "python-lib"))
+    tasks = _ci_rendered(_applied(tmp_path / "lib", ArchetypeName.PYTHON_LIB))
     assert tasks["internal-ranges"]["cmds"] == ["{{.DEVOPS}} requirements"]
-    for archetype in ("python-tool", "python-app"):
+    for archetype in (ArchetypeName.PYTHON_TOOL, ArchetypeName.PYTHON_APP):
         other = _ci_rendered(_applied(tmp_path / archetype, archetype))
         assert "internal-ranges" not in other
 
 
 def test_node_task(tmp_path: Path) -> None:
-    tasks = _ci_rendered(_applied(tmp_path / "lib", "node-lib"))
+    tasks = _ci_rendered(_applied(tmp_path / "lib", ArchetypeName.NODE_LIB))
     assert tasks["internal-ranges"]["cmds"] == [
         "set -o pipefail; pnpm ls -r --depth -1 --json"
         " | {{.DEVOPS}} requirements --stack node"
     ]
     assert {"task": "internal-ranges"} in tasks["validate"]["cmds"]
-    for archetype in ("python-lib", "python-tool", "python-app"):
+    for archetype in (
+        ArchetypeName.PYTHON_LIB,
+        ArchetypeName.PYTHON_TOOL,
+        ArchetypeName.PYTHON_APP,
+    ):
         other = _ci_rendered(_applied(tmp_path / archetype, archetype))
         assert {"task": "internal-ranges"} not in other.get("validate", {}).get(
             "cmds", []

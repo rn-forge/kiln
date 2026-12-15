@@ -12,7 +12,7 @@ import pytest
 from tests.conftest import write_config
 
 from rn_forge.kiln import commands
-from rn_forge.kiln.constants import CONFIG_PATH
+from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
 from rn_forge.kiln.migrations import flat_archetype
 from rn_forge.kiln.modules.core.config import catalog
 from rn_forge.kiln.modules.core.config.manager import ConfigManager
@@ -22,8 +22,8 @@ FIXTURES = Path(__file__).parent.parent / "fixtures" / "migrations" / "sparse_co
 
 def test_the_named_table_is_lifted() -> None:
     document = {
-        "repository": {"archetype": "python-lib"},
-        "archetype": {"python-lib": {"packages": ["packages/a"]}},
+        "repository": {"archetype": ArchetypeName.PYTHON_LIB},
+        "archetype": {ArchetypeName.PYTHON_LIB: {"packages": ["packages/a"]}},
     }
 
     assert flat_archetype.convert(document)["archetype"] == {"packages": ["packages/a"]}
@@ -31,7 +31,7 @@ def test_the_named_table_is_lifted() -> None:
 
 def test_a_flat_table_is_unchanged() -> None:
     document: dict[str, Any] = {
-        "repository": {"archetype": "python-lib"},
+        "repository": {"archetype": ArchetypeName.PYTHON_LIB},
         "archetype": {"packages": []},
     }
     before = copy.deepcopy(document)
@@ -42,8 +42,8 @@ def test_a_flat_table_is_unchanged() -> None:
 
 def test_a_table_for_another_archetype_is_left_in_place() -> None:
     document = {
-        "repository": {"archetype": "python-lib"},
-        "archetype": {"python-app": {"module": "x"}},
+        "repository": {"archetype": ArchetypeName.PYTHON_LIB},
+        "archetype": {ArchetypeName.PYTHON_APP: {"module": "x"}},
     }
 
     assert flat_archetype.convert(document) == document
@@ -52,7 +52,7 @@ def test_a_table_for_another_archetype_is_left_in_place() -> None:
 def test_apply_writes_an_old_config_flat(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    root = write_config(tmp_path, "python-tool", name="demo")
+    root = write_config(tmp_path, ArchetypeName.PYTHON_TOOL, name="demo")
     config = root / CONFIG_PATH
     config.write_text(
         config.read_text(encoding="utf-8")

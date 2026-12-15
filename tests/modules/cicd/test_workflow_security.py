@@ -36,6 +36,7 @@ from tests.modules.cicd.support import (
     _updates,
     _with_ci,
 )
+from rn_forge.kiln.constants import ArchetypeName
 
 
 def _checkouts(root: Path) -> list[tuple[str, str, dict[str, object]]]:
@@ -59,7 +60,7 @@ def test_checkouts_do_not_persist_credentials(
     checkouts = _checkouts(_cell_root(tmp_path, archetype, extra))
     assert checkouts
     for path, job, step in checkouts:
-        if archetype == "python-lib" and job == "docs":
+        if archetype == ArchetypeName.PYTHON_LIB and job == "docs":
             continue
         assert step["with"]["persist-credentials"] is False, f"{path}:{job}"  # type: ignore[index]
 
@@ -73,7 +74,7 @@ def test_the_python_lib_docs_job_keeps_credentials(tmp_path: Path) -> None:
         )
         if step["with"]["persist-credentials"] is True  # type: ignore[index]
     ]
-    assert persisting == [("python-lib", "docs")]
+    assert persisting == [(ArchetypeName.PYTHON_LIB, "docs")]
     docs = _lib_jobs(tmp_path / "docs")["docs"]
     assert docs["permissions"]["contents"] == "write"  # type: ignore[index]
 
@@ -91,7 +92,7 @@ def test_docs_job_comment(tmp_path: Path, archetype: str, extra: str) -> None:
                     "persist-credentials: true # mike pushes gh-pages with this token"
                 ), (archetype, path)
     ci = workflows.jobs(rendered)
-    if "docs" in ci and archetype == "python-lib":
+    if "docs" in ci and archetype == ArchetypeName.PYTHON_LIB:
         assert (
             "persist-credentials: true # mike pushes gh-pages with this token"
             in (rendered[".github/workflows/_docs.yml"])
@@ -99,7 +100,7 @@ def test_docs_job_comment(tmp_path: Path, archetype: str, extra: str) -> None:
 
 
 def test_fetch_depth_is_kept(tmp_path: Path) -> None:
-    lib = _checkouts(_root(tmp_path, "python-lib"))
+    lib = _checkouts(_root(tmp_path, ArchetypeName.PYTHON_LIB))
     deep = {job for _, job, step in lib if step["with"].get("fetch-depth") == 0}  # type: ignore[union-attr]
     assert {"plan", "sonar", "verify-release"} <= deep
 
@@ -203,7 +204,7 @@ def test_no_hooks_renders_only_the_root_actions_entry_and_uv(
     parsed = _dependabot(root)
     assert parsed["version"] == 2
     updates = parsed["updates"]
-    npm = 1 if archetype == "python-web-app" else 0
+    npm = 1 if archetype == ArchetypeName.PYTHON_WEB_APP else 0
     assert [u["package-ecosystem"] for u in updates] == [  # type: ignore[index]
         "github-actions",
         "uv",
@@ -215,7 +216,7 @@ def test_no_hooks_renders_only_the_root_actions_entry_and_uv(
 
 
 def test_hooks_render_exactly_their_directories(tmp_path: Path) -> None:
-    root = _with_ci(_root(tmp_path, "python-tool"), DEPENDABOT_HOOKS)
+    root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), DEPENDABOT_HOOKS)
     updates = _dependabot(root)["updates"]
     assert [u["package-ecosystem"] for u in updates] == [  # type: ignore[index,union-attr]
         "github-actions",
@@ -237,7 +238,7 @@ def test_hooks_render_exactly_their_directories(tmp_path: Path) -> None:
     ],
 )
 def test_never_the_root_or_the_setup_action(tmp_path: Path, hooks: str) -> None:
-    root = _with_ci(_root(tmp_path, "python-tool"), hooks)
+    root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), hooks)
     directories = _hook_entry(root)["directories"]
     assert directories
     for directory in directories:  # type: ignore[attr-defined]
@@ -246,7 +247,7 @@ def test_never_the_root_or_the_setup_action(tmp_path: Path, hooks: str) -> None:
 
 
 def test_one_group_per_ecosystem_for_minor_and_patch(tmp_path: Path) -> None:
-    root = _with_ci(_root(tmp_path, "python-tool"), DEPENDABOT_HOOKS)
+    root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), DEPENDABOT_HOOKS)
     updates = _dependabot(root)["updates"]
     assert len(updates) == 3  # type: ignore[arg-type]
     for entry in updates:  # type: ignore[attr-defined]
@@ -286,14 +287,16 @@ def test_the_file_passes_the_checks(
             )
     cycle.apply(root)
     config = KilnConfig.load(root)  # fills the nav `mkdocs.yml` is rendered with
-    generate.generate(root, members(config) if archetype == "python-lib" else ())
+    generate.generate(
+        root, members(config) if archetype == ArchetypeName.PYTHON_LIB else ()
+    )
     assert (root / DEPENDABOT).is_file()
     assert checks.run(root, scope="ownership") == []
     assert _actions(root, tmp_path)[DEPENDABOT] is Action.UNCHANGED
 
 
 def test_every_entry_has_a_cooldown(tmp_path: Path) -> None:
-    root = _with_ci(_root(tmp_path, "python-tool"), DEPENDABOT_HOOKS)
+    root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), DEPENDABOT_HOOKS)
     for entry in _dependabot(root)["updates"]:  # type: ignore[attr-defined]
         assert entry["cooldown"]["default-days"] >= 7
 
@@ -307,7 +310,9 @@ def test_no_dependabot_entry_sets_a_target_branch(
         assert "target-branch" not in entry
 
 
-@pytest.mark.parametrize(("archetype", "extra"), [*SECURITY_CELLS, ("node-lib", "")])
+@pytest.mark.parametrize(
+    ("archetype", "extra"), [*SECURITY_CELLS, (ArchetypeName.NODE_LIB, "")]
+)
 def test_every_rendered_workflow_and_action_is_pinned(
     tmp_path: Path, archetype: str, extra: str
 ) -> None:

@@ -21,6 +21,7 @@ from tests.modules.tasks.support import (
     _ci_root,
     _unmarked,
 )
+from rn_forge.kiln.constants import ArchetypeName
 
 
 LINT_ORDER = [
@@ -64,7 +65,7 @@ def test_root_lint_runs_in_the_exact_order(
 ) -> None:
     root = _ci_root(tmp_path, archetype, extra)
     expected = list(LINT_ORDER)
-    if archetype == "python-web-app":
+    if archetype == ArchetypeName.PYTHON_WEB_APP:
         expected[2:2] = ["node:lint", "node:lint:format", "web:client:check"]
         expected.insert(expected.index("python:lint:audit") + 1, "node:lint:audit")
         expected.append("node:lint:licenses")
@@ -235,7 +236,12 @@ def test_docs_yml_holds_the_three_verbs(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    "name", [n for n in archetypes.shipped() if n not in ("node-lib", "docs-site")]
+    "name",
+    [
+        n
+        for n in archetypes.shipped()
+        if n not in (ArchetypeName.NODE_LIB, ArchetypeName.DOCS_SITE)
+    ],
 )
 def test_required_validate_names_kiln_doctor(name: str) -> None:
     required = archetypes.load(name).required_validate
@@ -262,7 +268,9 @@ def _release_script(root: Path, task: str) -> str:
 
 
 def test_release_tasks_upload(tmp_path: Path) -> None:
-    pypi = _root(tmp_path / "pypi", "python-lib", extra='\n[ci]\nrelease = "pypi"\n')
+    pypi = _root(
+        tmp_path / "pypi", ArchetypeName.PYTHON_LIB, extra='\n[ci]\nrelease = "pypi"\n'
+    )
     build = _release_script(pypi, "release:build")
     publish = _release_script(pypi, "release:publish")
     assert build.count("uv build") == 3
@@ -275,7 +283,7 @@ def test_release_tasks_upload(tmp_path: Path) -> None:
     assert "upload=pypi" in publish
     assert 'if [ "${TESTPYPI:-}" = true ]; then upload=testpypi; fi' in publish
     assert '--notes-file "$notes" --upload "$upload" dist/"$name"/*' in publish
-    plain = _root(tmp_path / "plain", "python-lib")
+    plain = _root(tmp_path / "plain", ArchetypeName.PYTHON_LIB)
     for task in ("release:build", "release:publish"):
         text = _release_script(plain, task)
         for forbidden in ("twine", "TESTPYPI", "--upload", "upload="):
@@ -283,13 +291,15 @@ def test_release_tasks_upload(tmp_path: Path) -> None:
 
 
 def test_verify_release_from_pypi(tmp_path: Path) -> None:
-    pypi = _root(tmp_path / "pypi", "python-lib", extra='\n[ci]\nrelease = "pypi"\n')
+    pypi = _root(
+        tmp_path / "pypi", ArchetypeName.PYTHON_LIB, extra='\n[ci]\nrelease = "pypi"\n'
+    )
     task = _ci_tasks(pypi)["tasks"]["verify-release"]  # type: ignore[index]
     assert task["desc"] == (
         "CI only: Install the release from PyPI, outside the repository, and import it."
     )
     assert task["cmds"] == ["{{.DEVOPS}} verify-release --source pypi {{.CLI_ARGS}}"]
-    plain = _ci_tasks(_root(tmp_path / "plain", "python-lib"))["tasks"]
+    plain = _ci_tasks(_root(tmp_path / "plain", ArchetypeName.PYTHON_LIB))["tasks"]
     plain_task = plain["verify-release"]  # type: ignore[index]
     assert plain_task["cmds"] == [
         "{{.DEVOPS}} verify-release --source git {{.CLI_ARGS}}"

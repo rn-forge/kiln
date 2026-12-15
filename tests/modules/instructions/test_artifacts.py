@@ -24,8 +24,14 @@ from rn_forge.kiln.modules.instructions import INSTRUCTIONS
 from rn_forge.kiln.modules.instructions.artifacts import KILN_BLOCK, md_cell
 from rn_forge.kiln.modules.instructions.scaffold import scaffold
 from rn_forge.kiln.modules.tasks import surface
+from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
 
-ARCHETYPES = ("python-app", "python-tool", "python-lib", "docs-site")
+ARCHETYPES = (
+    ArchetypeName.PYTHON_APP,
+    ArchetypeName.PYTHON_TOOL,
+    ArchetypeName.PYTHON_LIB,
+    ArchetypeName.DOCS_SITE,
+)
 PYTHON_ARCHETYPES = ARCHETYPES[:3]
 
 BLOCK_KEY = "AGENTS.md#rn-forge kiln"
@@ -34,7 +40,7 @@ STANDARD = ".rn-forge/kiln/standard.md"
 
 def _write_config(
     root: Path,
-    archetype: str = "python-tool",
+    archetype: str = ArchetypeName.PYTHON_TOOL,
     sonar: bool = True,
     docs_extra: str = "",
 ) -> None:
@@ -43,24 +49,30 @@ def _write_config(
         archetype,
         name="demo",
         docs_extra=docs_extra,
-        sonar=sonar and archetype != "docs-site",
-        release="none" if archetype == "docs-site" else None,
-        packages=LIB_PACKAGES if archetype == "python-lib" else None,
+        sonar=sonar and archetype != ArchetypeName.DOCS_SITE,
+        release="none" if archetype == ArchetypeName.DOCS_SITE else None,
+        packages=LIB_PACKAGES if archetype == ArchetypeName.PYTHON_LIB else None,
     )
 
 
-def _root(tmp_path: Path, archetype: str = "python-tool", **kwargs: object) -> Path:
+def _root(
+    tmp_path: Path, archetype: str = ArchetypeName.PYTHON_TOOL, **kwargs: object
+) -> Path:
     _write_config(tmp_path, archetype, **kwargs)  # type: ignore[arg-type]
     return tmp_path
 
 
-def _new(tmp_path: Path, archetype: str = "python-tool", **kwargs: object) -> Path:
+def _new(
+    tmp_path: Path, archetype: str = ArchetypeName.PYTHON_TOOL, **kwargs: object
+) -> Path:
     """Scaffold and apply into an empty directory, as `kiln new` will."""
     root = _root(tmp_path, archetype, **kwargs)
     config = KilnConfig.load(root)
     scaffold(root, config)
     cycle.apply(root)
-    generate.generate(root, members(config) if config.archetype == "python-lib" else ())
+    generate.generate(
+        root, members(config) if config.archetype == ArchetypeName.PYTHON_LIB else ()
+    )
     return root
 
 
@@ -225,7 +237,9 @@ _ARCHITECTURE_BULLET = (
 _ARCHITECTURE_HEADING = "## 9. kiln's architecture baseline"
 
 
-@pytest.mark.parametrize("archetype", ["python-tool", "python-lib"])
+@pytest.mark.parametrize(
+    "archetype", [ArchetypeName.PYTHON_TOOL, ArchetypeName.PYTHON_LIB]
+)
 def test_the_block_and_standard_point_at_the_records_when_they_render(
     tmp_path: Path, archetype: str
 ) -> None:
@@ -240,7 +254,7 @@ def test_the_block_and_standard_point_at_the_records_when_they_render(
 
 
 def test_no_records_means_no_pointer(tmp_path: Path) -> None:
-    root = _root(tmp_path, "node-lib")
+    root = _root(tmp_path, ArchetypeName.NODE_LIB)
     rendered = _rendered(root)
     assert "**Architecture:**" not in rendered[BLOCK_KEY]
     assert "architecture baseline" not in rendered[STANDARD]
@@ -287,7 +301,7 @@ def _web_root(tmp_path: Path, archetype: str, backend: str, extra: str = "") -> 
 
 
 def test_python_web_api_block_names_the_framework(tmp_path: Path) -> None:
-    root = _web_root(tmp_path, "python-web-api", "fastapi")
+    root = _web_root(tmp_path, ArchetypeName.PYTHON_WEB_API, "fastapi")
     block = _rendered(root)[BLOCK_KEY]
     assert "backend: `fastapi`" in block
     assert "api:dev" in block
@@ -296,7 +310,9 @@ def test_python_web_api_block_names_the_framework(tmp_path: Path) -> None:
 def test_python_web_app_block_has_frontend_clause_and_web_verbs(
     tmp_path: Path,
 ) -> None:
-    root = _web_root(tmp_path, "python-web-app", "django", extra='frontend = "angular"')
+    root = _web_root(
+        tmp_path, ArchetypeName.PYTHON_WEB_APP, "django", extra='frontend = "angular"'
+    )
     block = _rendered(root)[BLOCK_KEY]
     assert "backend: `django`" in block
     assert "frontend: `angular`" in block
@@ -309,7 +325,7 @@ def test_python_web_app_block_has_frontend_clause_and_web_verbs(
 
 
 def test_standard_md_web_api_has_api_verb_rows(tmp_path: Path) -> None:
-    root = _web_root(tmp_path, "python-web-api", "fastapi")
+    root = _web_root(tmp_path, ArchetypeName.PYTHON_WEB_API, "fastapi")
     standard = _rendered(root)[".rn-forge/kiln/standard.md"]
     assert "task api:dev" in standard
     assert "task web:lint" not in standard
@@ -327,7 +343,7 @@ def test_standard_md_web_app_has_web_verb_rows_and_frontend_clause(
     tmp_path: Path,
 ) -> None:
     root = _web_root(
-        tmp_path, "python-web-app", "fastapi", extra='frontend = "angular"'
+        tmp_path, ArchetypeName.PYTHON_WEB_APP, "fastapi", extra='frontend = "angular"'
     )
     standard = _rendered(root)[".rn-forge/kiln/standard.md"]
     assert "task api:dev" in standard
@@ -341,7 +357,7 @@ def test_standard_md_web_app_has_web_verb_rows_and_frontend_clause(
 
 def test_block_frontend_bullet_names_the_starter_page(tmp_path: Path) -> None:
     root = _web_root(
-        tmp_path, "python-web-app", "fastapi", extra='frontend = "angular"'
+        tmp_path, ArchetypeName.PYTHON_WEB_APP, "fastapi", extra='frontend = "angular"'
     )
     block = " ".join(_rendered(root)[BLOCK_KEY].split())
     assert (
@@ -361,11 +377,11 @@ MDFORMAT_TOML = Path(__file__).resolve().parents[3] / ".mdformat.toml"
 LONG_DIR = "apps/a-frontend-directory-with-a-rather-long-name"
 
 BLOCK_VARIANTS = {
-    "tool": ("python-tool", ""),
-    "web-api-django": ("python-web-api", 'backend = "django"'),
-    "web-app": ("python-web-app", 'frontend = "angular"'),
+    "tool": (ArchetypeName.PYTHON_TOOL, ""),
+    "web-api-django": (ArchetypeName.PYTHON_WEB_API, 'backend = "django"'),
+    "web-app": (ArchetypeName.PYTHON_WEB_APP, 'frontend = "angular"'),
     "web-app-long-dir": (
-        "python-web-app",
+        ArchetypeName.PYTHON_WEB_APP,
         f'frontend = "angular"\nweb_dir = "{LONG_DIR}"',
     ),
 }
@@ -449,7 +465,7 @@ NODE_LIB_BULLET = (
 NODE_LIB_CONVENTION = (
     "- Node 24, pnpm and Nx, with Angular, ESLint and Vitest; docs tooling through uv."
 )
-PYTHON_TOKENS = ("python-app", "pytest", "pyright")
+PYTHON_TOKENS = (ArchetypeName.PYTHON_APP, "pytest", "pyright")
 
 
 def _squash(text: str) -> str:
@@ -474,7 +490,7 @@ def _task_table(standard: str) -> str:
 
 
 def _node_lib(tmp_path: Path) -> Path:
-    return _new(tmp_path, "node-lib")
+    return _new(tmp_path, ArchetypeName.NODE_LIB)
 
 
 def test_node_lib_standard_opens_with_the_node_archetype_bullet(
@@ -490,7 +506,7 @@ def test_node_lib_opening_and_task_table_name_no_python_tool(
     tmp_path: Path,
 ) -> None:
     node_lib = _rendered(_node_lib(tmp_path / "lib"))[STANDARD]
-    python_app = _rendered(_new(tmp_path / "app", "python-app"))[STANDARD]
+    python_app = _rendered(_new(tmp_path / "app", ArchetypeName.PYTHON_APP))[STANDARD]
     for token in PYTHON_TOKENS:
         # The slices are the real ones: a python-app's carry every token.
         assert token in _opening(python_app) + _task_table(python_app)
@@ -532,7 +548,9 @@ def test_node_lib_validate_paragraph_drops_ruff_and_pyright(
     assert "`task validate` proves:" in proves
     assert "ruff" not in proves
     assert "pyright" not in proves
-    python_app = _section(_rendered(_new(tmp_path / "py", "python-app"))[STANDARD], 5)
+    python_app = _section(
+        _rendered(_new(tmp_path / "py", ArchetypeName.PYTHON_APP))[STANDARD], 5
+    )
     assert "ruff" in python_app
     assert "pyright" in python_app
 
@@ -541,7 +559,7 @@ def test_node_lib_standard_has_no_uv_sources_or_component_library_text(
     tmp_path: Path,
 ) -> None:
     standard = _rendered(_node_lib(tmp_path / "lib"))[STANDARD]
-    python_app = _rendered(_new(tmp_path / "app", "python-app"))[STANDARD]
+    python_app = _rendered(_new(tmp_path / "app", ArchetypeName.PYTHON_APP))[STANDARD]
     for text in ("[tool.uv.sources]", "component-library"):
         assert text in python_app
         assert text not in standard
@@ -551,7 +569,7 @@ def test_node_lib_standard_claims_no_python_import_contracts(
     tmp_path: Path,
 ) -> None:
     standard = _rendered(_node_lib(tmp_path / "lib"))[STANDARD]
-    python_app = _rendered(_new(tmp_path / "app", "python-app"))[STANDARD]
+    python_app = _rendered(_new(tmp_path / "app", ArchetypeName.PYTHON_APP))[STANDARD]
     for text in ("import contracts", "import-linter", "rn-forge-commons", "`src/`"):
         assert text in python_app
         assert text not in standard
@@ -585,13 +603,13 @@ def test_node_lib_standard_allows_project_scoped_commands(tmp_path: Path) -> Non
 
 
 def test_python_standard_keeps_the_whole_entrypoint_rule(tmp_path: Path) -> None:
-    standard = _squash(_rendered(_new(tmp_path, "python-app"))[STANDARD])
+    standard = _squash(_rendered(_new(tmp_path, ArchetypeName.PYTHON_APP))[STANDARD])
     assert "Nobody — human, agent, or CI — invokes" in standard
     assert "project-scoped" not in standard
 
 
 def test_python_tool_standard_documents_upgrade_for_consumers(tmp_path: Path) -> None:
-    consumer_standard = _rendered(_root(tmp_path, "python-tool"))[STANDARD]
+    consumer_standard = _rendered(_root(tmp_path, ArchetypeName.PYTHON_TOOL))[STANDARD]
     kiln_standard = _rendered(Path(__file__).resolve().parents[3])[STANDARD]
     assert "`task kiln:upgrade -- <ref>`" in _section(consumer_standard, 3)
     assert "task kiln:upgrade" not in kiln_standard
@@ -607,14 +625,14 @@ def test_node_lib_agents_bullet_allows_project_scoped_commands(
 
 
 def test_python_agents_bullet_is_unchanged(tmp_path: Path) -> None:
-    bullet = _squash(_rendered(_new(tmp_path, "python-app"))[BLOCK_KEY])
+    bullet = _squash(_rendered(_new(tmp_path, ArchetypeName.PYTHON_APP))[BLOCK_KEY])
     assert "in a workflow or in a document" in bullet
 
 
 def test_python_web_app_names_the_manifests_tools(tmp_path: Path) -> None:
-    root = _root(tmp_path, "python-web-app")
-    (root / ".rn-forge/kiln/config.toml").write_text(
-        (root / ".rn-forge/kiln/config.toml").read_text(encoding="utf-8")
+    root = _root(tmp_path, ArchetypeName.PYTHON_WEB_APP)
+    (root / CONFIG_PATH.as_posix()).write_text(
+        (root / CONFIG_PATH.as_posix()).read_text(encoding="utf-8")
         + '\n[archetype."python-web-app"]\nfrontend = "angular"\n',
         encoding="utf-8",
     )
@@ -630,7 +648,7 @@ def test_node_lib_readme_has_the_node_convention(tmp_path: Path) -> None:
     assert NODE_LIB_CONVENTION in _squash(readme)
     assert "Python 3.14" not in readme
     assert "pyright" not in readme
-    python = (_new(tmp_path / "py", "python-app") / "README.md").read_text(
+    python = (_new(tmp_path / "py", ArchetypeName.PYTHON_APP) / "README.md").read_text(
         encoding="utf-8"
     )
     assert (
@@ -645,7 +663,7 @@ def test_python_cells_carry_no_node_lib_text(tmp_path: Path, archetype: str) -> 
     root = _new(tmp_path, archetype)
     standard = _rendered(root)[STANDARD]
     # The CI checks table is registry data: the Release row's note names node-lib.
-    assert "node-lib" not in standard.partition("## CI checks")[0]
+    assert ArchetypeName.NODE_LIB not in standard.partition("## CI checks")[0]
     assert "**Archetype:** `python-" in _opening(standard)
     assert "`pytest`, `ruff`, `pyright`" in _section(standard, 1)
     assert "[tool.uv.sources]" in standard
@@ -712,7 +730,10 @@ def test_node_lib_instructions_never_name_ngkit(tmp_path: Path) -> None:
 
 def test_only_a_web_app_upgrade_names_ngkit_dependencies(tmp_path: Path) -> None:
     web = _web_root(
-        tmp_path / "web", "python-web-app", "django", extra='frontend = "angular"'
+        tmp_path / "web",
+        ArchetypeName.PYTHON_WEB_APP,
+        "django",
+        extra='frontend = "angular"',
     )
     web_std = _squash(_rendered(web)[STANDARD])
     assert "every ngkit dependency, a release tarball or an older npm" in web_std
@@ -725,7 +746,7 @@ def test_only_a_web_app_upgrade_names_ngkit_dependencies(tmp_path: Path) -> None
 
 def test_sonar_false_drops_the_sonar_token_row(tmp_path: Path) -> None:
     on = _declares(_node_lib(tmp_path / "on"))
-    off = _declares(_new(tmp_path / "off", "node-lib", sonar=False))
+    off = _declares(_new(tmp_path / "off", ArchetypeName.NODE_LIB, sonar=False))
     assert "| `SONAR_TOKEN` |" in on
     assert "SONAR_TOKEN" not in off
     assert "USE_NX_CLOUD" in off
@@ -733,8 +754,8 @@ def test_sonar_false_drops_the_sonar_token_row(tmp_path: Path) -> None:
 
 def test_release_none_drops_the_release_app_rows(tmp_path: Path) -> None:
     on = _declares(_node_lib(tmp_path / "on"))
-    root = _root(tmp_path / "off", "node-lib")
-    config = root / ".rn-forge/kiln/config.toml"
+    root = _root(tmp_path / "off", ArchetypeName.NODE_LIB)
+    config = root / CONFIG_PATH.as_posix()
     config.write_text(
         config.read_text(encoding="utf-8") + 'release = "none"\n', encoding="utf-8"
     )
@@ -746,26 +767,34 @@ def test_release_none_drops_the_release_app_rows(tmp_path: Path) -> None:
 
 
 def test_node_standard_forbids_nxs_ai_block(tmp_path: Path) -> None:
-    node = _section(_rendered(_root(tmp_path / "node", "node-lib"))[STANDARD], 1)
+    node = _section(
+        _rendered(_root(tmp_path / "node", ArchetypeName.NODE_LIB))[STANDARD], 1
+    )
     assert "<!-- nx configuration start -->" in node
     assert "<!-- nx configuration end -->" in node
     assert "delete the block" in node
-    lib = _rendered(_root(tmp_path / "lib", "python-lib"))[STANDARD]
+    lib = _rendered(_root(tmp_path / "lib", ArchetypeName.PYTHON_LIB))[STANDARD]
     assert "nx configuration" not in lib
 
 
 @pytest.mark.parametrize(
     "archetype",
-    ("python-app", "python-tool", "python-lib", "python-web-api", "python-web-app"),
+    (
+        ArchetypeName.PYTHON_APP,
+        ArchetypeName.PYTHON_TOOL,
+        ArchetypeName.PYTHON_LIB,
+        ArchetypeName.PYTHON_WEB_API,
+        ArchetypeName.PYTHON_WEB_APP,
+    ),
 )
 def test_other_archetypes_render_no_section_nine(
     tmp_path: Path, archetype: str
 ) -> None:
     root = _root(tmp_path, archetype)
     if archetype.startswith("python-web"):
-        key = "backend" if archetype == "python-web-api" else "frontend"
-        value = "fastapi" if archetype == "python-web-api" else "angular"
-        config = root / ".rn-forge/kiln/config.toml"
+        key = "backend" if archetype == ArchetypeName.PYTHON_WEB_API else "frontend"
+        value = "fastapi" if archetype == ArchetypeName.PYTHON_WEB_API else "angular"
+        config = root / CONFIG_PATH.as_posix()
         config.write_text(
             config.read_text(encoding="utf-8")
             + f'\n[archetype."{archetype}"]\n{key} = "{value}"\n',
@@ -796,33 +825,39 @@ def test_block_names_the_task(tmp_path: Path) -> None:
 def test_standard_lists_this_archetypes_checks(tmp_path: Path) -> None:
     from rn_forge.kiln.modules.cicd import registry
 
-    node = _rendered(_root(tmp_path / "node", "node-lib"))[STANDARD]
-    assert registry.render_matrix("node-lib") in node
+    node = _rendered(_root(tmp_path / "node", ArchetypeName.NODE_LIB))[STANDARD]
+    assert registry.render_matrix(ArchetypeName.NODE_LIB) in node
     assert "## CI checks" in node
     assert "pip-audit" not in node
-    lib = _rendered(_root(tmp_path / "lib", "python-lib"))[STANDARD]
+    lib = _rendered(_root(tmp_path / "lib", ArchetypeName.PYTHON_LIB))[STANDARD]
     assert "licenses" in lib
 
 
 def test_standard_lists_the_security_controls(tmp_path: Path) -> None:
     from rn_forge.kiln.modules.cicd import controls
 
-    lib = _rendered(_root(tmp_path / "lib", "python-lib"))[STANDARD]
+    lib = _rendered(_root(tmp_path / "lib", ArchetypeName.PYTHON_LIB))[STANDARD]
     assert "### Security controls" in lib
-    assert controls.render_catalog("python-lib") in lib
+    assert controls.render_catalog(ArchetypeName.PYTHON_LIB) in lib
     assert lib.index("### Security controls") > lib.index("## CI checks")
 
 
 @pytest.mark.parametrize(
     "archetype",
-    ("python-app", "python-tool", "python-lib", "python-web-api", "python-web-app"),
+    (
+        ArchetypeName.PYTHON_APP,
+        ArchetypeName.PYTHON_TOOL,
+        ArchetypeName.PYTHON_LIB,
+        ArchetypeName.PYTHON_WEB_API,
+        ArchetypeName.PYTHON_WEB_APP,
+    ),
 )
 def test_standard_states_repository_workflows(tmp_path: Path, archetype: str) -> None:
     root = _root(tmp_path, archetype)
     if archetype.startswith("python-web"):
-        key = "backend" if archetype == "python-web-api" else "frontend"
-        value = "fastapi" if archetype == "python-web-api" else "angular"
-        config = root / ".rn-forge/kiln/config.toml"
+        key = "backend" if archetype == ArchetypeName.PYTHON_WEB_API else "frontend"
+        value = "fastapi" if archetype == ArchetypeName.PYTHON_WEB_API else "angular"
+        config = root / CONFIG_PATH.as_posix()
         config.write_text(
             config.read_text(encoding="utf-8")
             + f'\n[archetype."{archetype}"]\n{key} = "{value}"\n',
@@ -834,19 +869,19 @@ def test_standard_states_repository_workflows(tmp_path: Path, archetype: str) ->
         "Dependabot, which ignores the actions kiln pins."
     )
     assert sentence in " ".join(_rendered(root)[STANDARD].split())
-    node = _rendered(_root(tmp_path / "node", "node-lib"))[STANDARD]
+    node = _rendered(_root(tmp_path / "node", ArchetypeName.NODE_LIB))[STANDARD]
     assert sentence in " ".join(node.split())
 
 
 # The standard's task tables are generated from the task files.
 
 SURFACE_CELLS = (
-    ("python-app", ""),
-    ("python-tool", ""),
-    ("python-lib", ""),
-    ("node-lib", ""),
-    ("python-web-api", ""),
-    ("python-web-app", 'frontend = "angular"'),
+    (ArchetypeName.PYTHON_APP, ""),
+    (ArchetypeName.PYTHON_TOOL, ""),
+    (ArchetypeName.PYTHON_LIB, ""),
+    (ArchetypeName.NODE_LIB, ""),
+    (ArchetypeName.PYTHON_WEB_API, ""),
+    (ArchetypeName.PYTHON_WEB_APP, 'frontend = "angular"'),
 )
 
 
@@ -890,7 +925,7 @@ def test_ci_table_lists_ci_tasks(tmp_path: Path, archetype: str, frontend: str) 
     for t in rows:
         assert f"| `task {t.name}` | {md_cell(t.desc)} |" in ci
         assert f"`task {t.name}`" not in developer
-    if archetype == "node-lib":
+    if archetype == ArchetypeName.NODE_LIB:
         (state,) = (t for t in rows if t.name == "ci:release:state")
         assert "|" in state.desc
         assert md_cell(state.desc) != state.desc
@@ -949,7 +984,9 @@ def test_standard_states_the_split_by_audience(tmp_path: Path) -> None:
         assert phrase in text, phrase
 
 
-@pytest.mark.parametrize("archetype", ["python-tool", "node-lib"])
+@pytest.mark.parametrize(
+    "archetype", [ArchetypeName.PYTHON_TOOL, ArchetypeName.NODE_LIB]
+)
 def test_the_standard_names_the_scratch_root(tmp_path: Path, archetype: str) -> None:
     standard = _rendered(_root(tmp_path, archetype))[STANDARD]
     assert ".tmp/" in standard
@@ -976,7 +1013,7 @@ def test_a_custom_web_dir_names_the_web_project_everywhere(
 
     write_config(
         tmp_path,
-        "python-web-app",
+        ArchetypeName.PYTHON_WEB_APP,
         name="demo",
         backend="fastapi",
         frontend="angular",
@@ -999,7 +1036,7 @@ def test_independent_standard_describes_per_project_releases(tmp_path: Path) -> 
     fixed = _rendered(_node_lib(tmp_path / "fixed"))[STANDARD]
     write_config(
         tmp_path / "ind",
-        "node-lib",
+        ArchetypeName.NODE_LIB,
         name="demo",
         tail='\n[archetype.node-lib]\nrelease_group = "independent"\n',
     )
@@ -1020,7 +1057,7 @@ def _node_standards(tmp_path: Path, release: str) -> list[str]:
     for name, tail in (("fixed", ""), ("independent", _INDEPENDENT)):
         write_config(
             tmp_path / name,
-            "node-lib",
+            ArchetypeName.NODE_LIB,
             name="demo",
             release=release,
             tail=tail,
@@ -1061,7 +1098,7 @@ def test_standard_describes_the_generated_client_for_fastapi_web_apps(
     fastapi = standard(
         _web_root(
             tmp_path / "fastapi",
-            "python-web-app",
+            ArchetypeName.PYTHON_WEB_APP,
             "fastapi",
             extra='frontend = "angular"',
         )
@@ -1077,12 +1114,12 @@ def test_standard_describes_the_generated_client_for_fastapi_web_apps(
     django = standard(
         _web_root(
             tmp_path / "django",
-            "python-web-app",
+            ArchetypeName.PYTHON_WEB_APP,
             "django",
             extra='frontend = "angular"',
         )
     )
-    api = standard(_web_root(tmp_path / "api", "python-web-api", "fastapi"))
+    api = standard(_web_root(tmp_path / "api", ArchetypeName.PYTHON_WEB_API, "fastapi"))
     assert "**API client:**" not in django
     assert "**API client:**" not in api
 
@@ -1098,7 +1135,7 @@ def test_standard_says_dependabot_pull_requests_are_absorbed_by_the_release(
 
 def test_node_lib_standard_names_the_stamped_heading(tmp_path: Path) -> None:
     for name, tail in (("fixed", ""), ("independent", _INDEPENDENT)):
-        write_config(tmp_path / name, "node-lib", name="demo", tail=tail)
+        write_config(tmp_path / name, ArchetypeName.NODE_LIB, name="demo", tail=tail)
         standard = _squash(_rendered(tmp_path / name)[STANDARD])
         assert "## [x.y.z] - YYYY-MM-DD" in standard
         assert "the new version's heading" not in standard

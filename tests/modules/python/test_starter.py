@@ -19,6 +19,7 @@ from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.base import StarterModule
 from rn_forge.kiln.modules.python import PYTHON, starter
 from rn_forge.kiln.modules.core.names import module_name
+from rn_forge.kiln.constants import ArchetypeName
 
 TOOL_PATHS = {
     "src/python_tool/main.py",
@@ -41,8 +42,8 @@ def _fresh(root: Path, package: str, *names: str) -> None:
         (directory / name).write_text("", encoding="utf-8")
 
 
-def _tool(root: Path, archetype: str = "python-tool") -> KilnConfig:
-    return _config(root, archetype, name="python-tool")
+def _tool(root: Path, archetype: str = ArchetypeName.PYTHON_TOOL) -> KilnConfig:
+    return _config(root, archetype, name=ArchetypeName.PYTHON_TOOL)
 
 
 def test_tool_starter_artifacts(tmp_path: Path) -> None:
@@ -60,7 +61,7 @@ def test_tool_starter_artifacts(tmp_path: Path) -> None:
 
 
 def test_a_python_tool_gets_the_tool_starter(tmp_path: Path) -> None:
-    config = _config(tmp_path, "python-tool", name="demo")
+    config = _config(tmp_path, ArchetypeName.PYTHON_TOOL, name="demo")
     _fresh(tmp_path, "demo")
     artifacts = starter.render(config, tmp_path)
     assert {a.path for a in artifacts} == {
@@ -69,7 +70,7 @@ def test_a_python_tool_gets_the_tool_starter(tmp_path: Path) -> None:
 
 
 def test_app_starter_has_no_product(tmp_path: Path) -> None:
-    config = _tool(tmp_path, "python-app")
+    config = _tool(tmp_path, ArchetypeName.PYTHON_APP)
     _fresh(tmp_path, "python_tool")
     artifacts = starter.render(config, tmp_path)
     assert {a.path for a in artifacts} == {
@@ -123,7 +124,7 @@ def test_tool_starter_renders_only_into_a_fresh_package(tmp_path: Path) -> None:
 
 def _lib(root: Path, packages: list[str], **kwargs: Any) -> KilnConfig:
     kwargs.setdefault("name", "demo-lib")
-    return _config(root, "python-lib", packages=packages, **kwargs)
+    return _config(root, ArchetypeName.PYTHON_LIB, packages=packages, **kwargs)
 
 
 def _web(
@@ -153,7 +154,7 @@ def _api_paths(api_dir: str) -> set[str]:
 def test_fastapi_starter_artifacts(tmp_path: Path) -> None:
     api = tmp_path / "api"
     api.mkdir()
-    config = _web(api, "python-web-api")
+    config = _web(api, ArchetypeName.PYTHON_WEB_API)
     _fresh_api(api, "apps/api")
     artifacts = starter.render(config, api)
     assert {a.path for a in artifacts} == _api_paths("apps/api")
@@ -171,20 +172,20 @@ def test_fastapi_starter_artifacts(tmp_path: Path) -> None:
 
     moved = tmp_path / "moved"
     moved.mkdir()
-    config = _web(moved, "python-web-app", extra='api_dir = "services/api"')
+    config = _web(moved, ArchetypeName.PYTHON_WEB_APP, extra='api_dir = "services/api"')
     _fresh_api(moved, "services/api")
     artifacts = starter.render(config, moved)
     assert {a.path for a in artifacts} == _api_paths("services/api")
 
     django = tmp_path / "django"
     django.mkdir()
-    config = _web(django, "python-web-api", backend="django")
+    config = _web(django, ArchetypeName.PYTHON_WEB_API, backend="django")
     _fresh_api(django, "apps/api")
     assert starter.render(config, django) == []
 
 
 def test_web_api_starter_renders_only_into_a_fresh_package(tmp_path: Path) -> None:
-    config = _web(tmp_path, "python-web-api")
+    config = _web(tmp_path, ArchetypeName.PYTHON_WEB_API)
     assert starter.render(config, tmp_path) == []
     _fresh_api(tmp_path, "apps/api", "other.py")
     package = tmp_path / "apps/api/src/demo_api"
@@ -199,7 +200,7 @@ def test_the_fastapi_starter_keeps_kiln_s_contracts(
 ) -> None:
     from importlinter import cli as importlinter_cli
 
-    config = _web(tmp_path, "python-web-api")
+    config = _web(tmp_path, ArchetypeName.PYTHON_WEB_API)
     _fresh_api(tmp_path, "apps/api")
     for artifact in PYTHON.artifacts(config, tmp_path):
         path = tmp_path / artifact.path
@@ -217,7 +218,7 @@ def test_the_fastapi_starter_keeps_kiln_s_contracts(
 
 
 def test_item_not_found_is_a_problem_error(tmp_path: Path) -> None:
-    config = _web(tmp_path, "python-web-api")
+    config = _web(tmp_path, ArchetypeName.PYTHON_WEB_API)
     _fresh_api(tmp_path, "apps/api")
     by_path = {a.path: a.content for a in starter.render(config, tmp_path)}
     errors = by_path["apps/api/src/demo_api/domain/errors.py"]
@@ -225,7 +226,7 @@ def test_item_not_found_is_a_problem_error(tmp_path: Path) -> None:
 
 
 def test_the_starter_list_route_returns_a_typed_page(tmp_path: Path) -> None:
-    config = _web(tmp_path, "python-web-api")
+    config = _web(tmp_path, ArchetypeName.PYTHON_WEB_API)
     _fresh_api(tmp_path, "apps/api")
     by_path = {a.path: a.content for a in starter.render(config, tmp_path)}
     items = by_path["apps/api/src/demo_api/http/items.py"]
@@ -237,7 +238,7 @@ def test_the_starter_list_route_returns_a_typed_page(tmp_path: Path) -> None:
 def test_httpx_is_a_dev_dependency(tmp_path: Path) -> None:
     from rn_forge.kiln.modules.python import scaffold
 
-    config = _web(tmp_path, "python-web-api")
+    config = _web(tmp_path, ArchetypeName.PYTHON_WEB_API)
     raw = tmp_path.parent / f"{tmp_path.name}-raw"
     raw.mkdir()
     scaffold.scaffold_backend(raw, config)
@@ -254,7 +255,9 @@ def test_httpx_is_a_dev_dependency(tmp_path: Path) -> None:
 def test_new_records_seeded(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.chdir(tmp_path)
     directory = tmp_path / "demo"
-    new_repo(directory, archetype="python-web-api", backend="fastapi", yes=True)
+    new_repo(
+        directory, archetype=ArchetypeName.PYTHON_WEB_API, backend="fastapi", yes=True
+    )
     entries = json.loads(
         (directory / ".rn-forge" / "kiln" / "state.json").read_text(encoding="utf-8")
     )["entries"]
@@ -294,12 +297,15 @@ def _assert_formatter_stable(root: Path, artifacts: list[Artifact]) -> None:
     assert result.returncode == 0, result.stdout
 
 
-@pytest.mark.parametrize("name", ["t", "tool", "python-tool", LONG_NAME])
-@pytest.mark.parametrize("archetype", ["python-tool", "python-app", "python-lib"])
+@pytest.mark.parametrize("name", ["t", "tool", ArchetypeName.PYTHON_TOOL, LONG_NAME])
+@pytest.mark.parametrize(
+    "archetype",
+    [ArchetypeName.PYTHON_TOOL, ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_LIB],
+)
 def test_starter_is_formatter_stable_at_any_name(
     tmp_path: Path, name: str, archetype: str
 ) -> None:
-    if archetype == "python-lib":
+    if archetype == ArchetypeName.PYTHON_LIB:
         config = _lib(tmp_path, [f"packages/{name}"], name=name)
         _fresh(tmp_path / "packages" / name, module_name(name))
     else:
@@ -312,7 +318,9 @@ def test_starter_is_formatter_stable_at_any_name(
 
 @pytest.mark.parametrize("name", ["demo", LONG_NAME])
 def test_web_api_starter_is_formatter_stable(tmp_path: Path, name: str) -> None:
-    config = _config(tmp_path, "python-web-api", name=name, backend="fastapi")
+    config = _config(
+        tmp_path, ArchetypeName.PYTHON_WEB_API, name=name, backend="fastapi"
+    )
     _fresh_api(tmp_path, "apps/api", module=module_name(f"{name}-api"))
     artifacts = starter.render(config, tmp_path)
     assert artifacts
@@ -332,7 +340,7 @@ def test_python_starters_are_its_starter_paths(tmp_path: Path) -> None:
 
 
 def test_starter_flags_leave_docs_site_to_new() -> None:
-    assert starter.starter_flags("docs-site", "demo", "demo") == {}
+    assert starter.starter_flags(ArchetypeName.DOCS_SITE, "demo", "demo") == {}
 
 
 def test_starter_flags_seed_cli_and_lifecycle() -> None:
@@ -342,12 +350,14 @@ def test_starter_flags_seed_cli_and_lifecycle() -> None:
         "distribution": "demo",
         "commands": [{"name": "hello", "target": "demo.commands:hello"}],
     }
-    assert starter.starter_flags("python-tool", "demo", "demo") == {
+    assert starter.starter_flags(ArchetypeName.PYTHON_TOOL, "demo", "demo") == {
         "cli": cli,
         "lifecycle": {"product": "demo.product:PRODUCT"},
     }
-    assert starter.starter_flags("python-app", "demo", "demo") == {"cli": cli}
-    assert starter.starter_flags("python-lib", "demo", "demo") == {}
+    assert starter.starter_flags(ArchetypeName.PYTHON_APP, "demo", "demo") == {
+        "cli": cli
+    }
+    assert starter.starter_flags(ArchetypeName.PYTHON_LIB, "demo", "demo") == {}
 
 
 def test_tool_main_reads_the_packaged_declaration(tmp_path: Path) -> None:
@@ -375,7 +385,9 @@ def test_tool_product_is_a_python_tool(tmp_path: Path) -> None:
     "name", ["demo", "python-web-app-backend-fastapi-frontend-angular"]
 )
 def test_fastapi_starter_passes_ruff_at_any_name(tmp_path: Path, name: str) -> None:
-    config = _config(tmp_path, "python-web-app", name=name, backend="fastapi")
+    config = _config(
+        tmp_path, ArchetypeName.PYTHON_WEB_APP, name=name, backend="fastapi"
+    )
     _fresh_api(tmp_path, "apps/api", module=module_name(f"{name}-api"))
     artifacts = starter.render(config, tmp_path)
     assert artifacts

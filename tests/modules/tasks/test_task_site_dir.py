@@ -5,6 +5,7 @@ import pytest
 from pathlib import Path
 from rn_forge.kiln.modules.core import cycle
 from tests.modules.tasks.support import _load, _root
+from rn_forge.kiln.constants import ArchetypeName, BACKUPS, CONFIG_PATH, RENDERED
 
 
 WEB_ROOTS = """
@@ -24,16 +25,16 @@ frontend = "angular"
 
 
 SKIPPED_ROOTS = (
-    ".rn-forge/kiln/config.toml",
-    ".rn-forge/kiln/backups",
-    ".rn-forge/kiln/rendered",
+    CONFIG_PATH.as_posix(),
+    BACKUPS.as_posix(),
+    RENDERED.as_posix(),
     ".git",
 )
 
 
 def _site_dir_root(tmp_path: Path, archetype: str, site_dir: str) -> Path:
     line = f'site_dir = "{site_dir}"\n'
-    if archetype == "python-web-app":
+    if archetype == ArchetypeName.PYTHON_WEB_APP:
         config = tmp_path / ".rn-forge" / "kiln" / "config.toml"
         config.parent.mkdir(parents=True)
         config.write_text(WEB_ROOTS.format(site_dir=line), encoding="utf-8")
@@ -43,7 +44,13 @@ def _site_dir_root(tmp_path: Path, archetype: str, site_dir: str) -> Path:
 
 
 @pytest.mark.parametrize(
-    "archetype", ["python-tool", "python-lib", "node-lib", "python-web-app"]
+    "archetype",
+    [
+        ArchetypeName.PYTHON_TOOL,
+        ArchetypeName.PYTHON_LIB,
+        ArchetypeName.NODE_LIB,
+        ArchetypeName.PYTHON_WEB_APP,
+    ],
 )
 def test_no_default_literal_with_a_custom_site_dir(
     tmp_path: Path, archetype: str
@@ -62,7 +69,7 @@ def test_no_default_literal_with_a_custom_site_dir(
     assert leaks == []
 
     assert "out/site/" in _load(root, "tasks/docs.yml")["tasks"]["build"]["desc"]
-    if archetype == "node-lib":
+    if archetype == ArchetypeName.NODE_LIB:
         site = _load(root, "tasks/ci.yml")["tasks"]["docs:site"]
         assert "{{.DEVOPS}} site-assemble out/site" in site["cmds"]
         assert "out/site" in site["desc"]
@@ -71,7 +78,7 @@ def test_no_default_literal_with_a_custom_site_dir(
 
 
 def test_empty_site_dir_means_mkdocs_default(tmp_path: Path) -> None:
-    root = _site_dir_root(tmp_path, "node-lib", "")
+    root = _site_dir_root(tmp_path, ArchetypeName.NODE_LIB, "")
     cycle.apply(root)
     assert (
         "{{.DEVOPS}} site-assemble site"

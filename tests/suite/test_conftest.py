@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 from tests.conftest import requires
+from rn_forge.kiln.constants import ArchetypeName
 
 
 def test_uv_locked_is_not_inherited() -> None:
@@ -67,14 +68,14 @@ def test_xdist_workers_share_the_parent_basetemp(
 
 
 def test_only_the_nx_archetypes_are_shared(rendered) -> None:
-    assert "shared" not in rendered("python-lib").parts
+    assert "shared" not in rendered(ArchetypeName.PYTHON_LIB).parts
 
 
 @requires("pnpm")
 @pytest.mark.network
 def test_nx_archetypes_use_the_shared_build(rendered) -> None:
-    assert "shared" in rendered("node-lib").parts
-    assert "shared" in rendered("python-web-app").parts
+    assert "shared" in rendered(ArchetypeName.NODE_LIB).parts
+    assert "shared" in rendered(ArchetypeName.PYTHON_WEB_APP).parts
 
 
 def test_no_unmarked_which_skip() -> None:

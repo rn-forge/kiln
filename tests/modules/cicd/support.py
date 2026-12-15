@@ -8,9 +8,14 @@ from rn_forge.kiln.modules.cicd import CICD
 from rn_forge.kiln.modules.tasks import TASKS
 from tests.conftest import module_findings, LIB_PACKAGES, write_config
 from tests.modules.cicd import workflows
+from rn_forge.kiln.constants import ArchetypeName
 
 
-ARCHETYPES = ("python-app", "python-tool", "python-lib")
+ARCHETYPES = (
+    ArchetypeName.PYTHON_APP,
+    ArchetypeName.PYTHON_TOOL,
+    ArchetypeName.PYTHON_LIB,
+)
 
 
 CI_KEYS = (
@@ -32,7 +37,7 @@ WORKFLOWS = (".github/workflows/ci.yml",)
 
 def _root(
     tmp_path: Path,
-    archetype: str = "python-tool",
+    archetype: str = ArchetypeName.PYTHON_TOOL,
     sonar: bool = True,
     release: str | None = None,
 ) -> Path:
@@ -41,8 +46,9 @@ def _root(
         archetype,
         name="demo",
         sonar=sonar,
-        release=release or ("nx-dispatch" if archetype == "node-lib" else "tag-exists"),
-        packages=LIB_PACKAGES if archetype == "python-lib" else None,
+        release=release
+        or ("nx-dispatch" if archetype == ArchetypeName.NODE_LIB else "tag-exists"),
+        packages=LIB_PACKAGES if archetype == ArchetypeName.PYTHON_LIB else None,
     )
 
 
@@ -92,7 +98,7 @@ def _release_roots(tmp_path: Path) -> list[Path]:
     return [
         _root(tmp_path / archetype, archetype)
         for archetype in ARCHETYPES
-        if archetype != "python-lib"
+        if archetype != ArchetypeName.PYTHON_LIB
     ]
 
 
@@ -126,7 +132,7 @@ RELEASE_PERMISSIONS = {
 
 
 def _lib_jobs(tmp_path: Path, **kwargs: object) -> dict[str, dict[str, object]]:
-    return _ci_jobs(_root(tmp_path, "python-lib", **kwargs))  # type: ignore[arg-type]
+    return _ci_jobs(_root(tmp_path, ArchetypeName.PYTHON_LIB, **kwargs))  # type: ignore[arg-type]
 
 
 def _ci_tasks_text_of(root: Path) -> dict[str, object]:
@@ -163,11 +169,11 @@ CALL = "./.github/workflows/golden-render.yml"
 
 
 SECURITY_CELLS = [
-    ("python-app", ""),
-    ("python-tool", ""),
-    ("python-lib", ""),
-    ("python-web-api", ""),
-    ("python-web-app", 'frontend = "angular"'),
+    (ArchetypeName.PYTHON_APP, ""),
+    (ArchetypeName.PYTHON_TOOL, ""),
+    (ArchetypeName.PYTHON_LIB, ""),
+    (ArchetypeName.PYTHON_WEB_API, ""),
+    (ArchetypeName.PYTHON_WEB_APP, 'frontend = "angular"'),
 ]
 
 
@@ -202,12 +208,14 @@ def _job_steps(root: Path, workflow: str, job: str) -> list[dict[str, object]]:
     return workflows.jobs(_rendered(root))[job]["steps"]
 
 
-def _pypi_root(tmp_path: Path, archetype: str = "python-lib", **kwargs: object) -> Path:
+def _pypi_root(
+    tmp_path: Path, archetype: str = ArchetypeName.PYTHON_LIB, **kwargs: object
+) -> Path:
     return _root(tmp_path, archetype, release="pypi", **kwargs)  # type: ignore[arg-type]
 
 
 def _lib_root(path: Path) -> Path:
-    return _root(path, "python-lib")
+    return _root(path, ArchetypeName.PYTHON_LIB)
 
 
 SETUP_ACTION = ".github/actions/setup/action.yml"
@@ -217,14 +225,14 @@ CI_YML = ".github/workflows/ci.yml"
 
 
 def _node_lib_ci(tmp_path: Path) -> dict[str, object]:
-    files = _rendered(_root(tmp_path, "node-lib"))
+    files = _rendered(_root(tmp_path, ArchetypeName.NODE_LIB))
     return {**YamlUtils.load(files[CI_YML]), "jobs": workflows.jobs(files)}
 
 
 def _sonar_root(tmp_path: Path, archetype: str, extra: str = "") -> Path:
-    if archetype == "python-web-app":
+    if archetype == ArchetypeName.PYTHON_WEB_APP:
         root = _web_root(tmp_path, archetype, extra='frontend = "angular"')
-    elif archetype == "python-web-api":
+    elif archetype == ArchetypeName.PYTHON_WEB_API:
         root = _web_root(tmp_path, archetype)
     else:
         root = _root(tmp_path, archetype)

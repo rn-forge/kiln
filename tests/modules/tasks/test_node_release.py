@@ -23,6 +23,7 @@ from rn_forge.commons.fs.documents import YamlUtils
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core import cycle
 from rn_forge.kiln.modules.tasks import TASKS
+from rn_forge.kiln.constants import ArchetypeName
 
 pytestmark = requires("task", "git", "bash", "node")
 
@@ -30,7 +31,7 @@ Run = Callable[..., subprocess.CompletedProcess[str]]
 
 
 def _render_cell(root: Path, tail: str = "", release: str = "npm") -> Path:
-    write_config(root, "node-lib", name="demo", release=release, tail=tail)
+    write_config(root, ArchetypeName.NODE_LIB, name="demo", release=release, tail=tail)
     cycle.apply(root)
     shutil.rmtree(root / "home", ignore_errors=True)
     return root

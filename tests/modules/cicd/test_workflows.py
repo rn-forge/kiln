@@ -24,11 +24,12 @@ from tests.modules.cicd.support import (
     _root,
     _web_root,
 )
+from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
 
 
 def _keys(archetype: str, keys: tuple[str, ...] = CI_KEYS) -> tuple[str, ...]:
     """The rows `archetype` renders: the same for every archetype now, but a library workspace runs `release` inline in `ci.yml`."""
-    if archetype == "python-lib":
+    if archetype == ArchetypeName.PYTHON_LIB:
         return tuple(k for k in keys if not k.endswith("/_release.yml"))
     return keys
 
@@ -109,7 +110,7 @@ def test_actionlint_passes_on_every_rendered_workflow(
 
 
 def test_ci_pins_passes_on_the_rendered_output(tmp_path: Path) -> None:
-    root = _root(tmp_path, "python-lib")
+    root = _root(tmp_path, ArchetypeName.PYTHON_LIB)
     cycle.apply(root)
     assert not [c for c in _codes(root) if c.startswith("ci.")]
 
@@ -189,9 +190,11 @@ def test_ci_entrypoint_fails_on_a_fixture_calling_uv(repo) -> None:
 def test_only_python_web_app_s_setup_action_sets_up_pnpm_and_node(
     tmp_path: Path,
 ) -> None:
-    api = _rendered(_web_root(tmp_path / "api", "python-web-api"))
+    api = _rendered(_web_root(tmp_path / "api", ArchetypeName.PYTHON_WEB_API))
     app = _rendered(
-        _web_root(tmp_path / "app", "python-web-app", extra='frontend = "angular"')
+        _web_root(
+            tmp_path / "app", ArchetypeName.PYTHON_WEB_APP, extra='frontend = "angular"'
+        )
     )
     api_action = api[".github/actions/setup/action.yml"]
     app_action = app[".github/actions/setup/action.yml"]
@@ -203,7 +206,7 @@ def test_only_python_web_app_s_setup_action_sets_up_pnpm_and_node(
 
 
 def test_sonar_properties_web_api_uses_api_dir(tmp_path: Path) -> None:
-    rendered = _rendered(_web_root(tmp_path, "python-web-api"))
+    rendered = _rendered(_web_root(tmp_path, ArchetypeName.PYTHON_WEB_API))
     properties = rendered["sonar-project.properties"]
     assert "sonar.sources=apps/api/src" in properties
     assert "sonar.tests=apps/api/tests" in properties
@@ -213,7 +216,7 @@ def test_sonar_properties_web_app_adds_web_dir_to_sources(
     tmp_path: Path,
 ) -> None:
     rendered = _rendered(
-        _web_root(tmp_path, "python-web-app", extra='frontend = "angular"')
+        _web_root(tmp_path, ArchetypeName.PYTHON_WEB_APP, extra='frontend = "angular"')
     )
     properties = rendered["sonar-project.properties"]
     assert "sonar.sources=apps/api/src,apps/web/src" in properties
@@ -221,7 +224,9 @@ def test_sonar_properties_web_app_adds_web_dir_to_sources(
 
 
 def test_ci_pins_passes_on_the_web_app_setup_action(tmp_path: Path) -> None:
-    root = _web_root(tmp_path, "python-web-app", extra='frontend = "angular"')
+    root = _web_root(
+        tmp_path, ArchetypeName.PYTHON_WEB_APP, extra='frontend = "angular"'
+    )
     cycle.apply(root)
     assert not [c for c in _codes(root) if c.startswith("ci.")]
 
@@ -229,12 +234,14 @@ def test_ci_pins_passes_on_the_web_app_setup_action(tmp_path: Path) -> None:
 @pytest.mark.parametrize("sonar", [True, False])
 @requires("actionlint")
 def test_actionlint_passes_on_web_app_workflows(tmp_path: Path, sonar: bool) -> None:
-    root = _web_root(tmp_path, "python-web-app", extra='frontend = "angular"')
-    text = root.joinpath(".rn-forge/kiln/config.toml").read_text(encoding="utf-8")
+    root = _web_root(
+        tmp_path, ArchetypeName.PYTHON_WEB_APP, extra='frontend = "angular"'
+    )
+    text = root.joinpath(CONFIG_PATH.as_posix()).read_text(encoding="utf-8")
     text = text.replace(
         "[repository]", f"[ci]\nsonar = {str(sonar).lower()}\n\n[repository]"
     )
-    root.joinpath(".rn-forge/kiln/config.toml").write_text(text, encoding="utf-8")
+    root.joinpath(CONFIG_PATH.as_posix()).write_text(text, encoding="utf-8")
     cycle.apply(root)
     result = subprocess.run(
         ["actionlint", ".github/workflows/ci.yml"],

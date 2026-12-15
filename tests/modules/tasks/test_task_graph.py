@@ -28,6 +28,7 @@ from tests.modules.tasks.support import (
     _run_task,
     _unmarked,
 )
+from rn_forge.kiln.constants import ArchetypeName
 
 
 TASK_KEYS = (
@@ -124,7 +125,7 @@ def test_lint_and_format_run_taplo(tmp_path: Path, archetype: str) -> None:
 
 def _graph_roots(tmp_path: Path) -> list[Path]:
     roots = [_root(tmp_path / a, a) for a in ARCHETYPES]
-    return [*roots, _node_lib_root(tmp_path / "node-lib")]
+    return [*roots, _node_lib_root(tmp_path / ArchetypeName.NODE_LIB)]
 
 
 def test_markdown_tasks_run_in_batches(tmp_path: Path) -> None:

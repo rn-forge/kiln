@@ -26,6 +26,7 @@ from rn_forge.kiln.modules.node import NODE
 from rn_forge.kiln.modules.python import PYTHON
 from rn_forge.kiln.modules.python.pyproject import PYTHON_TOOLS
 from rn_forge.kiln.modules.tasks import TASKS
+from rn_forge.kiln.constants import ArchetypeName
 
 DEV = [
     "actionlint-py>=1.7",
@@ -57,19 +58,19 @@ DOCS_MKDOCS_LIB = [
 ]
 
 ARCHETYPES = [
-    ("python-app", {}),
-    ("python-tool", {}),
-    ("python-lib", {"packages": ["packages/a"]}),
-    ("python-web-api", {"backend": "fastapi"}),
-    ("python-web-app", {"backend": "fastapi", "frontend": "angular"}),
-    ("node-lib", {}),
-    ("docs-site", {"sonar": False}),
+    (ArchetypeName.PYTHON_APP, {}),
+    (ArchetypeName.PYTHON_TOOL, {}),
+    (ArchetypeName.PYTHON_LIB, {"packages": ["packages/a"]}),
+    (ArchetypeName.PYTHON_WEB_API, {"backend": "fastapi"}),
+    (ArchetypeName.PYTHON_WEB_APP, {"backend": "fastapi", "frontend": "angular"}),
+    (ArchetypeName.NODE_LIB, {}),
+    (ArchetypeName.DOCS_SITE, {"sonar": False}),
 ]
 
 
 def _expected(archetype: str) -> dict[str, list[str]]:
-    lib = archetype == "python-lib"
-    if archetype in ("node-lib", "docs-site"):
+    lib = archetype == ArchetypeName.PYTHON_LIB
+    if archetype in (ArchetypeName.NODE_LIB, ArchetypeName.DOCS_SITE):
         dev = sorted([*CORE_TOOLS, *CICD_TOOLS], key=distribution)
         return {"dev": dev, "docs": DOCS_MKDOCS}
     group = DOCS_MKDOCS_LIB if lib else DOCS_MKDOCS
@@ -86,7 +87,9 @@ def test_root_groups_match_todays_lists(
 
 
 def test_each_module_contributes_only_its_tools(tmp_path: Path) -> None:
-    write_config(tmp_path, "python-lib", name="demo", packages=["packages/a"])
+    write_config(
+        tmp_path, ArchetypeName.PYTHON_LIB, name="demo", packages=["packages/a"]
+    )
     config = KilnConfig.load(tmp_path)
     assert CORE.tool_dependencies(config) == {
         "dev": ["google-yamlfmt>=0.21.0", "taplo>=0.9"]
@@ -123,7 +126,7 @@ def test_each_module_contributes_only_its_tools(tmp_path: Path) -> None:
 
 
 def test_no_entry_is_listed_twice(tmp_path: Path) -> None:
-    write_config(tmp_path, "python-app", name="demo")
+    write_config(tmp_path, ArchetypeName.PYTHON_APP, name="demo")
     config = KilnConfig.load(tmp_path)
     entries = [
         entry
@@ -177,7 +180,10 @@ def test_the_formatter_is_a_dev_dependency_and_a_task_tool() -> None:
     assert len([e for e in CORE_TOOLS if e.startswith("google-yamlfmt>=")]) == 1
 
 
-TOOLING_ARCHETYPES = [("docs-site", {"sonar": False}), ("node-lib", {})]
+TOOLING_ARCHETYPES = [
+    (ArchetypeName.DOCS_SITE, {"sonar": False}),
+    (ArchetypeName.NODE_LIB, {}),
+]
 
 
 @pytest.mark.parametrize(("archetype", "extra"), TOOLING_ARCHETYPES)

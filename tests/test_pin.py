@@ -17,8 +17,9 @@ from rn_forge.kiln.main import app
 from rn_forge.kiln.modules.core import cycle, kiln_ref
 
 from tests.conftest import git, write_config
+from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
 
-CONFIG = Path(".rn-forge/kiln/config.toml")
+CONFIG = Path(CONFIG_PATH.as_posix())
 
 
 @pytest.fixture
@@ -27,7 +28,7 @@ def repo(
     rendered_copy: Callable[..., Path],
 ) -> Path:
     console.set_mode(OutputMode.PLAIN)
-    root = rendered_copy("python-tool")
+    root = rendered_copy(ArchetypeName.PYTHON_TOOL)
     cycle.apply(root)
     monkeypatch.chdir(root)
     yield root

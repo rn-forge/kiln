@@ -11,23 +11,39 @@ from tests.conftest import write_config
 from rn_forge.commons.exceptions import AppException
 from rn_forge.kiln import commands
 from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.constants import CONFIG_PATH
+from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
 
 DEFAULTS = [
-    ("python-app", "ci.provider", '\n[ci]\nprovider = "github"\n'),
-    ("python-app", "ci.hooks.docs", "\n[ci.hooks]\ndocs = []\n"),
-    ("python-web-api", "archetype.admin_ui", "\n[archetype]\nadmin_ui = false\n"),
+    (ArchetypeName.PYTHON_APP, "ci.provider", '\n[ci]\nprovider = "github"\n'),
+    (ArchetypeName.PYTHON_APP, "ci.hooks.docs", "\n[ci.hooks]\ndocs = []\n"),
+    (
+        ArchetypeName.PYTHON_WEB_API,
+        "archetype.admin_ui",
+        "\n[archetype]\nadmin_ui = false\n",
+    ),
 ]
 SET = [
-    ("python-app", "ci.provider", '\n[ci]\nprovider = "ado"\n'),
+    (ArchetypeName.PYTHON_APP, "ci.provider", '\n[ci]\nprovider = "ado"\n'),
     (
-        "python-app",
+        ArchetypeName.PYTHON_APP,
         "ci.hooks.docs",
         '\n[ci.hooks]\ndocs = ["./.github/actions/x"]\n',
     ),
-    ("python-app", "ci.sonar_organization", '\n[ci]\nsonar_organization = "acme"\n'),
-    ("python-app", "ci.sonar_organization", '\n[ci]\nsonar_organization = ""\n'),
-    ("python-web-api", "archetype.admin_ui", "\n[archetype]\nadmin_ui = true\n"),
+    (
+        ArchetypeName.PYTHON_APP,
+        "ci.sonar_organization",
+        '\n[ci]\nsonar_organization = "acme"\n',
+    ),
+    (
+        ArchetypeName.PYTHON_APP,
+        "ci.sonar_organization",
+        '\n[ci]\nsonar_organization = ""\n',
+    ),
+    (
+        ArchetypeName.PYTHON_WEB_API,
+        "archetype.admin_ui",
+        "\n[archetype]\nadmin_ui = true\n",
+    ),
 ]
 
 
@@ -64,7 +80,10 @@ def test_apply_writes_a_config_without_the_retired_keys(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     root = write_config(
-        tmp_path, "python-tool", name="demo", tail='\n[ci]\nprovider = "github"\n'
+        tmp_path,
+        ArchetypeName.PYTHON_TOOL,
+        name="demo",
+        tail='\n[ci]\nprovider = "github"\n',
     )
     monkeypatch.chdir(root)
 

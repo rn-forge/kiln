@@ -16,7 +16,7 @@ from tests.conftest import MISSING_REQUIRED, run_check
 
 from rn_forge.commons.findings import Severity
 
-from rn_forge.kiln.constants import PYKIT_GIT
+from rn_forge.kiln.constants import ArchetypeName, PYKIT_GIT
 from rn_forge.kiln import archetypes, checks, commands
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.python import bans, replacements
@@ -234,12 +234,15 @@ def test_codegen_extra_in_a_dev_group_is_accepted(tmp_path: Path) -> None:
 
 
 def test_a_compliant_repo_passes(repo) -> None:
-    assert run(repo("python-tool", **{"pyproject.toml": COMPLIANT})) == []
+    assert run(repo(ArchetypeName.PYTHON_TOOL, **{"pyproject.toml": COMPLIANT})) == []
 
 
 def test_an_extra_on_an_allowed_distribution_is_still_allowed(repo) -> None:
     """`rn-forge-commons[excel]` is the same distribution, not a different one."""
-    assert run(repo("python-tool", **{"pyproject.toml": EXTRA_ON_ALLOWED})) == []
+    assert (
+        run(repo(ArchetypeName.PYTHON_TOOL, **{"pyproject.toml": EXTRA_ON_ALLOWED}))
+        == []
+    )
 
 
 @pytest.mark.parametrize(
@@ -253,7 +256,7 @@ def test_an_extra_on_an_allowed_distribution_is_still_allowed(repo) -> None:
     ids=["required", "allowed", "pinned", "source-override"],
 )
 def test_each_rule_rejects_its_violation(repo, pyproject: str, expected: str) -> None:
-    reported = run(repo("python-tool", **{"pyproject.toml": pyproject}))
+    reported = run(repo(ArchetypeName.PYTHON_TOOL, **{"pyproject.toml": pyproject}))
     assert reported, "the rule accepted its own violation"
     assert any(expected in line for line in reported)
     assert all("pyproject.toml" in line for line in reported)
@@ -270,7 +273,7 @@ def test_each_rule_rejects_its_violation(repo, pyproject: str, expected: str) ->
 )
 def test_a_spelling_of_a_forbidden_kit_is_still_governed(repo, entry: str) -> None:
     pyproject = FORBIDDEN_KIT.replace("rn-forge-agentkit>=0.6.0", entry)
-    reported = run(repo("python-tool", **{"pyproject.toml": pyproject}))
+    reported = run(repo(ArchetypeName.PYTHON_TOOL, **{"pyproject.toml": pyproject}))
     assert any(
         "not in this archetype's allowed set" in line and "rn-forge-agentkit" in line
         for line in reported
@@ -279,7 +282,7 @@ def test_a_spelling_of_a_forbidden_kit_is_still_governed(repo, entry: str) -> No
 
 def test_an_allowed_kit_spelled_with_dots_is_allowed(repo) -> None:
     pyproject = COMPLIANT.replace("rn-forge-commons @", "rn.forge.commons @", 1)
-    assert run(repo("python-tool", **{"pyproject.toml": pyproject})) == []
+    assert run(repo(ArchetypeName.PYTHON_TOOL, **{"pyproject.toml": pyproject})) == []
 
 
 def test_a_missing_pyproject_is_a_finding(repo) -> None:
@@ -294,7 +297,7 @@ def test_an_app_may_not_take_the_tooling_layer(repo) -> None:
 
 
 def test_kiln_in_a_group_is_an_error(repo) -> None:
-    root = repo("python-tool", **{"pyproject.toml": KILN_FROM_PATH})
+    root = repo(ArchetypeName.PYTHON_TOOL, **{"pyproject.toml": KILN_FROM_PATH})
     found = [
         f for f in run_check(rn_forge_deps.NAME, root) if f.code == "deps.kiln-in-lock"
     ]
@@ -453,14 +456,14 @@ def _findings(root: Path) -> list[tuple[str, str, str | None]]:
 
 
 def test_a_range_with_a_ceiling_passes(repo) -> None:
-    root = repo("python-tool", **{"pyproject.toml": _ranged()})
+    root = repo(ArchetypeName.PYTHON_TOOL, **{"pyproject.toml": _ranged()})
     assert _findings(root) == []
 
 
 def test_an_exact_version_passes(repo) -> None:
     floor, _, _ = archetypes.requirement("rn-forge-commons").partition(",")
     root = repo(
-        "python-tool",
+        ArchetypeName.PYTHON_TOOL,
         **{"pyproject.toml": _ranged(commons=floor.replace(">=", "=="))},
     )
     assert _findings(root) == []
@@ -469,7 +472,7 @@ def test_an_exact_version_passes(repo) -> None:
 def test_a_range_with_no_ceiling_is_refused(repo) -> None:
     floor, _, _ = archetypes.requirement("rn-forge-commons").partition(",")
     root = repo(
-        "python-tool",
+        ArchetypeName.PYTHON_TOOL,
         **{"pyproject.toml": _ranged(commons=floor)},
     )
     found = _findings(root)
@@ -479,13 +482,14 @@ def test_a_range_with_no_ceiling_is_refused(repo) -> None:
 
 def test_a_bare_name_is_still_refused(repo) -> None:
     root = repo(
-        "python-tool", **{"pyproject.toml": _ranged(commons="rn-forge-commons")}
+        ArchetypeName.PYTHON_TOOL,
+        **{"pyproject.toml": _ranged(commons="rn-forge-commons")},
     )
     assert [code for code, _, _ in _findings(root)] == ["deps.not-direct"]
 
 
 def test_the_pykit_index_is_refused(repo) -> None:
-    root = repo("python-tool", **{"pyproject.toml": _ranged(index=True)})
+    root = repo(ArchetypeName.PYTHON_TOOL, **{"pyproject.toml": _ranged(index=True)})
     found = run_check(rn_forge_deps.NAME, root)
     assert [(f.code, f.severity, f.path) for f in found] == [
         ("deps.pykit-index", Severity.ERROR, "pyproject.toml")
@@ -494,13 +498,13 @@ def test_the_pykit_index_is_refused(repo) -> None:
 
 def test_another_index_is_not_refused(repo) -> None:
     other = '\n[[tool.uv.index]]\nname = "other"\nurl = "https://example.org/simple/"\n'
-    root = repo("python-tool", **{"pyproject.toml": _ranged() + other})
+    root = repo(ArchetypeName.PYTHON_TOOL, **{"pyproject.toml": _ranged() + other})
     assert _findings(root) == []
 
 
 def test_a_floor_below_the_pin_table_warns(repo) -> None:
     pyproject = COMPLIANT.replace(PINNED_URL, "rn-forge-commons>=0.9.0,<0.10")
-    root = repo("python-tool", **{"pyproject.toml": pyproject})
+    root = repo(ArchetypeName.PYTHON_TOOL, **{"pyproject.toml": pyproject})
     found = run_check(rn_forge_deps.NAME, root)
     assert [(f.code, f.severity, f.path) for f in found] == [
         ("deps.behind", Severity.WARNING, "pyproject.toml")
@@ -514,7 +518,7 @@ def test_a_floor_below_the_pin_table_warns(repo) -> None:
 def test_a_git_pin_below_the_pin_table_warns(repo) -> None:
     tag = archetypes.RN_FORGE_TAGS["rn-forge-commons"]
     pyproject = COMPLIANT.replace(f"@{tag}", "@rn-forge-commons-v0.7.0")
-    root = repo("python-tool", **{"pyproject.toml": pyproject})
+    root = repo(ArchetypeName.PYTHON_TOOL, **{"pyproject.toml": pyproject})
     found = run_check(rn_forge_deps.NAME, root)
     assert [(f.code, f.severity) for f in found] == [("deps.behind", Severity.WARNING)]
     assert "0.7.0" in found[0].message
@@ -524,7 +528,7 @@ def test_a_floor_at_the_pin_table_is_quiet(repo) -> None:
     pyproject = COMPLIANT.replace(
         PINNED_URL, archetypes.requirement("rn-forge-commons")
     )
-    root = repo("python-tool", **{"pyproject.toml": pyproject})
+    root = repo(ArchetypeName.PYTHON_TOOL, **{"pyproject.toml": pyproject})
     assert all(f.code != "deps.behind" for f in run_check(rn_forge_deps.NAME, root))
 
 
@@ -534,7 +538,7 @@ def test_a_workspace_member_is_never_behind(tmp_path: Path) -> None:
 
 
 def test_behind_does_not_fail_doctor(rendered_copy: Callable[..., Path]) -> None:
-    root = rendered_copy("python-app")
+    root = rendered_copy(ArchetypeName.PYTHON_APP)
     pyproject = root / "pyproject.toml"
     text = pyproject.read_text(encoding="utf-8")
     pyproject.write_text(
@@ -617,7 +621,7 @@ def _replaced(
     if extra:
         requirement += f'", "{extra}'
     pyproject = COMPLIANT.replace(PINNED_URL, requirement)
-    root = repo("python-tool", **{"pyproject.toml": pyproject + group})
+    root = repo(ArchetypeName.PYTHON_TOOL, **{"pyproject.toml": pyproject + group})
     return [f for f in run_check(rn_forge_deps.NAME, root) if f.code == "deps.replaced"]
 
 
@@ -676,7 +680,7 @@ def _root_with_project(tmp_path: Path, archetype: str, **options: object) -> Pat
 
 
 def test_a_virtual_root_with_a_project_table_is_an_error(tmp_path: Path) -> None:
-    root = _root_with_project(tmp_path, "python-lib", packages=[])
+    root = _root_with_project(tmp_path, ArchetypeName.PYTHON_LIB, packages=[])
 
     findings = run_check(rn_forge_deps.NAME, root)
 
@@ -686,7 +690,7 @@ def test_a_virtual_root_with_a_project_table_is_an_error(tmp_path: Path) -> None
 
 
 def test_a_package_root_project_table_is_fine(tmp_path: Path) -> None:
-    root = _root_with_project(tmp_path, "python-app")
+    root = _root_with_project(tmp_path, ArchetypeName.PYTHON_APP)
 
     findings = run_check(rn_forge_deps.NAME, root)
 

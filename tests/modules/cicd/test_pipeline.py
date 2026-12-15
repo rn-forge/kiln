@@ -27,6 +27,7 @@ from tests.modules.cicd.support import (
     _root,
     _with_ci,
 )
+from rn_forge.kiln.constants import ArchetypeName
 
 
 PLAN_KEYS = (
@@ -129,7 +130,7 @@ def test_sonar_waits_for_test(tmp_path: Path) -> None:
 
 
 def test_other_archetypes_keep_the_plain_pipeline(tmp_path: Path) -> None:
-    for archetype in ("python-app", "python-tool"):
+    for archetype in (ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_TOOL):
         jobs = _ci_jobs(_root(tmp_path / archetype, archetype))
         assert list(jobs) == [
             "validate",
@@ -177,7 +178,7 @@ def test_declared_jobs_follow_test(tmp_path: Path) -> None:
 def test_integration_is_generated(tmp_path: Path) -> None:
     assert "integration" in GENERATED_JOBS
     extra = f'\n[[ci.jobs]]\nname = "integration"\nuses = "{CALL}"\n'
-    root = _with_ci(_root(tmp_path, "python-lib"), extra)
+    root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_LIB), extra)
     with pytest.raises(AppException):
         KilnConfig.load(root)
 
@@ -316,7 +317,7 @@ def test_verify_release(tmp_path: Path) -> None:
 
 
 def _ci_tasks_text(tmp_path: Path) -> dict[str, object]:
-    return _ci_tasks_text_of(_root(tmp_path / "tasks", "python-lib"))
+    return _ci_tasks_text_of(_root(tmp_path / "tasks", ArchetypeName.PYTHON_LIB))
 
 
 def test_artifact_actions_are_pinned() -> None:
@@ -337,7 +338,7 @@ def test_artifact_actions_are_pinned() -> None:
 def test_other_archetypes_keep_the_per_package_release_steps(
     tmp_path: Path,
 ) -> None:
-    for archetype in ("python-app", "python-tool"):
+    for archetype in (ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_TOOL):
         steps = _release_steps(_root(tmp_path / archetype, archetype))
         names = [s.get("name") for s in steps]
         assert "Generate provenance" in names
@@ -361,7 +362,7 @@ def test_test_passes_the_matrix_dir_through_env(
 
 @requires("actionlint")
 def test_actionlint_passes_on_the_libs_fixture(tmp_path: Path) -> None:
-    root = _root(tmp_path, "python-lib")
+    root = _root(tmp_path, ArchetypeName.PYTHON_LIB)
     config = root / ".rn-forge" / "kiln" / "config.toml"
     config.write_text(
         config.read_text(encoding="utf-8").replace(
@@ -444,7 +445,7 @@ def test_python_lib_docs_job(tmp_path: Path) -> None:
 
 
 def test_python_lib_renders_no_docs_yml(tmp_path: Path) -> None:
-    rendered = _rendered(_root(tmp_path, "python-lib"))
+    rendered = _rendered(_root(tmp_path, ArchetypeName.PYTHON_LIB))
     assert ".github/workflows/docs.yml" not in rendered
     assert ".github/workflows/ci.yml" in rendered
 
@@ -452,7 +453,7 @@ def test_python_lib_renders_no_docs_yml(tmp_path: Path) -> None:
 def test_other_archetypes_deploy_docs_from_ci(
     tmp_path: Path,
 ) -> None:
-    for archetype in ("python-app", "python-tool"):
+    for archetype in (ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_TOOL):
         rendered = _rendered(_root(tmp_path / archetype, archetype))
         assert ".github/workflows/docs.yml" not in rendered, archetype
         assert "docs" in workflows.jobs(rendered), archetype
@@ -460,7 +461,7 @@ def test_other_archetypes_deploy_docs_from_ci(
 
 @requires("actionlint")
 def test_actionlint_passes_on_the_docs_job(tmp_path: Path) -> None:
-    root = _root(tmp_path, "python-lib")
+    root = _root(tmp_path, ArchetypeName.PYTHON_LIB)
     cycle.apply(root)
     result = subprocess.run(
         ["actionlint", ".github/workflows/ci.yml"],
@@ -514,7 +515,9 @@ def test_release_waits_on_sonar_only_where_sonar_renders(
 
 
 def test_release_has_no_publish_switch(tmp_path: Path) -> None:
-    text = _rendered(_root(tmp_path, "python-lib"))[".github/workflows/ci.yml"]
+    text = _rendered(_root(tmp_path, ArchetypeName.PYTHON_LIB))[
+        ".github/workflows/ci.yml"
+    ]
     assert "PUBLISH" not in text
     tasks = _ci_tasks_text(tmp_path)["tasks"]
     script = "\n".join(
@@ -559,7 +562,9 @@ def test_actionlint_passes_on_the_python_lib_workflows(
     tmp_path: Path, release: str
 ) -> None:
     for name, kwargs in (("on", {}), ("off", {"sonar": False})):
-        root = _root(tmp_path / name, "python-lib", release=release, **kwargs)  # type: ignore[arg-type]
+        root = _root(
+            tmp_path / name, ArchetypeName.PYTHON_LIB, release=release, **kwargs
+        )  # type: ignore[arg-type]
         cycle.apply(root)
         result = subprocess.run(
             ["actionlint", ".github/workflows/ci.yml"],
@@ -575,7 +580,7 @@ def _docs_site_files(tmp_path: Path) -> dict[str, str]:
     return _rendered(
         write_config(
             tmp_path,
-            "docs-site",
+            ArchetypeName.DOCS_SITE,
             name="demo",
             sonar=False,
             release="none",

@@ -12,9 +12,14 @@ from tests.modules.cicd.support import (
     _root,
     _sonar_root,
 )
+from rn_forge.kiln.constants import ArchetypeName
 
 
-UMBRELLA_ARCHETYPES = (*ARCHETYPES, "python-web-api", "python-web-app")
+UMBRELLA_ARCHETYPES = (
+    *ARCHETYPES,
+    ArchetypeName.PYTHON_WEB_API,
+    ArchetypeName.PYTHON_WEB_APP,
+)
 
 
 UMBRELLA_IF = (
@@ -46,7 +51,7 @@ def _umbrella_files(
     return jobs, _ci_tasks_text_of(root)["tasks"]  # type: ignore[return-value]
 
 
-@pytest.mark.parametrize("archetype", [*UMBRELLA_ARCHETYPES, "node-lib"])
+@pytest.mark.parametrize("archetype", [*UMBRELLA_ARCHETYPES, ArchetypeName.NODE_LIB])
 def test_off_by_default(tmp_path: Path, archetype: str) -> None:
     jobs, tasks = _umbrella_files(_umbrella_root(tmp_path, archetype, False))
     assert "umbrella" not in jobs
@@ -107,7 +112,7 @@ def test_docs_only_shipped_transition(tmp_path: Path, archetype: str) -> None:
     jobs = _ci_jobs(_umbrella_root(tmp_path, archetype, True))
     assert jobs["umbrella"]["if"] == UMBRELLA_IF
     assert "release-order" not in str(jobs["umbrella"]["if"])
-    if archetype == "python-lib":
+    if archetype == ArchetypeName.PYTHON_LIB:
         assert "release-order != '[]'" in str(jobs["release"]["if"])
 
 
@@ -122,13 +127,17 @@ def test_umbrella_is_needed_by_ci_ok_only_when_enabled(
 
 
 def test_node_lib_off_by_default(tmp_path: Path) -> None:
-    jobs, tasks = _umbrella_files(_umbrella_root(tmp_path, "node-lib", False))
+    jobs, tasks = _umbrella_files(
+        _umbrella_root(tmp_path, ArchetypeName.NODE_LIB, False)
+    )
     assert "umbrella" not in jobs
     assert "release:umbrella" not in tasks
 
 
 def test_node_lib_on(tmp_path: Path) -> None:
-    jobs, tasks = _umbrella_files(_umbrella_root(tmp_path, "node-lib", True))
+    jobs, tasks = _umbrella_files(
+        _umbrella_root(tmp_path, ArchetypeName.NODE_LIB, True)
+    )
     job = jobs["umbrella"]
     assert job["needs"] == ["checks-ok", "release"]
     assert job["if"] == UMBRELLA_IF

@@ -24,12 +24,13 @@ from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core import cycle
 from rn_forge.kiln.modules.core.checks.generated import digest
 from rn_forge.kiln.modules.python import bans
+from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
 
 
 @pytest.fixture
 def copy(rendered_copy: Callable[..., Path], monkeypatch: pytest.MonkeyPatch) -> Path:
     """A writable copy of the rendered `python-app` repo."""
-    root = rendered_copy("python-app", "copy")
+    root = rendered_copy(ArchetypeName.PYTHON_APP, "copy")
     monkeypatch.chdir(root)
     yield root
     console.set_mode(OutputMode.PLAIN)
@@ -86,7 +87,7 @@ def _break_bans(root: Path) -> None:
 def _break_layout(root: Path) -> None:
     _edit(
         root,
-        ".rn-forge/kiln/config.toml",
+        CONFIG_PATH.as_posix(),
         lambda text: text.replace(
             "# includes = []",
             'includes = [{ namespace = "own", taskfile = "tasks/own.yml" }]',
@@ -121,7 +122,7 @@ def _canonical(root: Path) -> None:
 def _break_hooks(root: Path) -> None:
     _edit(
         root,
-        ".rn-forge/kiln/config.toml",
+        CONFIG_PATH.as_posix(),
         lambda text: text.replace(
             "# setup = []", 'setup = ["./.github/actions/ghost"]', 1
         ),
@@ -155,7 +156,7 @@ def _break_quality(root: Path) -> None:
 def _break_pin(root: Path) -> None:
     _edit(
         root,
-        ".rn-forge/kiln/config.toml",
+        CONFIG_PATH.as_posix(),
         lambda text: re.sub(
             r"^track = .*\n",
             "",
@@ -169,7 +170,7 @@ def _break_pin(root: Path) -> None:
 def _break_comments(root: Path) -> None:
     _edit(
         root,
-        ".rn-forge/kiln/config.toml",
+        CONFIG_PATH.as_posix(),
         lambda text: re.sub(
             r"^# One of: ", "# One of (old): ", text, count=1, flags=re.M
         ),
@@ -188,14 +189,16 @@ BREAKS: dict[str, tuple[Callable[[Path], None], str]] = {
     "ci-hooks": (_break_hooks, "ci.hook-missing"),
     "docs-structure": (_break_structure, "docs."),
     "docs-generate": (_break_derived, "docs.nav-stale"),
-    "docs-site": (_break_site, "docs.broken-link"),
+    ArchetypeName.DOCS_SITE: (_break_site, "docs.broken-link"),
 }
 
 
 # The three docs checks read one tree and overlap: a broken link or a page
 # outside the nav is reported by more than one of them.
-DOCS = frozenset({"docs-structure", "docs-generate", "docs-site"})
-QUALITY = frozenset({"config-comments", "rn-forge-deps", "docs-structure", "docs-site"})
+DOCS = frozenset({"docs-structure", "docs-generate", ArchetypeName.DOCS_SITE})
+QUALITY = frozenset(
+    {"config-comments", "rn-forge-deps", "docs-structure", ArchetypeName.DOCS_SITE}
+)
 
 
 # `workspace-ci` and `nx-version` read a python-lib or a node-lib only; their own
@@ -242,7 +245,7 @@ def test_full_on_a_fresh_repo_exits_0(copy: Path) -> None:
 def test_full_reports_a_stale_artifact(copy: Path) -> None:
     _edit(
         copy,
-        ".rn-forge/kiln/config.toml",
+        CONFIG_PATH.as_posix(),
         lambda text: text.replace("# sonar = true", "sonar = false"),
     )
     stale = [f for f in doctor_full(copy) if f.code == "artifact.stale"]
@@ -361,7 +364,7 @@ def test_quality_checks_run_by_default(copy: Path) -> None:
     assert {"docs.broken-link", "deps.required-missing"} <= {
         f.code for f in checks.run(copy)
     }
-    assert run_check("docs-site", copy)
+    assert run_check(ArchetypeName.DOCS_SITE, copy)
     assert run_check("rn-forge-deps", copy)
 
 
@@ -584,7 +587,7 @@ def test_full_includes_them_and_the_render_findings(
 ) -> None:
     _edit(
         copy,
-        ".rn-forge/kiln/config.toml",
+        CONFIG_PATH.as_posix(),
         lambda text: text.replace("# sonar = true", "sonar = false"),
     )
     _break_quality(copy)

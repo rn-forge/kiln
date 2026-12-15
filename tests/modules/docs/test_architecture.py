@@ -26,22 +26,23 @@ from rn_forge.kiln.modules.docs.scaffold import scaffold_adr_index
 from rn_forge.kiln.modules.instructions.scaffold import (
     scaffold as instructions_scaffold,
 )
+from rn_forge.kiln.constants import ArchetypeName
 
 BLOCK_KEY = "docs/adr/index.md#rn-forge kiln"
 RECORD_PAGES = {
-    "python-app": ("ARCH-0001", "ARCH-0002"),
-    "python-tool": ("ARCH-0001", "ARCH-0002"),
-    "python-lib": ("ARCH-0003",),
+    ArchetypeName.PYTHON_APP: ("ARCH-0001", "ARCH-0002"),
+    ArchetypeName.PYTHON_TOOL: ("ARCH-0001", "ARCH-0002"),
+    ArchetypeName.PYTHON_LIB: ("ARCH-0003",),
 }
 REPO = Path(__file__).resolve().parents[3]
 
 
-def _root(tmp_path: Path, archetype: str = "python-tool") -> Path:
+def _root(tmp_path: Path, archetype: str = ArchetypeName.PYTHON_TOOL) -> Path:
     return write_config(
         tmp_path,
         archetype,
         name="demo",
-        packages=LIB_PACKAGES if archetype == "python-lib" else None,
+        packages=LIB_PACKAGES if archetype == ArchetypeName.PYTHON_LIB else None,
     )
 
 
@@ -51,7 +52,7 @@ def _artifacts(root: Path) -> dict[str, object]:
 
 def _new(
     tmp_path: Path,
-    archetype: str = "python-tool",
+    archetype: str = ArchetypeName.PYTHON_TOOL,
     backend: str | None = None,
     frontend: str | None = None,
 ) -> Path:
@@ -69,7 +70,9 @@ def _new(
     instructions_scaffold(root, config)
     scaffold_adr_index(root, config)
     cycle.apply(root)
-    generate.generate(root, members(config) if archetype == "python-lib" else ())
+    generate.generate(
+        root, members(config) if archetype == ArchetypeName.PYTHON_LIB else ()
+    )
     return root
 
 
@@ -123,7 +126,7 @@ def test_scaffold_adr_index_leaves_an_existing_index_alone(tmp_path: Path) -> No
 
 
 def test_scaffold_adr_index_does_nothing_without_records(tmp_path: Path) -> None:
-    root = _root(tmp_path, "node-lib")
+    root = _root(tmp_path, ArchetypeName.NODE_LIB)
     scaffold_adr_index(root, KilnConfig.load(root))
     assert not (root / "docs").exists()
 
@@ -142,7 +145,7 @@ def test_the_block_survives_an_edit_to_the_seeded_index(tmp_path: Path) -> None:
 
 
 def test_node_lib_renders_no_records_and_no_block(tmp_path: Path) -> None:
-    root = _root(tmp_path, "node-lib")
+    root = _root(tmp_path, ArchetypeName.NODE_LIB)
     keys = list(_artifacts(root))
     assert BLOCK_KEY not in keys
     assert not [k for k in keys if k.startswith("docs/adr/kiln/")]
@@ -174,9 +177,9 @@ def test_docs_checks_pass_with_the_records(tmp_path: Path, archetype: str) -> No
 
 
 WEB_CELLS = [
-    ("python-web-api", "fastapi", None, 3),
-    ("python-web-app", "fastapi", "angular", 4),
-    ("python-web-api", "django", None, 2),
+    (ArchetypeName.PYTHON_WEB_API, "fastapi", None, 3),
+    (ArchetypeName.PYTHON_WEB_APP, "fastapi", "angular", 4),
+    (ArchetypeName.PYTHON_WEB_API, "django", None, 2),
 ]
 
 

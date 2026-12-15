@@ -9,7 +9,7 @@ import subprocess
 from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import YamlUtils
-from rn_forge.kiln.constants import ROOT_VERBS
+from rn_forge.kiln.constants import ArchetypeName, ROOT_VERBS
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core import cycle
@@ -117,7 +117,7 @@ def test_node_test_turns_off_web_storage(
         else f'\n[tasks]\n[tasks.command_overrides]\n"node:test" = "{override}"\n'
     )
     root = (
-        _root(tmp_path, "node-lib", extra=extra)
+        _root(tmp_path, ArchetypeName.NODE_LIB, extra=extra)
         if cell == "lib"
         else _node_root(tmp_path, extra=extra)
     )
@@ -132,7 +132,7 @@ def test_node_test_keeps_the_callers_node_options(tmp_path: Path) -> None:
     command = "node -e 'console.log(process.env.NODE_OPTIONS)'"
     root = _root(
         tmp_path,
-        "node-lib",
+        ArchetypeName.NODE_LIB,
         extra=f'\n[tasks]\n[tasks.command_overrides]\n"node:test" = "{command}"\n',
     )
     cycle.apply(root)
@@ -249,7 +249,7 @@ def test_workspace_is_clean_only(tmp_path: Path, archetype: str, extra: str) -> 
 
 
 def test_python_lib_vars_move_with_the_tasks(tmp_path: Path) -> None:
-    root = _root(tmp_path, "python-lib")
+    root = _root(tmp_path, ArchetypeName.PYTHON_LIB)
     cycle.apply(root)
     assert set(_load(root, "tasks/python.yml")["vars"]) == {
         "PACKAGE_DIRS",
@@ -270,7 +270,7 @@ def test_the_wrappers_call_python_in_place(
         return [cmd["task"] for cmd in calls if cmd["task"] != STEP]
 
     assert refs("setup")[0] == "python:install"
-    if archetype == "python-web-app":
+    if archetype == ArchetypeName.PYTHON_WEB_APP:
         assert refs("setup") == ["python:install", "node:install"]
     lint = refs("lint")
     assert lint[0] == "python:lint"
@@ -318,7 +318,12 @@ def test_old_keys_are_refused(tmp_path: Path, old: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "name", [n for n in archetypes.shipped() if n not in ("node-lib", "docs-site")]
+    "name",
+    [
+        n
+        for n in archetypes.shipped()
+        if n not in (ArchetypeName.NODE_LIB, ArchetypeName.DOCS_SITE)
+    ],
 )
 def test_required_validate_names_the_python_tasks(name: str) -> None:
     required = archetypes.load(name).required_validate
@@ -486,7 +491,9 @@ def test_only_node_lib_and_single_packages_have_a_ci_validate_task(
 ) -> None:
     for archetype in (*ARCHETYPES,):
         tasks = _ci_tasks(_root(tmp_path / archetype, archetype))["tasks"]
-        assert ("validate" in tasks) == (archetype != "python-lib"), archetype  # type: ignore[operator]
+        assert ("validate" in tasks) == (archetype != ArchetypeName.PYTHON_LIB), (
+            archetype
+        )  # type: ignore[operator]
 
 
 @requires("task")
@@ -544,7 +551,7 @@ def test_extra_refs_run_in_root_validate_order(tmp_path: Path) -> None:
         'validate = ["kiln:doctor"]\n'
         'format = ["workspace:clean"]\n'
     )
-    root = _root(tmp_path, "node-lib", extra=extra)
+    root = _root(tmp_path, ArchetypeName.NODE_LIB, extra=extra)
     cmds = _ci_tasks(root)["tasks"]["validate"]["cmds"]  # type: ignore[index]
     assert cmds == [
         *CI_VALIDATE_HEAD,
@@ -603,4 +610,7 @@ def test_ten_root_verbs(tmp_path: Path, archetype: str) -> None:
 def test_node_lib_has_a_changes_task_and_python_has_none(tmp_path: Path) -> None:
     node = _ci_tasks(_node_lib_root(tmp_path / "node"))["tasks"]["changes"]  # type: ignore[index]
     assert node["cmds"][0].rstrip().endswith('{{.DEVOPS}} docs-only "$base"')
-    assert "changes" not in _ci_tasks(_root(tmp_path / "py", "python-tool"))["tasks"]  # type: ignore[arg-type]
+    assert (
+        "changes"
+        not in _ci_tasks(_root(tmp_path / "py", ArchetypeName.PYTHON_TOOL))["tasks"]
+    )  # type: ignore[arg-type]

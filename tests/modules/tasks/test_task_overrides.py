@@ -10,6 +10,7 @@ from rn_forge.kiln.modules.core import cycle
 from rn_forge.kiln.modules.tasks import TASKS, artifacts
 from tests.conftest import requires
 from tests.modules.tasks.support import _load, _root, _run_task
+from rn_forge.kiln.constants import ArchetypeName
 
 TEMPLATES = Path(artifacts.__file__).parent / "templates" / "tasks"
 
@@ -17,7 +18,7 @@ TEMPLATES = Path(artifacts.__file__).parent / "templates" / "tasks"
 def _apply_override(tmp_path: Path, text: str) -> Path:
     root = _root(
         tmp_path,
-        "python-tool",
+        ArchetypeName.PYTHON_TOOL,
         extra=f'\n[tasks]\n[tasks.command_overrides]\n"workspace:clean" = {_toml(text)}\n',
     )
     cycle.apply(root)

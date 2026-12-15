@@ -15,17 +15,18 @@ from rn_forge.commons.fs.documents import YamlUtils
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.cicd import CICD
 from rn_forge.kiln.modules.tasks import TASKS
+from rn_forge.kiln.constants import ArchetypeName
 
 
 def _config(root: Path, archetype: str, release: str, **kwargs: Any) -> Path:
     kwargs.setdefault("sonar", True)
-    frontend = "angular" if archetype == "python-web-app" else None
+    frontend = "angular" if archetype == ArchetypeName.PYTHON_WEB_APP else None
     return write_config(
         root,
         archetype,
         name="demo",
         release=release,
-        packages=LIB_PACKAGES if archetype == "python-lib" else None,
+        packages=LIB_PACKAGES if archetype == ArchetypeName.PYTHON_LIB else None,
         frontend=frontend,
         **kwargs,
     )
@@ -33,7 +34,7 @@ def _config(root: Path, archetype: str, release: str, **kwargs: Any) -> Path:
 
 def _render(tmp_path: Path, archetype: str) -> dict[str, str]:
     root = tmp_path / archetype
-    release = "nx-dispatch" if archetype == "node-lib" else "tag-exists"
+    release = "nx-dispatch" if archetype == ArchetypeName.NODE_LIB else "tag-exists"
     _config(root, archetype, release)
     loaded = KilnConfig.load(root)
     files = {a.path: a.content for a in CICD.artifacts(loaded, root)}
@@ -46,7 +47,7 @@ def _jobs(tmp_path: Path, archetype: str) -> dict[str, dict[str, Any]]:
 
 
 def test_lib_jobs(tmp_path: Path) -> None:
-    names = [n for n in _jobs(tmp_path, "python-lib") if n != "secret-scan"]
+    names = [n for n in _jobs(tmp_path, ArchetypeName.PYTHON_LIB) if n != "secret-scan"]
     assert names == [
         "validate",
         "dependency-review",
@@ -65,22 +66,22 @@ def test_lib_jobs(tmp_path: Path) -> None:
 
 
 def test_test_task(tmp_path: Path) -> None:
-    files = _render(tmp_path, "python-lib")
+    files = _render(tmp_path, ArchetypeName.PYTHON_LIB)
     tasks = YamlUtils.load(files["tasks/ci.yml"])["tasks"]
     assert "test" in tasks and "verify" not in tasks
     assert "pytest" in "\n".join(tasks["test"]["cmds"])
-    steps = _jobs(tmp_path, "python-lib")["test"]["steps"]
+    steps = _jobs(tmp_path, ArchetypeName.PYTHON_LIB)["test"]["steps"]
     assert any(s.get("run") == "task ci:test -- ${{ matrix.name }}" for s in steps)
 
 
 def test_node_jobs(tmp_path: Path) -> None:
-    jobs = _jobs(tmp_path, "node-lib")
+    jobs = _jobs(tmp_path, ArchetypeName.NODE_LIB)
     assert {"test-cloud", "test-local", "smoke"} <= set(jobs)
     assert not {"ci-cloud", "ci-local", "package"} & set(jobs)
     assert jobs["smoke"]["needs"] == ["validate", "test-cloud", "test-local"]
     assert jobs["sonar"]["needs"] == ["validate", "test-cloud", "test-local", "smoke"]
     assert {"test-cloud", "test-local", "smoke"} <= set(jobs["checks-ok"]["needs"])
-    files = _render(tmp_path, "node-lib")
+    files = _render(tmp_path, ArchetypeName.NODE_LIB)
     tasks = YamlUtils.load(files["tasks/ci.yml"])["tasks"]
     assert {"test", "smoke"} <= set(tasks)
     smoke_runs = [s.get("run") for s in jobs["smoke"]["steps"]]
@@ -90,12 +91,12 @@ def test_node_jobs(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     "archetype",
     [
-        "python-lib",
-        "python-tool",
-        "python-app",
-        "python-web-api",
-        "python-web-app",
-        "node-lib",
+        ArchetypeName.PYTHON_LIB,
+        ArchetypeName.PYTHON_TOOL,
+        ArchetypeName.PYTHON_APP,
+        ArchetypeName.PYTHON_WEB_API,
+        ArchetypeName.PYTHON_WEB_APP,
+        ArchetypeName.NODE_LIB,
     ],
 )
 def test_no_old_name(tmp_path: Path, archetype: str) -> None:
@@ -111,7 +112,7 @@ def test_no_old_name(tmp_path: Path, archetype: str) -> None:
 
 
 def test_python_lib_integration_job(tmp_path: Path) -> None:
-    jobs = _jobs(tmp_path, "python-lib")
+    jobs = _jobs(tmp_path, ArchetypeName.PYTHON_LIB)
     assert not {"postgres", "redis"} & set(jobs)
     job = jobs["integration"]
     assert job["strategy"]["matrix"] == {
@@ -131,14 +132,21 @@ def test_python_lib_integration_job(tmp_path: Path) -> None:
 
 
 def test_python_lib_integration_task(tmp_path: Path) -> None:
-    tasks = YamlUtils.load(_render(tmp_path, "python-lib")["tasks/ci.yml"])["tasks"]
+    tasks = YamlUtils.load(_render(tmp_path, ArchetypeName.PYTHON_LIB)["tasks/ci.yml"])[
+        "tasks"
+    ]
     assert tasks["integration"]["cmds"] == ["{{.DEVOPS}} integration {{.CLI_ARGS}}"]
     assert not {"postgres", "redis"} & set(tasks)
 
 
 # Single-package Python archetypes get a plan of one.
 
-SINGLE = ("python-tool", "python-app", "python-web-api", "python-web-app")
+SINGLE = (
+    ArchetypeName.PYTHON_TOOL,
+    ArchetypeName.PYTHON_APP,
+    ArchetypeName.PYTHON_WEB_API,
+    ArchetypeName.PYTHON_WEB_APP,
+)
 STAGES = ("plan", "test", "integration", "smoke", "suites")
 
 
@@ -153,7 +161,7 @@ def _render_single(tmp_path: Path, archetype: str, extra: str = "") -> dict[str,
 
 @pytest.mark.parametrize("archetype", SINGLE)
 def test_single_package_jobs_match_python_lib(tmp_path: Path, archetype: str) -> None:
-    lib = _jobs(tmp_path, "python-lib")
+    lib = _jobs(tmp_path, ArchetypeName.PYTHON_LIB)
     jobs = workflows.jobs(_render_single(tmp_path, archetype))
     # Only a repository with two members checks their internal ranges.
     lib["plan"]["steps"] = [
@@ -179,7 +187,7 @@ def test_validate_task(tmp_path: Path, archetype: str) -> None:
     assert {"plan", "integration", "smoke", "suites"} <= set(tasks)
     root = YamlUtils.load(files["Taskfile.yml"])["tasks"]
     assert {"task": "node:test"} in root["test"]["cmds"] or archetype != (
-        "python-web-app"
+        ArchetypeName.PYTHON_WEB_APP
     )
 
 
@@ -228,7 +236,7 @@ def test_suites_are_declared(tmp_path: Path, archetype: str) -> None:
 
 def _lib_files(tmp_path: Path, release: str) -> dict[str, str]:
     root = tmp_path / f"lib-{release}"
-    _config(root, "python-lib", release)
+    _config(root, ArchetypeName.PYTHON_LIB, release)
     loaded = KilnConfig.load(root)
     files = {a.path: a.content for a in CICD.artifacts(loaded, root)}
     files.update({a.path: a.content for a in TASKS.artifacts(loaded, root)})
@@ -282,7 +290,7 @@ def test_single_package_job(tmp_path: Path, archetype: str) -> None:
 def test_no_verify_release_when_release_is_none(tmp_path: Path) -> None:
     assert "verify-release" not in workflows.jobs(_lib_files(tmp_path, "none"))
     root = tmp_path / "single-none"
-    _config(root, "python-tool", "none")
+    _config(root, ArchetypeName.PYTHON_TOOL, "none")
     loaded = KilnConfig.load(root)
     files = {a.path: a.content for a in CICD.artifacts(loaded, root)}
     jobs = workflows.jobs(files)
@@ -308,7 +316,7 @@ RELEASE_TASKS = (
 
 def _node(tmp_path: Path, release: str = "npm") -> dict[str, str]:
     root = tmp_path / f"node-{release}"
-    _config(root, "node-lib", release)
+    _config(root, ArchetypeName.NODE_LIB, release)
     loaded = KilnConfig.load(root)
     files = {a.path: a.content for a in CICD.artifacts(loaded, root)}
     files.update({a.path: a.content for a in TASKS.artifacts(loaded, root)})
@@ -441,7 +449,7 @@ DOCS_IF = (
     "&& github.event_name == 'push' && github.ref_name == 'main' }}"
 )
 PLAN_TERM = "&& needs.plan.outputs.docs == 'true' "
-ALL_ARCHETYPES = (*SINGLE, "python-lib", "node-lib")
+ALL_ARCHETYPES = (*SINGLE, ArchetypeName.PYTHON_LIB, ArchetypeName.NODE_LIB)
 
 
 def _docs_render(
@@ -469,7 +477,10 @@ def _docs_render(
 def _release_for(archetype: str, release: str) -> str:
     if release == "none":
         return "none"
-    return {"python-lib": "pypi", "node-lib": "nx-dispatch"}.get(archetype, release)
+    return {
+        ArchetypeName.PYTHON_LIB: "pypi",
+        ArchetypeName.NODE_LIB: "nx-dispatch",
+    }.get(archetype, release)
 
 
 @pytest.mark.parametrize("archetype", ALL_ARCHETYPES)
@@ -529,19 +540,22 @@ GATES = [
 
 
 @pytest.mark.parametrize(("release", "sonar"), GATES)
-@pytest.mark.parametrize("archetype", ["python-tool", "python-lib", "node-lib"])
+@pytest.mark.parametrize(
+    "archetype",
+    [ArchetypeName.PYTHON_TOOL, ArchetypeName.PYTHON_LIB, ArchetypeName.NODE_LIB],
+)
 def test_docs_job_needs_and_condition(
     tmp_path: Path, archetype: str, release: str, sonar: bool
 ) -> None:
     release = _release_for(archetype, release)
     jobs = workflows.jobs(_docs_render(tmp_path, archetype, release, sonar=sonar))
     rendered = ["release", "verify-release"] if release != "none" else []
-    plan = ["plan"] if archetype == "python-lib" else []
+    plan = ["plan"] if archetype == ArchetypeName.PYTHON_LIB else []
     assert jobs["docs"]["needs"] == ["checks-ok", *plan, *rendered]
     assert jobs["docs"]["if"].replace(PLAN_TERM, "") == DOCS_IF
     assert ("sonar" in jobs) is sonar
     barrier = set(jobs["checks-ok"]["needs"])
-    if archetype == "node-lib":
+    if archetype == ArchetypeName.NODE_LIB:
         assert {"test-cloud", "test-local", "smoke"} <= barrier
     else:
         assert {"test", "integration", "smoke", "suites"} <= barrier
@@ -563,7 +577,9 @@ def test_docs_is_needed_by_ci_ok(tmp_path: Path, archetype: str) -> None:
 
 
 def test_node_lib_gate(tmp_path: Path) -> None:
-    job = workflows.jobs(_docs_render(tmp_path, "node-lib", "nx-dispatch"))["docs"]
+    job = workflows.jobs(_docs_render(tmp_path, ArchetypeName.NODE_LIB, "nx-dispatch"))[
+        "docs"
+    ]
     assert job["needs"] == ["checks-ok", "release", "verify-release"]
     assert job["if"] == DOCS_IF
     assert "test-cloud" not in str(job["needs"]) + job["if"]
@@ -571,7 +587,9 @@ def test_node_lib_gate(tmp_path: Path) -> None:
 
 
 def test_lib_gate(tmp_path: Path) -> None:
-    job = workflows.jobs(_docs_render(tmp_path, "python-lib", "pypi"))["docs"]
+    job = workflows.jobs(_docs_render(tmp_path, ArchetypeName.PYTHON_LIB, "pypi"))[
+        "docs"
+    ]
     assert job["needs"] == ["checks-ok", "plan", "release", "verify-release"]
     assert PLAN_TERM in job["if"]
     assert job["if"].replace(PLAN_TERM, "") == DOCS_IF
@@ -593,7 +611,7 @@ TEST_STAGES = ("test", "test-cloud", "test-local", "integration", "smoke", "suit
 def test_same_guard(tmp_path: Path, archetype: str) -> None:
     release = _release_for(archetype, "tag-exists")
     jobs = workflows.jobs(_docs_render(tmp_path, archetype, release))
-    if archetype == "node-lib":
+    if archetype == ArchetypeName.NODE_LIB:
         assert jobs["sonar"]["if"] == SONAR_IF.replace(
             "needs.plan.outputs.packages != '[]'",
             "needs.validate.outputs.docs-only != 'true'",
@@ -607,7 +625,7 @@ def test_sonar_needs_validate_and_test_stages(tmp_path: Path, archetype: str) ->
     release = _release_for(archetype, "tag-exists")
     jobs = workflows.jobs(_docs_render(tmp_path, archetype, release))
     rendered = [s for s in TEST_STAGES if s in jobs]
-    plan = [] if archetype == "node-lib" else ["plan"]
+    plan = [] if archetype == ArchetypeName.NODE_LIB else ["plan"]
     assert sorted(jobs["sonar"]["needs"]) == sorted(["validate", *plan, *rendered])
 
 

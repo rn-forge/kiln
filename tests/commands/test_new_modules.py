@@ -12,6 +12,7 @@ from rn_forge.kiln import checks
 from rn_forge.kiln.modules.core import cycle
 from tests.conftest import new_repo
 from typing import Any
+from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
 
 
 @pytest.fixture(autouse=True)
@@ -35,7 +36,9 @@ STARTER = {
 }
 
 
-@pytest.mark.parametrize("archetype", ["python-tool", "python-app"])
+@pytest.mark.parametrize(
+    "archetype", [ArchetypeName.PYTHON_TOOL, ArchetypeName.PYTHON_APP]
+)
 def test_new_wires_cli_and_script(tmp_path: Path, archetype: str) -> None:
     directory = tmp_path / "demo-tool"
     new_repo(directory, archetype=archetype, yes=True)
@@ -46,7 +49,7 @@ def test_new_wires_cli_and_script(tmp_path: Path, archetype: str) -> None:
     cli = written["cli"]
     assert cli["name"] == "demo-tool"
     assert cli["commands"] == [{"name": "hello", "target": "demo_tool.commands:hello"}]
-    if archetype == "python-tool":
+    if archetype == ArchetypeName.PYTHON_TOOL:
         assert written["lifecycle"] == {"product": "demo_tool.product:PRODUCT"}
     else:
         assert "lifecycle" not in written
@@ -57,7 +60,7 @@ def test_new_wires_cli_and_script(tmp_path: Path, archetype: str) -> None:
 def test_new_records_seeded_and_validates(tmp_path: Path) -> None:
     """Slow like its neighbours: runs `uv init`; marks none, as the module note says."""
     directory = tmp_path / "demo-tool"
-    new_repo(directory, archetype="python-tool", yes=True)
+    new_repo(directory, archetype=ArchetypeName.PYTHON_TOOL, yes=True)
 
     paths = {path.format(package="demo_tool") for path in STARTER}
     state_path = directory / ".rn-forge" / "kiln" / "state.json"
@@ -97,7 +100,7 @@ def test_new_with_a_module(tmp_path: Path) -> None:
     directory = tmp_path / "demo-tool"
     new_repo(
         directory,
-        archetype="python-tool",
+        archetype=ArchetypeName.PYTHON_TOOL,
         module="rn_forge.demo",
         yes=True,
     )
@@ -120,7 +123,7 @@ def test_new_with_a_module(tmp_path: Path) -> None:
     assert "from rn_forge.demo.main import app" in read("tests/test_cli.py")
     assert "--cov=rn_forge.demo " in read("tasks/python.yml")
     assert "::: rn_forge.demo" in read("docs/reference/python-api.md")
-    written = tomllib.loads(read(".rn-forge/kiln/config.toml"))
+    written = tomllib.loads(read(CONFIG_PATH.as_posix()))
     assert written["archetype"]["module"] == "rn_forge.demo"
     assert written["cli"]["commands"][0]["target"] == "rn_forge.demo.commands:hello"
     assert written["lifecycle"]["product"] == "rn_forge.demo.product:PRODUCT"
@@ -130,10 +133,8 @@ def test_new_with_a_module(tmp_path: Path) -> None:
 def test_new_without_a_module_is_unchanged(
     rendered: Callable[[str], Path],
 ) -> None:
-    root = rendered("python-tool")
-    written = tomllib.loads(
-        (root / ".rn-forge/kiln/config.toml").read_text(encoding="utf-8")
-    )
+    root = rendered(ArchetypeName.PYTHON_TOOL)
+    written = tomllib.loads((root / CONFIG_PATH.as_posix()).read_text(encoding="utf-8"))
     assert "module" not in written.get("archetype", {})
     assert (root / "src/python_tool/py.typed").is_file()
 
@@ -143,7 +144,9 @@ def test_an_invalid_module_is_refused_before_writing(
 ) -> None:
     directory = tmp_path / "demo-tool"
     with pytest.raises(AppException):
-        new_repo(directory, archetype="python-tool", module="Rn-Forge", yes=True)
+        new_repo(
+            directory, archetype=ArchetypeName.PYTHON_TOOL, module="Rn-Forge", yes=True
+        )
     assert not directory.exists()
     assert not (tmp_path / ".staging").exists()
 
@@ -151,6 +154,11 @@ def test_an_invalid_module_is_refused_before_writing(
 def test_module_on_another_archetype_is_refused(tmp_path: Path) -> None:
     directory = tmp_path / "demo-lib"
     with pytest.raises(AppException):
-        new_repo(directory, archetype="python-lib", module="rn_forge.demo", yes=True)
+        new_repo(
+            directory,
+            archetype=ArchetypeName.PYTHON_LIB,
+            module="rn_forge.demo",
+            yes=True,
+        )
     assert not directory.exists()
     assert not (tmp_path / ".staging").exists()

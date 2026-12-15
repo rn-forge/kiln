@@ -12,6 +12,7 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.findings import Finding
 from rn_forge.kiln import checks
 from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.constants import ArchetypeName
 
 
 def test_every_check_is_named_by_its_module() -> None:
@@ -29,7 +30,7 @@ def test_every_check_is_named_by_its_module() -> None:
         "ci-hooks",
         "docs-structure",
         "docs-generate",
-        "docs-site",
+        ArchetypeName.DOCS_SITE,
         "release-evidence",
     )
 
@@ -57,7 +58,10 @@ def test_an_unknown_archetype_is_refused(repo) -> None:
         checks.run(repo(archetype="python-hovercraft"))
 
 
-@pytest.mark.parametrize("archetype", ["python-app", "python-tool", "python-lib"])
+@pytest.mark.parametrize(
+    "archetype",
+    [ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_TOOL, ArchetypeName.PYTHON_LIB],
+)
 def test_every_rendered_archetype_passes_every_check(
     archetype: str, rendered: Callable[[str], Path]
 ) -> None:
@@ -82,7 +86,7 @@ def test_quality_checks_run_by_default(repo) -> None:
         "workspace-ci",
         "nx-version",
         "docs-structure",
-        "docs-site",
+        ArchetypeName.DOCS_SITE,
         "release-evidence",
     ]
     assert run_check("rn-forge-deps", root)

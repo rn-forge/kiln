@@ -13,8 +13,13 @@ from tests.conftest import write_config
 
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.instructions.scaffold import scaffold
+from rn_forge.kiln.constants import ArchetypeName
 
-ARCHETYPES = ("python-app", "python-tool", "python-lib")
+ARCHETYPES = (
+    ArchetypeName.PYTHON_APP,
+    ArchetypeName.PYTHON_TOOL,
+    ArchetypeName.PYTHON_LIB,
+)
 
 README = """# demo
 
@@ -41,7 +46,7 @@ BULLETS = (
 
 
 def _root(tmp_path: Path) -> Path:
-    return write_config(tmp_path, "python-app", name="demo")
+    return write_config(tmp_path, ArchetypeName.PYTHON_APP, name="demo")
 
 
 def test_scaffold_writes_only_the_readme(tmp_path: Path) -> None:
@@ -78,7 +83,7 @@ def test_readme_is_mdformat_clean(
     root = _root(tmp_path)
     scaffold(root, KilnConfig.load(root))
     (root / ".mdformat.toml").write_bytes(
-        (rendered("python-app") / ".mdformat.toml").read_bytes()
+        (rendered(ArchetypeName.PYTHON_APP) / ".mdformat.toml").read_bytes()
     )
     result = subprocess.run(
         [sys.executable, "-m", "mdformat", "--check", "README.md"],
@@ -107,7 +112,7 @@ def _mdformat_check(
     root: Path, rendered: Callable[[str], Path]
 ) -> subprocess.CompletedProcess[str]:
     (root / ".mdformat.toml").write_bytes(
-        (rendered("python-app") / ".mdformat.toml").read_bytes()
+        (rendered(ArchetypeName.PYTHON_APP) / ".mdformat.toml").read_bytes()
     )
     return subprocess.run(
         [sys.executable, "-m", "mdformat", "--check", "README.md"],
@@ -216,18 +221,18 @@ def test_readme_carries_no_agent_directive(
 
 
 STANDARD_ARCHETYPES = (
-    "python-app",
-    "python-tool",
-    "python-lib",
-    "python-web-api",
-    "python-web-app",
-    "node-lib",
+    ArchetypeName.PYTHON_APP,
+    ArchetypeName.PYTHON_TOOL,
+    ArchetypeName.PYTHON_LIB,
+    ArchetypeName.PYTHON_WEB_API,
+    ArchetypeName.PYTHON_WEB_APP,
+    ArchetypeName.NODE_LIB,
 )
 
 
 FLAGS = {
-    "python-web-api": {"backend": "fastapi"},
-    "python-web-app": {"backend": "fastapi", "frontend": "angular"},
+    ArchetypeName.PYTHON_WEB_API: {"backend": "fastapi"},
+    ArchetypeName.PYTHON_WEB_APP: {"backend": "fastapi", "frontend": "angular"},
 }
 
 
@@ -292,6 +297,8 @@ def test_standard_is_mdformat_clean(
 def test_seeded_mdformat_config_has_no_exclude(
     rendered: Callable[[str], Path],
 ) -> None:
-    text = (rendered("python-tool") / ".mdformat.toml").read_text(encoding="utf-8")
+    text = (rendered(ArchetypeName.PYTHON_TOOL) / ".mdformat.toml").read_text(
+        encoding="utf-8"
+    )
     assert "standard.md" not in text
     assert set(tomllib.loads(text)) == {"wrap", "plugin"}

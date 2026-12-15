@@ -11,7 +11,7 @@ import pytest
 from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.lang.collections import DictUtils
 
-from rn_forge.kiln.constants import CONFIG_PATH
+from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH, UMBRELLA
 from rn_forge.kiln import commands
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.python import bans, replacements
@@ -31,7 +31,7 @@ FLOOR = re.compile(r"rn-forge-commons>=[0-9.]+")
 @pytest.fixture
 def repo(monkeypatch: pytest.MonkeyPatch, rendered_copy: Callable[..., Path]) -> Path:
     """A writable copy of the rendered `python-tool` repo, as the working directory."""
-    root = rendered_copy("python-tool")
+    root = rendered_copy(ArchetypeName.PYTHON_TOOL)
     monkeypatch.chdir(root)
     return root
 
@@ -181,7 +181,7 @@ def _workspace(root: Path, members: dict[str, str]) -> KilnConfig:
 
 @pytest.fixture
 def lib(monkeypatch: pytest.MonkeyPatch, rendered_copy: Callable[..., Path]) -> Path:
-    root = rendered_copy("python-lib")
+    root = rendered_copy(ArchetypeName.PYTHON_LIB)
     monkeypatch.chdir(root)
     return root
 
@@ -253,7 +253,7 @@ RAW = "src/python_tool/adapters/process.py"
 def _raw_imports(root: Path, *globs: str) -> None:
     DocumentUtils.update(
         root / CONFIG_PATH,
-        {"archetype": {"python-tool": {"raw_imports": list(globs)}}},
+        {"archetype": {ArchetypeName.PYTHON_TOOL: {"raw_imports": list(globs)}}},
     )
 
 
@@ -288,7 +288,7 @@ def test_a_dropped_raw_import_is_removed(
 def test_kiln_renders_its_own_bans(tmp_path: Path) -> None:
     source = Path(__file__).resolve().parents[3]
     committed = DocumentUtils.read(source / "pyproject.toml")
-    (tmp_path / ".rn-forge/kiln").mkdir(parents=True)
+    (tmp_path / UMBRELLA.as_posix()).mkdir(parents=True)
     shutil.copy(source / CONFIG_PATH, tmp_path / CONFIG_PATH)
     document = DocumentUtils.read_document(source / "pyproject.toml")
     lint = document["tool"]["ruff"]["lint"]

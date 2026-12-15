@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 from tests.conftest import requires
+from rn_forge.kiln.constants import ArchetypeName
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -28,7 +29,7 @@ def _run(
 def test_a_generated_tool_installs_itself_from_an_archive(
     rendered_copy: Callable[..., Path], tmp_path: Path
 ) -> None:
-    root = rendered_copy("python-tool")
+    root = rendered_copy(ArchetypeName.PYTHON_TOOL)
     cache = os.environ.get("UV_CACHE_DIR") or str(ROOT / ".uv-cache")
     env = dict(os.environ)
     env["UV_CACHE_DIR"] = str(Path(cache).resolve())
@@ -48,7 +49,7 @@ def test_a_generated_tool_installs_itself_from_an_archive(
                 continue
             archive.add(path, arcname=f"python-tool-0.1.0/{relative}", recursive=False)
 
-    tool = root / ".venv" / "bin" / "python-tool"
+    tool = root / ".venv" / "bin" / ArchetypeName.PYTHON_TOOL
     install = _run(
         [str(tool), "self", "install", "--archive", str(tarball), "--version", "0.1.0"],
         root,
@@ -56,7 +57,7 @@ def test_a_generated_tool_installs_itself_from_an_archive(
     )
     assert install.returncode == 0, install.stdout + install.stderr
 
-    link = tmp_path / "home" / "bin" / "python-tool"
+    link = tmp_path / "home" / "bin" / ArchetypeName.PYTHON_TOOL
     helped = _run([str(link), "--help"], root, env)
     assert helped.returncode == 0, helped.stdout + helped.stderr
 

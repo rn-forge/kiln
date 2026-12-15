@@ -16,6 +16,7 @@ from tests.modules.cicd.support import (
     _root,
     _with_ci,
 )
+from rn_forge.kiln.constants import ArchetypeName
 
 
 SITE_ROOT = Path(__file__).resolve().parents[3]
@@ -28,7 +29,7 @@ def _docs_job(tmp_path: Path) -> dict[str, object]:
 def test_node_lib_renders_no_docs_yml_and_one_docs_job(
     tmp_path: Path,
 ) -> None:
-    rendered = _rendered(_root(tmp_path / "files", "node-lib"))
+    rendered = _rendered(_root(tmp_path / "files", ArchetypeName.NODE_LIB))
     assert ".github/workflows/docs.yml" not in rendered
     job = _docs_job(tmp_path / "jobs")
     assert job["needs"] == ["checks-ok", "release", "verify-release"]
@@ -126,15 +127,15 @@ def test_docs_job_steps_have_no_id_env_or_if(tmp_path: Path) -> None:
 
 
 def test_nx_set_shas_is_used_twice(tmp_path: Path) -> None:
-    text = _root(tmp_path, "node-lib") / CI_YML
-    cycle.apply(_root(tmp_path / "r", "node-lib"))
+    text = _root(tmp_path, ArchetypeName.NODE_LIB) / CI_YML
+    cycle.apply(_root(tmp_path / "r", ArchetypeName.NODE_LIB))
     text = (tmp_path / "r" / CI_YML).read_text(encoding="utf-8")
     assert text.count("nrwl/nx-set-shas") == 2
 
 
 @requires("actionlint")
 def test_actionlint_passes(tmp_path: Path) -> None:
-    root = _root(tmp_path, "node-lib")
+    root = _root(tmp_path, ArchetypeName.NODE_LIB)
     cycle.apply(root)
     result = subprocess.run(
         ["actionlint", ".github/workflows/ci.yml"],
