@@ -9,7 +9,7 @@ from rn_forge.commons.generation import Artifact, ArtifactKind
 from rn_forge.commons.generation.templated import TemplateArtifact, render_artifacts
 from rn_forge.commons.text.templates import TemplateEngine
 
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.config import KilnConfig, web_settings
 from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.node.angular import SCAFFOLD_APP_DIR
 
@@ -44,9 +44,14 @@ def render(config: KilnConfig, root: Path) -> list[Artifact]:
     when `<web_dir>/src/app/app.config.ts` exists under *root* and *root*'s
     `package.json` lists `@rn-forge/ng` in `dependencies`; otherwise `[]`.
     """
-    if config.archetype != ArchetypeName.PYTHON_WEB_APP or config.frontend != "angular":
+    web_ui = web_settings(config)
+    if (
+        config.archetype != ArchetypeName.PYTHON_WEB_APP
+        or web_ui is None
+        or web_ui.frontend != "angular"
+    ):
         return []
-    web_dir = config.web_dir or SCAFFOLD_APP_DIR
+    web_dir = web_ui.web_dir or SCAFFOLD_APP_DIR
     if not (root / web_dir / "src" / "app" / "app.config.ts").is_file():
         return []
     if not _has_ngkit(root):

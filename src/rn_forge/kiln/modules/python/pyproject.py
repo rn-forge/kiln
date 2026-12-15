@@ -18,7 +18,13 @@ from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.lang.collections import DictUtils
 
 from rn_forge.kiln import archetypes
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.config import (
+    KilnConfig,
+    api_package,
+    api_settings,
+    member_module,
+    package_module,
+)
 from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.core.names import module_name
 from rn_forge.kiln.modules.core.versions import PYTHON_VERSION
@@ -135,9 +141,9 @@ def reconcile_pyproject(root: Path, config: KilnConfig, relative: Path) -> None:
     is_workspace_root = archetypes.is_virtual_root(config) and is_root
     name = _member_name(config, path, root, web=web, is_member=is_member)
     if workspace and is_member:
-        module = config.module_for(path.parent.relative_to(root).as_posix())
+        module = member_module(config, path.parent.relative_to(root).as_posix())
     elif scripted and is_root:
-        module = config.module
+        module = package_module(config)
     else:
         module = module_name(name)
     role = "member" if is_member else "workspace-root" if is_workspace_root else "root"
@@ -162,7 +168,11 @@ def reconcile_pyproject(root: Path, config: KilnConfig, relative: Path) -> None:
     if scripted and is_root:
         DocumentUtils.update(
             path,
-            {"project": {"scripts": {config.name: f"{config.module}.main:app"}}},
+            {
+                "project": {
+                    "scripts": {config.name: f"{package_module(config)}.main:app"}
+                }
+            },
         )
         tidy(path)
 
@@ -200,13 +210,15 @@ def _dependencies(config: KilnConfig, name: str) -> tuple[str, ...]:
 def _member_name(
     config: KilnConfig, path: Path, root: Path, *, web: bool, is_member: bool
 ) -> str:
-    if web and is_member and config.api_package is not None:
-        return config.api_package
+    api_name = api_package(config)
+    if web and is_member and api_name is not None:
+        return api_name
     return path.parent.name if path.parent != root else config.name
 
 
 def _extra_dev(config: KilnConfig, *, web: bool, is_member: bool) -> tuple[str, ...]:
-    if web and is_member and config.backend == "fastapi":
+    api = api_settings(config)
+    if web and is_member and api is not None and api.backend == "fastapi":
         return ("uvicorn>=0.30", "httpx>=0.28.1")
     return ()
 

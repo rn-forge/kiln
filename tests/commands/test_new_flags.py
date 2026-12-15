@@ -6,6 +6,9 @@ either, so none are marked here.
 """
 
 from __future__ import annotations
+from rn_forge.kiln.config import part
+from rn_forge.kiln.modules.node.config import WebPart
+from rn_forge.kiln.modules.python.config import ApiPart
 import json
 import pytest
 import tomllib
@@ -175,8 +178,13 @@ def test_web_defaults_select_fastapi(archetype: str) -> None:
     flags["repository"]["name"] = "demo"
     flags["repository"]["owner"] = "rn-forge"
     resolved = ConfigManager().resolve(flags=flags)
-    assert resolved.backend == "fastapi"
-    assert resolved.frontend == ("angular" if archetype == "python-web-app" else None)
+    api = part(resolved, ApiPart)
+    web = part(resolved, WebPart)
+    assert api is not None
+    assert api.backend == "fastapi"
+    assert (web.frontend if web else None) == (
+        "angular" if archetype == "python-web-app" else None
+    )
 
 
 @pytest.mark.parametrize(
@@ -200,7 +208,7 @@ def test_explicit_selectors_override_web_defaults(
     flags["repository"]["name"] = "demo"
     flags["repository"]["owner"] = "rn-forge"
     resolved = ConfigManager().resolve(flags=flags)
-    assert getattr(resolved, selector) == value
+    assert getattr(resolved.settings, selector) == value
 
 
 @pytest.mark.parametrize("archetype", ["python-web-api", "python-web-app"])

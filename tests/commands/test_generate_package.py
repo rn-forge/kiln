@@ -9,6 +9,8 @@ they are not here: the feature's acceptance block runs them.
 
 from __future__ import annotations
 
+from rn_forge.kiln.config import member_module, members
+
 import json
 import re
 import shutil
@@ -175,7 +177,7 @@ def test_root_pyproject_workspace_sources_and_groups_are_pinned(
     generated: Path,
 ) -> None:
     packages = ["golden-alpha", "golden-beta"]
-    assert KilnConfig.load(generated).packages == tuple(
+    assert members(KilnConfig.load(generated)) == tuple(
         f"packages/{package}" for package in packages
     )
     ours = _toml(generated / "pyproject.toml")
@@ -344,7 +346,9 @@ def test_generate_package_with_a_module(tmp_path: Path) -> None:
     )
     config = _toml(root / ".rn-forge/kiln/config.toml")
     assert config["archetype"]["modules"] == {"packages/rn-forge-cli": "rn_forge.cli"}
-    assert KilnConfig.load(root).module_for("packages/rn-forge-cli") == "rn_forge.cli"
+    assert (
+        member_module(KilnConfig.load(root), "packages/rn-forge-cli") == "rn_forge.cli"
+    )
     importlinter = (root / ".importlinter").read_text(encoding="utf-8")
     assert "    rn_forge.cli\n" in importlinter
 

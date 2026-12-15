@@ -10,7 +10,7 @@ from typing import Any, cast
 from rn_forge.commons.findings import Finding
 from rn_forge.commons.fs.documents import DocumentError, DocumentUtils
 
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.config import KilnConfig, members
 from rn_forge.kiln.modules.docs import parsed
 from rn_forge.kiln.modules.docs.findings import error
 from rn_forge.kiln.modules.docs.mkdocs import read_mkdocs
@@ -175,10 +175,10 @@ def check_packages(root: Path, config: KilnConfig) -> list[Finding]:
         directory or a ``mkdocs.yml`` is reported.
     """
     root = root.resolve()
-    members = _workspace_members(root)
+    on_disk = _workspace_members(root)
     if config.is_workspace:
         findings = [
-            f for package in config.packages for f in _check_package(root, package)
+            f for package in members(config) for f in _check_package(root, package)
         ]
         findings.extend(
             error(
@@ -186,8 +186,8 @@ def check_packages(root: Path, config: KilnConfig) -> list[Finding]:
                 root / member,
                 f"{member} is a workspace member not listed in config.packages",
             )
-            for member in members
-            if member not in config.packages
+            for member in on_disk
+            if member not in members(config)
         )
         return findings
     return [
@@ -197,6 +197,6 @@ def check_packages(root: Path, config: KilnConfig) -> list[Finding]:
             "package docs sites are python-lib only (kiln ADR-0008); "
             f"document {member} in the root site",
         )
-        for member in dict.fromkeys([*members, *config.packages])
+        for member in dict.fromkeys([*on_disk, *members(config)])
         if (root / member / "docs").is_dir() or (root / member / "mkdocs.yml").is_file()
     ]

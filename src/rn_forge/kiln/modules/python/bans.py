@@ -9,7 +9,7 @@ from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.lang.collections import DictUtils
 
 from rn_forge.kiln import archetypes
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.config import KilnConfig, members, raw_imports
 from rn_forge.kiln.modules.python import replacements
 from rn_forge.kiln.modules.python.checks.rn_forge_deps import (
     declared_floors,
@@ -93,11 +93,11 @@ def _exempt_globs(
     """The `per-file-ignores` keys, beyond the test glob, that exempt files from TID251."""
     found: set[str] = set()
     if relative == Path("pyproject.toml"):
-        found.update(config.raw_imports)
+        found.update(raw_imports(config))
     if not workspace_root:
         return found
     providers = {name for name, _ in replacements.PACKAGES}
-    for member in config.packages:
+    for member in members(config):
         path = root / member / "pyproject.toml"
         if not path.exists():
             continue

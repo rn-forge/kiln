@@ -21,7 +21,12 @@ from typing import Any, cast
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import DocumentUtils
 
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.config import (
+    KilnConfig,
+    api_settings,
+    release_group,
+    web_settings,
+)
 from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.core import gitignore
 from rn_forge.kiln.modules.core.process import run
@@ -125,10 +130,13 @@ def scaffold_node(raw: Path, config: KilnConfig) -> Path | None:
         return None
 
     lib = config.archetype == ArchetypeName.NODE_LIB
-    if (config.frontend or "angular") != "angular":
+    api = api_settings(config)
+    web_ui = web_settings(config)
+    frontend = web_ui.frontend if web_ui else None
+    if (frontend or "angular") != "angular":
         raise AppException(
             "no scaffolder for frontend {!r}; kiln implements {}",
-            config.frontend,
+            frontend,
             "angular",
         )
     workspace = scaffold_angular(raw)
@@ -139,7 +147,7 @@ def scaffold_node(raw: Path, config: KilnConfig) -> Path | None:
         remove_scaffold_app(workspace)
     else:
         add_ngkit(workspace)
-        if config.backend == "fastapi":
+        if api is not None and api.backend == "fastapi":
             run(
                 "openapi-ts",
                 "pnpm",
@@ -182,7 +190,8 @@ def reconcile_node(root: Path, workspace: Path, config: KilnConfig) -> None:
             (root / directory / ".gitkeep").write_text("", encoding="utf-8")
         return
     _place_app(root, config)
-    if config.backend == "fastapi":
+    api = api_settings(config)
+    if api is not None and api.backend == "fastapi":
         _ignore_generated_client(root)
 
 
@@ -216,14 +225,15 @@ def _stamp_root(root: Path, config: KilnConfig) -> None:
     changelog = root / "CHANGELOG.md"
     if (
         config.archetype == ArchetypeName.NODE_LIB
-        and config.release_group != "independent"
+        and release_group(config) != "independent"
         and not changelog.exists()
     ):
         changelog.write_text("# Changelog\n\n## [Unreleased]\n", encoding="utf-8")
 
 
 def _place_app(root: Path, config: KilnConfig) -> None:
-    web_dir = config.web_dir or SCAFFOLD_APP_DIR
+    web_ui = web_settings(config)
+    web_dir = (web_ui.web_dir if web_ui else None) or SCAFFOLD_APP_DIR
     if web_dir != SCAFFOLD_APP_DIR:
         shutil.move(str(root / SCAFFOLD_APP_DIR), str(root / web_dir))
         _rewrite_app_dir(root, web_dir)
@@ -243,7 +253,12 @@ def generate_client(workspace: Path, config: KilnConfig) -> None:
     Raises:
         AppException: `task web:client` fails.
     """
-    if config.archetype == ArchetypeName.PYTHON_WEB_APP and config.backend == "fastapi":
+    api = api_settings(config)
+    if (
+        config.archetype == ArchetypeName.PYTHON_WEB_APP
+        and api is not None
+        and api.backend == "fastapi"
+    ):
         run("web-client", "task", "web:client", cwd=workspace, env=scaffold_env())
 
 
@@ -289,9 +304,8 @@ def _configure_nx(root: Path, config: KilnConfig) -> None:
     unit_test = defaults["@nx/angular:unit-test"]
     unit_test["cache"] = True
     unit_test["inputs"] = ["default", "^production"]
-    release = (
-        _RELEASE_INDEPENDENT if config.release_group == "independent" else _RELEASE
-    )
+    independent = release_group(config) == "independent"
+    release = _RELEASE_INDEPENDENT if independent else _RELEASE
     nx.setdefault("release", copy.deepcopy(release))
     for target, value in _RELEASE_TARGET_DEFAULTS.items():
         defaults.setdefault(target, copy.deepcopy(value))

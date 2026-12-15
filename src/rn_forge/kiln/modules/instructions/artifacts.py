@@ -12,7 +12,16 @@ from rn_forge.commons.generation.templated import TemplateArtifact, render_artif
 from rn_forge.commons.text.templates import TemplateEngine
 
 from rn_forge.kiln import __version__, archetypes
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.config import (
+    KilnConfig,
+    api_module,
+    api_settings,
+    members,
+    package_module,
+    release_group,
+    web_project,
+    web_settings,
+)
 from rn_forge.kiln.constants import UMBRELLA, ArchetypeName
 from rn_forge.kiln.modules.core.architecture import records_for
 
@@ -147,8 +156,12 @@ def _display_archetype(config: KilnConfig) -> str:
 def _selectors(config: KilnConfig) -> str:
     if not config.is_web:
         return ""
-    frontend = f", frontend: `{config.frontend}`" if config.is_web_app else ""
-    return f" (backend: `{config.backend}`{frontend})"
+    api = api_settings(config)
+    web_ui = web_settings(config)
+    frontend = (
+        f", frontend: `{web_ui.frontend}`" if config.is_web_app and web_ui else ""
+    )
+    return f" (backend: `{api.backend if api else None}`{frontend})"
 
 
 def _tools(config: KilnConfig) -> str:
@@ -172,7 +185,8 @@ def _verbs(config: KilnConfig) -> str:
     verbs = f", plus {_DOCS_VERBS}" if mkdocs else ""
     if config.is_web:
         verbs += " and `api:dev`" if mkdocs else ", plus `api:dev`"
-        verbs += " `api:migrate`" if config.backend == "django" else ""
+        api = api_settings(config)
+        verbs += " `api:migrate`" if api and api.backend == "django" else ""
     if config.is_web_app:
         verbs += f", plus {_WEB_VERBS}, and `dev` runs both"
     return verbs
@@ -209,10 +223,11 @@ def _entrypoint_bullet(config: KilnConfig) -> str:
 
 
 def _frontend_bullet(config: KilnConfig) -> str:
-    web_dir = config.web_dir
+    web_ui = web_settings(config)
+    web_dir = web_ui.web_dir if web_ui else None
     return _bullet(
-        f"**Frontend:** `{config.frontend}`, managed by pnpm + Nx at "
-        f"`{web_dir}` (project `{config.web_project}`). "
+        f"**Frontend:** `{web_ui.frontend if web_ui else None}`, managed by pnpm + Nx at "
+        f"`{web_dir}` (project `{web_project(config)}`). "
         "Every file the frontend scaffold wrote is repo-owned; kiln renders "
         f"nothing under `{web_dir}`, and seeded a starter page that calls the "
         "API (`src/app/app.ts`, `app.html`, their specs, `app.config.ts` and "
@@ -221,15 +236,20 @@ def _frontend_bullet(config: KilnConfig) -> str:
 
 
 def _api_paragraph(config: KilnConfig) -> str:
-    serves = _API_SERVES.format(api_dir=config.api_dir, api_module=config.api_module)
-    seeded = config.backend == "fastapi"
+    api = api_settings(config)
+    serves = _API_SERVES.format(
+        api_dir=api.api_dir if api else None, api_module=api_module(config)
+    )
+    seeded = api is not None and api.backend == "fastapi"
     return _paragraph(serves + (_API_SEEDED if seeded else _API_REPO_OWNED))
 
 
 def context(config: KilnConfig) -> dict[str, object]:
     """The template context every `instructions` template renders with."""
     docs = config.docs
-    web_dir = config.web_dir
+    api = api_settings(config)
+    web_ui = web_settings(config)
+    web_dir = web_ui.web_dir if web_ui else None
     public = config.public_tasks()
     return {
         "archetype_bullet": _archetype_bullet(config),
@@ -249,7 +269,7 @@ def context(config: KilnConfig) -> dict[str, object]:
         "display_archetype": _display_archetype(config),
         "lifecycle": config.lifecycle,
         "workspace": config.is_workspace,
-        "packages": [Path(package).name for package in config.packages],
+        "packages": [Path(package).name for package in members(config)],
         "docs_profile": config.docs_profile,
         "docs": config.docs_profile == "mkdocs",
         "architecture": config.docs_profile == "mkdocs" and bool(records_for(config)),
@@ -262,13 +282,13 @@ def context(config: KilnConfig) -> dict[str, object]:
         "node_lib": config.is_node_lib,
         "docs_site": config.is_docs_site,
         "python_code": not (config.is_node_lib or config.is_docs_site),
-        "kiln_own": config.module == "rn_forge.kiln",
-        "release_group": config.release_group,
-        "backend": config.backend,
-        "frontend": config.frontend,
-        "api_dir": config.api_dir,
+        "kiln_own": package_module(config) == "rn_forge.kiln",
+        "release_group": release_group(config),
+        "backend": api.backend if api else None,
+        "frontend": web_ui.frontend if web_ui else None,
+        "api_dir": api.api_dir if api else None,
         "web_dir": web_dir,
-        "web_project": config.web_project,
+        "web_project": web_project(config),
     }
 
 

@@ -11,6 +11,7 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.findings import Finding
 from rn_forge.commons.fs.blocks import HTML_COMMENT, ManagedBlock
 
+from rn_forge.kiln.config import docs_members
 from rn_forge.kiln.modules.docs import layout
 from rn_forge.kiln.modules.docs.findings import error
 from rn_forge.kiln.modules.docs.nav import update_nav
@@ -275,7 +276,7 @@ def finalizer(root: Path, config: KilnConfig) -> Callable[[], None] | None:
     def finalize() -> None:
         generate(
             root,
-            config.docs_packages,
+            docs_members(config),
             ci_matrix=config.ci_matrix(every_archetype=True),
         )
 

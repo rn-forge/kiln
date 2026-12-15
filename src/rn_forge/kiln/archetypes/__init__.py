@@ -129,7 +129,7 @@ def for_config(config: KilnConfig) -> Archetype:
     """The archetype *config* names, adjusted by its flags.
 
     `lifecycle = true` adds `rn-forge-tooling` to the dependency set,
-    `config.backend` (a web archetype only) adds `rn-forge-<backend>`, and
+    the API's `backend` (a web archetype only) adds `rn-forge-<backend>`, and
     `docs.profile = "mkdocs"` adds the docs gate and an enabled licences check
     adds its task to `required_validate`.
 
@@ -139,8 +139,12 @@ def for_config(config: KilnConfig) -> Archetype:
     archetype = load(config.archetype)
     required = list(archetype.dependencies.required)
     allowed = list(archetype.dependencies.allowed)
-    if config.backend:
-        framework = f"{RN_FORGE_PREFIX}{config.backend}"
+    # config.py imports this package, so a module-level import cycles.
+    from rn_forge.kiln.config import api_settings
+
+    api = api_settings(config)
+    if api is not None and api.backend:
+        framework = f"{RN_FORGE_PREFIX}{api.backend}"
         required += [framework] if framework not in required else []
         allowed += [framework] if framework not in allowed else []
     if config.lifecycle:
@@ -174,9 +178,11 @@ def requirement(distribution: str) -> str:
 
 def pyproject_paths(config: KilnConfig) -> tuple[Path, ...]:
     """Every `pyproject.toml` in the repo: the root, plus each workspace member."""
+    from rn_forge.kiln.config import members
+
     return (
         Path("pyproject.toml"),
-        *(Path(p) / "pyproject.toml" for p in config.packages),
+        *(Path(p) / "pyproject.toml" for p in members(config)),
     )
 
 

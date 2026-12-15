@@ -1,6 +1,8 @@
 """Workflow security: credentials, pins, Dependabot."""
 
 from __future__ import annotations
+
+from rn_forge.kiln.config import members
 import pytest
 import re
 import subprocess
@@ -284,7 +286,7 @@ def test_the_file_passes_the_checks(
             )
     cycle.apply(root)
     config = KilnConfig.load(root)  # fills the nav `mkdocs.yml` is rendered with
-    generate.generate(root, config.packages if archetype == "python-lib" else ())
+    generate.generate(root, members(config) if archetype == "python-lib" else ())
     assert (root / DEPENDABOT).is_file()
     assert checks.run(root, scope="ownership") == []
     assert _actions(root, tmp_path)[DEPENDABOT] is Action.UNCHANGED

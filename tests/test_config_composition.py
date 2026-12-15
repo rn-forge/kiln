@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from rn_forge.kiln.config import members
+
 import configparser
 from pathlib import Path
 
@@ -29,7 +31,7 @@ def test_the_independence_contract_ignores_only_composition() -> None:
 def test_config_composes_the_ci_facts(tmp_path: Path) -> None:
     config = KilnConfig.load(write_config(tmp_path, "python-lib"))
     assert config.ci_checks == registry.enabled_names(
-        config.ci, config.archetype, len(config.packages)
+        config.ci, config.archetype, len(members(config))
     )
     assert config.ci_matrix() == registry.render_matrix("python-lib")
     assert config.ci_matrix(every_archetype=True) == registry.render_matrix(None)

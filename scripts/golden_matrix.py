@@ -18,6 +18,8 @@ replaces `tests/fixtures/snapshots/<cell name>/` with the files it leaves.
 
 from __future__ import annotations
 
+from rn_forge.kiln.config import docs_members
+
 import difflib
 import json
 import re
@@ -473,9 +475,7 @@ def snapshot_files(cell: Cell) -> dict[str, bytes]:
         cycle.apply(workspace, starters="")
         bans.reconcile(workspace, KilnConfig.load(workspace))
         if resolved.docs_profile == "mkdocs":
-            packages = (
-                KilnConfig.load(workspace).packages if resolved.is_workspace else ()
-            )
+            packages = docs_members(KilnConfig.load(workspace))
             docs_generator.generate(
                 workspace,
                 packages,

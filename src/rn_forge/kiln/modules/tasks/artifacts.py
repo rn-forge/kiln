@@ -12,7 +12,17 @@ from rn_forge.commons.text.templates import TemplateEngine
 
 from rn_forge.kiln import __version__
 from rn_forge.kiln.archetypes import KILN_REF, kiln_command
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.config import (
+    KilnConfig,
+    api_module,
+    api_package,
+    api_settings,
+    members,
+    package_module,
+    release_group,
+    web_project,
+    web_settings,
+)
 from rn_forge.kiln.constants import DOCS_VERBS, KILN_GIT
 from rn_forge.kiln.modules.core.pins import load_pins
 
@@ -68,7 +78,7 @@ def _validate_overrides(config: KilnConfig, known: set[str]) -> None:
 
 def _kiln_commands(config: KilnConfig) -> tuple[str, str]:
     """The `kiln` and `kiln-devops` command lines the Taskfiles call."""
-    if config.module == "rn_forge.kiln":
+    if package_module(config) == "rn_forge.kiln":
         return "uv run kiln", "uv run kiln-devops"
     pin = config.kiln_pin
     ref = pin.ref if pin is not None else KILN_REF
@@ -76,8 +86,10 @@ def _kiln_commands(config: KilnConfig) -> tuple[str, str]:
 
 
 def _context(config: KilnConfig, *, docs: bool, node: bool) -> dict[str, object]:
-    packages = [Path(package).name for package in config.packages]
-    api_package = config.api_package
+    packages = [Path(package).name for package in members(config)]
+    api_name = api_package(config)
+    api = api_settings(config)
+    web_ui = web_settings(config)
     tasks_config = config.tasks
     ci = config.ci
     policy = ci.licenses_policy()
@@ -87,13 +99,13 @@ def _context(config: KilnConfig, *, docs: bool, node: bool) -> dict[str, object]
         "devops": devops,
         "kiln": kiln,
         "kiln_git": KILN_GIT,
-        "kiln_own": config.module == "rn_forge.kiln",
+        "kiln_own": package_module(config) == "rn_forge.kiln",
         "kiln_version": __version__,
         "name": config.name,
-        "package": config.module,
+        "package": package_module(config),
         "workspace": config.is_workspace,
         "packages": packages,
-        "package_dirs": list(config.packages),
+        "package_dirs": list(members(config)),
         "docs": docs,
         "release": config.release,
         "npm_publish": config.release == "npm",
@@ -113,7 +125,7 @@ def _context(config: KilnConfig, *, docs: bool, node: bool) -> dict[str, object]
         "licenses_deny": policy.deny,
         "licenses_ignore": [
             *policy.ignore,
-            *sorted({config.name, *packages, *([api_package] if api_package else [])}),
+            *sorted({config.name, *packages, *([api_name] if api_name else [])}),
             *_LICENSES_ALWAYS_IGNORED,
         ],
         "licenses_ignore_node": list(policy.ignore),
@@ -124,13 +136,13 @@ def _context(config: KilnConfig, *, docs: bool, node: bool) -> dict[str, object]
         "node": node,
         "node_lib": config.is_node_lib,
         "docs_site": config.is_docs_site,
-        "release_group": config.release_group,
-        "backend": config.backend,
-        "api_dir": config.api_dir,
-        "api_package": api_package,
-        "api_module": config.api_module,
-        "web_dir": config.web_dir,
-        "web_project": config.web_project,
+        "release_group": release_group(config),
+        "backend": api.backend if api else None,
+        "api_dir": api.api_dir if api else None,
+        "api_package": api_name,
+        "api_module": api_module(config),
+        "web_dir": web_ui.web_dir if web_ui else None,
+        "web_project": web_project(config),
     }
 
 

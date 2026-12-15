@@ -5,6 +5,8 @@ Also proves the five properties every concern module owes.
 
 from __future__ import annotations
 
+from rn_forge.kiln.config import member_module, package_module
+
 import re
 from collections.abc import Callable
 from pathlib import Path
@@ -197,8 +199,8 @@ def _lib(
 
 def test_module_defaults_from_the_path(tmp_path: Path) -> None:
     config = KilnConfig.load(_root(tmp_path, "python-lib"))
-    assert config.module_for("packages/alpha") == "alpha"
-    assert config.module_for("packages/rn-forge-cli") == "rn_forge_cli"
+    assert member_module(config, "packages/alpha") == "alpha"
+    assert member_module(config, "packages/rn-forge-cli") == "rn_forge_cli"
 
 
 def test_lib_module_is_read_from_config(tmp_path: Path) -> None:
@@ -207,8 +209,8 @@ def test_lib_module_is_read_from_config(tmp_path: Path) -> None:
         'modules = { "packages/rn-forge-cli" = "rn_forge.cli" }\n',
         ["packages/rn-forge-cli", "packages/beta"],
     )
-    assert config.module_for("packages/rn-forge-cli") == "rn_forge.cli"
-    assert config.module_for("packages/beta") == "beta"
+    assert member_module(config, "packages/rn-forge-cli") == "rn_forge.cli"
+    assert member_module(config, "packages/beta") == "beta"
 
 
 def test_a_modules_key_outside_packages_is_a_config_error(
@@ -243,7 +245,7 @@ def _load(tmp_path: Path, text: str) -> KilnConfig:
 
 def test_default_keeps_kiln_contracts(tmp_path: Path) -> None:
     config = _lib(tmp_path)
-    assert config.import_contracts == "kiln"
+    assert config.settings.import_contracts == "kiln"
     [artifact] = _importlinter(config, tmp_path)
     assert "[importlinter:contract:frameworks-come-from-rn-forge]" in artifact.content
     assert "[importlinter:contract:packages-are-independent]" in artifact.content
@@ -252,7 +254,7 @@ def test_default_keeps_kiln_contracts(tmp_path: Path) -> None:
 
 def test_own_renders_only_the_root(tmp_path: Path) -> None:
     config = _lib(tmp_path, OWN_TAIL)
-    assert config.import_contracts == "own"
+    assert config.settings.import_contracts == "own"
     [artifact] = _importlinter(config, tmp_path)
     content = artifact.content
     assert "[importlinter]" in content
@@ -301,7 +303,7 @@ archetype = "{archetype}"
 
 
 def test_module_defaults_from_the_name(tmp_path: Path) -> None:
-    assert _single(tmp_path, "python-tool").module == "demo_tool"
+    assert package_module(_single(tmp_path, "python-tool")) == "demo_tool"
 
 
 @pytest.mark.parametrize("archetype", ["python-tool", "python-app"])
@@ -311,7 +313,7 @@ def test_single_module_is_read_from_config(tmp_path: Path, archetype: str) -> No
         archetype,
         body=f'\n[archetype."{archetype}"]\nmodule = "rn_forge.demo"\n',
     )
-    assert config.module == "rn_forge.demo"
+    assert package_module(config) == "rn_forge.demo"
 
 
 def test_an_invalid_module_is_a_config_error(tmp_path: Path) -> None:

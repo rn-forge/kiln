@@ -9,6 +9,8 @@ rn-forge dependency lines and the `docs` group so `rn-forge-deps` and
 
 from __future__ import annotations
 
+from rn_forge.kiln.config import members
+
 import re
 import subprocess
 import sys
@@ -521,7 +523,7 @@ def test_every_package_is_typed(tmp_path: Path) -> None:
     assert (
         lib / "packages" / "demo-alpha" / "src" / "demo_alpha" / "py.typed"
     ).is_file()
-    (api_dir,) = api_config.packages
+    (api_dir,) = members(api_config)
     assert (api / api_dir / "src" / "demo_api" / "py.typed").is_file()
 
 
@@ -618,7 +620,7 @@ def test_application_roots_ignore_sources(tmp_path: Path, kind: str) -> None:
 def test_members_do_not_set_it(tmp_path: Path) -> None:
     root, config = _scaffolded(tmp_path, "python-web-api")
 
-    (member,) = config.packages
+    (member,) = members(config)
     assert "no-sources" not in _uv(root / member / "pyproject.toml")
 
 
@@ -817,7 +819,7 @@ backend = "{backend}"
     )
     config = KilnConfig.load(tmp_path)
     scaffold(tmp_path, config)
-    member = tmp_path / config.packages[0]
+    member = tmp_path / members(config)[0]
     document = tomllib.loads((member / "pyproject.toml").read_text(encoding="utf-8"))
     assert "scripts" not in document["project"]
     [init] = (member / "src").glob("*/__init__.py")

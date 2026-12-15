@@ -11,7 +11,14 @@ from rn_forge.commons.generation.templated import TemplateArtifact, render_artif
 from rn_forge.commons.text.templates import TemplateEngine
 
 from rn_forge.kiln import __version__
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.config import (
+    KilnConfig,
+    api_settings,
+    members,
+    release_group,
+    web_project,
+    web_settings,
+)
 from rn_forge.kiln.constants import UMBRELLA, ArchetypeName
 from rn_forge.kiln.modules.cicd import controls, registry
 from rn_forge.kiln.modules.cicd.config import STAGES
@@ -73,7 +80,7 @@ def render(config: KilnConfig) -> list[Artifact]:
                 raise ValueError(
                     f"ci.jobs '{job.name}' scoped = true is not available for docs-site"
                 )
-    checks = registry.enabled_names(ci, config.archetype, len(config.packages))
+    checks = registry.enabled_names(ci, config.archetype, len(members(config)))
     if "umbrella-release" in checks and ci.release == "none":
         raise AppException(
             "cicd.render: ci.checks.umbrella-release needs [ci] release other than none"
@@ -91,11 +98,13 @@ def render(config: KilnConfig) -> list[Artifact]:
     web_app = config.is_web_app
     node_lib = config.is_node_lib
     docs_site = config.is_docs_site
+    api = api_settings(config)
+    web_ui = web_settings(config)
     context: dict[str, object] = {
         "kiln_version": __version__,
         "name": config.name,
         "workspace": workspace,
-        "packages": [Path(package).name for package in config.packages],
+        "packages": [Path(package).name for package in members(config)],
         "docs": docs,
         "python_version": PYTHON_VERSION,
         "site_dir": config.docs_site_dir,
@@ -104,8 +113,11 @@ def render(config: KilnConfig) -> list[Artifact]:
             *(_NODE_LIB_EXCLUSIONS if node_lib else ()),
             *(_WEB_APP_EXCLUSIONS if web_app else ()),
             *(
-                (f"{config.web_dir}/src/app/api/**",)
-                if web_app and config.backend == "fastapi"
+                (f"{web_ui.web_dir}/src/app/api/**",)
+                if web_app
+                and api is not None
+                and web_ui is not None
+                and api.backend == "fastapi"
                 else ()
             ),
             *ci.sonar_exclusions,
@@ -123,7 +135,7 @@ def render(config: KilnConfig) -> list[Artifact]:
         "web_app": web_app,
         "node_lib": node_lib,
         "docs_site": docs_site,
-        "release_group": config.release_group,
+        "release_group": release_group(config),
         "node": web_app or node_lib,
         "nx_cloud_image": _NX_CLOUD_IMAGE,
         "hooks": ci.hooks,
@@ -134,9 +146,9 @@ def render(config: KilnConfig) -> list[Artifact]:
             for check in registry.CHECKS
             if check.gates and check.job and check.name in checks
         ],
-        "api_dir": config.api_dir,
-        "web_dir": config.web_dir,
-        "web_project": config.web_project,
+        "api_dir": api.api_dir if api else None,
+        "web_dir": web_ui.web_dir if web_ui else None,
+        "web_project": web_project(config),
     }
     # GitHub's own `${{ }}` expressions fill these templates, so Jinja's variables use `[[ ]]`.
     engine = TemplateEngine.cached(

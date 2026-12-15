@@ -1,6 +1,8 @@
 """`kiln new` with packages: members, the commented form, and failures."""
 
 from __future__ import annotations
+
+from rn_forge.kiln.config import members
 import pytest
 import subprocess
 import sys
@@ -65,11 +67,11 @@ def test_new_with_two_packages_makes_both_members(tmp_path: Path) -> None:
         for seeded in ("mkdocs.yml", "CHANGELOG.md", "README.md"):
             assert (member / seeded).is_file()
         assert (member / "docs").is_dir()
-    members = tomllib.loads((target / "pyproject.toml").read_text(encoding="utf-8"))[
+    listed = tomllib.loads((target / "pyproject.toml").read_text(encoding="utf-8"))[
         "tool"
     ]["uv"]["workspace"]["members"]
-    assert members == ["packages/alpha", "packages/beta"]
-    assert KilnConfig.load(target).packages == ("packages/alpha", "packages/beta")
+    assert listed == ["packages/alpha", "packages/beta"]
+    assert members(KilnConfig.load(target)) == ("packages/alpha", "packages/beta")
 
 
 def test_modules_come_from_the_config(tmp_path: Path) -> None:

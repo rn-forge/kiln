@@ -7,7 +7,7 @@ from pathlib import Path
 
 from rn_forge.commons.text.templates import TemplateEngine
 
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.config import KilnConfig, member_module
 from rn_forge.kiln.modules.core.architecture import records_for
 from rn_forge.kiln.modules.docs.artifacts import ADR_INDEX, seed_context
 from rn_forge.kiln.modules.docs.packages import project_urls
@@ -52,7 +52,7 @@ def add_package(root: Path, config: KilnConfig, name: str) -> list[Path]:
     )
     context = {
         "name": name,
-        "module": config.module_for(package),
+        "module": member_module(config, package),
         "package": package,
         "links": textwrap.fill(
             links, width=_WRAP, break_long_words=False, break_on_hyphens=False

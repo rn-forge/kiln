@@ -9,7 +9,15 @@ from rn_forge.commons.generation.templated import TemplateArtifact, render_artif
 from rn_forge.commons.text.templates import TemplateEngine
 
 from rn_forge.kiln import __version__
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.config import (
+    KilnConfig,
+    api_module,
+    api_settings,
+    import_contracts,
+    member_module,
+    members,
+    package_module,
+)
 from rn_forge.kiln.constants import CONFIG_PATH
 
 __all__ = ["IMPORTLINTER_BLOCK", "render"]
@@ -47,7 +55,7 @@ def _cli_declaration(config: KilnConfig) -> list[Artifact]:
     text = header + DocumentUtils.dumps(
         tables, ConfigFormat.TOML, multiline_arrays=True
     )
-    path = "src/" + config.module.replace(".", "/") + "/cli.toml"
+    path = "src/" + package_module(config).replace(".", "/") + "/cli.toml"
     return [Artifact(path, ArtifactKind.MANAGED, text)]
 
 
@@ -56,22 +64,24 @@ def _importlinter(config: KilnConfig) -> list[Artifact]:
     workspace = config.is_workspace
     web = config.is_web
     if workspace:
-        members = [config.module_for(package) for package in config.packages]
+        modules = [member_module(config, package) for package in members(config)]
     elif web:
-        members = [config.api_module]
+        modules = [api_module(config)]
     else:
-        members = [config.module]
-    forbidden = [m for m in _FORBIDDEN_FRAMEWORKS if m != config.backend]
+        modules = [package_module(config)]
+    api = api_settings(config)
+    backend = api.backend if api else None
+    forbidden = [m for m in _FORBIDDEN_FRAMEWORKS if m != backend]
     context: dict[str, object] = {
         "kiln_version": __version__,
         "workspace": workspace,
-        "own_contracts": config.import_contracts == "own",
-        "framework_edge": config.backend == "fastapi",
-        "members_block": "\n".join(f"    {member}" for member in members),
+        "own_contracts": import_contracts(config) == "own",
+        "framework_edge": backend == "fastapi",
+        "members_block": "\n".join(f"    {member}" for member in modules),
         "forbidden_block": "\n".join(f"    {module}" for module in forbidden),
     }
     if not workspace:
-        context["package"] = members[0]
+        context["package"] = modules[0]
     return render_artifacts(
         engine,
         context,

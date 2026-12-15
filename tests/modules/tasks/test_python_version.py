@@ -6,6 +6,8 @@ The rendered cell is copied into a repository, and `uv` and `uvx` are fakes on
 
 from __future__ import annotations
 
+from rn_forge.kiln.config import api_package
+
 import os
 import shutil
 import stat
@@ -196,13 +198,13 @@ def test_a_workspace_refuses_an_unknown_package(lib_cell: Path, tmp_path: Path) 
 
 def test_a_web_bump_uses_the_api_package(web_cell: Path, tmp_path: Path) -> None:
     config = KilnConfig.load(web_cell)
-    changelog = f"{config.api_dir}/CHANGELOG.md"
+    changelog = f"{config.settings.api_dir}/CHANGELOG.md"
     result = _runner(web_cell, tmp_path, changelog)("version", "--", "minor")
     assert result.returncode == 0, result.stderr
     calls = _calls(tmp_path)
     assert f" notes {changelog} Unreleased" in calls[0]
     assert calls[1:3] == [
-        f"uv version --bump minor --package {config.api_package}",
-        f"uv version --short --package {config.api_package}",
+        f"uv version --bump minor --package {api_package(config)}",
+        f"uv version --short --package {api_package(config)}",
     ]
     assert f" changelog {changelog} {VERSION}" in calls[3]

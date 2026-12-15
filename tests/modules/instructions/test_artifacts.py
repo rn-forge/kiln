@@ -5,6 +5,8 @@ Also proves the five properties every concern module owes.
 
 from __future__ import annotations
 
+from rn_forge.kiln.config import members
+
 import re
 import subprocess
 import sys
@@ -60,7 +62,7 @@ def _new(tmp_path: Path, archetype: str = "python-tool", **kwargs: object) -> Pa
     config = KilnConfig.load(root)
     scaffold(root, config)
     cycle.apply(root)
-    generate.generate(root, config.packages if config.archetype == "python-lib" else ())
+    generate.generate(root, members(config) if config.archetype == "python-lib" else ())
     return root
 
 

@@ -13,7 +13,7 @@ from rn_forge.commons.findings import Finding, Severity
 from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.lang.collections import DictUtils
 
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.config import KilnConfig, members
 from rn_forge.kiln.constants import ArchetypeName
 
 __all__ = ["CODE", "NAME", "check"]
@@ -56,7 +56,7 @@ def check(config: KilnConfig, root: Path) -> list[Finding]:
     if config.archetype != ArchetypeName.PYTHON_LIB:
         return []
     findings: list[Finding] = []
-    for package in config.packages:
+    for package in members(config):
         relative = f"{package}/pyproject.toml"
         path = root / relative
         if path.exists():

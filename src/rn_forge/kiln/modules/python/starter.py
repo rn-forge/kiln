@@ -9,7 +9,14 @@ from rn_forge.commons.generation import Artifact, ArtifactKind
 from rn_forge.commons.generation.templated import TemplateArtifact, render_artifacts
 from rn_forge.commons.text.templates import TemplateEngine
 
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.config import (
+    KilnConfig,
+    api_module,
+    api_settings,
+    member_module,
+    members,
+    package_module,
+)
 from rn_forge.kiln.constants import ArchetypeName
 
 __all__ = ["render", "seedable", "starter_flags"]
@@ -58,7 +65,7 @@ def render(config: KilnConfig, root: Path) -> list[Artifact]:
     engine = TemplateEngine.cached(package="rn_forge.kiln.modules.python")
     if config.archetype in {ArchetypeName.PYTHON_TOOL, ArchetypeName.PYTHON_APP}:
         tool = config.lifecycle
-        package = config.module
+        package = package_module(config)
         return _render(
             engine,
             root,
@@ -70,8 +77,8 @@ def render(config: KilnConfig, root: Path) -> list[Artifact]:
         )
     if config.is_workspace:
         artifacts: list[Artifact] = []
-        for member in config.packages:
-            module = config.module_for(member)
+        for member in members(config):
+            module = member_module(config, member)
             artifacts += _render(
                 engine,
                 root,
@@ -83,14 +90,15 @@ def render(config: KilnConfig, root: Path) -> list[Artifact]:
             )
         return artifacts
     if config.is_web:
-        if config.backend != "fastapi":
+        api = api_settings(config)
+        if api is None or api.backend != "fastapi":
             return []
-        module = config.api_module
+        module = api_module(config)
         assert module is not None  # `is_web` implies an API member
         return _render(
             engine,
             root,
-            base=f"{config.api_dir}/",
+            base=f"{api.api_dir}/",
             module=module,
             src=_API_SRC,
             tests=_API_TESTS,

@@ -6,6 +6,13 @@ from pathlib import Path
 
 import pytest
 from rn_forge.commons.exceptions import AppException
+from rn_forge.kiln.config import (
+    api_module,
+    api_package,
+    docs_members,
+    part,
+    web_project,
+)
 from rn_forge.kiln.config import SECTION_OWNERS, ConfigDocument, KilnConfig
 from rn_forge.kiln.modules.cicd.config import CiConfig
 from rn_forge.kiln.modules.core.config.schema import KilnPin, RootConfig
@@ -101,9 +108,9 @@ def test_archetype_properties_answer_per_archetype(
         config.is_web,
         config.is_web_app,
         config.is_node_lib,
-        config.docs_packages,
-        config.api_package,
-        config.api_module,
+        docs_members(config),
+        api_package(config),
+        api_module(config),
     ) == expected
 
 
@@ -136,7 +143,7 @@ def test_web_project_is_the_nx_project(tmp_path: Path) -> None:
         frontend="angular",
         tail='web_dir = "apps/portal"\n',
     )
-    assert KilnConfig.load(tmp_path).web_project == "web"
+    assert web_project(KilnConfig.load(tmp_path)) == "web"
 
 
 INDEPENDENT = '\n[archetype.node-lib]\nrelease_group = "independent"\n'
@@ -145,13 +152,13 @@ INDEPENDENT = '\n[archetype.node-lib]\nrelease_group = "independent"\n'
 def test_release_group_defaults_to_fixed(tmp_path: Path) -> None:
     write_config(tmp_path / "lib", "node-lib", name="demo")
     write_config(tmp_path / "app", "python-app", name="demo")
-    assert KilnConfig.load(tmp_path / "lib").release_group == "fixed"
-    assert KilnConfig.load(tmp_path / "app").release_group == "fixed"
+    assert KilnConfig.load(tmp_path / "lib").settings.release_group == "fixed"
+    assert part(KilnConfig.load(tmp_path / "app"), NodeReleasePart) is None
 
 
 def test_release_group_reads_the_node_lib_table(tmp_path: Path) -> None:
     write_config(tmp_path / "ok", "node-lib", name="demo", tail=INDEPENDENT)
-    assert KilnConfig.load(tmp_path / "ok").release_group == "independent"
+    assert KilnConfig.load(tmp_path / "ok").settings.release_group == "independent"
     write_config(
         tmp_path / "bad",
         "node-lib",
@@ -169,3 +176,23 @@ def test_each_part_lives_in_its_module() -> None:
         assert part.__module__ == python
     for part in (WebPart, NodeReleasePart):
         assert part.__module__ == node
+
+
+def test_kiln_config_derives_nothing_from_the_settings() -> None:
+    removed = {
+        "packages",
+        "module_for",
+        "raw_imports",
+        "module",
+        "import_contracts",
+        "backend",
+        "frontend",
+        "release_group",
+        "api_dir",
+        "web_dir",
+        "api_package",
+        "api_module",
+        "web_project",
+        "docs_packages",
+    }
+    assert {name for name in removed if hasattr(KilnConfig, name)} == set()

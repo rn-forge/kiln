@@ -47,7 +47,20 @@ __all__ = [
     "ConfigDocument",
     "KilnConfig",
     "WebAppSettings",
+    "api_module",
+    "api_package",
+    "api_settings",
+    "docs_members",
+    "import_contracts",
+    "member_module",
+    "members",
+    "package_module",
+    "part",
+    "raw_imports",
+    "release_group",
     "settings_model",
+    "web_project",
+    "web_settings",
 ]
 
 
@@ -209,7 +222,7 @@ class KilnConfig:
     @property
     def ci_checks(self) -> frozenset[str]:
         """The names of the registry's CI checks that run for this repository."""
-        return registry.enabled_names(self.ci, self.archetype, len(self.packages))
+        return registry.enabled_names(self.ci, self.archetype, len(members(self)))
 
     def ci_matrix(self, *, every_archetype: bool = False) -> str:
         """The CI checks matrix: this archetype's column, or every archetype's."""
@@ -254,102 +267,88 @@ class KilnConfig:
         """Whether the repository is a `docs-site`."""
         return self.archetype == ArchetypeName.DOCS_SITE
 
-    @property
-    def docs_packages(self) -> tuple[str, ...]:
-        """The member directories the docs site covers: `packages` for `python-lib`."""
-        return self.packages if self.is_workspace else ()
-
-    @property
-    def packages(self) -> tuple[str, ...]:
-        """Workspace member directories: `packages` for `python-lib`, `(api_dir,)`
-        for a web archetype, empty otherwise — so every per-member code path
-        that already exists applies to a web archetype's one member."""
-        settings = self.settings
-        if isinstance(settings, ApiPart):
-            return (settings.api_dir,)
-        if isinstance(settings, PackagesPart):
-            return tuple(settings.packages)
-        return ()
-
-    def module_for(self, package: str) -> str:
-        """The import module of workspace member *package* (a path in `packages`)."""
-        settings = self.settings
-        if isinstance(settings, PackagesPart) and package in settings.modules:
-            return settings.modules[package]
-        return module_name(Path(package).name)
-
-    @property
-    def raw_imports(self) -> tuple[str, ...]:
-        """File globs the archetype's table lets import a replaced module."""
-        settings = self.settings
-        if isinstance(settings, RawImportsPart):
-            return tuple(settings.raw_imports)
-        return ()
-
-    @property
-    def module(self) -> str:
-        """The import module of a single-package repository: the declared one,
-        else the repository name with `-` as `_`."""
-        settings = self.settings
-        declared = settings.module if isinstance(settings, ModulePart) else None
-        return declared or module_name(self.name)
-
-    @property
-    def import_contracts(self) -> str:
-        """`own` when a `python-lib` repo writes its own import contracts, else `kiln`."""
-        settings = self.settings
-        return (
-            settings.import_contracts if isinstance(settings, LibSettings) else "kiln"
-        )
-
-    @property
-    def backend(self) -> str | None:
-        """The chosen backend framework, for a web archetype. `None` otherwise."""
-        settings = self.settings
-        return settings.backend if isinstance(settings, ApiPart) else None
-
-    @property
-    def frontend(self) -> str | None:
-        """The chosen frontend, for `python-web-app`. `None` otherwise."""
-        settings = self.settings
-        return settings.frontend if isinstance(settings, WebPart) else None
-
-    @property
-    def release_group(self) -> str:
-        """`independent` when a `node-lib` releases each project on its own, else `fixed`."""
-        settings = self.settings
-        if isinstance(settings, NodeReleasePart):
-            return settings.release_group
-        return "fixed"
-
-    @property
-    def api_dir(self) -> str | None:
-        """The API member's directory, for a web archetype. `None` otherwise."""
-        settings = self.settings
-        return settings.api_dir if isinstance(settings, ApiPart) else None
-
-    @property
-    def web_dir(self) -> str | None:
-        """The frontend's directory, for `python-web-app`. `None` otherwise."""
-        settings = self.settings
-        return settings.web_dir if isinstance(settings, WebPart) else None
-
-    @property
-    def api_package(self) -> str | None:
-        """The API member's distribution name, for a web archetype. `None` otherwise."""
-        return f"{self.name}-api" if self.is_web else None
-
-    @property
-    def api_module(self) -> str | None:
-        """The API member's import module, for a web archetype. `None` otherwise."""
-        package = self.api_package
-        return module_name(package) if package is not None else None
-
-    @property
-    def web_project(self) -> str | None:
-        """The frontend's Nx project name, for `python-web-app`. `None` otherwise."""
-        return WEB_PROJECT if self.web_dir else None
-
     def to_document(self) -> dict[str, Any]:
         """The config as a TOML-ready mapping, defaults included."""
         return self.document.model_dump(by_alias=True, exclude_none=True, mode="json")
+
+
+def part[P: ArchetypeSettings](config: KilnConfig, kind: type[P]) -> P | None:
+    """*config*'s settings when they carry *kind*'s fields, else None."""
+    settings = config.settings
+    return settings if isinstance(settings, kind) else None
+
+
+def members(config: KilnConfig) -> tuple[str, ...]:
+    """Workspace member directories: `(api_dir,)` for a web archetype, `packages` where the settings have them, else empty."""
+    api = api_settings(config)
+    if api is not None:
+        return (api.api_dir,)
+    packages = part(config, PackagesPart)
+    if packages is not None:
+        return tuple(packages.packages)
+    return ()
+
+
+def member_module(config: KilnConfig, package: str) -> str:
+    """The import module of member *package*: its `modules` entry, else the name derived from its directory."""
+    packages = part(config, PackagesPart)
+    if packages is not None and package in packages.modules:
+        return packages.modules[package]
+    return module_name(Path(package).name)
+
+
+def package_module(config: KilnConfig) -> str:
+    """A single-package repository's import module: the declared `module`, else the repository name with `-` as `_`."""
+    single = part(config, ModulePart)
+    declared = single.module if single is not None else None
+    return declared or module_name(config.name)
+
+
+def docs_members(config: KilnConfig) -> tuple[str, ...]:
+    """The members a docs site covers: `packages` for a `LibSettings` archetype, else empty."""
+    return members(config) if part(config, LibSettings) is not None else ()
+
+
+def api_package(config: KilnConfig) -> str | None:
+    """The API member's distribution name, `<name>-api`, when the settings carry an API."""
+    return f"{config.name}-api" if api_settings(config) is not None else None
+
+
+def api_module(config: KilnConfig) -> str | None:
+    """The API member's import module, when the settings carry an API."""
+    package = api_package(config)
+    return module_name(package) if package is not None else None
+
+
+def web_project(config: KilnConfig) -> str | None:
+    """The frontend's Nx project name, when the settings carry a frontend."""
+    web = web_settings(config)
+    return WEB_PROJECT if web is not None and web.web_dir else None
+
+
+def api_settings(config: KilnConfig) -> ApiPart | None:
+    """The settings as the API part, when they carry one."""
+    return part(config, ApiPart)
+
+
+def web_settings(config: KilnConfig) -> WebPart | None:
+    """The settings as the frontend part, when they carry one."""
+    return part(config, WebPart)
+
+
+def raw_imports(config: KilnConfig) -> tuple[str, ...]:
+    """File globs the archetype's table lets import a replaced module; empty when it has none."""
+    raw = part(config, RawImportsPart)
+    return tuple(raw.raw_imports) if raw is not None else ()
+
+
+def import_contracts(config: KilnConfig) -> str:
+    """`own` when a `python-lib` repo writes its own import contracts, else `kiln`."""
+    lib = part(config, LibSettings)
+    return lib.import_contracts if lib is not None else "kiln"
+
+
+def release_group(config: KilnConfig) -> str:
+    """`independent` when a `node-lib` releases each project on its own, else `fixed`."""
+    release = part(config, NodeReleasePart)
+    return release.release_group if release is not None else "fixed"

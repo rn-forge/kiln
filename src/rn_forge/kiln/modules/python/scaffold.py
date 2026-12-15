@@ -14,7 +14,13 @@ from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import DocumentUtils
 
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.config import (
+    KilnConfig,
+    api_package,
+    member_module,
+    members,
+    package_module,
+)
 from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.core import gitignore
 from rn_forge.kiln.modules.python.config import MODULE_PATTERN, LibSettings
@@ -71,15 +77,15 @@ def scaffold_backend(raw: Path, config: KilnConfig) -> None:
     workspace = config.is_workspace
     web = config.is_web
     bare = config.is_node_lib or config.is_docs_site
-    members = (workspace or web) and not bare
-    if bare or members:
+    has_members = (workspace or web) and not bare
+    if bare or has_members:
         uv_init(raw, name=config.name, bare=True)
-    if members:
-        for package in config.packages:
+    if has_members:
+        for package in members(config):
             member = raw / package
             member.mkdir(parents=True, exist_ok=True)
-            member_name = config.api_package or Path(package).name
-            module = config.module_for(package) if workspace else None
+            member_name = api_package(config) or Path(package).name
+            module = member_module(config, package) if workspace else None
             uv_init(
                 member,
                 name=member_name,
@@ -95,14 +101,14 @@ def scaffold_backend(raw: Path, config: KilnConfig) -> None:
                 "tool": {
                     "uv": {
                         "package": False,
-                        "workspace": {"members": list(config.packages)},
+                        "workspace": {"members": list(members(config))},
                     }
                 }
             },
         )
     elif not bare:
-        uv_init(raw, name=config.name, bare=False, module=config.module)
-        write_sample_test(raw, config.name, config.module)
+        uv_init(raw, name=config.name, bare=False, module=package_module(config))
+        write_sample_test(raw, config.name, package_module(config))
     (raw / gitignore.GITIGNORE).write_text(uv_gitignore(), encoding="utf-8")
 
 
@@ -137,7 +143,7 @@ def package_preflight(
             module,
         )
     relative = f"packages/{name}"
-    if relative in config.packages or (root / relative).exists():
+    if relative in members(config) or (root / relative).exists():
         raise AppException("generate.package-exists: {} already exists", relative)
 
 
@@ -163,7 +169,7 @@ def add_package(
     relative = f"packages/{name}"
     member = root / relative
     member.mkdir(parents=True, exist_ok=True)
-    module = config.module_for(relative)
+    module = member_module(config, relative)
     uv_init(member, name=name, bare=False, member=True, lib=True, module=module)
     reconcile_pyproject(root, config, Path(relative) / "pyproject.toml")
     join_workspace(root / "pyproject.toml", relative, name)

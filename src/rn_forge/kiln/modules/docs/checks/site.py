@@ -6,7 +6,7 @@ from pathlib import Path
 
 from rn_forge.commons.findings import Finding
 
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.config import KilnConfig, docs_members
 from rn_forge.kiln.modules.docs.site import check_site
 
 __all__ = ["NAME", "check"]
@@ -18,5 +18,5 @@ def check(config: KilnConfig, root: Path) -> list[Finding]:
     """Check the site MkDocs would build, for a repo with an MkDocs site."""
     if config.docs_profile != "mkdocs":
         return []
-    packages = config.docs_packages
+    packages = docs_members(config)
     return check_site(root, packages=packages)

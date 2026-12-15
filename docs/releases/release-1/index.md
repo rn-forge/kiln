@@ -176,7 +176,7 @@ CI, docs and tasks end to end. It also carries kiln's architecture baseline
 | [F28.2 — Migrations in one package](../../specs/epics/E21-E30/E28-release-1-reset/F28.2-migrations-package.md) | E28 | Closed |
 | [F28.3 — Shared constants and utilities](../../specs/epics/E21-E30/E28-release-1-reset/F28.3-constants-and-utilities.md) | E28 | Closed |
 | [F28.4 — A static config schema and a sparse `config.toml`](../../specs/epics/E21-E30/E28-release-1-reset/F28.4-static-schema-sparse-config.md) | E28 | Closed |
-| [F28.5 — The `[archetype]` table, flattened](../../specs/epics/E21-E30/E28-release-1-reset/F28.5-flat-archetype-table.md) | E28 | Active |
+| [F28.5 — The `[archetype]` table, flattened](../../specs/epics/E21-E30/E28-release-1-reset/F28.5-flat-archetype-table.md) | E28 | Closed |
 | [F28.6 — Archetype capabilities in the manifest](../../specs/epics/E21-E30/E28-release-1-reset/F28.6-archetype-capabilities.md) | E28 | New |
 | [F28.7 — Each module owns the tooling it needs](../../specs/epics/E21-E30/E28-release-1-reset/F28.7-module-tooling.md) | E28 | New |
 | [F28.8 — Templates composed from parts](../../specs/epics/E21-E30/E28-release-1-reset/F28.8-templates-from-parts.md) | E28 | New |

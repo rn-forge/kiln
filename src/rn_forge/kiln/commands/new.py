@@ -14,7 +14,7 @@ from rn_forge.commons.runtime.console import console
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.commands import ask, output
 from rn_forge.kiln.commands.generate import add_package
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.config import KilnConfig, docs_members
 from rn_forge.kiln.modules.core import cycle, kiln_ref
 from rn_forge.kiln.modules.core.config import catalog
 from rn_forge.kiln.modules.core.config.manager import ConfigManager, read_start
@@ -111,7 +111,7 @@ def new(
         owner=owner,
         allow_untested=allow_untested,
     )
-    members = resolved.docs_packages
+    members = docs_members(resolved)
     declared = python_scaffold.declared_modules(resolved)
     bare = python_scaffold.without_members(resolved)
 
@@ -156,7 +156,7 @@ def new(
         add_package(workspace, Path(member).name, declared.get(member))
     bans.reconcile(workspace, KilnConfig.load(workspace))
     if resolved.docs_profile == "mkdocs":
-        packages = KilnConfig.load(workspace).packages if resolved.is_workspace else ()
+        packages = docs_members(KilnConfig.load(workspace))
         docs_generator.generate(
             workspace,
             packages,

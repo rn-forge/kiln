@@ -8,7 +8,7 @@ from rn_forge.commons.generation.templated import TemplateArtifact, render_artif
 from rn_forge.commons.text.templates import TemplateEngine
 
 from rn_forge.kiln import __version__
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.config import KilnConfig, api_settings, web_settings
 from rn_forge.kiln.constants import ArchetypeName
 
 __all__ = ["PRETTIERIGNORE_BLOCK", "render"]
@@ -27,10 +27,12 @@ def render(config: KilnConfig) -> list[Artifact]:
     if config.archetype not in {ArchetypeName.NODE_LIB, ArchetypeName.PYTHON_WEB_APP}:
         return []
     engine = TemplateEngine.cached(package="rn_forge.kiln.modules.node")
-    client = config.is_web_app and config.backend == "fastapi"
+    api = api_settings(config)
+    web_ui = web_settings(config)
+    client = config.is_web_app and api is not None and api.backend == "fastapi"
     context = {
         "client": client,
-        "web_dir": config.web_dir,
+        "web_dir": web_ui.web_dir if web_ui else None,
         "kiln_version": __version__,
         "docs": config.docs_profile == "mkdocs",
         "site_dir": config.docs_site_dir,

@@ -42,7 +42,7 @@ from rn_forge.commons.lang.collections import DictUtils, ListUtils
 
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.archetypes import RN_FORGE_PREFIX
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.config import KilnConfig, members
 from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.python import replacements
 from rn_forge.kiln.utils import versions
@@ -85,7 +85,7 @@ def runtime_dependencies(document: dict[str, object]) -> list[str]:
 def workspace_members(config: KilnConfig, root: Path) -> frozenset[str]:
     """The normalized `[project] name` of each package under `config.packages`."""
     found: set[str] = set()
-    for package in config.packages:
+    for package in members(config):
         path = root / package / "pyproject.toml"
         if not path.exists():
             continue
@@ -299,7 +299,7 @@ def _declares_index(document: dict[str, object]) -> bool:
 def check(config: KilnConfig, root: Path) -> list[Finding]:
     """Hold every `pyproject.toml` in the repo to the archetype's contract."""
     archetype = archetypes.for_config(config)
-    members = workspace_members(config, root)
+    member_names = workspace_members(config, root)
     declared: set[str] = set()
     root_document: dict[str, object] = {}
     findings: list[Finding] = []
@@ -313,7 +313,7 @@ def check(config: KilnConfig, root: Path) -> list[Finding]:
         document = DocumentUtils.read(path)
         findings.extend(
             _check_document(
-                label, document, tuple(archetype.dependencies.allowed), members
+                label, document, tuple(archetype.dependencies.allowed), member_names
             )
         )
         if relative == Path("pyproject.toml"):
@@ -332,9 +332,9 @@ def check(config: KilnConfig, root: Path) -> list[Finding]:
         )
     if _declares_index(root_document):
         findings.append(_retired_index())
-    if config.archetype == ArchetypeName.PYTHON_LIB and not config.packages:
+    if config.archetype == ArchetypeName.PYTHON_LIB and not members(config):
         return findings
-    findings.extend(_required_missing(archetype, declared, members))
+    findings.extend(_required_missing(archetype, declared, member_names))
     return findings
 
 

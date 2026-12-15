@@ -5,6 +5,8 @@ Also proves the five properties every concern module owes.
 
 from __future__ import annotations
 
+from rn_forge.kiln.config import members
+
 import json
 import re
 import subprocess
@@ -97,7 +99,7 @@ def _new(tmp_path: Path, archetype: str = "python-tool", origin: str = "") -> Pa
     instructions_scaffold(root, config)
     scaffold_adr_index(root, config)
     cycle.apply(root)
-    generate.generate(root, config.packages if archetype == "python-lib" else ())
+    generate.generate(root, members(config) if archetype == "python-lib" else ())
     return root
 
 
@@ -710,7 +712,7 @@ def test_add_page_cycle(tmp_path: Path, archetype: str) -> None:
         index.read_text(encoding="utf-8") + "\n- [New](new.md)\n", encoding="utf-8"
     )
 
-    packages = KilnConfig.load(root).packages if archetype == "python-lib" else ()
+    packages = members(KilnConfig.load(root)) if archetype == "python-lib" else ()
     generate.generate(root, packages)
     assert _generated(root) == []
     assert generate.stale(root, packages) == []

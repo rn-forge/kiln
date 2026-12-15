@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from rn_forge.kiln.config import members
+
 import shutil
 import subprocess
 import sys
@@ -71,7 +73,7 @@ def _new(
     instructions_scaffold(root, config)
     scaffold_adr_index(root, config)
     cycle.apply(root)
-    generate.generate(root, config.packages if archetype == "python-lib" else ())
+    generate.generate(root, members(config) if archetype == "python-lib" else ())
     return root
 
 

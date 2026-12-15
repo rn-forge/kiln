@@ -25,6 +25,7 @@ from rn_forge.kiln.config import (
     SECTION_OWNERS,
     ConfigDocument,
     KilnConfig,
+    package_module,
     settings_model,
 )
 from rn_forge.kiln.constants import CONFIG_PATH, UMBRELLA
@@ -86,7 +87,7 @@ def render(config: KilnConfig, *, header: str) -> str:
     """
     resolved: dict[str, Callable[[], str]] = {
         "ci.release": lambda: config.release,
-        "archetype.module": lambda: config.module,
+        "archetype.module": lambda: package_module(config),
     }
     document = _prune(
         config.document.model_dump(by_alias=True, mode="json"), "", resolved

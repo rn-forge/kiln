@@ -13,7 +13,13 @@ from rn_forge.commons.generation.templated import TemplateArtifact, render_artif
 from rn_forge.commons.text.templates import TemplateEngine
 
 from rn_forge.kiln import __version__
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.config import (
+    KilnConfig,
+    docs_members,
+    members,
+    package_module,
+    release_group,
+)
 from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.core.architecture import records_for
 from rn_forge.kiln.modules.core.derived import NAV_BLOCK
@@ -103,18 +109,17 @@ def render(config: KilnConfig, root: Path) -> list[Artifact]:
 
 def seed_context(config: KilnConfig) -> dict[str, object]:
     """The template context every seeded docs page renders with."""
-    release_group = config.release_group
     workspace = config.is_workspace
     node_lib = config.is_node_lib
-    independent = node_lib and release_group == "independent"
+    independent = node_lib and release_group(config) == "independent"
     return {
         "name": config.name,
         "archetype": config.archetype,
-        "module": config.module,
+        "module": package_module(config),
         "kiln_version": __version__,
         "release_evidence": "release-evidence" in config.ci_checks,
         "release": config.release,
-        "release_group": release_group,
+        "release_group": release_group(config),
         "workspace": workspace,
         "node_lib": node_lib,
         "node": config.is_web_app or node_lib,
@@ -130,11 +135,11 @@ def seed_context(config: KilnConfig) -> dict[str, object]:
 def _mkdocs_yml(engine: TemplateEngine, config: KilnConfig, root: Path) -> Artifact:
     """`mkdocs.yml`, rendered whole; the nav fence holds the nav of the tree as it is."""
     extra = config.docs.mkdocs
-    packages = config.docs_packages
+    packages = docs_members(config)
     sources = (
         ["packages/*/src"]
         if config.is_workspace
-        else ["src", *(f"{package}/src" for package in config.packages)]
+        else ["src", *(f"{package}/src" for package in members(config))]
     )
     description = (
         extra.site_description

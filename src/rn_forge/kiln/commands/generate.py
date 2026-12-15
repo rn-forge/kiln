@@ -11,6 +11,7 @@ from rn_forge.commons.generation import ApplyResult
 from rn_forge.commons.runtime.console import console
 
 from rn_forge.kiln.commands import output
+from rn_forge.kiln.config import docs_members, members
 from rn_forge.kiln.constants import CONFIG_PATH
 from rn_forge.kiln.modules.core import cycle, umbrella
 from rn_forge.kiln.modules.core.config import catalog
@@ -76,7 +77,7 @@ def add_package(root: Path, name: str, module: str | None) -> ApplyResult:
     cycle.apply(root, dry_run=True)
     relative = f"packages/{name}"
 
-    section: dict[str, object] = {"packages": [*config.packages, relative]}
+    section: dict[str, object] = {"packages": [*members(config), relative]}
     if module is not None and module != module_name(name):
         section["modules"] = {relative: module}
     DocumentUtils.update(root / CONFIG_PATH, {"archetype": section})
@@ -87,7 +88,7 @@ def add_package(root: Path, name: str, module: str | None) -> ApplyResult:
     result = cycle.apply(root)
     bans.reconcile(root, config)
     docs_generator.generate(
-        root, config.packages, ci_matrix=config.ci_matrix(every_archetype=True)
+        root, members(config), ci_matrix=config.ci_matrix(every_archetype=True)
     )
     return result
 
@@ -100,7 +101,7 @@ def docs_generate(
     `kiln doctor` checks that they are current.
     """
     config = ConfigManager().load(path)
-    packages = config.docs_packages
+    packages = docs_members(config)
     written, findings = docs_generator.generate(
         path, packages, ci_matrix=config.ci_matrix(every_archetype=True)
     )

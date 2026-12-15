@@ -136,7 +136,7 @@ def test_single_package_test_passes_args_to_pytest(tmp_path: Path) -> None:
     )
     config = KilnConfig.load(web)
     assert _python_test_cmds(web) == [
-        f"uv run --directory {config.api_dir} --package {config.name}-api "
+        f"uv run --directory {config.settings.api_dir} --package {config.name}-api "
         "pytest -q {{.CLI_ARGS}}"
     ]
 

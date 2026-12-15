@@ -1,6 +1,8 @@
 """Task files across archetypes: web, package directories, `ci.yml`, workflow lint."""
 
 from __future__ import annotations
+
+from rn_forge.kiln.config import api_module, api_package
 import json
 import os
 import pytest
@@ -83,7 +85,7 @@ def _quality_root(tmp_path: Path, archetype: str) -> tuple[Path, Path]:
     else:
         extra = 'frontend = "angular"' if archetype == "python-web-app" else ""
         root = _web_root(tmp_path, archetype, "fastapi", extra=extra)
-        pkg = tmp_path / KilnConfig.load(root).api_dir
+        pkg = tmp_path / KilnConfig.load(root).settings.api_dir
     (pkg / "src").mkdir(parents=True)
     (pkg / "src" / "ok.py").write_text("x = 1\n", encoding="utf-8")
     return root, pkg
@@ -741,10 +743,10 @@ def test_the_client_task_writes_the_schema_then_the_client(tmp_path: Path) -> No
     config = KilnConfig.load(root)
     cmds = _web_tasks(root)["client"]["cmds"]
     assert len(cmds) == 3
-    assert cmds[0] == f"mkdir -p {config.web_dir}/src/app/api"
-    assert cmds[1].startswith(f"uv run --package {config.api_package} python -c ")
-    assert f"from {config.api_module}.app import app" in cmds[1]
-    assert cmds[1].endswith(f"> {config.web_dir}/src/app/api/openapi.json")
+    assert cmds[0] == f"mkdir -p {config.settings.web_dir}/src/app/api"
+    assert cmds[1].startswith(f"uv run --package {api_package(config)} python -c ")
+    assert f"from {api_module(config)}.app import app" in cmds[1]
+    assert cmds[1].endswith(f"> {config.settings.web_dir}/src/app/api/openapi.json")
     assert cmds[2] == "pnpm openapi-ts"
 
 
@@ -757,7 +759,7 @@ def test_validate_checks_the_client_is_current(tmp_path: Path) -> None:
     assert check["internal"] is True
     assert check["cmds"][0] == {"task": "client"}
     shell = check["cmds"][1]
-    web_dir = KilnConfig.load(root).web_dir
+    web_dir = KilnConfig.load(root).settings.web_dir
     assert "git rev-parse -q --verify HEAD" in shell
     assert f"git status --porcelain -- {web_dir}/src/app/api/" in shell
     assert (
@@ -776,7 +778,7 @@ def test_client_check_fails_on_a_stale_client_and_passes_before_the_first_commit
     tmp_path: Path,
 ) -> None:
     root = _fastapi_app(tmp_path / "rendered")
-    web_dir = KilnConfig.load(root).web_dir
+    web_dir = KilnConfig.load(root).settings.web_dir
     cmds = _web_tasks(root)["client:check"]["cmds"]
     assert len(cmds) == 2
     assert cmds[0] == {"task": "client"}
