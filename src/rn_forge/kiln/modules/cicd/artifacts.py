@@ -44,6 +44,23 @@ _NODE_LIB_EXCLUSIONS = (
 )
 _WEB_APP_EXCLUSIONS = ("**/node_modules/**", "**/dist/**", "**/*.spec.ts")
 
+STAGE_VARIANTS: dict[str, dict[str, str]] = {
+    "smoke": {"node": "node"},
+    "sonar": {"node": "node"},
+    "release": {"node": "node"},
+    "verify-release": {"node": "node", "python-workspace": "workspace"},
+    "docs": {"node": "node", "python-workspace": "workspace"},
+}
+"""Each stage template's variant per CI family; a family not listed takes `default`."""
+
+_FAMILIES = {
+    "docs": "docs",
+    "node": "node",
+    "workspace": "python-workspace",
+    "single": "python",
+    "web": "python",
+}
+
 _PLAN_KEYS = (
     "release-order",
     "packages",
@@ -59,6 +76,54 @@ def pinned_actions() -> list[str]:
     """The `uses` of every pinned action, sorted, which is Dependabot's
     `dependency-name` for it, sub-path actions included."""
     return sorted({table["uses"] for table in load_pins().values() if "uses" in table})
+
+
+def _check_jobs(checks: frozenset[str]) -> list[str]:
+    return [
+        check.job
+        for check in registry.CHECKS
+        if check.gates and check.job and check.name in checks
+    ]
+
+
+def job_needs(config: KilnConfig, checks: frozenset[str]) -> dict[str, list[str]]:
+    """The `needs` list of each `ci.yml` job whose list depends on config, by job id."""
+    layout = config.manifest.layout
+    node_lib = layout == "node"
+    docs_site = layout == "docs"
+    release = config.release
+    before = ["validate", "dependency-review"]
+    if node_lib:
+        before += ["test-cloud", "test-local", "smoke"]
+    if not node_lib and not docs_site:
+        before += ["plan", "test", "integration", "smoke", "suites"]
+    if config.ci.sonar:
+        before.append("sonar")
+    before += _check_jobs(checks)
+    before += [job.name for job in config.ci.jobs if job.required]
+    staged = ["release", "verify-release"] if release != "none" else []
+    after = list(staged)
+    if "umbrella-release" in checks:
+        after.append("umbrella")
+    if "release-evidence" in checks:
+        after.append("evidence")
+    needs = {"checks-ok": before}
+    if config.docs_profile == "mkdocs":
+        after.append("docs")
+        needs["docs"] = [
+            "checks-ok",
+            *(["plan"] if layout == "workspace" else []),
+            *staged,
+        ]
+    needs["ci-ok"] = ["checks-ok", *after]
+    return needs
+
+
+def _stage_template(stage: str, family: str) -> str:
+    if stage == "integration":
+        return "workflows/_integration.yml.j2"
+    variant = STAGE_VARIANTS.get(stage, {}).get(family, "default")
+    return f"workflows/{stage}/{variant}.yml.j2"
 
 
 def render(config: KilnConfig) -> list[Artifact]:
@@ -96,6 +161,7 @@ def render(config: KilnConfig) -> list[Artifact]:
             "cicd.render: ci.hooks.docs is set but nothing deploys Pages (docs profile is not mkdocs)"
         )
     workspace = manifest.layout == "workspace"
+    family = _FAMILIES[manifest.layout]
     web = manifest.layout == "web"
     web_app = manifest.frontend
     node_lib = manifest.layout == "node"
@@ -144,11 +210,9 @@ def render(config: KilnConfig) -> list[Artifact]:
         "hooks": ci.hooks,
         "jobs": ci.jobs,
         "required_jobs": [job.name for job in ci.jobs if job.required],
-        "check_jobs": [
-            check.job
-            for check in registry.CHECKS
-            if check.gates and check.job and check.name in checks
-        ],
+        "check_jobs": _check_jobs(checks),
+        "family": family,
+        "needs": job_needs(config, checks),
         "api_dir": api.api_dir if api else None,
         "web_dir": web_ui.web_dir if web_ui else None,
         "web_project": web_project(config),
@@ -173,7 +237,7 @@ def render(config: KilnConfig) -> list[Artifact]:
         *(
             (
                 f".github/workflows/_{stage}.yml",
-                f"workflows/_{stage}.yml.j2",
+                _stage_template(stage, family),
                 stages[stage],
             )
             for stage in STAGES
