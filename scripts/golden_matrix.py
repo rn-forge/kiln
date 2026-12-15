@@ -1,15 +1,10 @@
 """Render and validate every shipped archetype x flag cell of kiln's templates.
 
 Usage: golden_matrix.py {render,validate} [REF]
-       golden_matrix.py compare BASE [REF]
-       golden_matrix.py ngkit CHECKOUT
        golden_matrix.py parity
        golden_matrix.py snapshots
 
 Cells land in `.goldens/<ref_dir>/<cell name>/`, beneath the repository root.
-`compare` diffs the kiln-owned files of every cell between two rendered refs.
-`ngkit` diffs the rendered `node-lib` cell against ngkit's files at `NGKIT_REF`,
-and leaves `before-ngkit/` and `after-kiln/` under `scratch/ngkit-review/` to read.
 `parity` compares the working `node-lib` and web-app cells' shared files, and the
 Python cells' task names and tool tables against `python-tool`.
 `snapshots` renders every cell in process, with no subprocess and no network, and
@@ -51,15 +46,6 @@ SNAPSHOT_EXCLUDED = (
 SNAPSHOT_UPDATE = "run task self:snapshots:update, then review and commit the snapshot diff"
 LIB_ORIGIN = "https://github.com/rn-forge/golden-lib"
 LIB_PACKAGES = ("golden-alpha", "golden-beta")
-NGKIT_REF = "0c2cd2a"
-NGKIT_FILES = (
-    ".github/actions/setup/action.yml",
-    ".github/workflows/ci.yml",
-    ".github/workflows/release.yml",
-    ".github/dependabot.yml",
-    ".nx/workflows/agents.yaml",
-    "sonar-project.properties",
-)
 PARITY_FILES = (
     "nx.json",
     "package.json",
@@ -125,19 +111,6 @@ def _require(cmd: list[str], cwd: Path) -> None:
         raise RuntimeError(f"failed in {cwd}: {' '.join(cmd)}")
 
 
-def _takes_owner(kiln_cmd: list[str], cwd: Path) -> bool:
-    """Whether this kiln's `new` has `--owner`: a ref from before S16.6.8 does not.
-
-    It adapts to an older kiln command line, not an older repository, so it is
-    not a migration. Removable once `task self:golden:compare` no longer
-    compares against a ref without `kiln new --owner`.
-    """
-    done = subprocess.run(
-        [*kiln_cmd, "new", "--help"], cwd=cwd, capture_output=True, text=True
-    )
-    return "--owner" in done.stdout + done.stderr
-
-
 def render_cell(cell: Cell, dest: Path, kiln_cmd: list[str]) -> None:
     """Render *cell* into *dest*, replacing what is there.
 
@@ -152,9 +125,15 @@ def render_cell(cell: Cell, dest: Path, kiln_cmd: list[str]) -> None:
     if built.exists():
         _remove(built)
     shutil.rmtree(dest.parent / ".staging" / built.name, ignore_errors=True)
-    new = [*kiln_cmd, "new", built.name, "--archetype", cell.archetype]
-    if _takes_owner(kiln_cmd, dest.parent):
-        new += ["--owner", "rn-forge"]
+    new = [
+        *kiln_cmd,
+        "new",
+        built.name,
+        "--archetype",
+        cell.archetype,
+        "--owner",
+        "rn-forge",
+    ]
     for flag, value in cell.flags:
         new += [f"--{flag}", value]
     _require([*new, "--yes"], dest.parent)
@@ -251,179 +230,6 @@ def normalize(text: str, name: str, target: str) -> str:
     text = text.replace(name, target)
     text = text.replace(name.replace("-", "_"), target.replace("-", "_"))
     return re.sub(r"\b(Generated|Seeded) by kiln \S+", r"\1 by kiln <version>", text)
-
-
-Owned = tuple[str, str | None, str | None]
-
-
-def _owned(root: Path, name: str, target: str) -> dict[str, Owned]:
-    """The `managed` and `block` entries of *root*'s state.json, keyed by normalized entry key.
-
-    Each value is `(path, begin_marker, end_marker)`. No state.json gives `{}`.
-    """
-    state = root / ".rn-forge" / "kiln" / "state.json"
-    if not state.is_file():
-        return {}
-    data = json.loads(state.read_text(encoding="utf-8"))
-    entries: dict[str, dict[str, str | None]] = data["entries"]
-    return {
-        normalize(key, name, target): (
-            entry["path"] or "",
-            entry.get("begin_marker"),
-            entry.get("end_marker"),
-        )
-        for key, entry in entries.items()
-        if entry["kind"] in ("managed", "block")
-    }
-
-
-def _owned_text(root: Path, path: str, begin: str | None, end: str | None) -> str:
-    """The owned text of *path*: the whole file, or a block's marked lines inclusive."""
-    missing = f"<missing: {path}>"
-    file = root / path
-    if not file.is_file():
-        return missing
-    text = file.read_text(encoding="utf-8")
-    if begin is None or end is None:
-        return text
-    lines = text.splitlines()
-    if begin not in lines:
-        return missing
-    first = lines.index(begin)
-    if end not in lines[first:]:
-        return missing
-    last = first + lines[first:].index(end)
-    return "\n".join(lines[first : last + 1]) + "\n"
-
-
-def compare_cell(ref_dir: Path, base_dir: Path, name: str) -> list[str]:
-    """Differences between a cell's kiln-owned files at two refs, one line each, sorted."""
-    for cell_dir in (base_dir, ref_dir):
-        if not (cell_dir / ".rn-forge" / "kiln" / "state.json").is_file():
-            return [f"missing cell: {cell_dir}"]
-    base = _owned(base_dir, name, name)
-    ref = _owned(ref_dir, name, name)
-    groups: dict[str, list[str]] = {}
-    for key in base.keys() - ref.keys():
-        groups[f"only in base: {key}"] = []
-    for key in ref.keys() - base.keys():
-        groups[f"only in ref: {key}"] = []
-    for key in base.keys() & ref.keys():
-        old = normalize(_owned_text(base_dir, *base[key]), name, name)
-        new = normalize(_owned_text(ref_dir, *ref[key]), name, name)
-        if old != new:
-            groups[f"differs: {key}"] = list(
-                difflib.unified_diff(
-                    old.splitlines(),
-                    new.splitlines(),
-                    fromfile=f"base/{key}",
-                    tofile=f"ref/{key}",
-                    lineterm="",
-                )
-            )
-    return [line for head in sorted(groups) for line in (head, *groups[head])]
-
-
-def compare(base: str, ref: str, out_root: Path) -> int:
-    """Diff every cell of *base* against *ref*, print one table, and return 1 on any difference."""
-    base_target = out_root / ref_dir(base)
-    ref_target = out_root / ref_dir(ref)
-    mark = {True: "PASS", False: "FAIL"}
-    rows: list[tuple[str, ...]] = [("cell", "result")]
-    failed = False
-    for cell in CELLS:
-        lines = compare_cell(ref_target / cell.name, base_target / cell.name, cell.name)
-        print("\n".join(lines))
-        failed = failed or bool(lines)
-        rows.append((cell.name, mark[not lines]))
-    widths = [max(len(row[i]) for row in rows) for i in range(2)]
-    for row in rows:
-        print(" | ".join(text.ljust(width) for text, width in zip(row, widths)))
-    return 1 if failed else 0
-
-
-def _ngkit_text(checkout: Path, relative: str, ref: str) -> str:
-    """The content of *relative* at *ref* in *checkout*.
-
-    Raises:
-        RuntimeError: The file is missing at *ref*.
-    """
-    shown = subprocess.run(
-        ["git", "-C", str(checkout), "show", f"{ref}:{relative}"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if shown.returncode != 0:
-        raise RuntimeError(f"{relative} is not at {ref} in {checkout}")
-    return shown.stdout
-
-
-def ngkit_diff(checkout: Path, cell_dir: Path, ref: str = NGKIT_REF) -> list[str]:
-    """Unified diffs of ngkit's files at *ref* against the same paths in *cell_dir*.
-
-    Raises:
-        RuntimeError: A file is missing at *ref* in *checkout*.
-    """
-    lines: list[str] = []
-    for relative in NGKIT_FILES:
-        file = cell_dir / relative
-        rendered = file.read_text(encoding="utf-8") if file.is_file() else ""
-        lines += difflib.unified_diff(
-            _ngkit_text(checkout, relative, ref).splitlines(),
-            rendered.splitlines(),
-            fromfile=f"ngkit/{relative}",
-            tofile=f"kiln/{relative}",
-            lineterm="",
-        )
-    return lines
-
-
-def ngkit_review(
-    checkout: Path, cell_dir: Path, review_dir: Path, ref: str = NGKIT_REF
-) -> None:
-    """Write each ngkit file at *ref* and the cell's copy to `before-ngkit/` and `after-kiln/`.
-
-    Replaces *review_dir*. A file the cell lacks is written empty.
-
-    Raises:
-        RuntimeError: A file is missing at *ref* in *checkout*.
-    """
-    if review_dir.exists():
-        _remove(review_dir)
-    for relative in NGKIT_FILES:
-        before = review_dir / "before-ngkit" / relative
-        after = review_dir / "after-kiln" / relative
-        before.parent.mkdir(parents=True, exist_ok=True)
-        after.parent.mkdir(parents=True, exist_ok=True)
-        before.write_text(_ngkit_text(checkout, relative, ref), encoding="utf-8")
-        file = cell_dir / relative
-        after.write_text(
-            file.read_text(encoding="utf-8") if file.is_file() else "",
-            encoding="utf-8",
-        )
-
-
-def ngkit(checkout: Path, out_root: Path) -> int:
-    """Render the `node-lib` cell and write its diff against *checkout* to `ngkit.diff`.
-
-    Returns 1 when a step failed.
-    """
-    cell = next(c for c in CELLS if c.archetype == "node-lib")
-    dest = out_root / ref_dir("") / cell.name
-    try:
-        render_cell(cell, dest, ["uv", "run", "--project", str(ROOT), "kiln"])
-        lines = ngkit_diff(checkout, dest)
-        review = out_root / "scratch" / "ngkit-review"
-        ngkit_review(checkout, dest, review)
-    except RuntimeError as error:
-        print(error, file=sys.stderr)
-        return 1
-    out_root.mkdir(parents=True, exist_ok=True)
-    (out_root / "ngkit.diff").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"{sum(line.startswith('@@') for line in lines)} hunks in ngkit.diff")
-    print(f"before-ngkit/ and after-kiln/ in {review}")
-    return 0
 
 
 def _snapshot_kept(relative: str) -> bool:
@@ -711,12 +517,9 @@ def parity(out_root: Path) -> int:
 
 
 def main(argv: list[str]) -> int:
-    """Run `render`, `validate`, `compare`, `ngkit`, `parity` or `snapshots` with the refs it takes."""
-    usage = (
-        "usage: golden_matrix.py {render,validate} [REF] | compare BASE [REF]"
-        " | ngkit CHECKOUT | parity | snapshots"
-    )
-    commands = ("render", "validate", "compare", "ngkit", "parity", "snapshots")
+    """Run `render`, `validate`, `parity` or `snapshots` with the refs it takes."""
+    usage = "usage: golden_matrix.py {render,validate} [REF] | parity | snapshots"
+    commands = ("render", "validate", "parity", "snapshots")
     if not argv or argv[0] not in commands or len(argv) > 3:
         print(usage, file=sys.stderr)
         return 2
@@ -731,16 +534,6 @@ def main(argv: list[str]) -> int:
             print(usage, file=sys.stderr)
             return 2
         return parity(GOLDENS)
-    if argv[0] == "ngkit":
-        if len(argv) != 2 or not argv[1]:
-            print(usage, file=sys.stderr)
-            return 2
-        return ngkit(Path(argv[1]).resolve(), GOLDENS)
-    if argv[0] == "compare":
-        if len(argv) < 2 or not argv[1] or len(argv) > 3:
-            print(usage, file=sys.stderr)
-            return 2
-        return compare(argv[1], argv[2] if len(argv) == 3 else "", GOLDENS)
     if len(argv) > 2:
         print(usage, file=sys.stderr)
         return 2

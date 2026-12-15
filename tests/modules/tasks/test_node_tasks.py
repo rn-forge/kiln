@@ -328,15 +328,6 @@ def test_required_validate_names_the_python_tasks(name: str) -> None:
     assert not [r for r in required if r.startswith("quality:") and r not in allowed]
 
 
-@pytest.mark.parametrize(("archetype", "extra"), ALL_CELLS)
-def test_task_layout_accepts_the_rendered_files(
-    tmp_path: Path, archetype: str, extra: str
-) -> None:
-    root = _ci_root(tmp_path, archetype, extra)
-    cycle.apply(root)
-    assert _codes(root) == []
-
-
 NODE_LIB_CI_TASKS = ("test", "test:has-e2e", "test:playwright", "test:playwright-deps")
 
 

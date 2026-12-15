@@ -18,8 +18,10 @@ from rn_forge.kiln.modules.core.steps import step_commands
 from rn_forge.kiln.modules.tasks.taskfile import include_map, task_refs, task_specs
 from tests.modules.tasks import graph as taskgraph
 from tests.modules.tasks.support import (
+    ALL_CELLS,
     RENDER_CELLS,
     _ci_root,
+    _codes,
     _load,
     _node_lib_root,
 )
@@ -171,3 +173,12 @@ def test_managed_workflows_and_blocks_call_existing_tasks(
             continue
         missing += [f"{relative}: {n}" for n in taskgraph.unresolved_in(texts, graph)]
     assert missing == []
+
+
+@pytest.mark.parametrize(("archetype", "extra"), ALL_CELLS)
+def test_task_layout_accepts_the_rendered_files(
+    tmp_path: Path, archetype: str, extra: str
+) -> None:
+    root = _ci_root(tmp_path, archetype, extra)
+    cycle.apply(root)
+    assert _codes(root) == []

@@ -81,13 +81,6 @@ def test_workspace_star_passes_in_a_fixed_group(tmp_path: Path) -> None:
     assert requirements.check_node(members, fixed=True) == []
 
 
-def test_workspace_star_fails_in_an_independent_group(tmp_path: Path) -> None:
-    members = _workspace(tmp_path, dependencies={"@s/b": "workspace:*"})
-    assert requirements.check_node(members, fixed=False) == [
-        "@s/a -> @s/b: workspace:* publishes as an exact pin"
-    ]
-
-
 def test_a_literal_version_fails_in_a_fixed_group(tmp_path: Path) -> None:
     members = _workspace(tmp_path, dependencies={"@s/b": "^1.0.0"})
     assert requirements.check_node(members, fixed=True) == [

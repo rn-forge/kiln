@@ -7,7 +7,6 @@ import re
 from pathlib import Path
 
 import rn_forge.kiln as kiln_package
-from packaging.utils import canonicalize_name
 from rn_forge.kiln.devops.ci import requirement_name
 
 KILN = Path(kiln_package.__file__).parent
@@ -70,26 +69,12 @@ def test_one_step_scanner() -> None:
 
 
 def test_one_docs_helper_each() -> None:
-    from rn_forge.kiln.modules.docs import packages, pages, parsed
-    from rn_forge.kiln.modules.docs.work import model
-    from rn_forge.kiln.modules.docs.findings import error
-
-    assert callable(error)
-    assert callable(parsed.local_links)
-    assert callable(pages.content_pages)
-    assert callable(pages.nav_pages)
-    assert callable(model.feature_sort_key)
-    assert callable(packages.project_urls)
-
-    # Copies left under the merge rule, if any, are listed here with a reason.
-    allowed: dict[str, set[str]] = {}
     gone = {"_error", "_content_pages", "_is_page", "_nav_names", "_FEATURE_FILE_RE"}
     for path in _python_files(MODULES / "docs"):
-        assert not (gone & _defined_names(path) - allowed.get(path.name, set())), path
+        assert not gone & _defined_names(path), path
 
 
 def test_devops_names_follow_packaging() -> None:
-    assert canonicalize_name("Foo_Bar.baz") == "foo-bar-baz"
     assert requirement_name("Foo_Bar[x]>=1; python_version>'3'") == "foo-bar"
 
 

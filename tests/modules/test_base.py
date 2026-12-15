@@ -11,6 +11,7 @@ import pytest
 
 from rn_forge.commons.exceptions import AppException
 
+from rn_forge.kiln.modules import registry
 from rn_forge.kiln.modules.base import KilnModule, ModuleRegistry, Option
 from rn_forge.kiln.modules.registry import builtin
 
@@ -116,3 +117,17 @@ def test_every_shipped_module_registers_without_a_collision() -> None:
         "cicd",
         "instructions",
     ]
+
+
+def test_builtin_is_cached() -> None:
+    assert registry.builtin() is registry.builtin()
+
+
+def test_no_module_declares_checks() -> None:
+    modules = Path(registry.__file__).parent
+    offenders = [
+        str(path)
+        for path in modules.rglob("*.py")
+        if "def checks(self" in path.read_text(encoding="utf-8")
+    ]
+    assert offenders == []

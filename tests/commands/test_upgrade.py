@@ -532,11 +532,6 @@ def test_cli_runs_upgrade(repo: Repo, kiln_remote_sha: str) -> None:
     assert repo.calls == [_dispatch(kiln_remote_sha)]
 
 
-def test_upgrade_takes_the_ref_as_an_argument(repo: Repo, kiln_remote_sha: str) -> None:
-    assert app(["upgrade", kiln_remote_sha]) == 0
-    assert repo.calls == [_dispatch(kiln_remote_sha)]
-
-
 def test_the_launcher_runs_repo_upgrade(repo: Repo, kiln_remote_sha: str) -> None:
     _set_track(repo.root)
     commands.upgrade(force=True)

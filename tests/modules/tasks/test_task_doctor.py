@@ -36,21 +36,6 @@ LINT_ORDER = [
 ]
 
 
-REMOVED_KEYS = [
-    "quality:lint:generated",
-    "quality:lint:rn-forge-deps",
-    "quality:lint:task-layout",
-    "ci:lint:entrypoint",
-    "ci:lint:pins",
-    "ci:lint:hooks",
-    "docs:lint:site",
-    "docs:lint:structure",
-    "docs:lint:generate",
-    "docs:lint",
-    "kiln:doctor",
-]
-
-
 KILN_DOCTOR_CMDS = [
     {"cmd": "{{.KILN}} doctor .", "if": '[ -z "{{.KILN_DOCTOR_FULL}}" ]'},
     {"cmd": "{{.KILN}} doctor . --full", "if": '[ -n "{{.KILN_DOCTOR_FULL}}" ]'},
@@ -247,25 +232,6 @@ def test_docs_yml_holds_the_three_verbs(tmp_path: Path) -> None:
     tasks = _load(root, "tasks/docs.yml")["tasks"]
     assert set(tasks) == {"build", "serve", "generate"}
     assert not any("internal" in task for task in tasks.values())
-
-
-@pytest.mark.parametrize("key", REMOVED_KEYS)
-def test_removed_keys_are_refused(tmp_path: Path, key: str) -> None:
-    root = _root(
-        tmp_path,
-        extra=f'\n[tasks]\n[tasks.command_overrides]\n"{key}" = "echo hi"\n',
-    )
-    with pytest.raises(AppException, match=re.escape(key)):
-        TASKS.artifacts(KilnConfig.load(root), root)
-
-
-@pytest.mark.parametrize(("archetype", "extra"), ALL_CELLS)
-def test_task_layout_accepts_the_rendered_files(
-    tmp_path: Path, archetype: str, extra: str
-) -> None:
-    root = _ci_root(tmp_path, archetype, extra)
-    cycle.apply(root)
-    assert _codes(root) == []
 
 
 @pytest.mark.parametrize(

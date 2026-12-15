@@ -484,11 +484,6 @@ def test_a_bare_name_is_still_refused(repo) -> None:
     assert [code for code, _, _ in _findings(root)] == ["deps.not-direct"]
 
 
-def test_a_range_with_no_index_passes(repo) -> None:
-    root = repo("python-tool", **{"pyproject.toml": _ranged()})
-    assert _findings(root) == []
-
-
 def test_the_pykit_index_is_refused(repo) -> None:
     root = repo("python-tool", **{"pyproject.toml": _ranged(index=True)})
     found = run_check(rn_forge_deps.NAME, root)

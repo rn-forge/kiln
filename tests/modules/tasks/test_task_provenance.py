@@ -150,33 +150,3 @@ def test_quality_yml_has_no_docs_task(tmp_path: Path) -> None:
     cycle.apply(root)
     quality = _load(root, "tasks/quality.yml")["tasks"]
     assert not [key for key in quality if key.startswith("lint:docs")]
-
-
-@pytest.mark.parametrize(
-    "key",
-    [
-        "docs:structure",
-        "docs:lint",
-        "quality:lint:docs",
-        "quality:lint:docs-structure",
-        "quality:lint:docs-generate",
-    ],
-)
-def test_old_keys_are_refused(tmp_path: Path, key: str) -> None:
-    root = _root(
-        tmp_path,
-        extra=f'\n[tasks]\n[tasks.command_overrides]\n"{key}" = "echo hi"\n',
-    )
-    with pytest.raises(AppException, match=re.escape(key)):
-        TASKS.artifacts(KilnConfig.load(root), root)
-
-
-@pytest.mark.parametrize(
-    ("archetype", "extra"), [(a, "") for a in ARCHETYPES] + list(WEB_CELLS)
-)
-def test_task_layout_accepts_the_rendered_files(
-    tmp_path: Path, archetype: str, extra: str
-) -> None:
-    root = _ci_root(tmp_path, archetype, extra)
-    cycle.apply(root)
-    assert _codes(root) == []

@@ -13,9 +13,6 @@ THIS = Path(__file__).resolve()
 PRIVATE = re.compile("commands" + r"\._[A-Za-z]")
 PATCH = re.compile(r"monkeypatch\.setattr\(\s*" + "commands")
 
-# Tests patch a scaffold step at its definition module, so this list stays empty.
-ALLOWED = frozenset[str]()
-
 
 def _enclosing(tree: ast.Module, line: int) -> str:
     """The outermost function holding *line*, or `<module>`."""
@@ -44,4 +41,4 @@ def _offences() -> set[str]:
 
 
 def test_tests_use_only_public_commands_names() -> None:
-    assert _offences() - ALLOWED == set()
+    assert _offences() == set()

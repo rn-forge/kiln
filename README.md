@@ -42,7 +42,8 @@ task self:golden:render && task self:golden:validate
 
 - Run everything through `task`. `task validate` is the gate.
 - **A standard change is a template change**, reviewed as the rendered cells
-  (`task self:golden:compare BASE=<ref>`), per the
+  (`task self:snapshots:update`, then review the diff of
+  `tests/fixtures/snapshots/`), per the
   [render-matrix policy](docs/reference/standard-repo.md#the-render-matrix).
   The change commits its `task self:snapshots:update` diff.
 - The policy and docs checks are `kiln doctor`, and `task docs:generate` writes

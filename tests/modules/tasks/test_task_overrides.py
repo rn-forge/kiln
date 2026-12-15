@@ -4,8 +4,10 @@ from __future__ import annotations
 import re
 from pathlib import Path
 import pytest
+from rn_forge.commons.exceptions import AppException
+from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core import cycle
-from rn_forge.kiln.modules.tasks import artifacts
+from rn_forge.kiln.modules.tasks import TASKS, artifacts
 from tests.conftest import requires
 from tests.modules.tasks.support import _load, _root, _run_task
 
@@ -61,3 +63,36 @@ def test_every_overridable_task_is_used_by_a_template_and_no_other_is() -> None:
         for name in re.findall(r'override(?:s\.get)?\("([^"]+)"\)', path.read_text())
     }
     assert used == set(artifacts.OVERRIDABLE)
+
+
+RETIRED_KEYS = [
+    "docs:structure",
+    "docs:lint",
+    "docs:lint:site",
+    "docs:lint:structure",
+    "docs:lint:generate",
+    "quality:lint:docs",
+    "quality:lint:docs-structure",
+    "quality:lint:docs-generate",
+    "quality:lint:generated",
+    "quality:lint:rn-forge-deps",
+    "quality:lint:task-layout",
+    "quality:lint:ci-entrypoint",
+    "quality:lint:ci-pins",
+    "quality:lint:ci-hooks",
+    "quality:lint:workflows",
+    "ci:lint:entrypoint",
+    "ci:lint:pins",
+    "ci:lint:hooks",
+    "kiln:doctor",
+]
+
+
+@pytest.mark.parametrize("key", RETIRED_KEYS)
+def test_a_retired_override_key_is_refused(tmp_path: Path, key: str) -> None:
+    root = _root(
+        tmp_path,
+        extra=f'\n[tasks]\n[tasks.command_overrides]\n"{key}" = "echo hi"\n',
+    )
+    with pytest.raises(AppException, match=re.escape(key)):
+        TASKS.artifacts(KilnConfig.load(root), root)

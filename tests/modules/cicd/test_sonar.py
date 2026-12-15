@@ -10,8 +10,6 @@ from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core.pins import load_pins
 from tests.modules.cicd.test_ci_ok import _jobs, _write
 from tests.modules.cicd.support import (
-    NGKIT,
-    NGKIT_REF,
     _ci_jobs,
     _node_lib_ci,
     _rendered,
@@ -92,26 +90,6 @@ def test_properties_are_ngkits_generic_keys(tmp_path: Path) -> None:
         "**/.storybook/**,**/.venv/**"
     ) in lines
     assert not any("python" in line or "coverage.exclusions" in line for line in lines)
-    if not (NGKIT / ".git").exists():
-        pytest.skip("no ngkit checkout beside this repository")
-    golden = subprocess.run(
-        ["git", "-C", str(NGKIT), "show", f"{NGKIT_REF}:{SONAR_PROPERTIES}"],
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout.splitlines()
-    for key in (
-        "sonar.sources",
-        "sonar.tests",
-        "sonar.test.inclusions",
-        "sonar.exclusions",
-    ):
-        ours = next(line for line in lines if line.startswith(f"{key}="))
-        theirs = next(line for line in golden if line.startswith(f"{key}="))
-        if key == "sonar.exclusions":
-            assert theirs.startswith(ours)
-        else:
-            assert ours == theirs
 
 
 def test_ci_ok_needs_sonar_only_when_sonar_is_on(tmp_path: Path) -> None:

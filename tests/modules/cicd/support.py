@@ -213,12 +213,6 @@ def _lib_root(path: Path) -> Path:
 SETUP_ACTION = ".github/actions/setup/action.yml"
 
 
-NGKIT = Path(__file__).resolve().parents[4] / "ngkit"
-
-
-NGKIT_REF = "0c2cd2a"
-
-
 CI_YML = ".github/workflows/ci.yml"
 
 

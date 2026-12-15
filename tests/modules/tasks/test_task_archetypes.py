@@ -610,21 +610,6 @@ def test_an_unknown_override_key_is_still_refused(tmp_path: Path) -> None:
         TASKS.artifacts(KilnConfig.load(root), root)
 
 
-@pytest.mark.parametrize(
-    ("archetype", "extra"),
-    [(a, "") for a in ARCHETYPES] + list(WEB_CELLS),
-)
-def test_task_layout_accepts_the_rendered_files(
-    tmp_path: Path, archetype: str, extra: str
-) -> None:
-    if archetype in ARCHETYPES:
-        root = _root(tmp_path, archetype)
-    else:
-        root = _web_root(tmp_path, archetype, "fastapi", extra=extra)
-    cycle.apply(root)
-    assert _codes(root) == []
-
-
 KILN_REF = {"task": "kiln:doctor"}
 
 

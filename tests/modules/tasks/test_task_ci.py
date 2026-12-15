@@ -64,14 +64,6 @@ SINGLE_PIPELINE_TASKS = {
 }
 
 
-OLD_CI_KEYS = [
-    "quality:lint:ci-entrypoint",
-    "quality:lint:ci-pins",
-    "quality:lint:ci-hooks",
-    "quality:lint:workflows",
-]
-
-
 @pytest.mark.parametrize(("archetype", "extra"), ALL_CELLS)
 def test_every_archetype_renders_ci_yml(
     tmp_path: Path, archetype: str, extra: str
@@ -170,16 +162,6 @@ def test_overrides_take_the_new_keys(tmp_path: Path, key: str) -> None:
     assert tasks[key.removeprefix("ci:")]["cmds"] == ["echo hi"]
 
 
-@pytest.mark.parametrize("key", OLD_CI_KEYS)
-def test_old_keys_are_refused(tmp_path: Path, key: str) -> None:
-    root = _root(
-        tmp_path,
-        extra=f'\n[tasks]\n[tasks.command_overrides]\n"{key}" = "echo hi"\n',
-    )
-    with pytest.raises(AppException, match=re.escape(key)):
-        TASKS.artifacts(KilnConfig.load(root), root)
-
-
 @pytest.mark.parametrize("name", archetypes.shipped())
 def test_required_validate_names_the_ci_tasks(name: str) -> None:
     required = archetypes.load(name).required_validate
@@ -192,15 +174,6 @@ def test_required_validate_names_the_ci_tasks(name: str) -> None:
         or r.endswith(":workflows")
         and r.startswith("quality:")
     ]
-
-
-@pytest.mark.parametrize(("archetype", "extra"), ALL_CELLS)
-def test_task_layout_accepts_the_rendered_files(
-    tmp_path: Path, archetype: str, extra: str
-) -> None:
-    root = _ci_root(tmp_path, archetype, extra)
-    cycle.apply(root)
-    assert _codes(root) == []
 
 
 @pytest.mark.parametrize("namespace", sorted(GENERATED_NAMESPACES))

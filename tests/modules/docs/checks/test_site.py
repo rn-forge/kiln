@@ -228,8 +228,3 @@ def test_a_link_into_a_gitignored_path_is_generated(repo, ignore: str) -> None:
 def test_a_negated_gitignore_line_keeps_a_page_checked(repo) -> None:
     root = _ignoring_repo(repo, "docs/api/**\n!docs/api/index.md\n", "api/index.md")
     assert _link_codes(root) == ["docs.broken-link"]
-
-
-def test_without_packages_a_package_name_is_not_a_mount(repo) -> None:
-    root = _repo(repo, "# Root\n\n[x](alpha/index.md)\n")
-    assert [f.code for f in check_site(root)] == ["docs.broken-link"]

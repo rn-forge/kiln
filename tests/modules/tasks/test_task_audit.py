@@ -182,15 +182,6 @@ def test_required_validate_gains_it(name: str) -> None:
     )
 
 
-@pytest.mark.parametrize(("archetype", "extra"), AUDIT_ALL_CELLS)
-def test_task_layout_accepts_the_rendered_files(
-    tmp_path: Path, archetype: str, extra: str
-) -> None:
-    root = _audit_root(tmp_path, archetype, extra)
-    cycle.apply(root)
-    assert _codes(root) == []
-
-
 def test_audit_override_is_refused(tmp_path: Path) -> None:
     root = _root(
         tmp_path,
