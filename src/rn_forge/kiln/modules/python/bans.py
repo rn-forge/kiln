@@ -41,6 +41,8 @@ def reconcile(root: Path, config: KilnConfig, *, write: bool = True) -> list[Pat
         workspace_root = _is_workspace_root(config, relative)
         floors = _floors(root, config, relative, workspace_root)
         document = DocumentUtils.read_document(path)
+        if _is_tooling_root(document, floors):
+            continue
         if not _sync(
             document,
             _messages(replacements.applicable(entries, floors)),
@@ -53,6 +55,11 @@ def reconcile(root: Path, config: KilnConfig, *, write: bool = True) -> list[Pat
             DocumentUtils.write_document(path, document)
             blank_before_tables(path)
     return changed
+
+
+def _is_tooling_root(document: Any, floors: dict[str, str]) -> bool:
+    """Whether a `pyproject.toml` has no ruff table and declares no rn-forge floor."""
+    return "ruff" not in document.get("tool", {}) and not floors
 
 
 def _is_workspace_root(config: KilnConfig, relative: Path) -> bool:

@@ -15,7 +15,7 @@ from rn_forge.kiln import archetypes
 from rn_forge.kiln.commands import ask, output
 from rn_forge.kiln.commands.generate import add_package
 from rn_forge.kiln.config import KilnConfig, docs_members
-from rn_forge.kiln.modules.core import cycle, kiln_ref
+from rn_forge.kiln.modules.core import cycle, kiln_ref, tooling
 from rn_forge.kiln.modules.core.config import catalog
 from rn_forge.kiln.modules.core.config.manager import ConfigManager, read_start
 from rn_forge.kiln.modules.core.names import module_name
@@ -140,12 +140,15 @@ def new(
 
     workspace = _stage(directory.name)
     catalog.write(workspace, bare)
-
-    raw_backend = workspace.parent / "backend"
-    raw_frontend = workspace.parent / "frontend"
-    python_scaffold.scaffold_backend(raw_backend, bare)
-    frontend_workspace = node_scaffold.scaffold_node(raw_frontend, bare)
-    python_scaffold.reconcile_backend(raw_backend, workspace, bare)
+    if resolved.manifest.python_product:
+        raw_backend = workspace.parent / "backend"
+        python_scaffold.scaffold_backend(raw_backend, bare)
+        python_scaffold.reconcile_backend(raw_backend, workspace, bare)
+    else:
+        tooling.write_root(workspace, bare)
+    frontend_workspace = node_scaffold.scaffold_node(
+        workspace.parent / "frontend", bare
+    )
     if frontend_workspace is not None:
         node_scaffold.reconcile_node(workspace, frontend_workspace, bare)
     instructions_scaffold.scaffold(workspace, bare)
@@ -241,7 +244,8 @@ def resolve_config(
     package = module or module_name(name)
     for key, value in python_starter.starter_flags(archetype, name, package).items():
         DictUtils.set(flags, key, value)
-
+    if manifest.layout == "docs":
+        DictUtils.set(flags, "ci", {"sonar": False, "release": "none"})
     return ConfigManager().resolve(flags=flags, start=start)
 
 

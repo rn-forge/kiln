@@ -12,7 +12,13 @@ from tests.conftest import write_config
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.cicd.config import CICD_TOOLS
 from rn_forge.kiln.modules.core import CORE
-from rn_forge.kiln.modules.core.tooling import CORE_TOOLS, distribution, root_groups
+from rn_forge.kiln.modules.core.tooling import (
+    CORE_TOOLS,
+    distribution,
+    root_groups,
+    write_root,
+)
+from rn_forge.kiln.modules.core.versions import PYTHON_VERSION
 from rn_forge.kiln.modules.cicd import CICD
 from rn_forge.kiln.modules.docs import DOCS
 from rn_forge.kiln.modules.instructions import INSTRUCTIONS
@@ -63,6 +69,9 @@ ARCHETYPES = [
 
 def _expected(archetype: str, docs: str) -> dict[str, list[str]]:
     lib = archetype == "python-lib"
+    if archetype in ("node-lib", "docs-site"):
+        dev = sorted([*CORE_TOOLS, *CICD_TOOLS], key=distribution)
+        return {"dev": dev, "docs": DOCS_MKDOCS if docs == "mkdocs" else DOCS_NONE}
     if docs == "mkdocs":
         group = DOCS_MKDOCS_LIB if lib else DOCS_MKDOCS
     else:
@@ -178,3 +187,47 @@ def test_pip_licenses_is_a_task_tool() -> None:
 def test_the_formatter_is_a_dev_dependency_and_a_task_tool() -> None:
     assert "google-yamlfmt" in TASK_TOOLS
     assert len([e for e in CORE_TOOLS if e.startswith("google-yamlfmt>=")]) == 1
+
+
+TOOLING_ARCHETYPES = [("docs-site", {"sonar": False}), ("node-lib", {})]
+
+
+@pytest.mark.parametrize(("archetype", "extra"), TOOLING_ARCHETYPES)
+def test_write_root_writes_the_tooling_root(
+    tmp_path: Path, archetype: str, extra: dict[str, object]
+) -> None:
+    write_config(tmp_path, archetype, name="demo", docs="mkdocs", **extra)  # type: ignore[arg-type]
+    config = KilnConfig.load(tmp_path)
+    write_root(tmp_path, config)
+    document = tomllib.loads((tmp_path / "pyproject.toml").read_text(encoding="utf-8"))
+    groups = root_groups(config)
+    assert document["tool"] == {"uv": {"no-sources": True}}
+    assert document["dependency-groups"] == {
+        "dev": groups["dev"],
+        "docs": groups["docs"],
+    }
+    assert "project" not in document
+    assert (tmp_path / ".python-version").read_text(
+        encoding="utf-8"
+    ) == f"{PYTHON_VERSION}\n"
+    assert "## uv ##\n" in (tmp_path / ".gitignore").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(("archetype", "extra"), TOOLING_ARCHETYPES)
+def test_a_tooling_root_has_no_python_tools(
+    tmp_path: Path, archetype: str, extra: dict[str, object]
+) -> None:
+    write_config(tmp_path, archetype, name="demo", docs="mkdocs", **extra)  # type: ignore[arg-type]
+    names = {
+        distribution(entry)
+        for entries in root_groups(KilnConfig.load(tmp_path)).values()
+        for entry in entries
+    }
+    assert not names & {
+        "ruff",
+        "pyright",
+        "pytest",
+        "import-linter",
+        "pip-audit",
+        "pip-licenses",
+    }

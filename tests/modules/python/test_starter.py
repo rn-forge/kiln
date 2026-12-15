@@ -333,6 +333,10 @@ def test_python_starters_are_its_starter_paths(tmp_path: Path) -> None:
     assert not PYTHON.starters(config, tmp_path)
 
 
+def test_starter_flags_leave_docs_site_to_new() -> None:
+    assert starter.starter_flags("docs-site", "demo", "demo") == {}
+
+
 def test_starter_flags_seed_cli_and_lifecycle() -> None:
     cli = {
         "name": "demo",

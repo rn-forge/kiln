@@ -32,14 +32,18 @@ from rn_forge.kiln.modules.core.tooling import distribution, root_groups
 from rn_forge.kiln.modules.python import pyproject as python_pyproject
 from rn_forge.kiln.modules.python import scaffold as python_scaffold
 from rn_forge.kiln.modules.python.checks import rn_forge_deps
+from rn_forge.kiln.modules.core.gitignore import uv_gitignore
+from rn_forge.kiln.modules.python.pyproject import (
+    PYRIGHT_EXPECTED,
+    PYTEST_ADDOPTS,
+    REQUIRES_PYTHON,
+)
 from rn_forge.kiln.modules.python.scaffold import (
-    SAMPLE_TEST,
     add_package,
     reconcile_backend,
-    sample_test,
     scaffold_backend,
-    uv_gitignore,
 )
+from rn_forge.kiln.modules.python.uv_init import SAMPLE_TEST, sample_test
 
 TAPLO = Path(sys.executable).parent / "taplo"
 
@@ -72,11 +76,11 @@ def _mismatches(config: KilnConfig, root: Path) -> list[str]:
             continue
         document = tomllib.loads(path.read_text(encoding="utf-8"))
         tool = document.get("tool", {})
-        for key, expected in python_scaffold.PYRIGHT_EXPECTED.items():
+        for key, expected in PYRIGHT_EXPECTED.items():
             if tool.get("pyright", {}).get(key) != expected:
                 found.append(f"{relative}: tool.pyright.{key}")
         addopts = tool.get("pytest", {}).get("ini_options", {}).get("addopts")
-        if addopts != python_scaffold.PYTEST_ADDOPTS:
+        if addopts != PYTEST_ADDOPTS:
             found.append(f"{relative}: tool.pytest.ini_options.addopts")
     return found
 
@@ -639,7 +643,7 @@ def test_build_backend_survives(tmp_path: Path) -> None:
 
 
 def test_addopts_runs_on_every_core() -> None:
-    assert python_scaffold.PYTEST_ADDOPTS == "-ra --import-mode=importlib -n auto"
+    assert PYTEST_ADDOPTS == "-ra --import-mode=importlib -n auto"
 
 
 @pytest.mark.parametrize("archetype", ["python-app", "python-tool", "python-lib"])
@@ -718,7 +722,7 @@ def test_kiln_new_packages_keep_their_starter(tmp_path: Path) -> None:
 
 
 def test_requires_python_follows_the_pin() -> None:
-    assert python_scaffold.REQUIRES_PYTHON == ">=3.14"
+    assert REQUIRES_PYTHON == ">=3.14"
 
 
 def _pyprojects(root: Path) -> list[Path]:

@@ -7,9 +7,13 @@ the rule it negates.
 
 from __future__ import annotations
 
+import tempfile
+from functools import cache
 from pathlib import Path
 
-__all__ = ["GITIGNORE", "append", "normalize"]
+from rn_forge.kiln.modules.core.process import run
+
+__all__ = ["GITIGNORE", "append", "normalize", "uv_gitignore"]
 
 GITIGNORE = ".gitignore"
 
@@ -40,3 +44,29 @@ def append(root: Path, body: str, tool: str) -> None:
     sections = [part for part in (existing, section) if part]
     if sections:
         target.write_text("\n".join(sections), encoding="utf-8")
+
+
+@cache
+def uv_gitignore() -> str:
+    """The `.gitignore` body uv writes into a new Git repository.
+
+    Captured in a temporary directory, once per process: the target itself
+    never gets a `.git/`.
+
+    Raises:
+        AppException: `uv` is not on `PATH`, or exits non-zero.
+    """
+    with tempfile.TemporaryDirectory(prefix="kiln-uv-") as scratch:
+        run(
+            "uv-init[gitignore]",
+            "uv",
+            "init",
+            "--name",
+            "capture",
+            "--vcs",
+            "git",
+            "--no-readme",
+            "--bare",
+            cwd=Path(scratch),
+        )
+        return (Path(scratch) / GITIGNORE).read_text(encoding="utf-8")

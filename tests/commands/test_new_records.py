@@ -7,6 +7,7 @@ from collections.abc import Callable
 from pathlib import Path
 from rn_forge.commons.runtime.console import OutputMode, console
 from rn_forge.kiln.modules.node import scaffold as node_scaffold
+from rn_forge.kiln.modules.core import tooling
 from rn_forge.kiln.modules.python import scaffold as python_scaffold
 from tests.conftest import new_repo
 from typing import Any
@@ -34,6 +35,7 @@ def test_new_formats_after_apply(
 
     monkeypatch.setattr(python_scaffold, "scaffold_backend", lambda *_: None)
     monkeypatch.setattr(python_scaffold, "reconcile_backend", lambda *_: None)
+    monkeypatch.setattr(tooling, "write_root", lambda *_: None)
     monkeypatch.setattr(
         node_scaffold,
         "scaffold_node",
@@ -91,3 +93,21 @@ def test_neither_instruction_file_is_scaffolded(
     assert "AGENTS.md" in paths
     assert "CLAUDE.md" not in paths
     assert not (root / "CLAUDE.md").exists()
+
+
+def test_new_docs_site_flags_turn_off_sonar_and_release() -> None:
+    from rn_forge.kiln.commands.new import resolve_config
+
+    resolved = resolve_config(
+        "demo",
+        archetype="docs-site",
+        docs="mkdocs",
+        backend=None,
+        frontend=None,
+        module=None,
+        config=None,
+        owner="rn-forge",
+        allow_untested=False,
+    )
+    assert resolved.document.ci.sonar is False
+    assert resolved.document.ci.release == "none"

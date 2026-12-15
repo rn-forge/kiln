@@ -37,11 +37,16 @@ from rn_forge.kiln.modules.node.scaffold import (
     reconcile_node,
     scaffold_node,
 )
+from rn_forge.kiln.modules.core.tooling import write_root
 from rn_forge.kiln.modules.python.scaffold import reconcile_backend, scaffold_backend
 
 
 def scaffold(root: Path, config: KilnConfig) -> None:
-    """`uv init` into *root*, then reconcile it where it was written."""
+    """Write the tooling root, or `uv init` into *root* and reconcile it."""
+    if not config.manifest.python_product:
+        root.mkdir(parents=True, exist_ok=True)
+        write_root(root, config)
+        return
     raw = root.parent / f"{root.name}-raw"
     raw.mkdir()
     scaffold_backend(raw, config)
@@ -267,7 +272,6 @@ def test_node_lib_is_shipped_and_loads() -> None:
     assert manifest.dependencies.allowed == []
     assert manifest.modules == [
         "core",
-        "python",
         "node",
         "docs",
         "tasks",

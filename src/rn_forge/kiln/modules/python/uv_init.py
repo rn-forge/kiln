@@ -1,21 +1,18 @@
-"""`uv init` for a new repository: the raw output kiln reconciles afterwards.
+"""`uv init` for a Python archetype's new repository: the raw output kiln reconciles afterwards.
 
-This is the only subprocess kiln starts. It never templates what `uv init`
-writes; the reconcile only fixes the `pyproject.toml` sections the checks verify.
+It never templates what `uv init` writes; the reconcile only fixes the
+`pyproject.toml` sections the checks verify.
 """
 
 from __future__ import annotations
 
 import shutil
-import tempfile
-from functools import cache
 from pathlib import Path
 
-from rn_forge.kiln.modules.core import gitignore
 from rn_forge.kiln.modules.core.names import module_name
 from rn_forge.kiln.modules.core.process import run
 
-__all__ = ["SAMPLE_TEST", "sample_test", "uv_gitignore", "uv_init", "write_sample_test"]
+__all__ = ["SAMPLE_TEST", "sample_test", "uv_init", "write_sample_test"]
 
 SAMPLE_TEST = Path("tests") / "test_package.py"
 """The sample test `scaffold_backend` writes into each package `uv init` creates."""
@@ -42,32 +39,6 @@ def write_sample_test(package: Path, name: str, module: str | None = None) -> No
     path = package / SAMPLE_TEST
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(sample_test(name, module), encoding="utf-8")
-
-
-@cache
-def uv_gitignore() -> str:
-    """The `.gitignore` body uv writes into a new Git repository.
-
-    Captured in a temporary directory, once per process: the target itself
-    never gets a `.git/`.
-
-    Raises:
-        AppException: `uv` is not on `PATH`, or exits non-zero.
-    """
-    with tempfile.TemporaryDirectory(prefix="kiln-uv-") as scratch:
-        run(
-            "uv-init[gitignore]",
-            "uv",
-            "init",
-            "--name",
-            "capture",
-            "--vcs",
-            "git",
-            "--no-readme",
-            "--bare",
-            cwd=Path(scratch),
-        )
-        return (Path(scratch) / gitignore.GITIGNORE).read_text(encoding="utf-8")
 
 
 def uv_init(

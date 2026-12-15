@@ -2,7 +2,7 @@
 # MkDocs site; the root pyproject.toml carries only kiln's tooling.
 name = "docs-site"
 description = "A docs site with no code: design documents, specs and decisions"
-modules = ["core", "python", "docs", "tasks", "cicd", "instructions"]
+modules = ["core", "docs", "tasks", "cicd", "instructions"]
 layout = "docs"
 stack = []
 python_product = false

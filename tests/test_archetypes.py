@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import pytest
+from tests.conftest import write_config
 
 from rn_forge.commons.exceptions import AppException
 
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.config import KilnConfig, WebAppSettings, settings_model
 from rn_forge.kiln.modules.core.config.schema import ArchetypeSettings
+from rn_forge.kiln.modules.python import bans
 from rn_forge.kiln.modules.registry import builtin
 
 PYTHON_ARCHETYPES = [
@@ -62,7 +64,6 @@ def test_docs_site_manifest_loads_without_code_tooling() -> None:
     )
     assert archetype.modules == [
         "core",
-        "python",
         "docs",
         "tasks",
         "cicd",
@@ -462,3 +463,22 @@ def test_only_python_tool_declares_lifecycle() -> None:
     assert [n for n in archetypes.shipped() if archetypes.load(n).lifecycle] == [
         "python-tool"
     ]
+
+
+@pytest.mark.parametrize("name", archetypes.shipped())
+def test_only_python_products_enable_the_python_module(name: str) -> None:
+    manifest = archetypes.load(name)
+    assert ("python" in manifest.modules) == manifest.python_product
+
+
+def test_bans_leave_a_tooling_root_alone(tmp_path) -> None:
+    write_config(tmp_path, "docs-site", name="demo", docs="mkdocs", sonar=False)
+    path = tmp_path / "pyproject.toml"
+    path.write_text(
+        "[tool.uv]\nno-sources = true\n\n[dependency-groups]\ndev = []\n",
+        encoding="utf-8",
+    )
+    before = path.read_text(encoding="utf-8")
+    assert bans.reconcile(tmp_path, KilnConfig.load(tmp_path)) == []
+    assert bans.reconcile(tmp_path, KilnConfig.load(tmp_path), write=False) == []
+    assert path.read_text(encoding="utf-8") == before

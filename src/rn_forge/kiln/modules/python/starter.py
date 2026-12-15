@@ -138,8 +138,6 @@ def starter_flags(archetype: str, name: str, package: str) -> dict[str, object]:
     """The `cli`, `lifecycle` and `ci` config a new *archetype* repository starts with."""
     flags: dict[str, object] = {}
     manifest = archetypes.load(archetype)
-    if manifest.layout == "docs":
-        flags["ci"] = {"sonar": False, "release": "none"}
     if manifest.layout == "single":
         flags["cli"] = {
             "name": name,

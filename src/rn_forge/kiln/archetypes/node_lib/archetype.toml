@@ -2,7 +2,7 @@
 # published libraries; the root pyproject.toml carries only kiln's tooling.
 name = "node-lib"
 description = "A pnpm and Nx workspace of published libraries"
-modules = ["core", "python", "node", "docs", "tasks", "cicd", "instructions"]
+modules = ["core", "node", "docs", "tasks", "cicd", "instructions"]
 settings = "NodeLibSettings"
 layout = "node"
 stack = ["node"]

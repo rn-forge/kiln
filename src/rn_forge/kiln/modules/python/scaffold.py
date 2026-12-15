@@ -24,34 +24,19 @@ from rn_forge.kiln.config import (
 from rn_forge.kiln.modules.core import gitignore
 from rn_forge.kiln.modules.python.config import MODULE_PATTERN, LibSettings
 from rn_forge.kiln.modules.python.pyproject import (
-    PYRIGHT_EXPECTED,
-    PYTEST_ADDOPTS,
-    REQUIRES_PYTHON,
     join_workspace,
     reconcile_pyproject,
     reconcile_pyprojects,
     tidy,
 )
-from rn_forge.kiln.modules.python.uv_init import (
-    SAMPLE_TEST,
-    sample_test,
-    uv_gitignore,
-    uv_init,
-    write_sample_test,
-)
+from rn_forge.kiln.modules.python.uv_init import uv_init, write_sample_test
 
 __all__ = [
-    "PYRIGHT_EXPECTED",
-    "PYTEST_ADDOPTS",
-    "REQUIRES_PYTHON",
-    "SAMPLE_TEST",
     "add_package",
     "declared_modules",
     "package_preflight",
     "reconcile_backend",
-    "sample_test",
     "scaffold_backend",
-    "uv_gitignore",
     "without_members",
 ]
 
@@ -59,8 +44,7 @@ __all__ = [
 def scaffold_backend(raw: Path, config: KilnConfig) -> None:
     """Run `uv init` into *raw*: the raw output, before any reconcile.
 
-    `node-lib` and `docs-site` get the bare root alone. For `python-lib` and the web
-    archetypes, also runs `uv init` for each workspace member in
+    For `python-lib` and the web archetypes, also runs `uv init` for each workspace member in
     `config.packages` and wires the workspace table at the root. `uv init`
     itself refuses a directory that already holds a `pyproject.toml`, so *raw*
     must be empty. Writes uv's own ignore body to `raw/.gitignore`, once, from
@@ -72,11 +56,9 @@ def scaffold_backend(raw: Path, config: KilnConfig) -> None:
     manifest = config.manifest
     workspace = manifest.layout == "workspace"
     web = manifest.layout == "web"
-    bare = manifest.layout in ("node", "docs")
-    has_members = (workspace or web) and not bare
-    if bare or has_members:
-        uv_init(raw, name=config.name, bare=True)
+    has_members = workspace or web
     if has_members:
+        uv_init(raw, name=config.name, bare=True)
         for package in members(config):
             member = raw / package
             member.mkdir(parents=True, exist_ok=True)
@@ -102,10 +84,10 @@ def scaffold_backend(raw: Path, config: KilnConfig) -> None:
                 }
             },
         )
-    elif not bare:
+    else:
         uv_init(raw, name=config.name, bare=False, module=package_module(config))
         write_sample_test(raw, config.name, package_module(config))
-    (raw / gitignore.GITIGNORE).write_text(uv_gitignore(), encoding="utf-8")
+    (raw / gitignore.GITIGNORE).write_text(gitignore.uv_gitignore(), encoding="utf-8")
 
 
 _PACKAGE_NAME = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
