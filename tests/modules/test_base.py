@@ -17,7 +17,7 @@ from rn_forge.kiln.modules.registry import builtin
 PYRIGHT = Path(sys.executable).parent / "pyright"
 
 STUB = """
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 from rn_forge.commons.findings import Finding
@@ -32,6 +32,8 @@ class Stub:
     def options(self) -> Sequence[Option]:
         return ()
 {artifacts}
+    def tool_dependencies(self, config: KilnConfig) -> Mapping[str, Sequence[str]]:
+        return {{}}
     def checks(self, config: KilnConfig, root: Path) -> Sequence[Finding]:
         return ()
 
@@ -55,6 +57,9 @@ class Stub:
 
     def artifacts(self, config, root):
         return ()
+
+    def tool_dependencies(self, config):
+        return {}
 
     def checks(self, config, root):
         return ()

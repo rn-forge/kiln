@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -43,6 +43,15 @@ class PythonModule:
         from rn_forge.kiln.modules.python import starter
 
         return [a.path for a in starter.render(config, root)]
+
+    def tool_dependencies(self, config: KilnConfig) -> Mapping[str, Sequence[str]]:
+        """The root `pyproject.toml` dependency groups this module needs."""
+        from rn_forge.kiln.modules.python.pyproject import PYTHON_TOOLS
+
+        dev = [*PYTHON_TOOLS]
+        if config.manifest.layout == "workspace":
+            dev.append("coverage[toml]>=7.6")
+        return {"dev": dev}
 
 
 PYTHON = PythonModule()

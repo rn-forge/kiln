@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -35,6 +35,12 @@ class DocsModule:
         from rn_forge.kiln.modules.docs import artifacts
 
         return artifacts.render(config, root)
+
+    def tool_dependencies(self, config: KilnConfig) -> Mapping[str, Sequence[str]]:
+        """The root `pyproject.toml` dependency groups this module needs."""
+        from rn_forge.kiln.modules.docs.tooling import docs_group
+
+        return {"docs": docs_group(config)}
 
 
 DOCS = DocsModule()

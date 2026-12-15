@@ -43,6 +43,7 @@ from rn_forge.commons.lang.collections import DictUtils, ListUtils
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.archetypes import RN_FORGE_PREFIX
 from rn_forge.kiln.config import KilnConfig, members
+from rn_forge.kiln.modules.core.tooling import distribution
 from rn_forge.kiln.modules.python import replacements
 from rn_forge.kiln.utils import versions
 
@@ -51,9 +52,6 @@ __all__ = ["CODE", "NAME", "check", "declared_floors"]
 NAME = "rn-forge-deps"
 CODE = "deps"
 
-# A PEP 508 requirement's distribution name: everything before the first extra,
-# specifier, marker or whitespace. `rn-forge-django[codegen]>=0.2` → `rn-forge-django`.
-REQUIREMENT_NAME = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
 # A requirement naming a `[codegen]` extra, among possibly other extras.
 CODEGEN_EXTRA = re.compile(r"^\s*[A-Za-z0-9][A-Za-z0-9._-]*\[[^\]]*\bcodegen\b[^\]]*\]")
 
@@ -62,12 +60,6 @@ _PYKIT_INDEX = "https://rn-forge.github.io/pykit/simple/"
 
 KILN = "rn-forge-kiln"
 """The generator itself: never a dependency of the repo it runs beside."""
-
-
-def distribution(requirement: str) -> str:
-    """The normalized distribution name a PEP 508 requirement names."""
-    match = REQUIREMENT_NAME.match(requirement)
-    return canonicalize_name(match.group(1)) if match else ""
 
 
 def governed(name: str) -> bool:

@@ -32,10 +32,12 @@ model is [ADR-0021](../adr/ADR-0021.md), built by
 | YAML | google-yamlfmt, from the `dev` group | `quality:` | every archetype | yes |
 | JSON | none | none | the Python archetypes | parked ([ADR-0021](../adr/ADR-0021.md)) |
 
-The tools' versions are floors in the rendered `pyproject.toml`
-(`modules/python/scaffold.py`, `_DEV_GROUP` and `_DOCS_GROUP`), so the lock pins
-them. A Node archetype carries a root `pyproject.toml` with no package, which is
-how it has mdformat, taplo and MkDocs.
+The tools' versions are floors in the rendered `pyproject.toml` (`CORE_TOOLS` in
+`modules/core/tooling.py`, `CICD_TOOLS` in `modules/cicd/config.py`,
+`PYTHON_TOOLS` in `modules/python/pyproject.py` and `docs_group` in
+`modules/docs/tooling.py`), so the lock pins them. A Node archetype carries a
+root `pyproject.toml` with no package, which is how it has mdformat, taplo and
+MkDocs.
 
 ## How the file list is built
 

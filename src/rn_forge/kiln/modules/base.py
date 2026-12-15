@@ -8,7 +8,7 @@ their options, and the order they run in.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
@@ -53,6 +53,10 @@ class KilnModule(Protocol):
 
     def artifacts(self, config: KilnConfig, root: Path) -> Sequence[Artifact]:
         """Render every artifact this module owns for *config* at *root*, writing nothing."""
+        ...
+
+    def tool_dependencies(self, config: KilnConfig) -> Mapping[str, Sequence[str]]:
+        """The root `pyproject.toml` dependency groups this module needs, by group name."""
         ...
 
 

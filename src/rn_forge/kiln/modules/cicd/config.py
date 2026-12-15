@@ -11,6 +11,7 @@ from rn_forge.kiln import archetypes
 from rn_forge.kiln.modules.core.config.schema import ConfigModel
 
 __all__ = [
+    "CICD_TOOLS",
     "GENERATED_JOBS",
     "STAGES",
     "STAGE_WORKFLOWS",
@@ -22,6 +23,9 @@ __all__ = [
     "LicensePolicy",
     "resolve_release",
 ]
+
+CICD_TOOLS = ["actionlint-py>=1.7", "zizmor>=1.31"]
+"""The `dev` tools `task lint` runs over the workflows."""
 
 STAGES = ("integration", "smoke", "sonar", "release", "verify-release", "docs")
 """The stages kiln renders as reusable workflows, each called by a `ci.yml` job."""

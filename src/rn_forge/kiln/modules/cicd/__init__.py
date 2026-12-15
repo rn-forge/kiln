@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from rn_forge.kiln.modules.base import Option
+from rn_forge.kiln.modules.cicd.config import CICD_TOOLS
 
 if TYPE_CHECKING:
     from rn_forge.commons.generation import Artifact
@@ -32,6 +33,11 @@ class CicdModule:
         from rn_forge.kiln.modules.cicd import artifacts
 
         return artifacts.render(config)
+
+    def tool_dependencies(self, config: KilnConfig) -> Mapping[str, Sequence[str]]:
+        """The root `pyproject.toml` dependency groups this module needs."""
+        del config
+        return {"dev": CICD_TOOLS}
 
 
 CICD = CicdModule()

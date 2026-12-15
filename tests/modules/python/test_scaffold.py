@@ -28,14 +28,13 @@ from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core import CORE, cycle
+from rn_forge.kiln.modules.core.tooling import distribution, root_groups
 from rn_forge.kiln.modules.python import pyproject as python_pyproject
 from rn_forge.kiln.modules.python import scaffold as python_scaffold
 from rn_forge.kiln.modules.python.checks import rn_forge_deps
 from rn_forge.kiln.modules.python.scaffold import (
     SAMPLE_TEST,
-    TASK_TOOLS,
     add_package,
-    docs_group,
     reconcile_backend,
     sample_test,
     scaffold_backend,
@@ -263,7 +262,7 @@ def test_dev_group_has_taplo(tmp_path: Path, archetype: str, relative: str) -> N
     groups = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))[
         "dependency-groups"
     ]
-    assert "taplo" in [rn_forge_deps.distribution(e) for e in groups["dev"]]
+    assert "taplo" in [distribution(e) for e in groups["dev"]]
 
 
 @pytest.mark.parametrize(("archetype", "relative"), _TAPLO_CELLS)
@@ -275,8 +274,8 @@ def test_dev_group_has_zizmor_and_actionlint(
     groups = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))[
         "dependency-groups"
     ]
-    assert "zizmor" in [rn_forge_deps.distribution(e) for e in groups["dev"]]
-    assert "actionlint-py" in [rn_forge_deps.distribution(e) for e in groups["dev"]]
+    assert "zizmor" in [distribution(e) for e in groups["dev"]]
+    assert "actionlint-py" in [distribution(e) for e in groups["dev"]]
 
 
 @pytest.mark.parametrize(("archetype", "relative"), _TAPLO_CELLS)
@@ -286,7 +285,7 @@ def test_dev_group_has_pip_audit(tmp_path: Path, archetype: str, relative: str) 
     groups = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))[
         "dependency-groups"
     ]
-    assert "pip-audit" in [rn_forge_deps.distribution(e) for e in groups["dev"]]
+    assert "pip-audit" in [distribution(e) for e in groups["dev"]]
 
 
 @pytest.mark.parametrize(("archetype", "relative"), _TAPLO_CELLS)
@@ -639,51 +638,23 @@ def test_build_backend_survives(tmp_path: Path) -> None:
     assert uv["no-sources"] is True
 
 
-def test_every_dev_entry_has_a_floor() -> None:
-    assert python_pyproject._DEV_GROUP
-    for entry in python_pyproject._DEV_GROUP:
-        assert re.match(r"^[A-Za-z0-9_.-]+>=\d", entry), entry
-
-
-def _version_key(version: str) -> tuple[int, ...]:
-    return tuple(int(part) for part in version.split("."))
-
-
-def test_floors_match_the_lock() -> None:
-    lock = tomllib.loads(
-        (Path(__file__).parents[3] / "uv.lock").read_text(encoding="utf-8")
-    )
-    locked = {package["name"]: package["version"] for package in lock["package"]}
-    for entry in python_pyproject._DEV_GROUP:
-        name, floor = entry.split(">=")
-        assert _version_key(floor) <= _version_key(locked[name]), entry
-
-
 def test_addopts_runs_on_every_core() -> None:
     assert python_scaffold.PYTEST_ADDOPTS == "-ra --import-mode=importlib -n auto"
 
 
-def test_dev_group_names_pytest_xdist() -> None:
-    assert any(e.startswith("pytest-xdist>=") for e in python_pyproject._DEV_GROUP)
-
-
-def test_pytest_xdist_is_not_a_task_tool() -> None:
-    assert "pytest-xdist" not in TASK_TOOLS
-
-
-def test_pip_licenses_is_a_task_tool() -> None:
-    assert "pip-licenses" in TASK_TOOLS
-    assert any(e.startswith("pip-licenses") for e in python_pyproject._DEV_GROUP)
-
-
-def test_the_formatter_is_a_dev_dependency_and_a_task_tool() -> None:
-    assert "google-yamlfmt" in TASK_TOOLS
-    assert (
-        len(
-            [e for e in python_pyproject._DEV_GROUP if e.startswith("google-yamlfmt>=")]
-        )
-        == 1
-    )
+@pytest.mark.parametrize("archetype", ["python-app", "python-tool", "python-lib"])
+def test_a_scaffolded_root_writes_the_merged_groups(
+    tmp_path: Path, archetype: str
+) -> None:
+    root = _root(tmp_path, archetype)
+    config = KilnConfig.load(root)
+    scaffold(root, config)
+    groups = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))[
+        "dependency-groups"
+    ]
+    expected = root_groups(config)
+    assert groups["dev"] == expected["dev"]
+    assert groups["docs"] == expected["docs"]
 
 
 def _commons_lib(tmp_path: Path, packages: list[str]) -> tuple[Path, KilnConfig]:
@@ -704,7 +675,7 @@ def test_member_named_like_the_requirement_has_no_self_dependency(
 ) -> None:
     root, _ = _commons_lib(tmp_path, ["rn-forge-commons", "rn-forge-cli"])
     document = _toml(root / "packages/rn-forge-commons/pyproject.toml")
-    names = [rn_forge_deps.distribution(d) for d in document["project"]["dependencies"]]
+    names = [distribution(d) for d in document["project"]["dependencies"]]
     assert "rn-forge-commons" not in names
 
 

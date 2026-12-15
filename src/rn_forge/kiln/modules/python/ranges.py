@@ -13,8 +13,8 @@ from rn_forge.commons.lang.collections import DictUtils
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.constants import PYKIT_RAW
+from rn_forge.kiln.modules.core.tooling import distribution
 from rn_forge.kiln.modules.python.checks.rn_forge_deps import (
-    distribution,
     governed,
     workspace_members,
 )

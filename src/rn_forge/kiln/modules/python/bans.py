@@ -10,11 +10,9 @@ from rn_forge.commons.lang.collections import DictUtils
 
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.config import KilnConfig, members, raw_imports
+from rn_forge.kiln.modules.core.tooling import distribution
 from rn_forge.kiln.modules.python import replacements
-from rn_forge.kiln.modules.python.checks.rn_forge_deps import (
-    declared_floors,
-    distribution,
-)
+from rn_forge.kiln.modules.python.checks.rn_forge_deps import declared_floors
 from rn_forge.kiln.modules.python.pyproject import blank_before_tables, test_glob
 from rn_forge.kiln.utils import versions
 

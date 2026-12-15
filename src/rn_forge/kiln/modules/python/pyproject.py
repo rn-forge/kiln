@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import os
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from copy import copy
 from dataclasses import dataclass
 from pathlib import Path
@@ -26,15 +26,14 @@ from rn_forge.kiln.config import (
     package_module,
 )
 from rn_forge.kiln.modules.core.names import module_name
+from rn_forge.kiln.modules.core.tooling import distribution, root_groups
 from rn_forge.kiln.modules.core.versions import PYTHON_VERSION
-from rn_forge.kiln.modules.python.checks.rn_forge_deps import distribution
 
 __all__ = [
     "PYRIGHT_EXPECTED",
     "PYTEST_ADDOPTS",
+    "PYTHON_TOOLS",
     "REQUIRES_PYTHON",
-    "TASK_TOOLS",
-    "docs_group",
     "drop_root_project",
     "join_workspace",
     "reconcile_pyproject",
@@ -48,9 +47,7 @@ PYTEST_ADDOPTS = "-ra --import-mode=importlib -n auto"
 PYRIGHT_EXPECTED = {"typeCheckingMode": "strict", "reportMissingTypeStubs": False}
 RUFF_TEST_IGNORES = {"S101", "D", "ANN", "PLR2004", "TID251"}
 
-_DEV_GROUP = [
-    "actionlint-py>=1.7",
-    "google-yamlfmt>=0.21.0",
+PYTHON_TOOLS = [
     "import-linter>=2.15",
     "pip-audit>=2.10",
     "pip-licenses>=5",
@@ -59,48 +56,8 @@ _DEV_GROUP = [
     "pytest-cov>=7.1",
     "pytest-xdist>=3.8",
     "ruff>=0.16",
-    "taplo>=0.9",
-    "zizmor>=1.31",
 ]
-"""The dev tools every archetype's `pyproject.toml` names."""
-
-_DOCS_GROUP = [
-    "mdformat>=1.0.0",
-    "mdformat-front-matters>=2.0.0",
-    "mdformat-gfm>=0.4",
-    "mdformat-mkdocs>=5.3.0",
-]
-"""The `docs` dependency group's shared entries, present for every docs profile."""
-_DOCS_GROUP_MKDOCS = ["mkdocs-material>=9.6", "mkdocstrings[python]>=0.30"]
-"""Added to the `docs` group only when `docs.profile == "mkdocs"`."""
-_DOCS_GROUP_MKDOCS_LIB = [
-    "mkdocs-material>=9.6",
-    "mkdocs-monorepo-plugin>=1.1",
-    "mkdocstrings[python]>=0.30",
-]
-"""`_DOCS_GROUP_MKDOCS` plus the monorepo plugin, for `python-lib`, which
-includes each package's site."""
-
-TASK_TOOLS = tuple(
-    distribution(entry) for entry in _DEV_GROUP if not entry.startswith("pytest-xdist")
-)
-"""The tools `task lint`, `task typecheck` and `task test` invoke through `uv run`.
-
-kiln is not listed: `{{.KILN}}` runs the pinned release with `uvx`, outside the
-repository's lock."""
-
-
-def docs_group(config: KilnConfig) -> list[str]:
-    """The `docs` dependency group `kiln new` writes for *config*, entry by entry."""
-    return _docs_group(
-        mkdocs=config.docs_profile == "mkdocs",
-        lib=config.manifest.layout == "workspace",
-    )
-
-
-def _docs_group(*, mkdocs: bool, lib: bool) -> list[str]:
-    mkdocs_group = _DOCS_GROUP_MKDOCS_LIB if lib else _DOCS_GROUP_MKDOCS
-    return [*_DOCS_GROUP, *(mkdocs_group if mkdocs else [])]
+"""The `dev` tools the Python archetypes' tasks run."""
 
 
 @dataclass(frozen=True)
@@ -113,8 +70,8 @@ class _Target:
     role: Literal["root", "workspace-root", "member"]
     venv_path: str
     dependencies: tuple[str, ...]
-    mkdocs: bool
     lib: bool
+    groups: Mapping[str, Sequence[str]]
     extra_dev: tuple[str, ...]
 
     @property
@@ -157,8 +114,8 @@ def reconcile_pyproject(root: Path, config: KilnConfig, relative: Path) -> None:
             role=role,
             venv_path=os.path.relpath(root, path.parent) or ".",
             dependencies=() if is_workspace_root else _dependencies(config, name),
-            mkdocs=config.docs_profile == "mkdocs",
             lib=workspace,
+            groups=root_groups(config),
             extra_dev=_extra_dev(config, web=web, is_member=is_member),
         )
     )
@@ -233,15 +190,12 @@ def _reconcile(target: _Target) -> None:
     else:
         updates["project"] = _project_table(target)
     if target.is_root:
-        coverage = ["coverage[toml]>=7.6"] if target.lib else []
-        docs = _docs_group(mkdocs=target.mkdocs, lib=target.lib)
         updates["dependency-groups"] = {
-            "dev": [
-                *_existing_list(path, "dependency-groups", "dev"),
-                *_DEV_GROUP,
-                *coverage,
-            ],
-            "docs": [*_existing_list(path, "dependency-groups", "docs"), *docs],
+            group: [
+                *_existing_list(path, "dependency-groups", group),
+                *target.groups[group],
+            ]
+            for group in ("dev", "docs")
         }
     elif target.extra_dev:
         updates["dependency-groups"] = {

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -59,6 +59,11 @@ class NodeModule:
         from rn_forge.kiln.modules.node import starter
 
         return [a.path for a in starter.render(config, root)]
+
+    def tool_dependencies(self, config: KilnConfig) -> Mapping[str, Sequence[str]]:
+        """The root `pyproject.toml` dependency groups this module needs."""
+        del config
+        return {}
 
 
 NODE = NodeModule()
