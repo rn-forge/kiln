@@ -32,6 +32,10 @@ from rn_forge.kiln.modules.registry import builtin
 __all__ = ["ConfigManager", "read_start"]
 
 
+def _toml(value: bool | str) -> str:
+    return str(value).lower() if isinstance(value, bool) else f'"{value}"'
+
+
 class ConfigManager:
     """Loads and resolves configs against the modules *registry* holds."""
 
@@ -138,21 +142,23 @@ class ConfigManager:
 
         archetypes.load(name)
         config = KilnConfig(ConfigDocument.parse(document, source=source))
-        if config.is_docs_site:
+        fixed = archetypes.load(name).fixed
+        if fixed:
+            document_values = config.to_document()
             refused = [
                 key
-                for key, bad in (
-                    ("docs.profile", config.docs_profile != "mkdocs"),
-                    ("ci.sonar", config.ci.sonar),
-                )
-                if bad
+                for key, value in fixed.items()
+                if DictUtils.get(document_values, key) != value
             ]
             if refused:
                 raise AppException(
-                    '{}: {} — a docs-site takes only `docs.profile = "mkdocs"` '
-                    "and `ci.sonar = false`",
+                    "{}: {} — a {} takes only {}",
                     source,
                     ", ".join(f"{key} is not allowed" for key in refused),
+                    name,
+                    " and ".join(
+                        f"`{key} = {_toml(value)}`" for key, value in fixed.items()
+                    ),
                 )
         try:
             config.release  # noqa: B018 - reading it is the check

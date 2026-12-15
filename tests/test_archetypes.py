@@ -397,3 +397,62 @@ def test_every_manifest_names_a_settings_model() -> None:
         assert issubclass(settings_model(name), ArchetypeSettings)
     assert settings_model("python-web-app") is WebAppSettings
     assert settings_model("docs-site") is ArchetypeSettings
+
+
+_CAPABILITIES = [
+    ("python-app", "single", ["python"], True, False, ["tag-exists", "none"], {}),
+    ("python-tool", "single", ["python"], True, False, ["tag-exists", "none"], {}),
+    (
+        "python-lib",
+        "workspace",
+        ["python"],
+        True,
+        False,
+        ["tag-exists", "pypi", "none"],
+        {},
+    ),
+    ("python-web-api", "web", ["python"], True, False, ["tag-exists", "none"], {}),
+    (
+        "python-web-app",
+        "web",
+        ["python", "node"],
+        True,
+        True,
+        ["tag-exists", "none"],
+        {},
+    ),
+    (
+        "node-lib",
+        "node",
+        ["node"],
+        False,
+        False,
+        ["nx-dispatch", "npm", "none"],
+        {},
+    ),
+    (
+        "docs-site",
+        "docs",
+        [],
+        False,
+        False,
+        ["none"],
+        {"docs.profile": "mkdocs", "ci.sonar": False},
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    ("name", "layout", "stack", "python_product", "frontend", "releases", "fixed"),
+    _CAPABILITIES,
+)
+def test_each_manifest_declares_its_capabilities(
+    name, layout, stack, python_product, frontend, releases, fixed
+) -> None:
+    manifest = archetypes.load(name)
+    assert manifest.layout == layout
+    assert manifest.stack == stack
+    assert manifest.python_product is python_product
+    assert manifest.frontend is frontend
+    assert manifest.releases == releases
+    assert manifest.fixed == fixed

@@ -203,7 +203,7 @@ def test_npm_release_needs_node_lib(tmp_path: Path, group: str) -> None:
         packages=LIB_PACKAGES,
     )
     with pytest.raises(
-        AppException, match=r"ci\.release.*needs the node-lib archetype"
+        AppException, match=r"ci\.release = 'npm' is not available for python-lib"
     ):
         KilnConfig.load(root)
 

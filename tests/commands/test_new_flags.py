@@ -86,6 +86,11 @@ def test_untested_flag_value_is_refused_without_allow_untested() -> None:
             name = "python-app"
             description = "fixture"
             modules = ["core"]
+            layout = "single"
+            stack = ["python"]
+            python_product = true
+            frontend = false
+            releases = ["tag-exists", "none"]
             forbidden_tools = []
             required_validate = []
 

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from importlib.resources import files
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from pydantic import Field
 from rn_forge.commons.exceptions import AppException
@@ -87,6 +87,18 @@ class Archetype(StrictModel):
     """The modules this archetype enables, in apply order."""
     settings: str = "ArchetypeSettings"
     """The model, by class name, that validates this archetype's `[archetype]` table."""
+    layout: Literal["single", "workspace", "web", "node", "docs"]
+    """How the repository is laid out: one package, a library workspace, an API workspace, a node workspace, or a docs site."""
+    stack: list[Literal["python", "node"]]
+    """The toolchains the product code uses."""
+    python_product: bool
+    """Whether the repository ships Python code of its own."""
+    frontend: bool
+    """Whether the repository has a frontend member."""
+    releases: list[Literal["tag-exists", "pypi", "nx-dispatch", "npm", "none"]]
+    """The `ci.release` modes this archetype takes; the first is its default."""
+    fixed: dict[str, bool | str] = Field(default_factory=dict)
+    """Config keys, by dotted path, whose value this archetype fixes."""
     dependencies: Dependencies
     forbidden_tools: list[str]
     """Tools a CI step may never invoke directly."""

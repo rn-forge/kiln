@@ -3,6 +3,11 @@ name = "python-lib"
 description = "A uv workspace of published libraries"
 modules = ["core", "python", "docs", "tasks", "cicd", "instructions"]
 settings = "LibSettings"
+layout = "workspace"
+stack = ["python"]
+python_product = true
+frontend = false
+releases = ["tag-exists", "pypi", "none"]
 # kiln itself is on the list: CI reaches it only through a committed `task` entrypoint.
 forbidden_tools = [
     "uv",

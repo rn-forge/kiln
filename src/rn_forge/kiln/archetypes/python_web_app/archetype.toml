@@ -12,6 +12,11 @@ modules = [
     "instructions",
 ]
 settings = "WebAppSettings"
+layout = "web"
+stack = ["python", "node"]
+python_product = true
+frontend = true
+releases = ["tag-exists", "none"]
 # kiln itself is on the list: CI reaches it only through a committed `task` entrypoint.
 forbidden_tools = [
     "uv",

@@ -48,3 +48,15 @@ def test_a_docs_site_refuses_a_release_other_than_none(tmp_path: Path) -> None:
     )
     with pytest.raises(AppException, match=r"ci\.release"):
         _load(tmp_path)
+
+
+def test_a_fixed_value_is_refused_with_the_manifests_message(
+    tmp_path: Path,
+) -> None:
+    write_config(tmp_path, "docs-site", docs="mkdocs", sonar=True, release="none")
+    with pytest.raises(AppException) as error:
+        _load(tmp_path)
+    assert error.value.message == (
+        ".rn-forge/kiln/config.toml: ci.sonar is not allowed — a docs-site takes "
+        'only `docs.profile = "mkdocs"` and `ci.sonar = false`'
+    )

@@ -3,6 +3,11 @@ name = "python-app"
 description = "One uv package with a command line"
 modules = ["core", "python", "docs", "tasks", "cicd", "instructions"]
 settings = "AppSettings"
+layout = "single"
+stack = ["python"]
+python_product = true
+frontend = false
+releases = ["tag-exists", "none"]
 # kiln itself is on the list: CI reaches it only through a committed `task` entrypoint.
 forbidden_tools = [
     "uv",
