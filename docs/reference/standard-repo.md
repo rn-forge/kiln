@@ -323,6 +323,19 @@ breaking release: the next minor before 1.0, the next major from 1.0. uv's
 default index serves them. A pinned git direct URL is still accepted. A bare
 name, or a range with no ceiling, is not.
 
+### Where the version lives
+
+| Archetype | Version source |
+| -- | -- |
+| `python-app`, `python-tool` | the root package |
+| `python-web-api`, `python-web-app` | the `<name>-api` member, at `[archetype] api_dir` |
+| `python-lib` | each member |
+| `node-lib` | the release group's `package.json` |
+| `docs-site` | none |
+
+A virtual workspace root has no `[project]` table, so it carries no version;
+`kiln apply` removes one, and `kiln doctor` reports it (`deps.root-project`).
+
 Never `[tool.uv.sources]` — that is a *local* override which does not survive
 into a built wheel. An `[tool.uv.sources]` entry for an rn-forge package is
 rejected outright.
@@ -474,6 +487,7 @@ dependency edit fails `task validate` and never a regeneration.
 | `kiln.pin-missing` / `kiln.pin-mismatch` | `[kiln] ref` is set, and a tag ref names the running kiln's version |
 | `deps.no-ceiling` | an rn-forge version range has a ceiling (`<…` or `==…`) |
 | `deps.no-index` | a range on a package outside the workspace has pykit's `[[tool.uv.index]]` declared at the root |
+| `deps.root-project` | error: a virtual workspace root has a `[project]` table; `kiln apply` removes it |
 | `deps.behind` | warning: an rn-forge floor is below kiln's pin table; `task kiln:upgrade` moves it |
 | `deps.replaced` | warning: a direct dependency on a third-party distribution an rn-forge package the repository declares already replaces |
 | `banned-api.stale` | a `pyproject.toml`'s TID251 keys differ from the replacement map; `task kiln:apply` rewrites them |

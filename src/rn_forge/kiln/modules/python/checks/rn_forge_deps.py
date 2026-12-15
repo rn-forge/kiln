@@ -320,6 +320,16 @@ def check(config: KilnConfig, root: Path) -> list[Finding]:
             root_document = document
         declared.update(distribution(r) for r in runtime_dependencies(document))
 
+    if archetypes.is_virtual_root(config) and "project" in root_document:
+        findings.append(
+            Finding(
+                f"{CODE}.root-project",
+                Severity.ERROR,
+                "a virtual workspace root carries no project table; "
+                "run kiln apply to remove it",
+                path="pyproject.toml",
+            )
+        )
     if _declares_index(root_document):
         findings.append(_retired_index())
     if config.archetype == ArchetypeName.PYTHON_LIB and not config.packages:

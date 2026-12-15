@@ -29,6 +29,7 @@ __all__ = [
     "Archetype",
     "Dependencies",
     "for_config",
+    "is_virtual_root",
     "load",
     "pyproject_paths",
     "requirement",
@@ -174,4 +175,14 @@ def pyproject_paths(config: KilnConfig) -> tuple[Path, ...]:
     return (
         Path("pyproject.toml"),
         *(Path(p) / "pyproject.toml" for p in config.packages),
+    )
+
+
+def is_virtual_root(config: KilnConfig) -> bool:
+    """Whether the root `pyproject.toml` is a virtual workspace root with no `[project]`."""
+    return (
+        config.is_workspace
+        or config.is_web
+        or config.is_node_lib
+        or config.is_docs_site
     )

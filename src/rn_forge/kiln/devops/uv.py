@@ -148,7 +148,11 @@ def load_workspace(root: Path) -> Workspace:
         if workspace is not None
         else [root]
     )
-    manifests = {path: tomllib.loads((path / MANIFEST).read_text()) for path in dirs}
+    manifests = {
+        path: member
+        for path in dirs
+        if "project" in (member := tomllib.loads((path / MANIFEST).read_text()))
+    }
     names = {canonicalize_name(m["project"]["name"]) for m in manifests.values()}
     packages: dict[str, Package] = {}
     for path, member in manifests.items():

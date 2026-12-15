@@ -167,7 +167,7 @@ def test_workspace_members_carry_dependencies_root_does_not(
         )
         assert member["project"]["dependencies"] == expected
     root_document = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
-    assert root_document["project"]["dependencies"] == []
+    assert "project" not in root_document
 
 
 @pytest.mark.parametrize("docs_profile", ["none", "mkdocs"])
@@ -234,7 +234,7 @@ def test_dependency_lists_are_multiline_and_tables_spaced(
     lists = {
         key: value
         for key, value in [
-            ("dependencies", document["project"]["dependencies"]),
+            ("dependencies", document.get("project", {}).get("dependencies", [])),
             *document.get("dependency-groups", {}).items(),
         ]
         if value
@@ -455,7 +455,7 @@ def test_scaffold_points_project_scripts_at_the_app(
     root = _root(tmp_path, archetype)
     scaffold(root, KilnConfig.load(root))
     document = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
-    assert document["project"].get("scripts") == scripts
+    assert document.get("project", {}).get("scripts") == scripts
 
 
 WEB_API_CONFIG = """
@@ -507,7 +507,7 @@ def test_readme_is_set_where_a_readme_is_seeded(tmp_path: Path) -> None:
     for member in ("demo-alpha", "demo-beta"):
         document = _toml(lib / "packages" / member / "pyproject.toml")
         assert document["project"]["readme"] == "README.md"
-    assert "readme" not in _toml(lib / "pyproject.toml")["project"]
+    assert "project" not in _toml(lib / "pyproject.toml")
     (member_pyproject,) = (api / "pyproject.toml").parent.glob("*/*/pyproject.toml")
     assert "readme" not in _toml(member_pyproject)["project"]
 

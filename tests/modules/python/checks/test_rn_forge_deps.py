@@ -179,7 +179,7 @@ def _web_root(tmp_path: Path, pyproject: str) -> Path:
     member.parent.mkdir(parents=True, exist_ok=True)
     member.write_text(pyproject, encoding="utf-8")
     (tmp_path / "pyproject.toml").write_text(
-        '[tool.uv]\npackage = false\n[project]\nname = "demo"\n', encoding="utf-8"
+        "[tool.uv]\npackage = false\n", encoding="utf-8"
     )
     return tmp_path
 
@@ -323,7 +323,7 @@ def _lib_root(tmp_path: Path, packages: str) -> Path:
         encoding="utf-8",
     )
     (tmp_path / "pyproject.toml").write_text(
-        '[tool.uv]\npackage = false\n[project]\nname = "demo"\n', encoding="utf-8"
+        "[tool.uv]\npackage = false\n", encoding="utf-8"
     )
     return tmp_path
 
@@ -398,7 +398,7 @@ def _workspace_root(
         member.parent.mkdir(parents=True, exist_ok=True)
         member.write_text(texts[name], encoding="utf-8")
     (root / "pyproject.toml").write_text(
-        '[tool.uv]\npackage = false\n[project]\nname = "demo"\n\n'
+        "[tool.uv]\npackage = false\n\n"
         '[dependency-groups]\nworkspace = ["rn-forge-commons", "rn-forge-cli", '
         '"rn-forge-tooling"]\n\n[tool.uv.sources]\n'
         + "".join(f"rn-forge-{m} = {WORKSPACE_SOURCE}\n" for m in MEMBERS),
@@ -674,3 +674,31 @@ def test_an_error_free_run_stays_exit_zero(
 ) -> None:
     (finding,) = _replaced(repo, monkeypatch, extra="tomlkit>=0.13")
     assert not finding.is_error
+
+
+def _root_with_project(tmp_path: Path, archetype: str, **options: object) -> Path:
+    from tests.conftest import write_config
+
+    write_config(tmp_path, archetype, **options)
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\nname = "demo"\nversion = "0.1.0"\n', encoding="utf-8"
+    )
+    return tmp_path
+
+
+def test_a_virtual_root_with_a_project_table_is_an_error(tmp_path: Path) -> None:
+    root = _root_with_project(tmp_path, "python-lib", packages=[])
+
+    findings = run_check(rn_forge_deps.NAME, root)
+
+    (finding,) = [f for f in findings if f.code == "deps.root-project"]
+    assert finding.severity == Severity.ERROR
+    assert str(finding.path) == "pyproject.toml"
+
+
+def test_a_package_root_project_table_is_fine(tmp_path: Path) -> None:
+    root = _root_with_project(tmp_path, "python-app")
+
+    findings = run_check(rn_forge_deps.NAME, root)
+
+    assert not [f for f in findings if f.code == "deps.root-project"]

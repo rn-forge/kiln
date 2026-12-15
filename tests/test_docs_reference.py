@@ -38,9 +38,11 @@ def test_the_reference_lists_the_yaml_check() -> None:
 
 def test_reference_dependency_table_matches_manifests() -> None:
     text = REFERENCE.read_text(encoding="utf-8")
-    section = text.split("## 3. The dependency set")[1].split(
-        "## 4. The import boundary"
-    )[0]
+    section = (
+        text.split("## 3. The dependency set")[1]
+        .split("## 4. The import boundary")[0]
+        .split("### Where the version lives")[0]
+    )
     rows = [line for line in section.splitlines() if line.startswith("| ")]
     for name in archetypes.shipped():
         matching = [r for r in rows if f"`{name}`" in r.split("|")[1]]

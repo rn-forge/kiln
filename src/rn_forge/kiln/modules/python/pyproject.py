@@ -30,6 +30,7 @@ __all__ = [
     "REQUIRES_PYTHON",
     "TASK_TOOLS",
     "docs_group",
+    "drop_root_project",
     "join_workspace",
     "reconcile_pyproject",
     "reconcile_pyprojects",
@@ -131,8 +132,7 @@ def reconcile_pyproject(root: Path, config: KilnConfig, relative: Path) -> None:
     path = root / relative
     is_root = path.parent == root
     is_member = not is_root
-    bare = config.is_node_lib or config.is_docs_site
-    is_workspace_root = (workspace or web or bare) and is_root
+    is_workspace_root = archetypes.is_virtual_root(config) and is_root
     name = _member_name(config, path, root, web=web, is_member=is_member)
     if workspace and is_member:
         module = config.module_for(path.parent.relative_to(root).as_posix())
@@ -167,6 +167,27 @@ def reconcile_pyproject(root: Path, config: KilnConfig, relative: Path) -> None:
         tidy(path)
 
 
+def drop_root_project(root: Path, config: KilnConfig) -> bool:
+    """Remove a virtual root's `[project]` table; whether it was there."""
+    if not archetypes.is_virtual_root(config):
+        return False
+    removed = _remove_project(root / "pyproject.toml")
+    if removed:
+        tidy(root / "pyproject.toml")
+    return removed
+
+
+def _remove_project(path: Path) -> bool:
+    if not path.exists():
+        return False
+    document = DocumentUtils.read_document(path)
+    if "project" not in document:
+        return False
+    del document["project"]
+    DocumentUtils.write_document(path, document)
+    return True
+
+
 def _dependencies(config: KilnConfig, name: str) -> tuple[str, ...]:
     required = archetypes.for_config(config).dependencies.required
     return tuple(
@@ -192,10 +213,11 @@ def _extra_dev(config: KilnConfig, *, web: bool, is_member: bool) -> tuple[str, 
 
 def _reconcile(target: _Target) -> None:
     path = target.path
-    updates: dict[str, object] = {
-        "project": _project_table(target),
-        "tool": _tool_table(target),
-    }
+    updates: dict[str, object] = {"tool": _tool_table(target)}
+    if target.is_workspace_root:
+        _remove_project(path)
+    else:
+        updates["project"] = _project_table(target)
     if target.is_root:
         coverage = ["coverage[toml]>=7.6"] if target.lib else []
         docs = _docs_group(mkdocs=target.mkdocs, lib=target.lib)

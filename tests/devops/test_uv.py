@@ -305,3 +305,11 @@ def test_load_workspace_reads_service_command_volumes_and_pytest_args(
     assert kc.volumes == ("realms:/data:ro",)
     assert kc.pytest_args == ("-m", "broker")
     assert (plain.command, plain.volumes, plain.pytest_args) == ((), (), ())
+
+
+def test_a_root_with_no_project_and_no_workspace_has_no_packages(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path / "pyproject.toml", "[tool.ruff]\nline-length = 88\n")
+
+    assert uv.load_workspace(tmp_path).packages == {}
