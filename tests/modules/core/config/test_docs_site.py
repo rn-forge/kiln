@@ -18,7 +18,7 @@ def _load(root: Path):
 def test_a_docs_site_config_with_its_defaults_loads(tmp_path: Path) -> None:
     write_config(tmp_path, "docs-site", docs="mkdocs", sonar=False, release="none")
     config = _load(tmp_path)
-    assert config.is_docs_site
+    assert config.manifest.layout == "docs"
     assert config.release == "none"
 
 

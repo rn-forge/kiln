@@ -176,7 +176,7 @@ def check_packages(root: Path, config: KilnConfig) -> list[Finding]:
     """
     root = root.resolve()
     on_disk = _workspace_members(root)
-    if config.is_workspace:
+    if config.manifest.layout == "workspace":
         findings = [
             f for package in members(config) for f in _check_package(root, package)
         ]

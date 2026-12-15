@@ -24,7 +24,7 @@ from rn_forge.kiln.config import (
     KilnConfig,
     settings_model,
 )
-from rn_forge.kiln.constants import CONFIG_PATH, ArchetypeName
+from rn_forge.kiln.constants import CONFIG_PATH
 from rn_forge.kiln.modules.base import KilnModule, ModuleRegistry
 from rn_forge.kiln.modules.core.config.schema import SCHEMA_VERSION, RepositoryConfig
 from rn_forge.kiln.modules.registry import builtin
@@ -210,7 +210,7 @@ class ConfigManager:
         name = next((n for n in reversed(names) if isinstance(n, str)), None)
         if name not in archetypes.shipped():
             return defaults  # validation reports the archetype
-        if name == ArchetypeName.PYTHON_TOOL:
+        if archetypes.load(name).lifecycle:
             defaults["repository"]["lifecycle"] = True
         for section in SECTION_OWNERS:
             factory = ConfigDocument.model_fields[section].default_factory

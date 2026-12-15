@@ -86,6 +86,7 @@ def _kiln_commands(config: KilnConfig) -> tuple[str, str]:
 
 
 def _context(config: KilnConfig, *, docs: bool, node: bool) -> dict[str, object]:
+    manifest = config.manifest
     packages = [Path(package).name for package in members(config)]
     api_name = api_package(config)
     api = api_settings(config)
@@ -103,7 +104,7 @@ def _context(config: KilnConfig, *, docs: bool, node: bool) -> dict[str, object]
         "kiln_version": __version__,
         "name": config.name,
         "package": package_module(config),
-        "workspace": config.is_workspace,
+        "workspace": manifest.layout == "workspace",
         "packages": packages,
         "package_dirs": list(members(config)),
         "docs": docs,
@@ -131,11 +132,11 @@ def _context(config: KilnConfig, *, docs: bool, node: bool) -> dict[str, object]
         "licenses_ignore_node": list(policy.ignore),
         "audit_ignore": [entry.id for entry in ci.audit_policy().ignore],
         "sonar": ci.sonar,
-        "web": config.is_web,
-        "web_app": config.is_web_app,
+        "web": manifest.layout == "web",
+        "web_app": manifest.frontend,
         "node": node,
-        "node_lib": config.is_node_lib,
-        "docs_site": config.is_docs_site,
+        "node_lib": manifest.layout == "node",
+        "docs_site": manifest.layout == "docs",
         "release_group": release_group(config),
         "backend": api.backend if api else None,
         "api_dir": api.api_dir if api else None,
@@ -148,9 +149,10 @@ def _context(config: KilnConfig, *, docs: bool, node: bool) -> dict[str, object]
 
 def render(config: KilnConfig) -> list[Artifact]:
     """Render `Taskfile.yml`, `tasks/*.yml`, and one seeded file per include."""
-    web = config.is_web
-    web_app = config.is_web_app
-    node = web_app or config.is_node_lib
+    manifest = config.manifest
+    web = manifest.layout == "web"
+    web_app = manifest.frontend
+    node = web_app or manifest.layout == "node"
     docs = config.docs_profile == "mkdocs"
     tasks_config = config.tasks
     ci = config.ci

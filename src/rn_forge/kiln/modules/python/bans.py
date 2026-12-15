@@ -33,7 +33,9 @@ def reconcile(root: Path, config: KilnConfig, *, write: bool = True) -> list[Pat
         relative
         for relative in archetypes.pyproject_paths(config)
         if (root / relative).exists()
-        and not (config.is_workspace and relative != Path("pyproject.toml"))
+        and not (
+            config.manifest.layout == "workspace" and relative != Path("pyproject.toml")
+        )
     ]
     changed: list[Path] = []
     for relative in paths:
@@ -56,12 +58,7 @@ def reconcile(root: Path, config: KilnConfig, *, write: bool = True) -> list[Pat
 
 
 def _is_workspace_root(config: KilnConfig, relative: Path) -> bool:
-    return relative == Path("pyproject.toml") and (
-        config.is_workspace
-        or config.is_web
-        or config.is_node_lib
-        or config.is_docs_site
-    )
+    return relative == Path("pyproject.toml") and config.manifest.layout != "single"
 
 
 def _floors(

@@ -12,7 +12,7 @@ from rn_forge.commons.findings import Finding, Severity
 from rn_forge.commons.fs.documents import JsonUtils
 
 from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.constants import NODE_DEPENDENCY_FIELDS, ArchetypeName
+from rn_forge.kiln.constants import NODE_DEPENDENCY_FIELDS
 from rn_forge.kiln.modules.node.angular import NX_VERSION
 from rn_forge.kiln.utils import versions
 
@@ -25,7 +25,7 @@ CODE = "node"
 def check(config: KilnConfig, root: Path) -> list[Finding]:
     """Report a root `package.json` whose `nx` is below kiln's `NX_VERSION`."""
     path = root / "package.json"
-    if config.archetype != ArchetypeName.NODE_LIB or not path.is_file():
+    if config.manifest.layout != "node" or not path.is_file():
         return []
     manifest = JsonUtils.load(path.read_text(encoding="utf-8"))
     found = next(

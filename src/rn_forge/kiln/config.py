@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Any
 from pydantic import Field, SerializeAsAny, ValidationInfo, field_validator
 
 from rn_forge.kiln import archetypes
-from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.archetypes import Archetype
 from rn_forge.kiln.modules.cicd import controls, registry
 from rn_forge.kiln.modules.cicd.config import CiConfig, resolve_release
 from rn_forge.kiln.modules.core.config.schema import (
@@ -150,10 +150,12 @@ class KilnConfig:
     @property
     def lifecycle(self) -> bool:
         """Whether the repo installs itself; the python-tool archetype always does."""
-        return (
-            self.document.repository.lifecycle
-            or self.archetype == ArchetypeName.PYTHON_TOOL
-        )
+        return self.document.repository.lifecycle or self.manifest.lifecycle
+
+    @property
+    def manifest(self) -> Archetype:
+        """The archetype's manifest: what it is and what it can do."""
+        return archetypes.load(self.archetype)
 
     @property
     def name(self) -> str:
@@ -238,34 +240,6 @@ class KilnConfig:
         from rn_forge.kiln.modules.tasks.surface import public_tasks
 
         return public_tasks(self)
-
-    @property
-    def is_workspace(self) -> bool:
-        """Whether the repository is a `python-lib` workspace."""
-        return self.archetype == ArchetypeName.PYTHON_LIB
-
-    @property
-    def is_web(self) -> bool:
-        """Whether the repository has an API member: `python-web-api` or `python-web-app`."""
-        return self.archetype in {
-            ArchetypeName.PYTHON_WEB_API,
-            ArchetypeName.PYTHON_WEB_APP,
-        }
-
-    @property
-    def is_web_app(self) -> bool:
-        """Whether the repository is a `python-web-app`."""
-        return self.archetype == ArchetypeName.PYTHON_WEB_APP
-
-    @property
-    def is_node_lib(self) -> bool:
-        """Whether the repository is a `node-lib`."""
-        return self.archetype == ArchetypeName.NODE_LIB
-
-    @property
-    def is_docs_site(self) -> bool:
-        """Whether the repository is a `docs-site`."""
-        return self.archetype == ArchetypeName.DOCS_SITE
 
     def to_document(self) -> dict[str, Any]:
         """The config as a TOML-ready mapping, defaults included."""

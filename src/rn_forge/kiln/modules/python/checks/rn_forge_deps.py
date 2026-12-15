@@ -43,7 +43,6 @@ from rn_forge.commons.lang.collections import DictUtils, ListUtils
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.archetypes import RN_FORGE_PREFIX
 from rn_forge.kiln.config import KilnConfig, members
-from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.python import replacements
 from rn_forge.kiln.utils import versions
 
@@ -332,7 +331,7 @@ def check(config: KilnConfig, root: Path) -> list[Finding]:
         )
     if _declares_index(root_document):
         findings.append(_retired_index())
-    if config.archetype == ArchetypeName.PYTHON_LIB and not members(config):
+    if config.manifest.layout == "workspace" and not members(config):
         return findings
     findings.extend(_required_missing(archetype, declared, member_names))
     return findings

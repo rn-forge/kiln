@@ -31,7 +31,7 @@ _FORBIDDEN_FRAMEWORKS = ("typer", "jinja2", "click", "django", "fastapi")
 
 def render(config: KilnConfig) -> list[Artifact]:
     """Render `.importlinter` and, for a lifecycle repo, `cli.toml` for *config*; nothing for `node-lib` and `docs-site`."""
-    if config.is_node_lib or config.is_docs_site:
+    if config.manifest.layout in ("node", "docs"):
         return []
     return [*_importlinter(config), *_cli_declaration(config)]
 
@@ -61,8 +61,8 @@ def _cli_declaration(config: KilnConfig) -> list[Artifact]:
 
 def _importlinter(config: KilnConfig) -> list[Artifact]:
     engine = TemplateEngine.cached(package="rn_forge.kiln.modules.python")
-    workspace = config.is_workspace
-    web = config.is_web
+    workspace = config.manifest.layout == "workspace"
+    web = config.manifest.layout == "web"
     if workspace:
         modules = [member_module(config, package) for package in members(config)]
     elif web:

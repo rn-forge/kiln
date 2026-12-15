@@ -9,6 +9,7 @@ from rn_forge.commons.generation import Artifact, ArtifactKind
 from rn_forge.commons.generation.templated import TemplateArtifact, render_artifacts
 from rn_forge.commons.text.templates import TemplateEngine
 
+from rn_forge.kiln import archetypes
 from rn_forge.kiln.config import (
     KilnConfig,
     api_module,
@@ -17,7 +18,6 @@ from rn_forge.kiln.config import (
     members,
     package_module,
 )
-from rn_forge.kiln.constants import ArchetypeName
 
 __all__ = ["render", "seedable", "starter_flags"]
 
@@ -63,7 +63,7 @@ def render(config: KilnConfig, root: Path) -> list[Artifact]:
     package that already holds product code.
     """
     engine = TemplateEngine.cached(package="rn_forge.kiln.modules.python")
-    if config.archetype in {ArchetypeName.PYTHON_TOOL, ArchetypeName.PYTHON_APP}:
+    if config.manifest.layout == "single":
         tool = config.lifecycle
         package = package_module(config)
         return _render(
@@ -75,7 +75,7 @@ def render(config: KilnConfig, root: Path) -> list[Artifact]:
             tests=_TOOL_TESTS if tool else _APP_TESTS,
             context={"name": config.name, "package": package},
         )
-    if config.is_workspace:
+    if config.manifest.layout == "workspace":
         artifacts: list[Artifact] = []
         for member in members(config):
             module = member_module(config, member)
@@ -89,12 +89,12 @@ def render(config: KilnConfig, root: Path) -> list[Artifact]:
                 context={"name": config.name, "module": module},
             )
         return artifacts
-    if config.is_web:
+    if config.manifest.layout == "web":
         api = api_settings(config)
         if api is None or api.backend != "fastapi":
             return []
         module = api_module(config)
-        assert module is not None  # `is_web` implies an API member
+        assert module is not None  # a web layout implies an API member
         return _render(
             engine,
             root,
@@ -135,15 +135,16 @@ def _render(
 def starter_flags(archetype: str, name: str, package: str) -> dict[str, object]:
     """The `cli`, `lifecycle` and `ci` config a new *archetype* repository starts with."""
     flags: dict[str, object] = {}
-    if archetype == ArchetypeName.DOCS_SITE:
+    manifest = archetypes.load(archetype)
+    if manifest.layout == "docs":
         flags["ci"] = {"sonar": False, "release": "none"}
-    if archetype in {ArchetypeName.PYTHON_TOOL, ArchetypeName.PYTHON_APP}:
+    if manifest.layout == "single":
         flags["cli"] = {
             "name": name,
             "help": f"The {name} command line.",
             "distribution": name,
             "commands": [{"name": "hello", "target": f"{package}.commands:hello"}],
         }
-    if archetype == ArchetypeName.PYTHON_TOOL:
+    if manifest.lifecycle:
         flags["lifecycle"] = {"product": f"{package}.product:PRODUCT"}
     return flags

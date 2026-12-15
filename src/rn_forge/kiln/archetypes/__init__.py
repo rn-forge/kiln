@@ -7,6 +7,7 @@ profile then adjust what the manifest states.
 
 from __future__ import annotations
 
+import functools
 from importlib.resources import files
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal
@@ -16,7 +17,7 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.lang.models import StrictModel
 
-from rn_forge.kiln.constants import KILN_GIT, ArchetypeName
+from rn_forge.kiln.constants import KILN_GIT
 from rn_forge.kiln.utils import versions
 
 if TYPE_CHECKING:
@@ -95,6 +96,8 @@ class Archetype(StrictModel):
     """Whether the repository ships Python code of its own."""
     frontend: bool
     """Whether the repository has a frontend member."""
+    lifecycle: bool = False
+    """Whether the repository installs itself as a tool (`kiln self` verbs)."""
     releases: list[Literal["tag-exists", "pypi", "nx-dispatch", "npm", "none"]]
     """The `ci.release` modes this archetype takes; the first is its default."""
     fixed: dict[str, bool | str] = Field(default_factory=dict)
@@ -122,6 +125,7 @@ def shipped() -> tuple[str, ...]:
     )
 
 
+@functools.cache
 def load(name: str) -> Archetype:
     """The manifest of the archetype called *name*.
 
@@ -167,7 +171,7 @@ def for_config(config: KilnConfig) -> Archetype:
     if config.docs_profile == "mkdocs":
         required_validate += _MKDOCS_VALIDATE
     if config.licenses_enabled:
-        stack = "node" if config.archetype == ArchetypeName.NODE_LIB else "python"
+        stack = "node" if archetype.layout == "node" else "python"
         required_validate.append(f"{stack}:lint:licenses")
 
     return archetype.model_copy(
@@ -200,9 +204,4 @@ def pyproject_paths(config: KilnConfig) -> tuple[Path, ...]:
 
 def is_virtual_root(config: KilnConfig) -> bool:
     """Whether the root `pyproject.toml` is a virtual workspace root with no `[project]`."""
-    return (
-        config.is_workspace
-        or config.is_web
-        or config.is_node_lib
-        or config.is_docs_site
-    )
+    return config.manifest.layout != "single"

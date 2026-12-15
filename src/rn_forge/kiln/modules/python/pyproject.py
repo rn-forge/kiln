@@ -25,7 +25,6 @@ from rn_forge.kiln.config import (
     member_module,
     package_module,
 )
-from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.core.names import module_name
 from rn_forge.kiln.modules.core.versions import PYTHON_VERSION
 from rn_forge.kiln.modules.python.checks.rn_forge_deps import distribution
@@ -93,7 +92,10 @@ repository's lock."""
 
 def docs_group(config: KilnConfig) -> list[str]:
     """The `docs` dependency group `kiln new` writes for *config*, entry by entry."""
-    return _docs_group(mkdocs=config.docs_profile == "mkdocs", lib=config.is_workspace)
+    return _docs_group(
+        mkdocs=config.docs_profile == "mkdocs",
+        lib=config.manifest.layout == "workspace",
+    )
 
 
 def _docs_group(*, mkdocs: bool, lib: bool) -> list[str]:
@@ -132,9 +134,9 @@ def reconcile_pyprojects(root: Path, config: KilnConfig) -> None:
 
 def reconcile_pyproject(root: Path, config: KilnConfig, relative: Path) -> None:
     """Reconcile the `pyproject.toml` at *relative* under *root*."""
-    workspace = config.is_workspace
-    web = config.is_web
-    scripted = config.archetype in {ArchetypeName.PYTHON_TOOL, ArchetypeName.PYTHON_APP}
+    workspace = config.manifest.layout == "workspace"
+    web = config.manifest.layout == "web"
+    scripted = config.manifest.layout == "single"
     path = root / relative
     is_root = path.parent == root
     is_member = not is_root

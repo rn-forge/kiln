@@ -27,7 +27,6 @@ from rn_forge.kiln.config import (
     release_group,
     web_settings,
 )
-from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.core import gitignore
 from rn_forge.kiln.modules.core.process import run
 from rn_forge.kiln.modules.node import starter
@@ -126,10 +125,10 @@ def scaffold_node(raw: Path, config: KilnConfig) -> Path | None:
         AppException: the frontend has no scaffolder, a scaffold command is
             not on `PATH`, or `pnpm install` fails after builds are approved.
     """
-    if config.archetype not in (ArchetypeName.NODE_LIB, ArchetypeName.PYTHON_WEB_APP):
+    if "node" not in config.manifest.stack:
         return None
 
-    lib = config.archetype == ArchetypeName.NODE_LIB
+    lib = config.manifest.layout == "node"
     api = api_settings(config)
     web_ui = web_settings(config)
     frontend = web_ui.frontend if web_ui else None
@@ -183,7 +182,7 @@ def reconcile_node(root: Path, workspace: Path, config: KilnConfig) -> None:
     """
     _fold_workspace(root, workspace)
     _stamp_root(root, config)
-    if config.archetype == ArchetypeName.NODE_LIB:
+    if config.manifest.layout == "node":
         # sonar-scanner fails on a sonar.sources folder that does not exist.
         for directory in ("libs", "apps"):
             (root / directory).mkdir(exist_ok=True)
@@ -224,7 +223,7 @@ def _stamp_root(root: Path, config: KilnConfig) -> None:
     _configure_nx(root, config)
     changelog = root / "CHANGELOG.md"
     if (
-        config.archetype == ArchetypeName.NODE_LIB
+        config.manifest.layout == "node"
         and release_group(config) != "independent"
         and not changelog.exists()
     ):
@@ -254,11 +253,7 @@ def generate_client(workspace: Path, config: KilnConfig) -> None:
         AppException: `task web:client` fails.
     """
     api = api_settings(config)
-    if (
-        config.archetype == ArchetypeName.PYTHON_WEB_APP
-        and api is not None
-        and api.backend == "fastapi"
-    ):
+    if config.manifest.frontend and api is not None and api.backend == "fastapi":
         run("web-client", "task", "web:client", cwd=workspace, env=scaffold_env())
 
 

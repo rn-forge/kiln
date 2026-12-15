@@ -148,34 +148,37 @@ _API_SEEDED = (
 
 
 def _display_archetype(config: KilnConfig) -> str:
-    if config.archetype == ArchetypeName.PYTHON_APP and config.lifecycle:
+    if config.manifest.layout == "single" and config.lifecycle:
         return ArchetypeName.PYTHON_TOOL
     return config.archetype
 
 
 def _selectors(config: KilnConfig) -> str:
-    if not config.is_web:
+    if config.manifest.layout != "web":
         return ""
     api = api_settings(config)
     web_ui = web_settings(config)
     frontend = (
-        f", frontend: `{web_ui.frontend}`" if config.is_web_app and web_ui else ""
+        f", frontend: `{web_ui.frontend}`"
+        if config.manifest.frontend and web_ui
+        else ""
     )
     return f" (backend: `{api.backend if api else None}`{frontend})"
 
 
 def _tools(config: KilnConfig) -> str:
-    if config.is_node_lib:
+    manifest = config.manifest
+    if manifest.layout == "node":
         # node-lib's `forbidden_tools` less `kiln`, which the bullet adds itself.
         # `mkdocs` stays whatever the docs profile, as the ci-entrypoint check
         # reads the same list.
         return "`uv`, `mkdocs`, `pnpm`, `npx`, `nx`, `ng`"
-    if config.is_docs_site:
+    if manifest.layout == "docs":
         return "`uv`, `mkdocs`"
     tools = "`uv`, `pytest`, `ruff`, `pyright`"
     if config.docs_profile == "mkdocs":
         tools += ", `mkdocs`"
-    if config.is_web_app:
+    if manifest.frontend:
         tools += ", `pnpm`, `npx`, `nx`, `ng`"
     return tools
 
@@ -183,11 +186,11 @@ def _tools(config: KilnConfig) -> str:
 def _verbs(config: KilnConfig) -> str:
     mkdocs = config.docs_profile == "mkdocs"
     verbs = f", plus {_DOCS_VERBS}" if mkdocs else ""
-    if config.is_web:
+    if config.manifest.layout == "web":
         verbs += " and `api:dev`" if mkdocs else ", plus `api:dev`"
         api = api_settings(config)
         verbs += " `api:migrate`" if api and api.backend == "django" else ""
-    if config.is_web_app:
+    if config.manifest.frontend:
         verbs += f", plus {_WEB_VERBS}, and `dev` runs both"
     return verbs
 
@@ -202,14 +205,14 @@ def _archetype_bullet(config: KilnConfig) -> str:
 
 
 def _entrypoint_bullet(config: KilnConfig) -> str:
-    if config.is_node_lib:
+    if config.manifest.layout == "node":
         return _bullet(
             f"**Entrypoint:** `task`. Workflows and the gate never invoke "
             f"{_tools(config)} or `kiln` directly; a document may name a "
             f"project-scoped native command no verb covers — the ten root "
             f"verbs are {_ROOT_VERBS}{_verbs(config)}."
         )
-    if config.is_docs_site:
+    if config.manifest.layout == "docs":
         return _bullet(
             f"**Entrypoint:** `task`. Never invoke {_tools(config)} "
             f"or `kiln` directly, in a workflow or in a document — the six root "
@@ -246,6 +249,7 @@ def _api_paragraph(config: KilnConfig) -> str:
 
 def context(config: KilnConfig) -> dict[str, object]:
     """The template context every `instructions` template renders with."""
+    manifest = config.manifest
     docs = config.docs
     api = api_settings(config)
     web_ui = web_settings(config)
@@ -268,7 +272,7 @@ def context(config: KilnConfig) -> dict[str, object]:
         "name": config.name,
         "display_archetype": _display_archetype(config),
         "lifecycle": config.lifecycle,
-        "workspace": config.is_workspace,
+        "workspace": manifest.layout == "workspace",
         "packages": [Path(package).name for package in members(config)],
         "docs_profile": config.docs_profile,
         "docs": config.docs_profile == "mkdocs",
@@ -277,11 +281,11 @@ def context(config: KilnConfig) -> dict[str, object]:
         "sonar": config.ci.sonar,
         "release": config.release,
         "npm_publish": config.release == "npm",
-        "web": config.is_web,
-        "web_app": config.is_web_app,
-        "node_lib": config.is_node_lib,
-        "docs_site": config.is_docs_site,
-        "python_code": not (config.is_node_lib or config.is_docs_site),
+        "web": manifest.layout == "web",
+        "web_app": manifest.frontend,
+        "node_lib": manifest.layout == "node",
+        "docs_site": manifest.layout == "docs",
+        "python_code": not (manifest.layout in ("node", "docs")),
         "kiln_own": package_module(config) == "rn_forge.kiln",
         "release_group": release_group(config),
         "backend": api.backend if api else None,

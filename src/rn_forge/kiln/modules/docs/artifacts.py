@@ -20,7 +20,6 @@ from rn_forge.kiln.config import (
     package_module,
     release_group,
 )
-from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.core.architecture import records_for
 from rn_forge.kiln.modules.core.derived import NAV_BLOCK
 from rn_forge.kiln.modules.core.settle import DerivedArtifact
@@ -67,11 +66,10 @@ _RELEASING = "docs/runbooks/releasing.md"
 _RELEASING_REPO = "docs/runbooks/releasing-repo.md"
 
 _EXCLUDED: dict[str, tuple[str, ...]] = {
-    ArchetypeName.PYTHON_LIB: ("docs/reference/",),
-    ArchetypeName.PYTHON_APP: (_ADD_PACKAGE,),
-    ArchetypeName.PYTHON_TOOL: (_ADD_PACKAGE,),
+    "workspace": ("docs/reference/",),
+    "single": (_ADD_PACKAGE,),
 }
-"""The seed prefixes each archetype does not carry; any other skips both
+"""The seed prefixes each layout does not carry; any other skips both
 the add-a-package runbook and the Python API reference."""
 
 
@@ -82,7 +80,7 @@ def render(config: KilnConfig, root: Path) -> list[Artifact]:
     engine = TemplateEngine.cached(package="rn_forge.kiln.modules.docs")
     context = seed_context(config)
     scaffolded = ADR_INDEX if records_for(config) else None
-    skipped = _EXCLUDED.get(config.archetype, (_ADD_PACKAGE, _PYTHON_API))
+    skipped = _EXCLUDED.get(config.manifest.layout, (_ADD_PACKAGE, _PYTHON_API))
     rendered = render_artifacts(
         engine,
         context,
@@ -109,8 +107,9 @@ def render(config: KilnConfig, root: Path) -> list[Artifact]:
 
 def seed_context(config: KilnConfig) -> dict[str, object]:
     """The template context every seeded docs page renders with."""
-    workspace = config.is_workspace
-    node_lib = config.is_node_lib
+    manifest = config.manifest
+    workspace = manifest.layout == "workspace"
+    node_lib = manifest.layout == "node"
     independent = node_lib and release_group(config) == "independent"
     return {
         "name": config.name,
@@ -122,7 +121,7 @@ def seed_context(config: KilnConfig) -> dict[str, object]:
         "release_group": release_group(config),
         "workspace": workspace,
         "node_lib": node_lib,
-        "node": config.is_web_app or node_lib,
+        "node": manifest.frontend or node_lib,
         "umbrella_release": "umbrella-release" in config.ci_checks,
         "release_tag": "<package>-v<version>"
         if workspace or independent
@@ -138,7 +137,7 @@ def _mkdocs_yml(engine: TemplateEngine, config: KilnConfig, root: Path) -> Artif
     packages = docs_members(config)
     sources = (
         ["packages/*/src"]
-        if config.is_workspace
+        if config.manifest.layout == "workspace"
         else ["src", *(f"{package}/src" for package in members(config))]
     )
     description = (

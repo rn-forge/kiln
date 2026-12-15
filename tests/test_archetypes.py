@@ -456,3 +456,9 @@ def test_each_manifest_declares_its_capabilities(
     assert manifest.frontend is frontend
     assert manifest.releases == releases
     assert manifest.fixed == fixed
+
+
+def test_only_python_tool_declares_lifecycle() -> None:
+    assert [n for n in archetypes.shipped() if archetypes.load(n).lifecycle] == [
+        "python-tool"
+    ]

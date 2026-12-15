@@ -14,7 +14,6 @@ from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.lang.collections import DictUtils
 
 from rn_forge.kiln.config import KilnConfig, members
-from rn_forge.kiln.constants import ArchetypeName
 
 __all__ = ["CODE", "NAME", "check"]
 
@@ -53,7 +52,7 @@ def _member_findings(document: dict[str, object], label: str) -> list[Finding]:
 
 def check(config: KilnConfig, root: Path) -> list[Finding]:
     """Report each member's legacy, imageless or mistimed `workspace-ci` service."""
-    if config.archetype != ArchetypeName.PYTHON_LIB:
+    if config.manifest.layout != "workspace":
         return []
     findings: list[Finding] = []
     for package in members(config):

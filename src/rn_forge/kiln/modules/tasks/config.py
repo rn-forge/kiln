@@ -22,9 +22,9 @@ __all__ = [
 
 def root_verbs(config: KilnConfig) -> tuple[str, ...]:
     """The root verbs *config*'s archetype renders and requires."""
-    if config.is_docs_site:
+    if config.manifest.layout == "docs":
         return DOCS_SITE_VERBS
-    return ROOT_VERBS + (WEB_APP_VERBS if config.is_web_app else ())
+    return ROOT_VERBS + (WEB_APP_VERBS if config.manifest.frontend else ())
 
 
 GENERATED_NAMESPACES = frozenset(

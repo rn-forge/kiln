@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
 
 from rn_forge.commons.lang.models import StrictModel
 
+from rn_forge.kiln.archetypes import Archetype, load
 from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.cicd.config import AuditPolicy, CiConfig, LicensePolicy
 
@@ -63,8 +64,14 @@ COLUMNS: tuple[tuple[str, str], ...] = (
 """The matrix's archetype columns: heading, archetype name."""
 
 _ALL = frozenset(archetype for _, archetype in COLUMNS)
-_PY = _ALL - {ArchetypeName.NODE_LIB, ArchetypeName.DOCS_SITE}
-_CODE = _ALL - {ArchetypeName.DOCS_SITE}
+
+
+def _where(test: Callable[[Archetype], bool]) -> frozenset[str]:
+    return frozenset(name for _, name in COLUMNS if test(load(name)))
+
+
+_PY = _where(lambda m: m.python_product)
+_CODE = _where(lambda m: m.layout != "docs")
 _CODE_NAMES = frozenset(
     {
         "lint-imports",
@@ -85,8 +92,8 @@ _CODE_NAMES = frozenset(
 _PLAIN_VERBS = frozenset({"action", "none"})
 
 
-def _lib(*extra: str) -> frozenset[str]:
-    return frozenset({ArchetypeName.PYTHON_LIB, *extra})
+def _lib() -> frozenset[str]:
+    return _where(lambda m: m.layout == "workspace")
 
 
 def _std(
@@ -123,7 +130,7 @@ CHECKS: tuple[CiCheck, ...] = (
         _std(
             "pnpm-audit",
             "`task node:lint:audit`",
-            frozenset({ArchetypeName.PYTHON_WEB_APP, ArchetypeName.NODE_LIB}),
+            _where(lambda m: "node" in m.stack),
         ),
         security=True,
     ),
@@ -131,7 +138,7 @@ CHECKS: tuple[CiCheck, ...] = (
         _std(
             "Nx lint, typecheck, test, build",
             "`task node:*`, `task ci:test`",
-            frozenset({ArchetypeName.PYTHON_WEB_APP, ArchetypeName.NODE_LIB}),
+            _where(lambda m: "node" in m.stack),
         ),
         security=True,
     ),
@@ -181,7 +188,7 @@ CHECKS: tuple[CiCheck, ...] = (
         Switch.STANDARD,
         'D: `[docs] profile = "mkdocs"`',
     ),
-    _std("Package tarballs", "ci:smoke", frozenset({ArchetypeName.NODE_LIB})),
+    _std("Package tarballs", "ci:smoke", _where(lambda m: m.layout == "node")),
     _std("ci-ok", None, _ALL),
     CiCheck(
         "licenses",
@@ -205,7 +212,7 @@ CHECKS: tuple[CiCheck, ...] = (
     CiCheck(
         "internal-ranges",
         "ci:internal-ranges",
-        frozenset({ArchetypeName.PYTHON_LIB, ArchetypeName.NODE_LIB}),
+        _where(lambda m: m.layout in ("workspace", "node")),
         Switch.DERIVED,
         "D: two or more workspace members",
     ),
@@ -259,9 +266,8 @@ def enabled(check: CiCheck, ci: CiConfig, archetype: str, members: int) -> bool:
         value = ci.checks.get(check.name, check.default)
         return True if isinstance(value, dict) else bool(value)
     if check.name == "internal-ranges":
-        return archetype == ArchetypeName.NODE_LIB or (
-            archetype == ArchetypeName.PYTHON_LIB and members >= 2
-        )
+        layout = load(archetype).layout
+        return layout == "node" or (layout == "workspace" and members >= 2)
     return True
 
 
@@ -287,7 +293,7 @@ def _verb_cell_all(check: CiCheck) -> str:
     if check.verb is None or "{stack}" not in check.verb:
         return _verb_cell(check.verb, "python")
     stacks = {
-        "node" if a == ArchetypeName.NODE_LIB else "python" for a in check.archetypes
+        "node" if load(a).layout == "node" else "python" for a in check.archetypes
     }
     if stacks == {"node"}:
         return _verb_cell(check.verb, "node")
@@ -331,7 +337,7 @@ def render_matrix(archetype: str | None) -> str:
         ]
         header = ["Check", "Verb", *(h for h, _ in COLUMNS), "Switch and key"]
         return table(header, rows)
-    stack = "node" if archetype == ArchetypeName.NODE_LIB else "python"
+    stack = "node" if load(archetype).layout == "node" else "python"
     rows = [
         [name_cell(c.name), _verb_cell(c.verb, stack), c.key_note]
         for c in for_archetype(archetype)

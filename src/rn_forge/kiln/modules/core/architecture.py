@@ -28,25 +28,17 @@ RECORDS: tuple[Record, ...] = (
     Record(
         "ARCH-0001",
         "Dependencies point inward; I/O lives at the edges",
-        lambda config: (
-            not config.is_workspace
-            and not config.is_node_lib
-            and not config.is_docs_site
-        ),
+        lambda config: config.manifest.layout in ("single", "web"),
     ),
     Record(
         "ARCH-0002",
         "Errors, settings and logs each cross one boundary",
-        lambda config: (
-            not config.is_workspace
-            and not config.is_node_lib
-            and not config.is_docs_site
-        ),
+        lambda config: config.manifest.layout in ("single", "web"),
     ),
     Record(
         "ARCH-0003",
         "A library's surface is explicit and inert",
-        lambda config: config.is_workspace,
+        lambda config: config.manifest.layout == "workspace",
     ),
     Record(
         "ARCH-0004",
@@ -56,7 +48,7 @@ RECORDS: tuple[Record, ...] = (
     Record(
         "ARCH-0005",
         "The API schema is the contract between backend and frontend",
-        lambda config: config.is_web_app and _fastapi(config),
+        lambda config: config.manifest.frontend and _fastapi(config),
     ),
 )
 

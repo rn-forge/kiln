@@ -21,7 +21,6 @@ from rn_forge.kiln.config import (
     members,
     package_module,
 )
-from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.core import gitignore
 from rn_forge.kiln.modules.python.config import MODULE_PATTERN, LibSettings
 from rn_forge.kiln.modules.python.pyproject import (
@@ -74,9 +73,10 @@ def scaffold_backend(raw: Path, config: KilnConfig) -> None:
     Raises:
         AppException: `uv` is not on `PATH`, or exits non-zero.
     """
-    workspace = config.is_workspace
-    web = config.is_web
-    bare = config.is_node_lib or config.is_docs_site
+    manifest = config.manifest
+    workspace = manifest.layout == "workspace"
+    web = manifest.layout == "web"
+    bare = manifest.layout in ("node", "docs")
     has_members = (workspace or web) and not bare
     if bare or has_members:
         uv_init(raw, name=config.name, bare=True)
@@ -127,7 +127,7 @@ def package_preflight(
             dotted import module (`generate.invalid-module`), or the package
             already exists (`generate.package-exists`).
     """
-    if config.archetype != ArchetypeName.PYTHON_LIB:
+    if config.manifest.layout != "workspace":
         raise AppException(
             "generate.unsupported-archetype: kiln generate package supports "
             "python-lib only, not {}",

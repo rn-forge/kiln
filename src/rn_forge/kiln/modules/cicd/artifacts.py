@@ -19,7 +19,7 @@ from rn_forge.kiln.config import (
     web_project,
     web_settings,
 )
-from rn_forge.kiln.constants import UMBRELLA, ArchetypeName
+from rn_forge.kiln.constants import UMBRELLA
 from rn_forge.kiln.modules.cicd import controls, registry
 from rn_forge.kiln.modules.cicd.config import STAGES
 from rn_forge.kiln.modules.core.pins import load_pins
@@ -67,6 +67,7 @@ def render(config: KilnConfig) -> list[Artifact]:
         AppException: `ci.provider` is `ado`, which is reserved, or `ci.hooks.docs` is set without a docs site.
         ValueError: `ci.release` does not fit the archetype, or a `ci.jobs` job is `scoped` on `docs-site`.
     """
+    manifest = config.manifest
     ci = config.ci
     if ci.provider == "ado":
         raise AppException(
@@ -74,7 +75,7 @@ def render(config: KilnConfig) -> list[Artifact]:
         )
     docs = config.docs_profile == "mkdocs"
     release = config.release
-    if config.archetype == ArchetypeName.DOCS_SITE:
+    if config.manifest.layout == "docs":
         for job in ci.jobs:
             if job.scoped:
                 raise ValueError(
@@ -93,11 +94,11 @@ def render(config: KilnConfig) -> list[Artifact]:
         raise AppException(
             "cicd.render: ci.hooks.docs is set but nothing deploys Pages (docs profile is not mkdocs)"
         )
-    workspace = config.is_workspace
-    web = config.is_web
-    web_app = config.is_web_app
-    node_lib = config.is_node_lib
-    docs_site = config.is_docs_site
+    workspace = manifest.layout == "workspace"
+    web = manifest.layout == "web"
+    web_app = manifest.frontend
+    node_lib = manifest.layout == "node"
+    docs_site = manifest.layout == "docs"
     api = api_settings(config)
     web_ui = web_settings(config)
     context: dict[str, object] = {

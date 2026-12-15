@@ -104,10 +104,10 @@ def test_archetype_properties_answer_per_archetype(
     write_config(tmp_path, archetype, name="demo", **extra)  # type: ignore[arg-type]
     config = KilnConfig.load(tmp_path)
     assert (
-        config.is_workspace,
-        config.is_web,
-        config.is_web_app,
-        config.is_node_lib,
+        config.manifest.layout == "workspace",
+        config.manifest.layout == "web",
+        config.manifest.frontend,
+        config.manifest.layout == "node",
         docs_members(config),
         api_package(config),
         api_module(config),
@@ -196,3 +196,43 @@ def test_kiln_config_derives_nothing_from_the_settings() -> None:
         "docs_packages",
     }
     assert {name for name in removed if hasattr(KilnConfig, name)} == set()
+
+
+def test_kiln_config_has_no_archetype_predicates() -> None:
+    for name in ("is_workspace", "is_web", "is_web_app", "is_node_lib", "is_docs_site"):
+        assert not hasattr(KilnConfig, name)
+
+
+def test_src_compares_no_archetype_names() -> None:
+    root = Path(__file__).parent.parent / "src" / "rn_forge" / "kiln"
+    named = {
+        path.relative_to(root).as_posix()
+        for path in root.rglob("*.py")
+        if "ArchetypeName." in path.read_text()
+    }
+    assert named == {"modules/cicd/registry.py", "modules/instructions/artifacts.py"}
+    registry = (root / "modules/cicd/registry.py").read_text().splitlines()
+    end = registry.index(
+        '"""The matrix\'s archetype columns: heading, archetype name."""'
+    )
+    assert all("ArchetypeName." not in line for line in registry[end:])
+    forms = (
+        '== "python-',
+        '!= "python-',
+        '== "node-lib"',
+        '!= "node-lib"',
+        '== "docs-site"',
+        '!= "docs-site"',
+    )
+    for path in root.rglob("*.py"):
+        text = path.read_text()
+        assert not any(form in text for form in forms), path
+
+
+def test_python_tool_installs_itself(tmp_path: Path) -> None:
+    write_config(tmp_path, "python-tool", name="demo")
+    assert KilnConfig.load(tmp_path).lifecycle is True
+    other = tmp_path / "other"
+    other.mkdir()
+    write_config(other, "python-app", name="demo")
+    assert KilnConfig.load(other).lifecycle is False
