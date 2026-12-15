@@ -2,8 +2,9 @@
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-12-12 |
+| **Closed Date** | 2026-12-15 |
 
 <!-- BEGIN derived features -->
 
