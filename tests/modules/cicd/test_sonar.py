@@ -292,7 +292,7 @@ def test_standard_names_both_keys_in_its_ci_example() -> None:
     standard = (
         Path(__file__).resolve().parents[3] / "docs/reference/standard-repo.md"
     ).read_text(encoding="utf-8")
-    example = standard[standard.index('provider = "github"') :]
+    example = standard[standard.index("sonar = true") :]
     assert "sonar_exclusions = []" in example
     assert "sonar_coverage_exclusions = []" in example
 
@@ -308,22 +308,6 @@ def test_the_owner_names_the_sonar_organisation(tmp_path: Path) -> None:
     lines = _sonar(root).splitlines()
     assert "sonar.organization=rn-apps" in lines
     assert "sonar.projectKey=rn-apps_demo" in lines
-
-
-def test_sonar_organization_overrides_the_owner(tmp_path: Path) -> None:
-    root = _sonar_root(tmp_path, "python-app", 'sonar_organization = "acme"\n')
-    lines = _sonar(root).splitlines()
-    assert "sonar.organization=acme" in lines
-    assert "sonar.projectKey=acme_demo" in lines
-
-
-def test_an_empty_sonar_organization_is_refused(tmp_path: Path) -> None:
-    root = _sonar_root(tmp_path, "python-app", 'sonar_organization = ""\n')
-    with pytest.raises(ModelValidationError) as caught:
-        KilnConfig.load(root)
-    assert {(error.path, error.kind) for error in caught.value.errors} == {
-        ("ci.sonar_organization", "value_error")
-    }
 
 
 def test_web_app_excludes_the_generated_client_from_sonar(tmp_path: Path) -> None:

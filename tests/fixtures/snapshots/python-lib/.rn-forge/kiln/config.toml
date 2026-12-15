@@ -106,14 +106,8 @@ profile = "mkdocs"
 # Default: {}.
 # [tasks.command_overrides]
 
-# Which CI provider the workflows target, and what they run.
+# What the generated GitHub Actions workflows run.
 [ci]
-# The CI provider the workflows target. `ado` is reserved and not yet
-# rendered; changing it re-renders the CI files on `kiln apply`.
-# One of: "github", "ado".
-# Default: "github".
-# provider = "github"
-
 # Whether CI runs a Sonar analysis. Turning it off removes the Sonar job and
 # its properties file on `kiln apply`.
 # Default: true.
@@ -155,12 +149,6 @@ profile = "mkdocs"
 # Changing the list rewrites the setup action on `kiln apply`.
 # Default: [].
 # setup = []
-
-# Local composite actions every Pages-uploading job runs before the upload,
-# with `SITE_DIR` set. Changing the list rewrites the workflows on
-# `kiln apply`.
-# Default: [].
-# docs = []
 
 # Switches for the configurable checks: a name from the check registry set to
 # a bool, or for `licenses` a table of its policy; `pip-audit` is always on and

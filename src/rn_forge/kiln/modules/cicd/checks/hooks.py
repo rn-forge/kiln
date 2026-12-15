@@ -2,7 +2,7 @@
 
 Three rules:
 
-1. Every `[ci.hooks]` `setup` and `docs` entry has an `action.yml` or `action.yaml`.
+1. Every `[ci.hooks]` `setup` entry has an `action.yml` or `action.yaml`.
 2. Every `[[ci.jobs]]` `uses` file exists, and its `on:` includes `workflow_call`.
 3. No `[[ci.jobs]]` `uses` names a reusable stage workflow kiln renders.
 """
@@ -43,7 +43,7 @@ def check(config: KilnConfig, root: Path) -> list[Finding]:
     """Report a hook or declared job whose file is missing, a workflow that cannot be called, or a call to a workflow kiln renders."""
     ci = config.ci
     findings: list[Finding] = []
-    for entry in dict.fromkeys([*ci.hooks.setup, *ci.hooks.docs]):
+    for entry in ci.hooks.setup:
         directory = root / entry
         if not any(
             (directory / name).is_file() for name in ("action.yml", "action.yaml")

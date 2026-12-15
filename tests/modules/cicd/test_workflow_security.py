@@ -292,12 +292,6 @@ def test_the_file_passes_the_checks(
     assert _actions(root, tmp_path)[DEPENDABOT] is Action.UNCHANGED
 
 
-def test_ado_still_renders_nothing(tmp_path: Path) -> None:
-    root = _root(tmp_path, provider="ado")
-    with pytest.raises(AppException, match="E8"):
-        _rendered(root)
-
-
 def test_every_entry_has_a_cooldown(tmp_path: Path) -> None:
     root = _with_ci(_root(tmp_path, "python-tool"), DEPENDABOT_HOOKS)
     for entry in _dependabot(root)["updates"]:  # type: ignore[attr-defined]

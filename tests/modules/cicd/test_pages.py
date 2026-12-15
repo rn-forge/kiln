@@ -9,7 +9,6 @@ from rn_forge.kiln.modules.core import cycle
 from tests.conftest import requires
 from tests.modules.cicd.support import (
     CI_YML,
-    DOCS_HOOKS,
     _ci_jobs,
     _job_steps,
     _node_lib_ci,
@@ -137,20 +136,6 @@ def test_nx_set_shas_is_used_twice(tmp_path: Path) -> None:
     cycle.apply(_root(tmp_path / "r", "node-lib"))
     text = (tmp_path / "r" / CI_YML).read_text(encoding="utf-8")
     assert text.count("nrwl/nx-set-shas") == 2
-
-
-def test_docs_hooks_run_on_the_assembled_site(tmp_path: Path) -> None:
-    root = _with_ci(_root(tmp_path, "node-lib"), DOCS_HOOKS)
-    steps = _job_steps(root, ".github/workflows/ci.yml", "docs")
-    site = next(i for i, s in enumerate(steps) if s.get("run") == "task ci:docs:site")
-    assert steps[site + 1 : site + 3] == [
-        {
-            "name": f"Run ./.github/actions/{n}",
-            "uses": f"./.github/actions/{n}",
-            "env": {"SITE_DIR": ".docs-site"},
-        }
-        for n in ("a", "b")
-    ]
 
 
 @requires("actionlint")

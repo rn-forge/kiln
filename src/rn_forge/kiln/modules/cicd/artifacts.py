@@ -130,15 +130,11 @@ def render(config: KilnConfig) -> list[Artifact]:
     """Render the setup action, `ci.yml` and its reusable stage workflows `_<stage>.yml`, `dependabot.yml`, `scorecard.yml` (when `ci.checks.scorecard` is on), `sonar-project.properties` and, for `node-lib`, `.nx/workflows/agents.yaml`.
 
     Raises:
-        AppException: `ci.provider` is `ado`, which is reserved, or `ci.hooks.docs` is set without a docs site.
+        AppException: a `ci.checks` entry needs a `[ci] release` other than `none`.
         ValueError: `ci.release` does not fit the archetype, or a `ci.jobs` job is `scoped` on `docs-site`.
     """
     manifest = config.manifest
     ci = config.ci
-    if ci.provider == "ado":
-        raise AppException(
-            "cicd.render: ci.provider = 'ado' is reserved for E8 and renders nothing yet"
-        )
     docs = config.docs_profile == "mkdocs"
     release = config.release
     if config.manifest.layout == "docs":
@@ -155,10 +151,6 @@ def render(config: KilnConfig) -> list[Artifact]:
     if "release-evidence" in checks and ci.release == "none":
         raise AppException(
             "cicd.render: ci.checks.release-evidence needs [ci] release other than none"
-        )
-    if ci.hooks.docs and not docs:
-        raise AppException(
-            "cicd.render: ci.hooks.docs is set but nothing deploys Pages (docs profile is not mkdocs)"
         )
     workspace = manifest.layout == "workspace"
     family = _FAMILIES[manifest.layout]
@@ -200,7 +192,7 @@ def render(config: KilnConfig) -> list[Artifact]:
         "plan_keys": _PLAN_KEYS,
         "pins": load_pins(),
         "pinned_actions": pinned_actions(),
-        "organization": ci.sonar_organization or config.owner,
+        "organization": config.owner,
         "web": web,
         "web_app": web_app,
         "node_lib": node_lib,

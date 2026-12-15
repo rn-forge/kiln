@@ -201,10 +201,12 @@ def test_load_errors_on_a_stale_schema_that_no_longer_validates(
     repo: Path,
 ) -> None:
     _set_schema_version(repo, 0)
-    _corrupt_ci_provider(repo)
+    _retired_ci_provider(repo)
 
-    with pytest.raises(AppException, match="task kiln:upgrade"):
+    with pytest.raises(AppException, match="task kiln:upgrade") as refused:
         commands.doctor([repo])
+
+    assert "ci.provider is no longer a setting" in str(refused.value)
 
 
 def _set_schema_version(root: Path, version: int) -> None:
@@ -217,13 +219,12 @@ def _set_schema_version(root: Path, version: int) -> None:
     )
 
 
-def _corrupt_ci_provider(root: Path) -> None:
+def _retired_ci_provider(root: Path) -> None:
     config_path = root / ".rn-forge" / "kiln" / "config.toml"
     text = config_path.read_text(encoding="utf-8")
-    assert 'provider = "github"' in text
+    assert "\n[ci]\n" in text
     config_path.write_text(
-        text.replace('# provider = "github"', 'provider = "bogus"'),
-        encoding="utf-8",
+        text.replace("\n[ci]\n", '\n[ci]\nprovider = "bogus"\n', 1), encoding="utf-8"
     )
 
 

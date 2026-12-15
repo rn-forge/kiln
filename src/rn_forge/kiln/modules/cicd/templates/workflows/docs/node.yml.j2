@@ -41,12 +41,7 @@ jobs:
       - name: Build Compodoc and Storybook and assemble the site
         run: task ci:docs:site
 
-{% for hook in hooks.docs %}      - name: Run [[ hook ]]
-        uses: [[ hook ]] # zizmor: ignore[self-repository] actionlint rejects the $/ form
-        env:
-          SITE_DIR: [[ site_dir ]]
-
-{% endfor %}      - uses: [[ pins["configure-pages"].uses ]]@[[ pins["configure-pages"].sha ]] # [[ pins["configure-pages"].version ]]
+      - uses: [[ pins["configure-pages"].uses ]]@[[ pins["configure-pages"].sha ]] # [[ pins["configure-pages"].version ]]
 
       - uses: [[ pins["upload-pages-artifact"].uses ]]@[[ pins["upload-pages-artifact"].sha ]] # [[ pins["upload-pages-artifact"].version ]]
         with:

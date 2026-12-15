@@ -21,9 +21,6 @@ profile = "mkdocs"
 [archetype."python-web-app"]
 backend = "fastapi"
 frontend = "angular"
-
-[ci.hooks]
-docs = ["./.github/actions/x"]
 """
 
 
@@ -43,13 +40,6 @@ def _site_dir_root(tmp_path: Path, archetype: str, site_dir: str) -> Path:
         config.write_text(WEB_ROOTS.format(site_dir=line), encoding="utf-8")
         return tmp_path
     root = _root(tmp_path, archetype, extra=line)
-    if archetype == "node-lib":
-        config = root / ".rn-forge" / "kiln" / "config.toml"
-        config.write_text(
-            config.read_text(encoding="utf-8")
-            + '\n[ci.hooks]\ndocs = ["./.github/actions/x"]\n',
-            encoding="utf-8",
-        )
     return root
 
 
@@ -79,9 +69,6 @@ def test_no_default_literal_with_a_custom_site_dir(
         assert "out/site" in site["desc"]
         text = (root / ".github/workflows/_docs.yml").read_text(encoding="utf-8")
         assert "path: out/site\n" in text
-        steps = _load(root, ".github/workflows/_docs.yml")["jobs"]["docs"]["steps"]
-        (hook,) = [s for s in steps if s.get("uses") == "./.github/actions/x"]
-        assert hook["env"] == {"SITE_DIR": "out/site"}
 
 
 def test_empty_site_dir_means_mkdocs_default(tmp_path: Path) -> None:

@@ -208,11 +208,6 @@ class KilnConfig:
         return self.docs.site_dir or "site"
 
     @property
-    def ci_provider(self) -> str:
-        """`github`; `ado` is reserved."""
-        return self.ci.provider
-
-    @property
     def release(self) -> str:
         """The release mode: `[ci] release`, or the archetype's default.
 

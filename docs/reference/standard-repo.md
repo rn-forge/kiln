@@ -662,9 +662,7 @@ site_dir = ".docs-site"    # mkdocs only
 external_url = ""          # external only; surfaced in the instructions block
 
 [ci]
-provider = "github"        # github only in v1; "ado" reserved
 sonar = true               # docs-site takes only false, and `kiln new` writes it
-sonar_organization = "rn-forge"   # optional; default [repository] owner
 sonar_exclusions = []      # paths added to the archetype's own sonar.exclusions
 sonar_coverage_exclusions = []
                            # paths Sonar counts but does not expect to have coverage
@@ -683,10 +681,6 @@ release = "tag-exists"     # tag-exists | pypi | nx-dispatch | none
 setup = ["./.github/actions/setup-node"]
                            # optional: local composite actions the setup action runs as its
                            # last steps; ./.github/actions/<name>, not setup, no repeats
-docs = ["./.github/actions/publish-index"]
-                           # optional: same rules; every job that uploads the Pages artifact runs
-                           # them after the site is built and before the upload, with SITE_DIR set
-                           # to the site directory; needs a docs site
 
 [[ci.jobs]]
 name = "golden-render"
@@ -721,7 +715,6 @@ lint = ["self:check:dist"]
 # python-web-api:
 # backend = "fastapi"            # fastapi (shipped) | django (untested)
 # api_dir = "apps/api"
-# admin_ui = false               # a thin self-contained management surface
 #
 # python-web-app:
 # backend = "fastapi"            # fastapi (shipped) | django (untested)

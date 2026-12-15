@@ -59,7 +59,6 @@ def write_config(
     docs: str = "none",
     docs_extra: str = "",
     name: str = "example",
-    provider: str | None = None,
     release: str | None = None,
     sonar: bool | None = None,
     frontend: str | None = None,
@@ -72,8 +71,6 @@ def write_config(
     `docs_extra` goes inside `[docs]`; `tail` goes after every table.
     """
     ci = ""
-    if provider is not None:
-        ci += f'provider = "{provider}"\n'
     if sonar is not None:
         ci += f"sonar = {str(sonar).lower()}\n"
     if release is not None:
@@ -134,7 +131,6 @@ def repo(tmp_path: Path):
         tail: str = "",
         docs_extra: str = "",
         name: str = "example",
-        provider: str | None = None,
         **files: str,
     ) -> Path:
         root = tmp_path / at if at else tmp_path
@@ -145,7 +141,6 @@ def repo(tmp_path: Path):
             docs=docs,
             docs_extra=docs_extra,
             name=name,
-            provider=provider,
             release=release,
             sonar=sonar,
             frontend=frontend,

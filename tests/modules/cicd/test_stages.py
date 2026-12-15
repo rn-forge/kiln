@@ -523,27 +523,6 @@ def test_docs_job_permissions_and_environment(tmp_path: Path, archetype: str) ->
     )
 
 
-@pytest.mark.parametrize("archetype", SINGLE)
-def test_docs_hooks_run_in_order_before_pages_deploy(
-    tmp_path: Path, archetype: str
-) -> None:
-    extra = '\n[ci.hooks]\ndocs = ["./.github/actions/a", "./.github/actions/b"]\n'
-    steps = workflows.jobs(
-        _docs_render(tmp_path, archetype, "tag-exists", extra=extra)
-    )["docs"]["steps"]
-    names = [s.get("name") for s in steps]
-    assert names[-4:] == [
-        "Upload Pages artifact",
-        "Deploy to GitHub Pages",
-        "Wait for the artifact listing",
-        "Deploy to GitHub Pages again",
-    ]
-    assert [s["uses"] for s in steps if "SITE_DIR" in s.get("env", {})] == [
-        "./.github/actions/a",
-        "./.github/actions/b",
-    ]
-
-
 GATES = [
     ("tag-exists", True),
     ("tag-exists", False),

@@ -24,7 +24,7 @@ __all__ = ["CODE", "NAME", "check"]
 NAME = "ci-entrypoint"
 CODE = "ci.entrypoint"
 
-_CI_DIRS = {"github": (Path(".github/workflows"),), "ado": (Path(".azure-pipelines"),)}
+_CI_DIRS = (Path(".github/workflows"),)
 
 STEP_KEYS = ("run", "bash", "script", "pwsh", "powershell")
 
@@ -78,7 +78,7 @@ def check(config: KilnConfig, root: Path) -> list[Finding]:
     exempt = frozenset(archetype.entrypoint_exempt)
 
     findings: list[Finding] = []
-    for ci_dir in _CI_DIRS.get(config.ci_provider, ()):
+    for ci_dir in _CI_DIRS:
         directory = root / ci_dir
         if not directory.exists():
             continue

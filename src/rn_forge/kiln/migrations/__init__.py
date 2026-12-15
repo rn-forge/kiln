@@ -22,6 +22,7 @@ from rn_forge.kiln.migrations import (
     flat_archetype,
     legacy_tree,
     sparse_config,
+    unused_keys,
 )
 from rn_forge.kiln.migrations.base import Context, Migrated, Move
 
@@ -35,7 +36,7 @@ MIGRATIONS: tuple[ModuleType, ...] = (
     sparse_config,
 )
 
-DOCUMENT_CONVERSIONS: tuple[ModuleType, ...] = (flat_archetype,)
+DOCUMENT_CONVERSIONS: tuple[ModuleType, ...] = (flat_archetype, unused_keys)
 
 
 def convert(document: Mapping[str, Any]) -> dict[str, Any]:

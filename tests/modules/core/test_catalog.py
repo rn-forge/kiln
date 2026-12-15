@@ -52,6 +52,18 @@ def test_every_option_has_a_kind(name: str) -> None:
     assert index["cli"].kind == "other"
 
 
+@pytest.mark.parametrize("name", archetypes.shipped())
+def test_retired_keys_are_not_options(name: str) -> None:
+    retired = {
+        "ci.provider",
+        "ci.hooks.docs",
+        "ci.sonar_organization",
+        "archetype.admin_ui",
+    }
+
+    assert retired.isdisjoint(spec.path for spec in catalog.for_archetype(name))
+
+
 def test_choices_and_defaults() -> None:
     index = {spec.path: spec for spec in catalog.for_archetype("python-tool")}
 

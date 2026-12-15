@@ -36,7 +36,6 @@ def _root(
     profile: str = "mkdocs",
     sonar: bool = True,
     release: str | None = None,
-    provider: str = "github",
 ) -> Path:
     return write_config(
         tmp_path,
@@ -45,7 +44,6 @@ def _root(
         docs=profile,
         sonar=sonar,
         release=release or ("nx-dispatch" if archetype == "node-lib" else "tag-exists"),
-        provider=provider,
         packages=LIB_PACKAGES if archetype == "python-lib" else None,
     )
 
@@ -203,9 +201,6 @@ def _hook_entry(root: Path) -> dict[str, object]:
 
 def _updates(root: Path) -> dict[str, dict[str, object]]:
     return {u["package-ecosystem"]: u for u in _dependabot(root)["updates"]}  # type: ignore[attr-defined]
-
-
-DOCS_HOOKS = '\n[ci.hooks]\ndocs = ["./.github/actions/a", "./.github/actions/b"]\n'
 
 
 def _job_steps(root: Path, workflow: str, job: str) -> list[dict[str, object]]:

@@ -122,15 +122,10 @@ class CiHooks(ConfigModel):
     """Local composite actions the generated setup action runs as its last steps.
     Changing the list rewrites the setup action on `kiln apply`."""
 
-    docs: list[str] = Field(default_factory=list[str])
-    """Local composite actions every Pages-uploading job runs before the upload,
-    with `SITE_DIR` set. Changing the list rewrites the workflows on
-    `kiln apply`."""
-
-    @field_validator("setup", "docs")
+    @field_validator("setup")
     @classmethod
-    def _entries_are_valid(cls, value: list[str], info: ValidationInfo) -> list[str]:
-        field = f"ci.hooks.{info.field_name}"
+    def _entries_are_valid(cls, value: list[str]) -> list[str]:
+        field = "ci.hooks.setup"
         for entry in value:
             if not _HOOK.match(entry):
                 raise ValueError(
@@ -188,17 +183,11 @@ class CiJob(ConfigModel):
 
 
 class CiConfig(ConfigModel):
-    """Which CI provider the workflows target, and what they run."""
+    """What the generated GitHub Actions workflows run."""
 
-    provider: Literal["github", "ado"] = "github"
-    """The CI provider the workflows target. `ado` is reserved and not yet
-    rendered; changing it re-renders the CI files on `kiln apply`."""
     sonar: bool = True
     """Whether CI runs a Sonar analysis. Turning it off removes the Sonar job and
     its properties file on `kiln apply`."""
-    sonar_organization: str | None = None
-    """The SonarCloud organisation the analysis reports to. Changing it rewrites
-    the Sonar properties on `kiln apply`. Default: `[repository] owner`."""
     release: Literal["tag-exists", "pypi", "nx-dispatch", "npm", "none"] | None = None
     """How a release is published: `tag-exists` tags the default branch, `pypi`
     publishes a library to PyPI, `nx-dispatch` is the `node-lib` flow, `npm` is
@@ -259,13 +248,6 @@ class CiConfig(ConfigModel):
         """The `pip-audit` check's policy: the `[ci.checks]` table, or an empty one."""
         entry = self.checks.get("pip-audit")
         return AuditPolicy.model_validate(entry if isinstance(entry, dict) else {})
-
-    @field_validator("sonar_organization")
-    @classmethod
-    def _organization_is_non_empty(cls, value: str | None) -> str | None:
-        if value is not None and not value.strip():
-            raise ValueError("ci.sonar_organization must be non-empty")
-        return value
 
     @field_validator("sonar_exclusions", "sonar_coverage_exclusions")
     @classmethod

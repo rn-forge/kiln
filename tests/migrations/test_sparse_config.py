@@ -105,9 +105,7 @@ def test_apply_writes_the_commented_form(
 COMMENTED: dict[str, list[str]] = {
     "pykit": [
         "ci.doctor_full",
-        "ci.hooks.docs",
         "ci.hooks.setup",
-        "ci.provider",
         "ci.sonar",
         "ci.sonar_coverage_exclusions",
         "ci.sonar_exclusions",
@@ -119,8 +117,6 @@ COMMENTED: dict[str, list[str]] = {
         "archetype.api_dir",
         "archetype.web_dir",
         "ci.doctor_full",
-        "ci.hooks.docs",
-        "ci.provider",
         "ci.sonar",
         "ci.sonar_coverage_exclusions",
         "ci.sonar_exclusions",
@@ -130,9 +126,7 @@ COMMENTED: dict[str, list[str]] = {
     ],
     "agentkit": [
         "ci.doctor_full",
-        "ci.hooks.docs",
         "ci.hooks.setup",
-        "ci.provider",
         "ci.sonar",
         "ci.sonar_coverage_exclusions",
         "ci.sonar_exclusions",

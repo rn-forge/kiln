@@ -1,0 +1,73 @@
+"""Tests for rn_forge.kiln.migrations.unused_keys."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+from tests.conftest import write_config
+
+from rn_forge.commons.exceptions import AppException
+from rn_forge.kiln import commands
+from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.constants import CONFIG_PATH
+
+DEFAULTS = [
+    ("python-app", "ci.provider", '\n[ci]\nprovider = "github"\n'),
+    ("python-app", "ci.hooks.docs", "\n[ci.hooks]\ndocs = []\n"),
+    ("python-web-api", "archetype.admin_ui", "\n[archetype]\nadmin_ui = false\n"),
+]
+SET = [
+    ("python-app", "ci.provider", '\n[ci]\nprovider = "ado"\n'),
+    (
+        "python-app",
+        "ci.hooks.docs",
+        '\n[ci.hooks]\ndocs = ["./.github/actions/x"]\n',
+    ),
+    ("python-app", "ci.sonar_organization", '\n[ci]\nsonar_organization = "acme"\n'),
+    ("python-app", "ci.sonar_organization", '\n[ci]\nsonar_organization = ""\n'),
+    ("python-web-api", "archetype.admin_ui", "\n[archetype]\nadmin_ui = true\n"),
+]
+
+
+def _present(document: Any, path: str) -> bool:
+    for part in path.split("."):
+        if not isinstance(document, dict) or part not in document:
+            return False
+        document = document[part]
+    return True
+
+
+@pytest.mark.parametrize(("archetype", "key", "tail"), DEFAULTS)
+def test_a_retired_key_at_its_default_is_dropped(
+    tmp_path: Path, archetype: str, key: str, tail: str
+) -> None:
+    root = write_config(tmp_path, archetype, tail=tail)
+
+    config = KilnConfig.load(root)
+
+    assert not _present(config.document.model_dump(), key)
+
+
+@pytest.mark.parametrize(("archetype", "key", "tail"), SET)
+def test_a_retired_key_set_otherwise_is_refused(
+    tmp_path: Path, archetype: str, key: str, tail: str
+) -> None:
+    root = write_config(tmp_path, archetype, tail=tail)
+
+    with pytest.raises(AppException, match=key.replace(".", r"\.")):
+        KilnConfig.load(root)
+
+
+def test_apply_writes_a_config_without_the_retired_keys(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = write_config(
+        tmp_path, "python-tool", name="demo", tail='\n[ci]\nprovider = "github"\n'
+    )
+    monkeypatch.chdir(root)
+
+    commands.apply(force_all=True)
+
+    assert "provider" not in (root / CONFIG_PATH).read_text(encoding="utf-8")

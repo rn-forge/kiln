@@ -100,7 +100,3 @@ class LibSettings(PackagesPart):
 
 class WebApiSettings(ApiPart, RawImportsPart):
     """The `python-web-api` archetype's settings: the API, and raw imports."""
-
-    admin_ui: bool = False
-    """Whether the API serves an admin UI. Reserved: `kiln apply` renders
-    nothing from it yet."""

@@ -139,9 +139,6 @@ once, in a template macro.
 - `python-lib` releases nothing when any check fails, including one package's
   leg. With Sonar on this was already so (Sonar is skipped on a failure); with
   Sonar off it no longer releases the passing packages alone.
-- `[ci.hooks] docs` actions run before the upload, against the site built into
-  `$RUNNER_TEMP/site` (`task docs:build -- <dir>` overrides the configured
-  `site_dir`).
 
 ### Reusable workflows
 
@@ -230,9 +227,8 @@ it owns.
 
 | Tier | Key | What it does |
 | -- | -- | -- |
-| Switch a kiln check | `[ci]`: `sonar`, `sonar_organization`, `release`, `doctor_full`, `sonar_exclusions`, `sonar_coverage_exclusions` | Turns a check on or off, or sets its policy |
+| Switch a kiln check | `[ci]`: `sonar`, `release`, `doctor_full`, `sonar_exclusions`, `sonar_coverage_exclusions` | Turns a check on or off, or sets its policy |
 | Steps inside kiln's jobs | `[ci.hooks] setup` | Local composite actions (`./.github/actions/<name>`) the generated setup action runs last, so every job using it gets them |
-|  | `[ci.hooks] docs` | Local composite actions every Pages-uploading job runs before the upload, with `SITE_DIR` set |
 | A repository's own job | `[[ci.jobs]]` | Renders a reusable-workflow call that needs `validate` and that `ci-ok` needs unless `required = false` |
 
 A repository-owned workflow is allowed only for a scheduled or non-gating run;
@@ -427,7 +423,7 @@ A newer push to the same pull request cancels the run in progress. Pushes to
 | `sonar` | whole-workspace coverage, then the scan, waiting on the quality gate | runs; skipped for a fork's pull request | runs, on branch `main` | runs, on the dispatched branch |
 | `release` | each selected package whose checks passed is built with its SBOM (`task ci:release:build`), attested, then published (`task ci:release:publish`) as `<package>-v<version>`, after `sonar` passed | skipped | builds and publishes | skipped |
 | `verify-release` | each new release installs from PyPI or its git tag, outside the repository, and imports; a single-package repository runs it only when `release` published (its `tag` output is not empty) | skipped | runs | skipped |
-| `docs` | each package tagged at this commit deployed with `mike`, then the root site plus `packages/` to Pages; `[ci.hooks] docs` actions run before the upload | skipped | runs | skipped |
+| `docs` | each package tagged at this commit deployed with `mike`, then the root site plus `packages/` to Pages | skipped | runs | skipped |
 | `checks-ok` | the pre-release barrier: `validate`, `dependency-review`, `plan`, `test`, `integration`, `smoke`, `suites`, `sonar`, `secret-scan`, and the checks and required jobs, none failed or cancelled | runs | runs | runs |
 | `ci-ok` | `checks-ok`, `release`, `verify-release`, `docs`: none failed or cancelled; a skipped job is not a failure | runs | runs | runs |
 

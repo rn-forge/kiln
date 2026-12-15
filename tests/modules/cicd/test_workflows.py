@@ -57,12 +57,6 @@ def test_without_mkdocs_or_sonar_renders_three_rows(
     ]
 
 
-def test_ado_is_reserved(tmp_path: Path) -> None:
-    root = _root(tmp_path, provider="ado")
-    with pytest.raises(AppException, match="E8"):
-        _rendered(root)
-
-
 @pytest.mark.parametrize("archetype", ARCHETYPES)
 def test_into_an_empty_directory_only_creates(tmp_path: Path, archetype: str) -> None:
     actions = _actions(_root(tmp_path, archetype), tmp_path)
