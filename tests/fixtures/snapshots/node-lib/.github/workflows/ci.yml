@@ -7,7 +7,7 @@ name: CI
 # test-local:  the same on the runner, unless `USE_NX_CLOUD` is `true` or dispatch checks it.
 #
 # Every step goes through `task`; `kiln doctor`'s ci-entrypoint rule fails the
-# build if a step invokes uv/mkdocs/pnpm/npx/nx/ng/kiln directly. kiln runs
+# build if a step invokes uv/mkdocs/kiln/pnpm/npx/nx/ng directly. kiln runs
 # here only as the version `[kiln] ref` pins, read-only, through
 # `task validate`: it checks the tree against the committed
 # .rn-forge/kiln/state.json and never runs `kiln apply`.

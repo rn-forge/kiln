@@ -1,0 +1,28 @@
+{% from "tasks/_overrides.j2" import override with context -%}
+{% macro lint_audit() %}  lint:audit:
+    desc: Fail if a locked dependency has a known vulnerability (pip-audit; needs the network).
+    internal: true
+    # `set -o pipefail`: go-task's shell takes only the last command's status
+    # from a pipeline, so a failing `uv export` would otherwise audit nothing
+    # and pass.
+    cmds:
+      - >-
+        set -o pipefail;
+        uv export --frozen --all-packages --all-groups --all-extras --no-emit-workspace --no-header
+        | uv run pip-audit --disable-pip --require-hashes --strict -r /dev/stdin
+{% for id in audit_ignore %}        --ignore-vuln [[ id ]]
+{% endfor %}{% endmacro %}
+{% macro lint_licenses() %}{% if "licenses" in checks and not node_lib %}
+  lint:licenses:
+    desc: Fail if a dependency's licence matches the deny list (pip-licenses).
+    internal: true
+    # `set -o pipefail`, as in `lint:audit`: a failing `pip-licenses` must not
+    # let the matcher pass on empty input.
+    cmds:
+      - >-
+        set -o pipefail;
+        uv run pip-licenses --format=json
+        | {{.DEVOPS}} licenses --format pip-licenses
+{% for d in licenses_deny %}        --deny '[[ d ]]'
+{% endfor %}{% for i in licenses_ignore %}        --ignore '[[ i ]]'
+{% endfor %}{% endif %}{% endmacro %}

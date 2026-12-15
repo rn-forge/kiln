@@ -16,7 +16,7 @@ name: CI
 # docs:     deploys the site to Pages once the barrier and the release stages have passed.
 #
 # Every step goes through `task`; `kiln doctor`'s ci-entrypoint rule fails the
-# build if a step invokes uv/pytest/ruff/pyright/mkdocs/kiln directly. kiln runs
+# build if a step invokes uv/pytest/ruff/pyright/mkdocs/lint-imports/kiln/pnpm/npx/nx/ng directly. kiln runs
 # here only as the version `[kiln] ref` pins, read-only, through
 # `task validate`: it checks the tree against the committed
 # .rn-forge/kiln/state.json and never runs `kiln apply`.

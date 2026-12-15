@@ -6,7 +6,7 @@ name: CI
 #
 # test-cloud:  `nx affected` distributed over Nx Cloud agents (.nx/workflows/agents.yaml).
 # test-local:  the same on the runner, unless `USE_NX_CLOUD` is `true` or dispatch checks it.
-[[ m.closing_comment("uv/mkdocs/pnpm/npx/nx/ng/kiln") ]]
+[[ m.closing_comment(forbidden_tools) ]]
 
 on:
   push:

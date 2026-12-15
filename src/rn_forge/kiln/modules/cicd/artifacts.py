@@ -171,6 +171,7 @@ def render(config: KilnConfig) -> list[Artifact]:
     web_ui = web_settings(config)
     context: dict[str, object] = {
         "kiln_version": __version__,
+        "forbidden_tools": "/".join(config.manifest.forbidden_tools),
         "name": config.name,
         "workspace": workspace,
         "packages": [Path(package).name for package in members(config)],

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import textwrap
 from pathlib import Path
 from typing import Any, cast
 
@@ -26,6 +27,7 @@ from rn_forge.kiln.config import (
 )
 from rn_forge.kiln.constants import DOCS_VERBS, KILN_GIT
 from rn_forge.kiln.modules.core.pins import load_pins
+from rn_forge.kiln.modules.tasks.verbs import root_tasks
 
 __all__ = ["OVERRIDABLE", "render"]
 
@@ -96,6 +98,29 @@ def _backend_keys(config: KilnConfig) -> dict[str, object]:
     }
 
 
+def _gitleaks() -> list[dict[str, str]]:
+    pins = cast("dict[str, Any]", load_pins()["gitleaks"])
+    return [
+        {
+            "uname": uname,
+            "url": pins[platform]["url"],
+            "sha256": pins[platform]["sha256"],
+        }
+        for uname, platform in _GITLEAKS_PLATFORMS
+    ]
+
+
+def _entrypoint_comment(config: KilnConfig) -> list[str]:
+    tools = [f"`{tool}`" for tool in config.manifest.forbidden_tools]
+    listed = f"{', '.join(tools[:-1])} or {tools[-1]}"
+    sentence = (
+        f"The only entrypoint. Nobody — human, agent or CI — invokes {listed} "
+        "directly; `kiln doctor`'s `ci-entrypoint` check enforces that for every "
+        "workflow file."
+    )
+    return [f"# {line}" for line in textwrap.wrap(sentence, width=78)]
+
+
 def _context(config: KilnConfig, *, docs: bool, node: bool) -> dict[str, object]:
     manifest = config.manifest
     packages = [Path(package).name for package in members(config)]
@@ -105,9 +130,8 @@ def _context(config: KilnConfig, *, docs: bool, node: bool) -> dict[str, object]
     tasks_config = config.tasks
     ci = config.ci
     policy = ci.licenses_policy()
-    gitleaks = cast("dict[str, Any]", load_pins()["gitleaks"])
     kiln, devops = _kiln_commands(config)
-    return {
+    context: dict[str, object] = {
         "devops": devops,
         "kiln": kiln,
         "kiln_git": KILN_GIT,
@@ -116,6 +140,10 @@ def _context(config: KilnConfig, *, docs: bool, node: bool) -> dict[str, object]
         "name": config.name,
         "package": package_module(config),
         "workspace": manifest.layout == "workspace",
+        "variant": manifest.layout
+        if manifest.layout in ("workspace", "web")
+        else "default",
+        "entrypoint_comment": _entrypoint_comment(config),
         "packages": packages,
         "package_dirs": list(members(config)),
         "docs": docs,
@@ -126,14 +154,7 @@ def _context(config: KilnConfig, *, docs: bool, node: bool) -> dict[str, object]
         "extra_refs": tasks_config.extra_refs,
         "overrides": tasks_config.command_overrides,
         "checks": config.ci_checks,
-        "gitleaks": [
-            {
-                "uname": uname,
-                "url": gitleaks[platform]["url"],
-                "sha256": gitleaks[platform]["sha256"],
-            }
-            for uname, platform in _GITLEAKS_PLATFORMS
-        ],
+        "gitleaks": _gitleaks(),
         "licenses_deny": policy.deny,
         "licenses_ignore": [
             *policy.ignore,
@@ -156,6 +177,8 @@ def _context(config: KilnConfig, *, docs: bool, node: bool) -> dict[str, object]
         "web_dir": web_ui.web_dir if web_ui else None,
         "web_project": web_project(config),
     }
+    context["root_tasks"] = root_tasks(context)
+    return context
 
 
 def render(config: KilnConfig) -> list[Artifact]:

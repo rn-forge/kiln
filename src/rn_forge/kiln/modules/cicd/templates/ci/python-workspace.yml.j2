@@ -16,7 +16,7 @@ name: CI
 #           each on its own `<package>-v<version>` tag.
 {% if release != "none" %}# verify-release: installs what was published, from {% if release == "pypi" %}PyPI{% else %}its git tag{% endif %}, outside the repository, and imports it.
 {% endif %}{% if docs %}# docs:     deploys each released package's versioned site and the root site to Pages once the barrier{% if release != "none" %} and the release stages{% endif %} have passed.
-{% endif %}[[ m.closing_comment("uv/pytest/ruff/pyright/mkdocs/kiln") ]]
+{% endif %}[[ m.closing_comment(forbidden_tools) ]]
 
 [[ m.on_triggers() ]]
 [[ m.defaults() ]]
