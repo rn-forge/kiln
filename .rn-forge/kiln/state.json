@@ -192,9 +192,17 @@
       "kind": "managed",
       "path": "docs/adr/kiln/ARCH-0002.md"
     },
+    "docs/adr/kiln/ARCH-0006.md": {
+      "begin_marker": null,
+      "content_hash": "7526149029ccadf01b0ce1e57e7a9dd707b1edc7163d4152322a9235782b227f",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "docs/adr/kiln/ARCH-0006.md"
+    },
     "docs/adr/kiln/index.md": {
       "begin_marker": null,
-      "content_hash": "7ceacea5af80d2a9f563e06330f9c3e0e7894350d014820537cd0a9040567ba4",
+      "content_hash": "c60b93f1d581fc07729fc572e820043d8d19c28e1525044ec94b0194241b5745",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",

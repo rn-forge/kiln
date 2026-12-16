@@ -10,6 +10,7 @@ files: an edit here is drift, and `task lint` fails on it.
 | -- | -- |
 | [ARCH-0001](ARCH-0001.md) | Dependencies point inward; I/O lives at the edges |
 | [ARCH-0002](ARCH-0002.md) | Errors, settings and logs each cross one boundary |
+| [ARCH-0006](ARCH-0006.md) | Commands are a package, one module per command or group |
 
 ## Deviating
 

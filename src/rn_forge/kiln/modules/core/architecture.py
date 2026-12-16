@@ -55,6 +55,13 @@ RECORDS: tuple[Record, ...] = (
         "The API schema is the contract between backend and frontend",
         _client,
     ),
+    Record(
+        "ARCH-0006",
+        "Commands are a package, one module per command or group",
+        lambda config: (
+            config.document.cli is not None and config.manifest.layout != "workspace"
+        ),
+    ),
 )
 
 

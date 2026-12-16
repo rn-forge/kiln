@@ -28,7 +28,7 @@ and `config.docs.profile == "mkdocs"`.
 | ARCH-0003 | A library's surface is explicit and inert | `config.is_workspace` | pyright strict; `packages-are-independent` |
 | ARCH-0004 | HTTP is an adapter at the edge | `config.backend == "fastapi"` | `framework-stays-at-the-edge` and `dependencies-point-inward` |
 | ARCH-0005 | The API schema is the contract between backend and frontend | `config.is_web_app and config.backend == "fastapi"` | `task web:client` and its CI check |
-| ARCH-0006 | Commands are a package, one module per command or group | `config.document.cli is not None and not config.is_workspace` | `commands-are-independent` in `.importlinter` |
+| ARCH-0006 | Commands are a package, one module per command or group | `config.document.cli is not None and config.manifest.layout != "workspace"` | `commands-are-independent` in `.importlinter` |
 
 What each cell gets:
 
@@ -563,9 +563,9 @@ its own, and a group of commands has one module for the group:
 
 - A **command module** is one that a target in the `[cli]` table names. A
   command is a plain function, and a group is the object its module exposes.
-- A command module never imports another command module. When two commands
-  need the same step, the step is a service, or it goes in a module of
-  `commands` that no target names, such as `output` or a shared prompt.
+- A command module never imports another command module. When two commands need
+  the same step, the step is a service, or it goes in a module of `commands`
+  that no target names, such as `output` or a shared prompt.
 - Only `output` sets the console's output mode or branches on it.
 - A command module imports what [ARCH-0001](ARCH-0001.md) lets an entry point
   import, and the shared modules of `commands`.
@@ -591,7 +591,8 @@ shared module. The rule about the output mode is left to review.
 - **One `commands.py`.** It works for two commands and fails at ten, and the
   move to a package comes late, as a refactor of its own.
 - **A module per command, even inside a group.** It splits a group's shared
-  helpers across files, or pushes them into `output`, where they do not belong.
+  helpers across files, or pushes them into `output`, where they do not
+  belong.
 - **Commands discovered from the package.** It saves one line per command and
   loses the one place that lists the command line. A module imported by
   accident becomes a command.
