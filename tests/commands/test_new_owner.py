@@ -6,7 +6,7 @@ import tomllib
 from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import OutputMode, console
-from rn_forge.kiln import commands
+from rn_forge.kiln.commands.new import new
 from typing import Any
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
 
@@ -32,7 +32,7 @@ def test_new_without_owner_fails(tmp_path: Path) -> None:
     directory = tmp_path / "demo"
 
     with pytest.raises(AppException) as raised:
-        commands.new(directory, archetype=ArchetypeName.PYTHON_TOOL, yes=True)
+        new(directory, archetype=ArchetypeName.PYTHON_TOOL, yes=True)
 
     assert raised.value.message.startswith("new.owner-required: ")
     assert "--owner" in raised.value.message
@@ -72,6 +72,6 @@ def test_the_strongest_layer_sets_the_owner(
         kwargs["owner"] = flag_owner
     directory = tmp_path / "demo"
 
-    commands.new(directory, archetype=ArchetypeName.PYTHON_TOOL, yes=True, **kwargs)
+    new(directory, archetype=ArchetypeName.PYTHON_TOOL, yes=True, **kwargs)
 
     assert _owner_written(directory) == written

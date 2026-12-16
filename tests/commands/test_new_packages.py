@@ -10,7 +10,9 @@ import tomllib
 from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import OutputMode, console
-from rn_forge.kiln import checks, commands
+from rn_forge.kiln import checks
+from rn_forge.kiln.commands.generate import generate_package
+from rn_forge.kiln.commands.new import new
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core.config import catalog
 from rn_forge.kiln.modules.python import scaffold as python_scaffold
@@ -47,7 +49,7 @@ MODULES = '\n[archetype.python-lib.modules]\n"packages/beta" = "rn_forge.beta"\n
 
 
 def _new_lib(directory: Path, layer: str, **kwargs: Any) -> None:
-    commands.new(
+    new(
         directory,
         archetype=ArchetypeName.PYTHON_LIB,
         config=layer,
@@ -95,11 +97,9 @@ def test_same_result_as_generate_package(
     stepwise = tmp_path / "b" / "lib"
     stepwise.parent.mkdir()
     monkeypatch.chdir(stepwise.parent)
-    commands.new(
-        stepwise, archetype=ArchetypeName.PYTHON_LIB, owner="rn-forge", yes=True
-    )
-    commands.generate_package("alpha", path=stepwise)
-    commands.generate_package("beta", path=stepwise, module="rn_forge.beta")
+    new(stepwise, archetype=ArchetypeName.PYTHON_LIB, owner="rn-forge", yes=True)
+    generate_package("alpha", path=stepwise)
+    generate_package("beta", path=stepwise, module="rn_forge.beta")
 
     def settled(root: Path) -> dict[str, Any]:
         """The committed config without `[source]` (the layer's location) and the
@@ -131,9 +131,9 @@ def test_generate_package_writes_the_commented_form(
     tmp_path: Path,
 ) -> None:
     root = tmp_path / "lib"
-    commands.new(root, archetype=ArchetypeName.PYTHON_LIB, owner="rn-forge", yes=True)
-    commands.generate_package("alpha", path=root)
-    commands.generate_package("beta", path=root, module="rn_forge.beta")
+    new(root, archetype=ArchetypeName.PYTHON_LIB, owner="rn-forge", yes=True)
+    generate_package("alpha", path=root)
+    generate_package("beta", path=root, module="rn_forge.beta")
 
     written, rendered = _commented_form(root)
     assert written == rendered
@@ -158,7 +158,7 @@ def test_new_output_toml_is_taplo_clean(tmp_path: Path, archetype: str) -> None:
     if archetype == ArchetypeName.PYTHON_LIB:
         _new_lib(root, _lib_layer(tmp_path, TWO_PACKAGES + MODULES))
     else:
-        commands.new(root, archetype=archetype, owner="rn-forge", yes=True)
+        new(root, archetype=archetype, owner="rn-forge", yes=True)
     taplo = Path(sys.executable).parent / "taplo"
     files = [
         CONFIG_PATH.as_posix(),
@@ -218,7 +218,7 @@ def test_a_failing_member_step_leaves_no_directory(
 
 def test_new_with_no_packages_is_unchanged(tmp_path: Path) -> None:
     bare = tmp_path / "bare"
-    commands.new(bare, archetype=ArchetypeName.PYTHON_LIB, owner="rn-forge", yes=True)
+    new(bare, archetype=ArchetypeName.PYTHON_LIB, owner="rn-forge", yes=True)
     assert not (bare / "packages").exists()
 
     layer = _lib_layer(
@@ -237,7 +237,7 @@ def test_preview_with_packages_writes_nothing(
     layer = _lib_layer(tmp_path, TWO_PACKAGES)
     target = tmp_path / "lib"
     for yes, dry_run in ((False, False), (True, True)):
-        commands.new(
+        new(
             target,
             archetype=ArchetypeName.PYTHON_LIB,
             config=layer,

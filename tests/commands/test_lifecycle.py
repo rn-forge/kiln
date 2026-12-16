@@ -24,7 +24,7 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import OutputMode, console
 from rn_forge.tooling.cli.lifecycle import build_tool_app
 
-from rn_forge.kiln import commands
+from rn_forge.kiln.commands.doctor import doctor
 from rn_forge.kiln.modules.core import cycle
 from rn_forge.kiln.modules.core.config.schema import RootConfig
 
@@ -193,7 +193,7 @@ def test_load_warns_on_a_stale_but_still_valid_schema(
 ) -> None:
     _set_schema_version(repo, 0)
 
-    commands.doctor([repo])
+    doctor([repo])
 
     assert "task kiln:upgrade" in capsys.readouterr().err
 
@@ -205,7 +205,7 @@ def test_load_errors_on_a_stale_schema_that_no_longer_validates(
     _retired_ci_provider(repo)
 
     with pytest.raises(AppException, match="task kiln:upgrade") as refused:
-        commands.doctor([repo])
+        doctor([repo])
 
     assert "ci.provider is no longer a setting" in str(refused.value)
 

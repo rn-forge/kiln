@@ -9,7 +9,7 @@ import subprocess
 from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import OutputMode, console
-from rn_forge.kiln import commands
+from rn_forge.kiln.commands.new import new
 from rn_forge.kiln.modules.instructions import scaffold as instructions_scaffold
 from tests.conftest import new_repo
 from typing import Any
@@ -185,7 +185,7 @@ def test_other_archetypes_get_git(tmp_path: Path, archetype: str) -> None:
 def test_no_retention_or_cleanup_flag_and_no_rnf_home(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    assert set(inspect.signature(commands.new).parameters) == {
+    assert set(inspect.signature(new).parameters) == {
         "directory",
         "archetype",
         "backend",

@@ -13,7 +13,7 @@ from rn_forge.commons.runtime.console import console
 
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.commands import ask, output
-from rn_forge.kiln.commands.generate import add_package
+from rn_forge.kiln.commands.packages import add_package
 from rn_forge.kiln.config import KilnConfig, docs_members
 from rn_forge.kiln.modules.core import cycle, kiln_ref, tooling
 from rn_forge.kiln.modules.core.config import catalog

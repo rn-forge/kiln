@@ -10,7 +10,8 @@ from typing import Any
 import pytest
 from tests.conftest import write_config
 
-from rn_forge.kiln import commands, migrations
+from rn_forge.kiln import migrations
+from rn_forge.kiln.commands.apply import apply
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.constants import CONFIG_PATH, STATE_PATH
 from rn_forge.kiln.modules.core.config import catalog
@@ -91,14 +92,14 @@ def test_apply_writes_the_commented_form(
 ) -> None:
     root = _repo(tmp_path)
     monkeypatch.chdir(root)
-    commands.apply(force_all=True)
+    apply(force_all=True)
     text = (root / CONFIG_PATH).read_text(encoding="utf-8")
     assert f'# site_dir = "{VALUE}"' in text
     assert "\nsite_dir" not in text
     state = json.loads((root / STATE_PATH).read_text(encoding="utf-8"))
     assert "config_provenance" not in state["metadata"]
     before = _tree(root)
-    commands.apply(force_all=True)
+    apply(force_all=True)
     assert _tree(root) == before
 
 

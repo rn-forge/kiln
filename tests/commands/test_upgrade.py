@@ -18,7 +18,8 @@ from rn_forge.commons.runtime.console import OutputMode, console
 from rn_forge.commons.runtime.subprocess import Process
 
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH, STATE_PATH
-from rn_forge.kiln import commands
+from rn_forge.kiln.commands.apply import apply
+from rn_forge.kiln.commands.upgrade import upgrade
 from rn_forge.kiln.commands import output
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.main import app
@@ -147,7 +148,7 @@ def repo(
 ) -> Iterator[Repo]:
     root = rendered_copy(ArchetypeName.PYTHON_TOOL)
     monkeypatch.chdir(root)
-    commands.upgrade("a" * 40, pin_only=True)
+    upgrade("a" * 40, pin_only=True)
     cycle.apply(root)
     _dependencies(root, OLD_RANGE)
     (root / LOCK).write_text("old lock", encoding="utf-8")
@@ -191,20 +192,20 @@ def test_upgrade_dispatches_to_the_resolved_kiln(
     repo: Repo, kiln_remote_sha: str
 ) -> None:
     before = _files(repo.root)
-    commands.upgrade("feature/v1")
+    upgrade("feature/v1")
     assert repo.calls == [_dispatch(kiln_remote_sha, "--target-track", "feature/v1")]
     assert _files(repo.root) == before
 
 
 def test_upgrade_with_a_tag_passes_no_track(repo: Repo) -> None:
     _set_track(repo.root)
-    commands.upgrade("v0.0.1")
+    upgrade("v0.0.1")
     assert repo.calls == [_dispatch("v0.0.1")]
 
 
 def test_upgrade_without_a_ref_follows_track(repo: Repo, kiln_remote_sha: str) -> None:
     _set_track(repo.root)
-    commands.upgrade(force=True)
+    upgrade(force=True)
     assert repo.calls == [
         _dispatch(kiln_remote_sha, "--target-track", "feature/v1", "--force")
     ]
@@ -216,7 +217,7 @@ def test_upgrade_reports_a_failing_target(repo: Repo, kiln_remote_sha: str) -> N
     with pytest.raises(
         AppException, match=rf"upgrade.target-failed: .*{kiln_remote_sha} exited 2"
     ):
-        commands.upgrade(kiln_remote_sha)
+        upgrade(kiln_remote_sha)
     assert _files(repo.root) == before
 
 
@@ -231,7 +232,7 @@ def test_target_applies_pins_moves_and_validates(
         assert repo.dependencies == [NEW_RANGE]
 
     repo.before_validate = observe_candidate
-    commands.upgrade(target_ref=kiln_remote_sha, target_track="feature/v1")
+    upgrade(target_ref=kiln_remote_sha, target_track="feature/v1")
     assert repo.ref == kiln_remote_sha
     assert DocumentUtils.read(repo.root / CONFIG_PATH)["kiln"]["track"] == "feature/v1"
     assert repo.dependencies == [NEW_RANGE]
@@ -249,7 +250,7 @@ def test_target_rewrites_the_bans_a_raised_floor_unlocks(
         assert bans.reconcile(repo.root, KilnConfig.load(repo.root), write=False) == []
 
     repo.before_validate = observe_bans
-    commands.upgrade(target_ref=kiln_remote_sha)
+    upgrade(target_ref=kiln_remote_sha)
     assert repo.dependencies == [NEW_RANGE]
     assert "SubprocessRunner" in (repo.root / "pyproject.toml").read_text(
         encoding="utf-8"
@@ -259,11 +260,11 @@ def test_target_rewrites_the_bans_a_raised_floor_unlocks(
 def test_target_that_changes_nothing_skips_the_gate(
     repo: Repo, kiln_remote_sha: str
 ) -> None:
-    commands.upgrade(target_ref=kiln_remote_sha)
+    upgrade(target_ref=kiln_remote_sha)
     _commit(repo.root, "upgraded")
     repo.calls.clear()
     before = _files(repo.root)
-    commands.upgrade(target_ref=kiln_remote_sha)
+    upgrade(target_ref=kiln_remote_sha)
     assert repo.task_calls == []
     assert _files(repo.root) == before
 
@@ -271,7 +272,7 @@ def test_target_that_changes_nothing_skips_the_gate(
 def test_target_with_no_moves_still_validates(repo: Repo, kiln_remote_sha: str) -> None:
     _dependencies(repo.root, NEW_RANGE)
     _commit(repo.root, "current dependencies")
-    commands.upgrade(target_ref=kiln_remote_sha)
+    upgrade(target_ref=kiln_remote_sha)
     assert repo.task_calls == [
         ("task", "setup"),
         ("task", "format"),
@@ -290,7 +291,7 @@ def test_target_moves_ngkit_and_relocks_before_setup(
     repo: Repo, kiln_remote_sha: str
 ) -> None:
     _old_ngkit(repo.root)
-    commands.upgrade(target_ref=kiln_remote_sha)
+    upgrade(target_ref=kiln_remote_sha)
     package = json.loads((repo.root / "package.json").read_text(encoding="utf-8"))
     assert package["dependencies"]["@rn-forge/ng"] == "^0.9.0"
     assert repo.calls == [
@@ -308,7 +309,7 @@ def test_target_restores_after_a_failed_relock(
     before = _files(repo.root)
     repo.exit_codes[RELOCK] = [1]
     with pytest.raises(AppException, match="upgrade.node-lock"):
-        commands.upgrade(target_ref=kiln_remote_sha)
+        upgrade(target_ref=kiln_remote_sha)
     assert _files(repo.root) == before
     assert repo.task_calls == []
 
@@ -319,7 +320,7 @@ def test_target_refuses_an_untracked_tree_unchanged(
     (repo.root / "untracked.txt").write_text("keep me", encoding="utf-8")
     before = _files(repo.root)
     with pytest.raises(AppException, match="upgrade.dirty"):
-        commands.upgrade(target_ref=kiln_remote_sha)
+        upgrade(target_ref=kiln_remote_sha)
     assert _files(repo.root) == before
     assert repo.task_calls == []
 
@@ -331,7 +332,7 @@ def test_target_leaves_a_blocked_plan_unchanged(
     _commit(repo.root, "drift")
     before = _files(repo.root)
     with pytest.raises(AppException, match="unapproved"):
-        commands.upgrade(target_ref=kiln_remote_sha)
+        upgrade(target_ref=kiln_remote_sha)
     assert _files(repo.root) == before
     assert repo.task_calls == []
 
@@ -362,7 +363,7 @@ def test_target_restores_pin_files_and_lock_after_failed_validate(
     repo.update_lock = True
     repo.exit_codes[("task", "validate")] = [1]
     with pytest.raises(AppException, match="upgrade.failed: task validate failed"):
-        commands.upgrade(target_ref=kiln_remote_sha)
+        upgrade(target_ref=kiln_remote_sha)
 
     assert repo.task_calls == [
         ("task", "setup"),
@@ -395,7 +396,7 @@ def test_target_moves_flat_epics_into_their_ranges(
     repo: Repo, kiln_remote_sha: str
 ) -> None:
     _flat_epic(repo.root)
-    commands.upgrade(target_ref=kiln_remote_sha)
+    upgrade(target_ref=kiln_remote_sha)
     assert not (repo.root / FLAT_EPIC).exists()
     assert (repo.root / RANGED_EPIC / "index.md").is_file()
     assert (repo.root / "docs/notes.md").read_text(encoding="utf-8") == (
@@ -424,22 +425,22 @@ def _comparable(name: str, content: bytes) -> object:
 
 
 def test_target_leaves_the_tree_apply_leaves(repo: Repo, kiln_remote_sha: str) -> None:
-    commands.upgrade(target_ref=kiln_remote_sha)
+    upgrade(target_ref=kiln_remote_sha)
     _commit(repo.root, "re-resolved base")
     _dependencies(repo.root, NEW_RANGE)
     (repo.root / ".editorconfig").write_text("root = false\n", encoding="utf-8")
     cycle.apply(repo.root, force=[".editorconfig"])
     _flat_epic(repo.root)
 
-    commands.upgrade(target_ref=kiln_remote_sha)
+    upgrade(target_ref=kiln_remote_sha)
     git(repo.root, "add", "-A")
     upgraded = _files(repo.root)
     assert (repo.root / RANGED_EPIC / "index.md").is_file()
 
     git(repo.root, "reset", "-q", "--hard")
     git(repo.root, "clean", "-qfd")
-    commands.upgrade(kiln_remote_sha, pin_only=True)
-    commands.apply()
+    upgrade(kiln_remote_sha, pin_only=True)
+    apply()
     git(repo.root, "add", "-A")
     applied = _files(repo.root)
     assert (repo.root / RANGED_EPIC / "index.md").is_file()
@@ -460,7 +461,7 @@ def test_target_restores_flat_epics_after_failed_validate(
     before = _files(repo.root)
     repo.exit_codes[("task", "validate")] = [1]
     with pytest.raises(AppException, match="upgrade.failed: task validate failed"):
-        commands.upgrade(target_ref=kiln_remote_sha)
+        upgrade(target_ref=kiln_remote_sha)
     assert _files(repo.root) == before
     assert not (repo.root / RANGED_EPIC).exists()
     assert script.stat().st_mode & 0o777 == 0o755
@@ -473,7 +474,7 @@ def test_target_skips_validate_and_restores_after_failed_setup(
     repo.update_lock = True
     repo.exit_codes[("task", "setup")] = [1, 0]
     with pytest.raises(AppException, match="upgrade.failed: task setup failed"):
-        commands.upgrade(target_ref=kiln_remote_sha)
+        upgrade(target_ref=kiln_remote_sha)
     assert repo.task_calls == [("task", "setup"), ("task", "setup")]
     assert _files(repo.root) == before
 
@@ -484,7 +485,7 @@ def test_target_skips_validate_and_restores_after_failed_format(
     before = _files(repo.root)
     repo.exit_codes[("task", "format")] = [1]
     with pytest.raises(AppException, match="upgrade.failed: task format failed"):
-        commands.upgrade(target_ref=kiln_remote_sha)
+        upgrade(target_ref=kiln_remote_sha)
     assert repo.task_calls == [
         ("task", "setup"),
         ("task", "format"),
@@ -499,7 +500,7 @@ def test_target_reports_a_failed_recovery_setup(
     repo.exit_codes[("task", "setup")] = [0, 1]
     repo.exit_codes[("task", "validate")] = [1]
     with pytest.raises(AppException, match="recovery task setup also failed"):
-        commands.upgrade(target_ref=kiln_remote_sha)
+        upgrade(target_ref=kiln_remote_sha)
 
 
 def test_force_keeps_an_applied_upgrade_that_fails_validation(
@@ -507,7 +508,7 @@ def test_force_keeps_an_applied_upgrade_that_fails_validation(
 ) -> None:
     repo.exit_codes[("task", "validate")] = [1]
     with pytest.raises(AppException, match="upgrade.kept: task validate failed"):
-        commands.upgrade(target_ref=kiln_remote_sha, force=True)
+        upgrade(target_ref=kiln_remote_sha, force=True)
     assert repo.ref == kiln_remote_sha
     assert repo.dependencies == [NEW_RANGE]
     assert repo.task_calls == [
@@ -528,7 +529,7 @@ def test_force_does_not_keep_a_failed_apply(
 
     monkeypatch.setattr(output, "fail_on_errors", fail)
     with pytest.raises(AppException, match="ownership checks failed"):
-        commands.upgrade(target_ref=kiln_remote_sha, force=True)
+        upgrade(target_ref=kiln_remote_sha, force=True)
     assert _files(repo.root) == before
     assert repo.task_calls == []
 
@@ -540,7 +541,7 @@ def test_cli_runs_upgrade(repo: Repo, kiln_remote_sha: str) -> None:
 
 def test_the_launcher_runs_repo_upgrade(repo: Repo, kiln_remote_sha: str) -> None:
     _set_track(repo.root)
-    commands.upgrade(force=True)
+    upgrade(force=True)
     (command,) = repo.calls
     assert command[3:] == (
         "kiln",
@@ -570,7 +571,7 @@ def _last_json(capsys: pytest.CaptureFixture[str]) -> dict[str, Any]:
 
 
 def _assert_apply_is_clean(capsys: pytest.CaptureFixture[str]) -> None:
-    commands.apply(dry_run=True, json=True)
+    apply(dry_run=True, json=True)
     payload = _last_json(capsys)
     assert all(row["action"] in ("unchanged", "skip") for row in payload["artifacts"])
 
@@ -583,12 +584,12 @@ def test_target_migrates_an_older_schema(sparse: Repo, kiln_remote_sha: str) -> 
         text.replace("schema_version = 1", "schema_version = 0"), encoding="utf-8"
     )
     _commit(sparse.root, "older schema")
-    commands.upgrade(target_ref=kiln_remote_sha)
+    upgrade(target_ref=kiln_remote_sha)
     assert "schema_version = 1" in path.read_text(encoding="utf-8")
 
 
 def test_target_writes_the_commented_form(sparse: Repo, kiln_remote_sha: str) -> None:
-    commands.upgrade(target_ref=kiln_remote_sha)
+    upgrade(target_ref=kiln_remote_sha)
     text = (sparse.root / CONFIG_PATH).read_text(encoding="utf-8")
     assert '# One of: "default-branch", "every-run".' in text
 
@@ -602,14 +603,14 @@ def test_target_keeps_a_hand_set_key_then_apply_dry_run_is_clean(
         encoding="utf-8",
     )
     _commit(sparse.root, "hand edit")
-    commands.upgrade(target_ref=kiln_remote_sha)
+    upgrade(target_ref=kiln_remote_sha)
     assert "sonar = true" in path.read_text(encoding="utf-8")
     _assert_apply_is_clean(capsys)
 
 
 def test_target_keeps_the_active_keys(sparse: Repo, kiln_remote_sha: str) -> None:
     before = set_paths(KilnConfig.load(sparse.root).document)
-    commands.upgrade(target_ref=kiln_remote_sha)
+    upgrade(target_ref=kiln_remote_sha)
     after = set_paths(KilnConfig.load(sparse.root).document)
     pin = {"kiln.ref", "kiln.track"}
     assert after - pin == before - pin
@@ -618,7 +619,7 @@ def test_target_keeps_the_active_keys(sparse: Repo, kiln_remote_sha: str) -> Non
 def test_target_takes_a_changed_default_for_a_commented_key(
     sparse: Repo, kiln_remote_sha: str, changed_site_dir: str
 ) -> None:
-    commands.upgrade(target_ref=kiln_remote_sha)
+    upgrade(target_ref=kiln_remote_sha)
     text = (sparse.root / CONFIG_PATH).read_text(encoding="utf-8")
     assert f'# site_dir = "{changed_site_dir}"' in text
     assert not any(line.startswith("site_dir") for line in text.splitlines())

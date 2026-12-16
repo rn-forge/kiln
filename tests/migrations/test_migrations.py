@@ -19,7 +19,7 @@ from rn_forge.kiln.modules.core import cycle, umbrella
 from rn_forge.kiln.modules.docs import generate
 from rn_forge.kiln.constants import STATE_PATH
 
-apply = importlib.import_module("rn_forge.kiln.commands.apply")
+reconcile_module = importlib.import_module("rn_forge.kiln.commands.reconcile")
 
 EPICS = "docs/specs/epics"
 TABLE = "|  |  |\n| -- | -- |\n"
@@ -139,10 +139,10 @@ def test_reconcile_runs_the_migrations_once_before_planning(
         calls.append("prepare")
         raise StopIteration
 
-    monkeypatch.setattr(apply.migrations, "run", run)
-    monkeypatch.setattr(apply.cycle, "prepare", prepare)
+    monkeypatch.setattr(reconcile_module.migrations, "run", run)
+    monkeypatch.setattr(reconcile_module.cycle, "prepare", prepare)
     with pytest.raises(StopIteration):
-        apply.reconcile(root, config)
+        reconcile_module.reconcile(root, config)
     assert calls == ["run", "prepare"]
 
 

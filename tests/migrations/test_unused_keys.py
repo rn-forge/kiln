@@ -9,7 +9,7 @@ import pytest
 from tests.conftest import write_config
 
 from rn_forge.commons.exceptions import AppException
-from rn_forge.kiln import commands
+from rn_forge.kiln.commands.apply import apply
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
 
@@ -87,7 +87,7 @@ def test_apply_writes_a_config_without_the_retired_keys(
     )
     monkeypatch.chdir(root)
 
-    commands.apply(force_all=True)
+    apply(force_all=True)
 
     assert "provider" not in (root / CONFIG_PATH).read_text(encoding="utf-8")
 

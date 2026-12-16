@@ -17,7 +17,9 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.findings import Finding, Severity
 from rn_forge.commons.runtime.console import OutputMode, console
 
-from rn_forge.kiln import checks, commands
+from rn_forge.kiln import checks
+from rn_forge.kiln.commands.apply import apply
+from rn_forge.kiln.commands.doctor import doctor
 from rn_forge.kiln.commands import output
 from rn_forge.kiln.commands.doctor import full as doctor_full
 from rn_forge.kiln.config import KilnConfig
@@ -239,7 +241,7 @@ def test_each_check_reports_only_its_own_code(copy: Path, name: str) -> None:
 
 def test_full_on_a_fresh_repo_exits_0(copy: Path) -> None:
     assert doctor_full(copy) == []
-    commands.doctor([copy], full=True)
+    doctor([copy], full=True)
 
 
 def test_full_reports_a_stale_artifact(copy: Path) -> None:
@@ -253,7 +255,7 @@ def test_full_reports_a_stale_artifact(copy: Path) -> None:
     assert changed
     assert changed <= {f.path for f in stale}
     with pytest.raises(AppException):
-        commands.doctor([copy], full=True)
+        doctor([copy], full=True)
 
 
 def test_warnings_alone_exit_0_for_one_repo(
@@ -263,7 +265,7 @@ def test_warnings_alone_exit_0_for_one_repo(
         return [Finding("stub.warn", Severity.WARNING, "only a warning")]
 
     monkeypatch.setattr(checks, "CHECKS", (checks.Check("stub", "core", warn),))
-    commands.doctor([copy])
+    doctor([copy])
 
 
 def test_json_finding_carries_the_pins_line(
@@ -271,7 +273,7 @@ def test_json_finding_carries_the_pins_line(
 ) -> None:
     _break_pins(copy)
     with pytest.raises(AppException):
-        commands.doctor([copy], json=True)
+        doctor([copy], json=True)
     payload: dict[str, Any] = json.loads(capsys.readouterr().out)
     (item,) = (
         i
@@ -291,7 +293,7 @@ def test_json_finding_details_default_to_an_empty_mapping(
         ]
 
     monkeypatch.setattr(checks, "CHECKS", (checks.Check("stub", "core", warn),))
-    commands.doctor([copy], json=True)
+    doctor([copy], json=True)
     items = json.loads(capsys.readouterr().out)["findings"]
     assert [i["details"] for i in items] == [{"k": "v"}, {}]
     assert [i["severity"] for i in items] == ["warning", "warning"]
@@ -304,7 +306,7 @@ def test_json_lists_every_finding_in_module_order(
     _break_pins(copy)  # cicd, listed after docs by the archetype
     _break_derived(copy)  # docs
     with pytest.raises(AppException):
-        commands.doctor([copy], json=True)
+        doctor([copy], json=True)
 
     payload: dict[str, Any] = json.loads(capsys.readouterr().out)
     items = payload["findings"]
@@ -328,7 +330,7 @@ def test_apply_fails_on_an_error_finding(
 
     monkeypatch.setattr(checks, "CHECKS", (checks.Check("stub", "core", fail),))
     with pytest.raises(AppException, match=r"check\(s\) failed"):
-        commands.apply()
+        apply()
 
 
 def test_seeded_edits_and_deletions_are_silent(copy: Path) -> None:
@@ -404,7 +406,7 @@ def test_full_reports_every_blocking_action(
     else:
         (copy / path).unlink()
     with pytest.raises(AppException):
-        commands.doctor([copy], full=True, json=True)
+        doctor([copy], full=True, json=True)
 
     items = json.loads(capsys.readouterr().out)["findings"]
     assert [i["path"] for i in items if i["code"] == code] == [path]
@@ -447,7 +449,7 @@ def test_table_has_one_row_per_repo(
     fleet: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.chdir(fleet)
-    commands.doctor([Path("clean"), Path("warned")], all=True)
+    doctor([Path("clean"), Path("warned")], all=True)
     out = capsys.readouterr().out
     lines = [line for line in out.splitlines() if "│" in line or "┃" in line]
     assert any(
@@ -460,13 +462,13 @@ def test_table_has_one_row_per_repo(
 
 def test_more_than_one_path_needs_all(fleet: Path) -> None:
     with pytest.raises(AppException, match="--all"):
-        commands.doctor([fleet / "clean", fleet / "warned"])
+        doctor([fleet / "clean", fleet / "warned"])
 
 
 def test_single_path_json_is_unchanged(
     fleet: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    commands.doctor([fleet / "clean"], json=True)
+    doctor([fleet / "clean"], json=True)
     assert json.loads(capsys.readouterr().out) == {"findings": []}
 
 
@@ -475,7 +477,7 @@ def test_json_attributes_findings(
 ) -> None:
     monkeypatch.chdir(fleet)
     with pytest.raises(AppException):
-        commands.doctor([Path("broken"), Path("clean")], all=True, json=True)
+        doctor([Path("broken"), Path("clean")], all=True, json=True)
     payload: dict[str, Any] = json.loads(capsys.readouterr().out)
     assert [repo["path"] for repo in payload["repos"]] == ["broken", "clean"]
     broken, clean = payload["repos"]
@@ -494,7 +496,7 @@ def test_a_non_kiln_path_is_its_own_error(
 ) -> None:
     monkeypatch.chdir(fleet)
     with pytest.raises(AppException):
-        commands.doctor([Path("plain"), Path("broken")], all=True, json=True)
+        doctor([Path("plain"), Path("broken")], all=True, json=True)
     payload: dict[str, Any] = json.loads(capsys.readouterr().out)
     plain, broken = payload["repos"]
     assert [i["code"] for i in plain["findings"]] == ["config.load"]
@@ -504,13 +506,13 @@ def test_a_non_kiln_path_is_its_own_error(
 
 
 def test_full_runs_per_repo(fleet: Path) -> None:
-    commands.doctor([fleet / "clean", fleet / "warned"], all=True, full=True)
+    doctor([fleet / "clean", fleet / "warned"], all=True, full=True)
 
 
 @pytest.mark.parametrize("order", [("clean", "broken"), ("broken", "clean")])
 def test_exit_is_order_independent(fleet: Path, order: tuple[str, str]) -> None:
     with pytest.raises(AppException):
-        commands.doctor([fleet / name for name in order], all=True)
+        doctor([fleet / name for name in order], all=True)
 
 
 def test_three_repos_clean_warnings_errors(
@@ -519,9 +521,7 @@ def test_three_repos_clean_warnings_errors(
     monkeypatch.chdir(fleet)
     _warn_only(monkeypatch, "warned")
     with pytest.raises(AppException):
-        commands.doctor(
-            [Path("clean"), Path("warned"), Path("broken")], all=True, json=True
-        )
+        doctor([Path("clean"), Path("warned"), Path("broken")], all=True, json=True)
     payload: dict[str, Any] = json.loads(capsys.readouterr().out)
     counts = {
         repo["path"]: (
@@ -542,7 +542,7 @@ def test_warnings_alone_exit_0_across_repos(
     fleet: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _warn_only(monkeypatch, "warned")
-    commands.doctor([fleet / "clean", fleet / "warned"], all=True)
+    doctor([fleet / "clean", fleet / "warned"], all=True)
 
 
 def test_bare_doctor_reports_the_quality_checks(
@@ -553,7 +553,7 @@ def test_bare_doctor_reports_the_quality_checks(
         f.code for f in checks.run(copy)
     }
     with pytest.raises(AppException):
-        commands.doctor([copy], json=True)
+        doctor([copy], json=True)
     payload: dict[str, Any] = json.loads(capsys.readouterr().out)
     codes = {item["code"] for item in payload["findings"]}
     assert {"docs.broken-link", "deps.required-missing"} <= codes
@@ -569,7 +569,7 @@ def test_the_ownership_scope_skips_them(copy: Path) -> None:
 def test_apply_does_not_fail_on_them(copy: Path) -> None:
     _break_quality(copy)
     output.fail_on_errors(copy)
-    commands.apply()
+    apply()
     _break_generated(copy)
     with pytest.raises(AppException, match=r"check\(s\) failed"):
         output.fail_on_errors(copy)
@@ -592,7 +592,7 @@ def test_full_includes_them_and_the_render_findings(
     )
     _break_quality(copy)
     with pytest.raises(AppException):
-        commands.doctor([copy], full=True, json=True)
+        doctor([copy], full=True, json=True)
     payload: dict[str, Any] = json.loads(capsys.readouterr().out)
     codes = {item["code"] for item in payload["findings"]}
     assert {"artifact.stale", "docs.broken-link", "deps.required-missing"} <= codes
@@ -601,7 +601,7 @@ def test_full_includes_them_and_the_render_findings(
 def test_all_includes_them(fleet: Path, capsys: pytest.CaptureFixture[str]) -> None:
     _break_site(fleet / "clean")
     with pytest.raises(AppException):
-        commands.doctor([fleet / "clean", fleet / "warned"], all=True, json=True)
+        doctor([fleet / "clean", fleet / "warned"], all=True, json=True)
     payload: dict[str, Any] = json.loads(capsys.readouterr().out)
     first, second = payload["repos"]
     assert "docs.broken-link" in {item["code"] for item in first["findings"]}
@@ -639,7 +639,7 @@ def test_doctor_reports_an_unpinned_kiln(
     root = repo()
     # a bare config fails other checks; only the pin finding matters here
     with pytest.raises(AppException):
-        commands.doctor([root], json=True)
+        doctor([root], json=True)
     codes = [f["code"] for f in json.loads(capsys.readouterr().out)["findings"]]
     assert "kiln.pin-missing" in codes
 
@@ -675,13 +675,13 @@ def test_doctor_reports_stale_config_comments(
 ) -> None:
     _break_comments(copy)
     with pytest.raises(AppException):
-        commands.doctor([copy], json=True)
+        doctor([copy], json=True)
     codes = [i["code"] for i in json.loads(capsys.readouterr().out)["findings"]]
     assert "config-comments" in codes
 
     capsys.readouterr()
-    commands.apply()
+    apply()
     capsys.readouterr()
-    commands.doctor([copy], json=True)
+    doctor([copy], json=True)
     codes = [i["code"] for i in json.loads(capsys.readouterr().out)["findings"]]
     assert "config-comments" not in codes

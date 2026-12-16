@@ -17,7 +17,8 @@ from tests.conftest import MISSING_REQUIRED, run_check
 from rn_forge.commons.findings import Severity
 
 from rn_forge.kiln.constants import ArchetypeName, PYKIT_GIT
-from rn_forge.kiln import archetypes, checks, commands
+from rn_forge.kiln import archetypes, checks
+from rn_forge.kiln.commands.doctor import doctor
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.python import bans, replacements
 from rn_forge.kiln.modules.python.checks import rn_forge_deps
@@ -549,7 +550,7 @@ def test_behind_does_not_fail_doctor(rendered_copy: Callable[..., Path]) -> None
     )
     bans.reconcile(root, KilnConfig.load(root))
 
-    commands.doctor([root])
+    doctor([root])
     assert [(f.code, f.severity) for f in checks.run(root)] == [
         ("deps.behind", Severity.WARNING)
     ]

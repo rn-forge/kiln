@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 from tests.conftest import write_config
 
-from rn_forge.kiln import commands
+from rn_forge.kiln.commands.apply import apply
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.python.pyproject import (
     drop_root_project,
@@ -112,7 +112,7 @@ def test_apply_removes_the_root_project_table(
     )
     monkeypatch.chdir(root)
 
-    commands.apply()
+    apply()
 
     assert "project" not in _toml(pyproject)
     members = list((root / "packages").glob("*/pyproject.toml"))

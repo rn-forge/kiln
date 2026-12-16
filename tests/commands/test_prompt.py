@@ -13,7 +13,7 @@ import pytest
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import OutputMode, console
 
-from rn_forge.kiln import commands
+from rn_forge.kiln.commands.info import prompt
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -27,7 +27,7 @@ def plain_console():
 def test_lists_port_docs_with_its_summary(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    commands.prompt(json=True)
+    prompt(json=True)
     prompts = json.loads(capsys.readouterr().out)["prompts"]
     row = next(p for p in prompts if p["name"] == "port-docs")
     assert row["summary"]
@@ -36,7 +36,7 @@ def test_lists_port_docs_with_its_summary(
 def test_plain_list_names_each_prompt(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    commands.prompt()
+    prompt()
     assert "port-docs" in capsys.readouterr().out
 
 
@@ -46,14 +46,14 @@ def test_prints_a_prompt_from_any_directory(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     monkeypatch.chdir(tmp_path)
-    commands.prompt("port-docs")
+    prompt("port-docs")
     assert "Carrying specs and decisions" in capsys.readouterr().out
     assert list(tmp_path.iterdir()) == []
 
 
 def test_unknown_prompt_names_it() -> None:
     with pytest.raises(AppException, match="nope"):
-        commands.prompt("nope")
+        prompt("nope")
 
 
 def test_the_wheel_contains_the_prompts(tmp_path: Path) -> None:
@@ -86,13 +86,13 @@ def test_no_prompt_names_itself_positionally() -> None:
 def test_adopt_is_not_a_prompt(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    commands.prompt(json=True)
+    prompt(json=True)
     names = [p["name"] for p in json.loads(capsys.readouterr().out)["prompts"]]
     assert names == ["port-docs"]
     with pytest.raises(
         AppException, match="no prompt named adopt; available: port-docs"
     ):
-        commands.prompt("adopt")
+        prompt("adopt")
 
 
 def test_the_prompt_file_is_gone() -> None:

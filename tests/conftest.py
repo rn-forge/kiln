@@ -217,7 +217,7 @@ def shared_build(
 
 def _render(parent: Path, archetype: str) -> Path:
     """Run `kiln new` for `archetype` in `parent` and return the new root."""
-    from rn_forge.kiln import commands
+    from rn_forge.kiln.commands.generate import generate_package
     from rn_forge.kiln.modules.core import cycle
 
     with pytest.MonkeyPatch.context() as patch:
@@ -242,7 +242,7 @@ def _render(parent: Path, archetype: str) -> Path:
         ):
             subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
         for package in ("lib-alpha", "lib-beta"):
-            commands.generate_package(package, path=root)
+            generate_package(package, path=root)
         # generate_package writes a bare skeleton, so the library's
         # packages carry their starter.
         cycle.apply(root, starters="packages/")
@@ -279,15 +279,15 @@ def rendered(
 
 
 def new_repo(directory: Path, **kwargs: Any) -> None:
-    """`commands.new` with `owner="rn-forge"` unless the call gives one.
+    """`new` with `owner="rn-forge"` unless the call gives one.
 
     The owner is required; a test about the owner itself calls
-    `commands.new` directly.
+    `new` directly.
     """
-    from rn_forge.kiln import commands
+    from rn_forge.kiln.commands.new import new
 
     kwargs.setdefault("owner", "rn-forge")
-    commands.new(directory, **kwargs)
+    new(directory, **kwargs)
 
 
 @pytest.fixture(scope="session")

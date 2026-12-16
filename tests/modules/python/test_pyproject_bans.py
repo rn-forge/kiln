@@ -12,7 +12,7 @@ from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.lang.collections import DictUtils
 
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH, UMBRELLA
-from rn_forge.kiln import commands
+from rn_forge.kiln.commands.apply import apply
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.python import bans, replacements
 from rn_forge.kiln.modules.python.replacements import Replacement
@@ -62,7 +62,7 @@ def test_a_ban_is_rendered_with_its_message(
 ) -> None:
     _map(monkeypatch, RMTREE)
     _floor(repo / "pyproject.toml", "0.11.0")
-    commands.apply()
+    apply()
     lint = _lint(repo / "pyproject.toml")
     assert "TID251" in lint["extend-select"]
     assert DictUtils.as_mapping(_bans(repo / "pyproject.toml")["shutil.rmtree"]) == {
@@ -75,7 +75,7 @@ def test_a_ban_above_the_declared_floor_is_not_rendered(
 ) -> None:
     _map(monkeypatch, RMTREE)
     _floor(repo / "pyproject.toml", "0.10.0")
-    commands.apply()
+    apply()
     lint = _lint(repo / "pyproject.toml")
     assert _bans(repo / "pyproject.toml") == {}
     assert "TID251" not in lint.get("extend-select", [])
@@ -100,7 +100,7 @@ def test_other_extend_select_codes_are_kept(
         text.replace(header, f'{header}extend-select = ["I"]\n', 1),
         encoding="utf-8",
     )
-    commands.apply()
+    apply()
     assert _lint(pyproject)["extend-select"] == ["I", "TID251"]
 
 
@@ -110,10 +110,10 @@ def test_a_ban_that_leaves_the_map_is_removed(
     pyproject = repo / "pyproject.toml"
     _floor(pyproject, "0.11.0")
     _map(monkeypatch, RMTREE)
-    commands.apply()
+    apply()
     assert _bans(pyproject)
     _map(monkeypatch)
-    commands.apply()
+    apply()
     lint = _lint(pyproject)
     assert "flake8-tidy-imports" not in lint
     assert "extend-select" not in lint
@@ -125,9 +125,9 @@ def test_a_second_apply_changes_nothing(
     _map(monkeypatch, RMTREE)
     pyproject = repo / "pyproject.toml"
     _floor(pyproject, "0.11.0")
-    commands.apply()
+    apply()
     first = pyproject.read_bytes()
-    commands.apply()
+    apply()
     assert pyproject.read_bytes() == first
 
 
@@ -136,7 +136,7 @@ def test_a_dry_run_writes_no_bans(repo: Path, monkeypatch: pytest.MonkeyPatch) -
     pyproject = repo / "pyproject.toml"
     _floor(pyproject, "0.11.0")
     before = pyproject.read_bytes()
-    commands.apply(dry_run=True)
+    apply(dry_run=True)
     assert pyproject.read_bytes() == before
 
 
@@ -147,7 +147,7 @@ def test_the_test_glob_ignores_tid251(
     for entries in ((), (RMTREE,)):
         _map(monkeypatch, *entries)
         _floor(pyproject, "0.11.0")
-        commands.apply()
+        apply()
         assert _ignores(pyproject)["tests/*"] == [
             "ANN",
             "D",
@@ -262,7 +262,7 @@ def test_raw_imports_become_per_file_ignores(
 ) -> None:
     _map(monkeypatch, RMTREE)
     _raw_imports(repo, RAW)
-    commands.apply()
+    apply()
     assert _ignores(repo / "pyproject.toml")[RAW] == ["TID251"]
 
 
@@ -276,9 +276,9 @@ def test_a_dropped_raw_import_is_removed(
         {"tool": {"ruff": {"lint": {"per-file-ignores": {"scripts/*": ["T201"]}}}}},
     )
     _raw_imports(repo, RAW)
-    commands.apply()
+    apply()
     _raw_imports(repo)
-    commands.apply()
+    apply()
     ignores = _ignores(pyproject)
     assert RAW not in ignores
     assert ignores["scripts/*"] == ["T201"]

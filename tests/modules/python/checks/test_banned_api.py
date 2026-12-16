@@ -10,7 +10,8 @@ import pytest
 from rn_forge.commons.findings import Finding
 from tests.conftest import run_check
 
-from rn_forge.kiln import checks, commands
+from rn_forge.kiln import checks
+from rn_forge.kiln.commands.apply import apply
 from rn_forge.kiln.modules.python import replacements
 from rn_forge.kiln.modules.python.checks import banned_api
 from rn_forge.kiln.modules.python.replacements import Replacement
@@ -48,12 +49,12 @@ def _check(root: Path) -> list[Finding]:
 
 def test_fresh_bans_report_nothing(repo: Path) -> None:
     _floor(repo, "0.11.0")
-    commands.apply()
+    apply()
     assert _check(repo) == []
 
 
 def test_a_raised_floor_is_stale(repo: Path) -> None:
-    commands.apply()
+    apply()
     assert _check(repo) == []
     _floor(repo, "0.11.0")
     (finding,) = _check(repo)
@@ -64,7 +65,7 @@ def test_a_raised_floor_is_stale(repo: Path) -> None:
 
 def test_a_hand_edited_ban_is_stale(repo: Path) -> None:
     _floor(repo, "0.11.0")
-    commands.apply()
+    apply()
     path = repo / "pyproject.toml"
     text = path.read_text(encoding="utf-8")
     path.write_text(

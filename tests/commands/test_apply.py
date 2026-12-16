@@ -26,7 +26,8 @@ from rn_forge.commons.runtime.console import OutputMode, console
 from tests.conftest import new_repo, snapshot
 
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH, STATE_PATH
-from rn_forge.kiln import checks, commands
+from rn_forge.kiln import checks
+from rn_forge.kiln.commands.apply import apply
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core.config import catalog
 from rn_forge.kiln.modules.core import cycle
@@ -53,14 +54,14 @@ def _last_json(capsys: pytest.CaptureFixture[str]) -> dict[str, Any]:
 
 
 def test_apply_has_no_yes_option() -> None:
-    assert "yes" not in inspect.signature(commands.apply).parameters
+    assert "yes" not in inspect.signature(apply).parameters
 
 
 def test_clean_repo_dry_run_json_lists_unchanged(
     repo: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """Every artifact is settled: `unchanged`, or `skip` for a seeded one already on disk."""
-    commands.apply(dry_run=True, json=True)
+    apply(dry_run=True, json=True)
     payload = _last_json(capsys)
     assert len(payload["artifacts"]) > 0
     assert all(row["action"] in ("unchanged", "skip") for row in payload["artifacts"])
@@ -69,7 +70,7 @@ def test_clean_repo_dry_run_json_lists_unchanged(
 def test_dry_run_writes_nothing(repo: Path) -> None:
     """A full tree snapshot before/after — covers every file, `backups/` included."""
     before = snapshot(repo)
-    commands.apply(dry_run=True)
+    apply(dry_run=True)
     assert snapshot(repo) == before
 
 
@@ -79,7 +80,7 @@ def test_config_edit_then_dry_run_lists_update_and_writes_nothing(
     _flip_sonar(repo)
     before = snapshot(repo)
 
-    commands.apply(dry_run=True, json=True)
+    apply(dry_run=True, json=True)
     payload = _last_json(capsys)
     actions = {row["action"] for row in payload["artifacts"]}
     assert "update" in actions
@@ -91,8 +92,8 @@ def test_apply_writes_the_update_then_next_dry_run_is_clean(
 ) -> None:
     _flip_sonar(repo)
 
-    commands.apply()
-    commands.apply(dry_run=True, json=True)
+    apply()
+    apply(dry_run=True, json=True)
     payload = _last_json(capsys)
     assert all(row["action"] in ("unchanged", "skip") for row in payload["artifacts"])
 
@@ -105,7 +106,7 @@ def test_unforced_drift_is_refused_and_writes_nothing(repo: Path) -> None:
     before = snapshot(repo)
 
     with pytest.raises(AppException, match="Taskfile.yml"):
-        commands.apply()
+        apply()
     assert snapshot(repo) == before
 
 
@@ -117,7 +118,7 @@ def test_force_rewrites_only_the_named_path(repo: Path) -> None:
     editorconfig = repo / ".editorconfig"
     original_editorconfig = editorconfig.read_text(encoding="utf-8")
 
-    commands.apply(force=["Taskfile.yml"])
+    apply(force=["Taskfile.yml"])
 
     assert "# edit" not in task_path.read_text(encoding="utf-8")
     assert editorconfig.read_text(encoding="utf-8") == original_editorconfig
@@ -139,10 +140,10 @@ def test_apply_classifies_once_when_refusing_or_forcing_drift(
     monkeypatch.setattr(cycle, "classify", record_classification)
     before = snapshot(repo)
     with pytest.raises(AppException, match="Taskfile.yml"):
-        commands.apply()
+        apply()
     assert snapshot(repo) == before
 
-    commands.apply(force=["Taskfile.yml"])
+    apply(force=["Taskfile.yml"])
 
     assert target.read_bytes() == original
     assert approved == [(), ("Taskfile.yml",)]
@@ -150,7 +151,7 @@ def test_apply_classifies_once_when_refusing_or_forcing_drift(
 
 def test_force_naming_an_unreported_path_is_refused(repo: Path) -> None:
     with pytest.raises(AppException, match=r"\.editorconfig"):
-        commands.apply(force=[".editorconfig"])
+        apply(force=[".editorconfig"])
 
 
 def _flip_sonar(repo: Path) -> None:
@@ -176,15 +177,15 @@ def test_apply_does_not_recreate_a_deleted_starter(
     product.unlink()
     capsys.readouterr()
 
-    commands.apply(dry_run=True, json=True)
+    apply(dry_run=True, json=True)
     rows = _last_json(capsys)["artifacts"]
     assert {row["action"] for row in rows if row["path"] == relative} == {"forget"}
     assert all(row["action"] != "create" for row in rows)
 
-    commands.apply()
+    apply()
     assert not product.exists()
     capsys.readouterr()
-    commands.apply(dry_run=True, json=True)
+    apply(dry_run=True, json=True)
     assert all(row["path"] != relative for row in _last_json(capsys)["artifacts"])
 
 
@@ -293,7 +294,7 @@ def test_apply_refuses_when_the_config_pins_another_kiln(
     before = snapshot(repo)
 
     with pytest.raises(AppException) as raised:
-        commands.apply(dry_run=dry_run)
+        apply(dry_run=dry_run)
 
     assert "kiln.pin-mismatch" in str(raised.value)
     assert f"task kiln:pin -- {kiln_remote_sha}" in str(raised.value)
@@ -306,7 +307,7 @@ def test_apply_runs_when_the_config_pins_the_running_kiln(
     fake_install(kiln_remote_sha)
     _pin(repo, kiln_remote_sha)
 
-    commands.apply()
+    apply()
 
 
 STALE_ONE_OF = 'One of: "tag-exists", "pypi", "nx-dispatch", "none".'
@@ -331,7 +332,7 @@ def test_apply_rewrites_stale_config_comments(repo: Path) -> None:
     before = KilnConfig.load(repo).document.model_dump()
     _stale_release_comment(repo)
 
-    commands.apply()
+    apply()
 
     config = KilnConfig.load(repo)
     assert (repo / CONFIG_PATH).read_text(encoding="utf-8") == catalog.render(
@@ -342,7 +343,7 @@ def test_apply_rewrites_stale_config_comments(repo: Path) -> None:
 
 
 def test_apply_keeps_an_unset_release_commented_out(repo: Path) -> None:
-    commands.apply()
+    apply()
 
     text = (repo / CONFIG_PATH).read_text(encoding="utf-8")
     assert re.search(r"^# release = ", text, flags=re.M)
@@ -358,7 +359,7 @@ def test_apply_replaces_a_user_comment(repo: Path) -> None:
     )
     assert "# my note" in path.read_text(encoding="utf-8")
 
-    commands.apply()
+    apply()
 
     assert "# my note" not in path.read_text(encoding="utf-8")
 
@@ -367,7 +368,7 @@ def test_apply_dry_run_leaves_config_untouched(repo: Path) -> None:
     _stale_release_comment(repo)
     before = (repo / CONFIG_PATH).read_bytes()
 
-    commands.apply(dry_run=True)
+    apply(dry_run=True)
 
     assert (repo / CONFIG_PATH).read_bytes() == before
 
@@ -387,7 +388,7 @@ def test_apply_moves_a_flat_epic_into_its_range(
 ) -> None:
     _flat_epic(repo)
 
-    commands.apply()
+    apply()
 
     assert (repo / "docs/specs/epics/E1-E10/E2-x/index.md").is_file()
     assert not (repo / "docs/specs/epics/E2-x").exists()
@@ -403,7 +404,7 @@ def test_apply_dry_run_reports_the_move_and_moves_nothing(
 ) -> None:
     _flat_epic(repo)
 
-    commands.apply(dry_run=True, json=True)
+    apply(dry_run=True, json=True)
 
     payload = _last_json(capsys)
     assert payload["moves"] == [

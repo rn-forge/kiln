@@ -7,7 +7,8 @@ import tomllib
 from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import Choice, OutputMode, console
-from rn_forge.kiln import archetypes, commands
+from rn_forge.kiln import archetypes
+from rn_forge.kiln.commands.new import new
 from collections.abc import Sequence
 from typing import Any
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
@@ -99,12 +100,12 @@ def test_new_asks_for_a_missing_archetype_and_owner(
     )
     asked = tmp_path / "asked" / "demo"
     asked.parent.mkdir()
-    commands.new(asked)
+    new(asked)
 
     flagged = tmp_path / "flagged" / "demo"
     flagged.parent.mkdir()
     monkeypatch.chdir(flagged.parent)
-    commands.new(
+    new(
         flagged,
         archetype=ArchetypeName.PYTHON_TOOL,
         owner="acme",
@@ -126,7 +127,7 @@ def test_new_asks_nothing_a_flag_gave(
 ) -> None:
     terminal = _terminal(monkeypatch, [""], [False])
 
-    commands.new(tmp_path / "demo", archetype=ArchetypeName.PYTHON_TOOL, owner="acme")
+    new(tmp_path / "demo", archetype=ArchetypeName.PYTHON_TOOL, owner="acme")
 
     assert terminal.questions == ["Import module"]
 
@@ -135,12 +136,12 @@ def test_new_asks_backend_only_where_the_archetype_has_one(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     web = _terminal(monkeypatch, [""], [False])
-    commands.new(tmp_path / "web", archetype=ArchetypeName.PYTHON_WEB_APP, owner="acme")
+    new(tmp_path / "web", archetype=ArchetypeName.PYTHON_WEB_APP, owner="acme")
     assert "Backend" in web.questions
     assert "Frontend" in web.questions
 
     tool = _terminal(monkeypatch, [""], [False])
-    commands.new(tmp_path / "tool", archetype=ArchetypeName.PYTHON_TOOL, owner="acme")
+    new(tmp_path / "tool", archetype=ArchetypeName.PYTHON_TOOL, owner="acme")
     assert "Backend" not in tool.questions
     assert "Frontend" not in tool.questions
 
@@ -149,15 +150,13 @@ def test_new_hides_untested_values(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     hidden = _terminal(monkeypatch, [""], [False])
-    commands.new(
-        tmp_path / "hidden", archetype=ArchetypeName.PYTHON_WEB_APP, owner="acme"
-    )
+    new(tmp_path / "hidden", archetype=ArchetypeName.PYTHON_WEB_APP, owner="acme")
     offered = [c.value for key in ("Backend", "Frontend") for c in hidden.choices[key]]
     assert "django" not in offered
     assert "react" not in offered
 
     shown = _terminal(monkeypatch, [""], [False])
-    commands.new(
+    new(
         tmp_path / "shown",
         archetype=ArchetypeName.PYTHON_WEB_APP,
         owner="acme",
@@ -174,7 +173,7 @@ def test_new_declined_writes_nothing(
     _terminal(monkeypatch, [""], [False])
     directory = tmp_path / "demo"
 
-    commands.new(directory, archetype=ArchetypeName.PYTHON_TOOL, owner="acme")
+    new(directory, archetype=ArchetypeName.PYTHON_TOOL, owner="acme")
 
     assert not directory.exists()
     assert not (tmp_path / ".staging" / "demo").exists()
@@ -185,7 +184,7 @@ def test_new_dry_run_does_not_confirm(
 ) -> None:
     terminal = _terminal(monkeypatch, [""])
 
-    commands.new(
+    new(
         tmp_path / "demo",
         archetype=ArchetypeName.PYTHON_TOOL,
         owner="acme",
@@ -203,7 +202,7 @@ def test_new_without_a_terminal_still_requires_the_archetype(
     terminal = _terminal(monkeypatch, [], tty=False)
 
     with pytest.raises(AppException) as raised:
-        commands.new(tmp_path / "demo")
+        new(tmp_path / "demo")
 
     assert "--archetype is required" in raised.value.message
     assert terminal.questions == []
@@ -216,13 +215,11 @@ def test_new_with_yes_or_json_never_asks(
     terminal = _terminal(monkeypatch, [])
 
     with pytest.raises(AppException) as raised:
-        commands.new(tmp_path / "demo", **{flag: True})
+        new(tmp_path / "demo", **{flag: True})
     assert "--archetype is required" in raised.value.message
 
     with pytest.raises(AppException) as owner:
-        commands.new(
-            tmp_path / "demo", archetype=ArchetypeName.PYTHON_TOOL, **{flag: True}
-        )
+        new(tmp_path / "demo", archetype=ArchetypeName.PYTHON_TOOL, **{flag: True})
     assert owner.value.message.startswith("new.owner-required: ")
 
     assert terminal.questions == []
@@ -233,7 +230,7 @@ def test_new_asks_for_an_archetype_with_descriptions(
 ) -> None:
     terminal = _terminal(monkeypatch, ["acme", ""], [False])
 
-    commands.new(tmp_path / "demo")
+    new(tmp_path / "demo")
 
     choices = terminal.choices["Archetype"]
     assert [c.value for c in choices] == list(archetypes.shipped())
@@ -249,7 +246,7 @@ def test_new_prints_a_summary_before_it_confirms(
     terminal = _terminal(monkeypatch, ["acme", "demo_mod"], [False])
     terminal.selects.extend([ArchetypeName.PYTHON_TOOL])
 
-    commands.new(tmp_path / "demo")
+    new(tmp_path / "demo")
 
     assert terminal.events == ["table", "confirm"]
     rows = dict(terminal.rows)
@@ -267,9 +264,7 @@ def test_new_summary_omits_what_is_none(
     config.write_text('[repository]\nowner = "acme"\n', encoding="utf-8")
     terminal = _terminal(monkeypatch, [""], [False])
 
-    commands.new(
-        tmp_path / "demo", archetype=ArchetypeName.PYTHON_TOOL, config=str(config)
-    )
+    new(tmp_path / "demo", archetype=ArchetypeName.PYTHON_TOOL, config=str(config))
 
     assert "table" in terminal.events
     assert "Owner" not in dict(terminal.rows)
@@ -281,7 +276,7 @@ def test_new_prints_no_summary_with_yes_or_dry_run(
 ) -> None:
     terminal = _terminal(monkeypatch, [""])
 
-    commands.new(
+    new(
         tmp_path / "demo",
         archetype=ArchetypeName.PYTHON_TOOL,
         owner="acme",
@@ -300,7 +295,7 @@ def test_new_prints_next_steps_on_success(
     _terminal(monkeypatch, [])
     directory = tmp_path / "demo"
 
-    commands.new(
+    new(
         directory,
         archetype=ArchetypeName.PYTHON_TOOL,
         owner="acme",
@@ -323,7 +318,7 @@ def test_new_prints_no_next_steps_with_json(
     _terminal(monkeypatch, [])
     directory = tmp_path / "demo"
 
-    commands.new(
+    new(
         directory,
         archetype=ArchetypeName.PYTHON_TOOL,
         owner="acme",

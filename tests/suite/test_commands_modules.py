@@ -42,11 +42,13 @@ def test_command_modules_import_no_other_command_module() -> None:
             continue
         allowed = {f"{PACKAGE}.output", f"{PACKAGE}.finalize"}
         if path.name == "new.py":
-            allowed |= {f"{PACKAGE}.generate", f"{PACKAGE}.ask"}
+            allowed |= {f"{PACKAGE}.packages", f"{PACKAGE}.ask"}
+        if path.name == "generate.py":
+            allowed |= {f"{PACKAGE}.packages"}
         if path.name == "apply.py":
-            allowed |= {f"{PACKAGE}.ask"}
+            allowed |= {f"{PACKAGE}.ask", f"{PACKAGE}.reconcile"}
         if path.name == "upgrade.py":
-            allowed |= {f"{PACKAGE}.apply"}
+            allowed |= {f"{PACKAGE}.reconcile"}
         if path.name == "configure.py":
             allowed |= {f"{PACKAGE}.ask"}
         assert _command_imports(path) - allowed == set(), path.name

@@ -20,7 +20,7 @@ from tests.conftest import snapshot
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import OutputMode, console
 
-from rn_forge.kiln import commands
+from rn_forge.kiln.commands.diff import diff
 from rn_forge.kiln.modules.core import cycle
 from rn_forge.kiln.constants import ArchetypeName
 
@@ -52,7 +52,7 @@ def _edit_taskfile(repo: Path) -> None:
 def test_clean_repo_diff_prints_nothing_and_exits_0(
     repo: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    commands.diff()
+    diff()
     assert capsys.readouterr().out == ""
 
 
@@ -61,7 +61,7 @@ def test_edited_artifact_diff_names_the_path_and_raises(
 ) -> None:
     _edit_taskfile(repo)
     with pytest.raises(AppException):
-        commands.diff()
+        diff()
     out = capsys.readouterr().out
     assert "Taskfile.yml" in out
     assert "# edit" in out
@@ -81,17 +81,17 @@ def test_diff_limits_to_the_named_paths(
     )
 
     with pytest.raises(AppException, match="differ"):
-        commands.diff([Path("Taskfile.yml"), Path(".editorconfig")], json=True)
+        diff([Path("Taskfile.yml"), Path(".editorconfig")], json=True)
     paths = [row["path"] for row in _last_json(capsys)["diffs"]]
     assert sorted(paths) == [".editorconfig", "Taskfile.yml"]
 
 
 def test_an_unknown_path_is_refused_by_name(repo: Path) -> None:
     with pytest.raises(AppException, match=r"diff\.unknown-path.*nope\.txt"):
-        commands.diff([Path("nope.txt")])
+        diff([Path("nope.txt")])
     key = next(c.key for c in cycle.prepare(repo).plan.changes if c.key != c.path)
     with pytest.raises(AppException, match="diff.unknown-path"):
-        commands.diff([Path(key)])
+        diff([Path(key)])
 
 
 @pytest.fixture
@@ -123,7 +123,7 @@ def old(tmp_path: Path, reference: Path) -> Path:
 def test_every_class_is_reported_once(
     reference: Path, old: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    commands.diff(old=str(old), json=True)
+    diff(old=str(old), json=True)
     rows = _last_json(capsys)["inventory"]
     got = {(r["path"], r["kind"], r["status"]) for r in rows}
     assert len(rows) == len({r["path"] for r in rows})
@@ -141,7 +141,7 @@ def test_every_class_is_reported_once(
 def test_old_only_rows_come_last_in_plain_output(
     reference: Path, old: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    commands.diff(old=str(old))
+    diff(old=str(old))
     lines = capsys.readouterr().out.strip().splitlines()
     body, summary = lines[:-1], lines[-1]
     assert body[-1].split()[-1] == "legacy.yml"
@@ -155,18 +155,18 @@ def test_old_only_rows_come_last_in_plain_output(
 
 def test_diff_writes_nothing(reference: Path, old: Path) -> None:
     before = snapshot(reference, old)
-    commands.diff(old=str(old))
+    diff(old=str(old))
     assert snapshot(reference, old) == before
 
 
 def test_exits_zero_with_differences(reference: Path, old: Path) -> None:
-    commands.diff(old=str(old))
+    diff(old=str(old))
 
 
 def test_config_and_state_are_not_rows(
     reference: Path, old: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    commands.diff(old=str(old), json=True)
+    diff(old=str(old), json=True)
     rows = _last_json(capsys)["inventory"]
     assert rows
     assert not [r for r in rows if r["path"].startswith(".rn-forge/kiln/")]
@@ -178,18 +178,18 @@ def test_a_directory_that_is_not_a_git_repository_is_refused(
     plain = tmp_path / "plain"
     plain.mkdir()
     with pytest.raises(AppException, match="inventory.not-a-git-repo"):
-        commands.diff(old=str(plain))
+        diff(old=str(plain))
 
 
 def test_old_with_paths_is_refused(reference: Path, old: Path) -> None:
     with pytest.raises(AppException, match="inventory.paths-with-old"):
-        commands.diff([Path("README.md")], old=str(old))
+        diff([Path("README.md")], old=str(old))
 
 
 def test_old_is_an_option() -> None:
-    assert list(inspect.signature(commands.diff).parameters) == [
+    assert list(inspect.signature(diff).parameters) == [
         "paths",
         "old",
         "json",
     ]
-    assert "--old" in (commands.diff.__doc__ or "")
+    assert "--old" in (diff.__doc__ or "")

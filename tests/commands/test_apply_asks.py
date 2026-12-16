@@ -12,7 +12,8 @@ import pytest
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import OutputMode, console
 
-from rn_forge.kiln import commands
+from rn_forge.kiln.commands.apply import apply
+from rn_forge.kiln.commands.doctor import doctor
 from rn_forge.kiln.modules.core import cycle
 
 from tests.conftest import snapshot
@@ -61,7 +62,7 @@ def _backups(root: Path) -> list[Path]:
 def test_apply_asks_on_a_terminal(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     asked = _terminal(monkeypatch, ["y", "y"])
 
-    commands.apply()
+    apply()
 
     assert len(asked) == 2
     for name in DRIFTED:
@@ -88,7 +89,7 @@ def test_apply_keeps_a_declined_file(
 
     monkeypatch.setattr(console, "prompt", prompt)
 
-    commands.apply()
+    apply()
 
     assert len(declined) == 1
     kept = [name for name in DRIFTED if name in declined[0]]
@@ -99,7 +100,7 @@ def test_apply_keeps_a_declined_file(
     monkeypatch.setattr(console, "prompt", real_prompt)
     capsys.readouterr()
     with pytest.raises(AppException, match=r"check\(s\) failed"):
-        commands.doctor([repo])
+        doctor([repo])
     captured = capsys.readouterr()
     assert "drifted" in captured.out + captured.err
 
@@ -112,7 +113,7 @@ def test_apply_never_asks_without_a_terminal(
     before = snapshot(repo)
 
     with pytest.raises(AppException, match="Taskfile.yml"):
-        commands.apply()
+        apply()
 
     assert asked == []
     assert snapshot(repo) == before
@@ -125,9 +126,9 @@ def test_apply_never_asks_for_json_or_dry_run(
     before = snapshot(repo)
 
     with pytest.raises(AppException, match=r"\.editorconfig.*Taskfile\.yml"):
-        commands.apply(json=True)
+        apply(json=True)
     with pytest.raises(AppException, match=r"\.editorconfig.*Taskfile\.yml"):
-        commands.apply(dry_run=True)
+        apply(dry_run=True)
 
     assert asked == []
     assert snapshot(repo) == before
@@ -140,7 +141,7 @@ def test_force_all_overwrites_every_blocking_change(
 ) -> None:
     asked = _terminal(monkeypatch, [])
 
-    commands.apply(force_all=True)
+    apply(force_all=True)
 
     out = capsys.readouterr().out
     for name in DRIFTED:
@@ -162,6 +163,6 @@ def test_apply_asking_classifies_once(
 
     monkeypatch.setattr(cycle, "classify", record)
 
-    commands.apply()
+    apply()
 
     assert len(calls) == 1

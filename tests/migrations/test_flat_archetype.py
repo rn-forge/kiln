@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 from tests.conftest import write_config
 
-from rn_forge.kiln import commands
+from rn_forge.kiln.commands.apply import apply
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
 from rn_forge.kiln.migrations import flat_archetype
 from rn_forge.kiln.modules.core.config import catalog
@@ -61,12 +61,12 @@ def test_apply_writes_an_old_config_flat(
     )
     monkeypatch.chdir(root)
 
-    commands.apply(force_all=True)
+    apply(force_all=True)
 
     written = tomllib.loads(config.read_text(encoding="utf-8"))
     assert written["archetype"] == {"module": "example.tool"}
     first = config.read_text(encoding="utf-8")
-    commands.apply(force_all=True)
+    apply(force_all=True)
     assert config.read_text(encoding="utf-8") == first
 
 

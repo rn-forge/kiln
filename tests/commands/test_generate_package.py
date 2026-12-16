@@ -28,7 +28,10 @@ from tests.conftest import git, snapshot
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import OutputMode, console
 
-from rn_forge.kiln import commands, main
+from rn_forge.kiln import main
+from rn_forge.kiln.commands.apply import apply
+from rn_forge.kiln.commands.generate import generate_app, generate_package
+from rn_forge.kiln.commands.new import new
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.docs.nav import NAV_BLOCK
 from rn_forge.kiln.modules.docs.scaffold import PACKAGE_SEEDS
@@ -42,7 +45,7 @@ def _new(parent: Path, name: str, archetype: str = ArchetypeName.PYTHON_LIB) -> 
     parent.mkdir(parents=True, exist_ok=True)
     with pytest.MonkeyPatch.context() as patch:
         patch.chdir(parent)
-        commands.new(Path(name), archetype=archetype, owner="rn-forge", yes=True)
+        new(Path(name), archetype=archetype, owner="rn-forge", yes=True)
     return parent / name
 
 
@@ -55,7 +58,7 @@ def _lib(parent: Path, remote: str | None, name: str = "golden-lib") -> Path:
 
 
 def _generate(root: Path, name: str) -> None:
-    commands.generate_package(name, path=root)
+    generate_package(name, path=root)
 
 
 def _tree(root: Path) -> dict[str, bytes]:
@@ -116,7 +119,7 @@ def test_the_command_is_declared_as_generate_package() -> None:
     assert (
         commands_declared["generate"] == "rn_forge.kiln.commands.generate:generate_app"
     )
-    assert [c.name for c in commands.generate_app.registered_commands] == [
+    assert [c.name for c in generate_app.registered_commands] == [
         "package",
         "docs",
     ]
@@ -206,7 +209,7 @@ def test_a_second_apply_dry_run_changes_nothing(
 ) -> None:
     monkeypatch.chdir(generated)
     capsys.readouterr()
-    commands.apply(dry_run=True, json=True)
+    apply(dry_run=True, json=True)
     rows = json.loads(capsys.readouterr().out.strip().splitlines()[-1])["artifacts"]
     assert rows
     assert all(row["action"] in ("unchanged", "skip") for row in rows)
@@ -220,7 +223,7 @@ def test_json_lists_the_paths_written_and_the_apply_result(
 ) -> None:
     root = _lib(tmp_path, HTTPS)
     capsys.readouterr()
-    commands.generate_package("alpha", path=root, json=True)
+    generate_package("alpha", path=root, json=True)
     payload = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
     assert payload["root"] == str(root.resolve())
     assert {
@@ -330,7 +333,7 @@ def test_a_python_app_fails_with_unsupported_archetype_and_writes_nothing(
 
 def test_generate_package_with_a_module(tmp_path: Path) -> None:
     root = _lib(tmp_path, HTTPS)
-    commands.generate_package("rn-forge-cli", path=root, module="rn_forge.cli")
+    generate_package("rn-forge-cli", path=root, module="rn_forge.cli")
     member = root / "packages/rn-forge-cli"
     assert (member / "src/rn_forge/cli/__init__.py").is_file()
     assert (member / "src/rn_forge/cli/py.typed").is_file()
@@ -364,7 +367,7 @@ def test_an_invalid_module_is_refused(tmp_path: Path) -> None:
     root = _lib(tmp_path, HTTPS)
     tree = _tree(root)
     with pytest.raises(AppException):
-        commands.generate_package("alpha", path=root, module="Rn-Forge")
+        generate_package("alpha", path=root, module="Rn-Forge")
     assert _tree(root) == tree
 
 
@@ -393,7 +396,7 @@ def test_a_generated_package_is_a_skeleton(generated: Path, tmp_path: Path) -> N
 
 def test_generate_package_writes_no_self_dependency(tmp_path: Path) -> None:
     root = _lib(tmp_path, HTTPS)
-    commands.generate_package("rn-forge-commons", path=root, module="rn_forge.commons")
+    generate_package("rn-forge-commons", path=root, module="rn_forge.commons")
     document = _toml(root / "packages/rn-forge-commons/pyproject.toml")
     assert not any(
         d.startswith("rn-forge-commons") for d in document["project"]["dependencies"]

@@ -42,7 +42,6 @@ def test_init_is_not_a_command(path: Path) -> None:
     names = [command["name"] for command in _table(path, "cli")["commands"]]
     assert "init" not in names
     assert not hasattr(commands, "init")
-    assert "init" not in commands.__all__
 
 
 _GONE_FROM_COMMANDS = (

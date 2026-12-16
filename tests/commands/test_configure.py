@@ -13,7 +13,8 @@ from rn_forge.commons.runtime.console import OutputMode, console
 from tests.conftest import snapshot
 
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
-from rn_forge.kiln import commands
+from rn_forge.kiln.commands.configure import configure
+from rn_forge.kiln.commands.doctor import doctor
 from rn_forge.kiln.modules.core import cycle
 
 WRITE = "Write config.toml and apply?"
@@ -65,10 +66,10 @@ def test_configure_changes_one_key_and_applies(
 ) -> None:
     _terminal(monkeypatch, {"ci.doctor_full": "every-run"})
 
-    commands.configure()
+    configure()
 
     assert 'doctor_full = "every-run"' in (repo / CONFIG_PATH).read_text("utf-8")
-    commands.doctor([repo], full=True)
+    doctor([repo], full=True)
 
 
 def test_configure_keeps_every_default_on_enter(
@@ -77,7 +78,7 @@ def test_configure_keeps_every_default_on_enter(
     terminal = _terminal(monkeypatch)
     before = snapshot(repo)
 
-    commands.configure()
+    configure()
 
     assert terminal.questions
     assert WRITE not in terminal.questions
@@ -90,7 +91,7 @@ def test_configure_limits_to_a_prefix(
 ) -> None:
     terminal = _terminal(monkeypatch)
 
-    commands.configure("ci")
+    configure("ci")
 
     assert terminal.questions
     assert all(question.startswith("ci.") for question in terminal.questions)
@@ -101,7 +102,7 @@ def test_configure_skips_keys_kiln_writes(
 ) -> None:
     terminal = _terminal(monkeypatch)
 
-    commands.configure()
+    configure()
 
     asked = set(terminal.questions)
     assert {"schema_version", "repository.name", "archetype"}.isdisjoint(asked)
@@ -116,7 +117,7 @@ def test_configure_declined_writes_nothing(
     _terminal(monkeypatch, {"ci.doctor_full": "every-run"}, write=False)
     before = snapshot(repo)
 
-    commands.configure()
+    configure()
 
     assert snapshot(repo) == before
 
@@ -128,7 +129,7 @@ def test_configure_refuses_an_invalid_answer_by_key(
     before = snapshot(repo)
 
     with pytest.raises(AppException, match=r"ci\.release"):
-        commands.configure()
+        configure()
 
     assert snapshot(repo) == before
 
@@ -139,7 +140,7 @@ def test_configure_needs_a_terminal(
     _terminal(monkeypatch, tty=False)
 
     with pytest.raises(AppException, match=r"configure\.needs-terminal"):
-        commands.configure()
+        configure()
 
 
 def test_configure_outside_a_repository_fails(
@@ -151,4 +152,4 @@ def test_configure_outside_a_repository_fails(
     monkeypatch.chdir(outside)
 
     with pytest.raises(AppException):
-        commands.configure()
+        configure()

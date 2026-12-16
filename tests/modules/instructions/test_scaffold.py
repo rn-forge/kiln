@@ -241,11 +241,11 @@ def _cell(
 ) -> Path:
     if profile == "mkdocs":
         return rendered(archetype)
-    from rn_forge.kiln import commands
+    from rn_forge.kiln.commands.new import new
 
     with pytest.MonkeyPatch.context() as patch:
         patch.chdir(tmp_path)
-        commands.new(
+        new(
             Path(archetype),
             archetype=archetype,
             owner="rn-forge",
