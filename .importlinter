@@ -50,6 +50,22 @@ layers =
     (main) : (commands) : (product) : (app) : (http)
     (services) | (adapters)
     (domain)
+
+; kiln's architecture baseline, ARCH-0006: no command module imports another.
+; The modules are the targets of the [cli] table. A module that no target names
+; is shared, and any command may import it.
+[importlinter:contract:commands-are-independent]
+name = rn_forge.kiln's command modules do not import each other (ARCH-0006)
+type = independence
+modules =
+    rn_forge.kiln.commands.apply
+    rn_forge.kiln.commands.configure
+    rn_forge.kiln.commands.diff
+    rn_forge.kiln.commands.doctor
+    rn_forge.kiln.commands.generate
+    rn_forge.kiln.commands.info
+    rn_forge.kiln.commands.new
+    rn_forge.kiln.commands.upgrade
 # END rn-forge kiln
 
 ; The second contract is kiln ADR-0006's: `kiln doctor` runs on every CI run, so

@@ -87,5 +87,15 @@ forbidden_modules =
     starlette
 allow_indirect_imports = False
 {% endif -%}
+{% if commands_block %}
+; kiln's architecture baseline, ARCH-0006: no command module imports another.
+; The modules are the targets of the [cli] table. A module that no target names
+; is shared, and any command may import it.
+[importlinter:contract:commands-are-independent]
+name = {{ package }}'s command modules do not import each other (ARCH-0006)
+type = independence
+modules =
+{{ commands_block }}
+{% endif -%}
 {% endif -%}
 {% endif %}

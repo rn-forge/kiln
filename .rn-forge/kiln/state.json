@@ -90,7 +90,7 @@
     },
     ".importlinter#rn-forge kiln": {
       "begin_marker": "# BEGIN rn-forge kiln",
-      "content_hash": "c53017876913c13964c90c8b747c5eafe0067e9c7187a04444bffd5742c88728",
+      "content_hash": "a4f29568fa989ff17c41660caa880ce9d0ea2bd6c66f3bd7c952f6876c90ff63",
       "end_marker": "# END rn-forge kiln",
       "key_paths": null,
       "kind": "block",

@@ -360,14 +360,26 @@ def test_importlinter_names_the_declared_tool_module(tmp_path: Path) -> None:
     )
 
 
+TWO_COMMANDS = (
+    '\n[cli]\nname = "demo"\n\n'
+    '[[cli.commands]]\nname = "hello"\ntarget = "demo.commands.hello:hello"\n\n'
+    '[[cli.commands]]\nname = "sync"\ntarget = "demo.commands.sync:app"\n'
+)
+ONE_COMMAND = '\n[cli]\nname = "demo"\n\n[[cli.commands]]\nname = "hello"\ntarget = "demo.commands.hello:hello"\n'
+
+
 def _lint_demo(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, files: dict[str, str]
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    files: dict[str, str],
+    *,
+    tail: str = "",
 ) -> int:
     """Render `.importlinter` for a `python-app` named `demo`, build the package and lint it."""
     from importlinter import cli as importlinter_cli
 
     config_root = tmp_path / "config"
-    write_config(config_root, ArchetypeName.PYTHON_APP, name="demo")
+    write_config(config_root, ArchetypeName.PYTHON_APP, name="demo", tail=tail)
     config = KilnConfig.load(config_root)
     [artifact] = _importlinter(config, config_root)
     assert artifact.block is not None
@@ -585,3 +597,82 @@ def test_only_fastapi_cells_carry_the_framework_contract(tmp_path: Path) -> None
     app = _root(tmp_path / "app", ArchetypeName.PYTHON_APP)
     [artifact] = _importlinter(KilnConfig.load(app), app)
     assert marker not in artifact.content
+
+
+COMMANDS_CONTRACT = """\
+; kiln's architecture baseline, ARCH-0006: no command module imports another.
+; The modules are the targets of the [cli] table. A module that no target names
+; is shared, and any command may import it.
+[importlinter:contract:commands-are-independent]
+name = demo's command modules do not import each other (ARCH-0006)
+type = independence
+modules =
+    demo.commands.hello
+    demo.commands.sync
+"""
+
+
+def _demo_importlinter(
+    tmp_path: Path, archetype: str, tail: str, **kwargs: object
+) -> str:
+    root = write_config(tmp_path, archetype, name="demo", tail=tail, **kwargs)  # type: ignore[arg-type]
+    [artifact] = _importlinter(KilnConfig.load(root), root)
+    return artifact.content
+
+
+def test_two_command_modules_render_the_commands_contract(tmp_path: Path) -> None:
+    content = _demo_importlinter(tmp_path, ArchetypeName.PYTHON_APP, TWO_COMMANDS)
+    assert COMMANDS_CONTRACT in content
+    assert content.index(
+        "[importlinter:contract:dependencies-point-inward]"
+    ) < content.index(COMMANDS_CONTRACT)
+
+
+@pytest.mark.parametrize("tail", [ONE_COMMAND, ""])
+def test_one_command_module_renders_no_commands_contract(
+    tmp_path: Path, tail: str
+) -> None:
+    content = _demo_importlinter(tmp_path, ArchetypeName.PYTHON_APP, tail)
+    assert "commands-are-independent" not in content
+
+
+def test_a_library_renders_no_commands_contract(tmp_path: Path) -> None:
+    content = _demo_importlinter(
+        tmp_path, ArchetypeName.PYTHON_LIB, TWO_COMMANDS, packages=LIB_PACKAGES
+    )
+    assert "commands-are-independent" not in content
+
+
+def test_a_command_importing_another_breaks_the_commands_contract(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    result = _lint_demo(
+        tmp_path,
+        monkeypatch,
+        {
+            "demo/__init__.py": "",
+            "demo/commands/__init__.py": "",
+            "demo/commands/hello.py": "import demo.commands.sync\n",
+            "demo/commands/sync.py": "",
+        },
+        tail=TWO_COMMANDS,
+    )
+    assert result != 0
+
+
+def test_commands_sharing_a_module_keep_the_commands_contract(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    result = _lint_demo(
+        tmp_path,
+        monkeypatch,
+        {
+            "demo/__init__.py": "",
+            "demo/commands/__init__.py": "",
+            "demo/commands/hello.py": "import demo.commands.output\n",
+            "demo/commands/sync.py": "import demo.commands.output\n",
+            "demo/commands/output.py": "",
+        },
+        tail=TWO_COMMANDS,
+    )
+    assert result == 0

@@ -21,7 +21,7 @@ Jump to:
 | [E6 — Rebuild the repos, retire the old](E1-E10/E6-rebuild-the-repos/index.md) | Active | 10 Closed · 1 Removed | release-1 |
 | [E7 — pykit releases, and the pin flip](E1-E10/E7-pykit-release-pin-flip/index.md) | Active | 1 New · 11 Closed | release-1 |
 | [E9 — The node archetypes](E1-E10/E9-node-archetypes/index.md) | Active | 12 Closed | release-1 |
-| [E12 — The architecture baseline](E11-E20/E12-architecture-baseline/index.md) | Active | 1 Active · 2 Closed | release-1 |
+| [E12 — The architecture baseline](E11-E20/E12-architecture-baseline/index.md) | Active | 3 Closed | release-1 |
 | [E15 — One CI standard for every archetype](E11-E20/E15-ci-standard/index.md) | Active | 10 Closed | release-1 |
 | [E16 — `init` adopts by overwrite](E11-E20/E16-init-adopts-by-overwrite/index.md) | Active | 11 Closed | release-1 |
 | [E17 — One task standard for every archetype](E11-E20/E17-task-standard/index.md) | Active | 1 Active · 3 Closed | release-1 |
@@ -60,7 +60,7 @@ Jump to:
 | Epic | State | Features | Iterations |
 | -- | -- | -- | -- |
 | [E11 — Package docs sites](E11-E20/E11-package-docs/index.md) | Closed | 5 Closed | release-1 |
-| [E12 — The architecture baseline](E11-E20/E12-architecture-baseline/index.md) | Active | 1 Active · 2 Closed | release-1 |
+| [E12 — The architecture baseline](E11-E20/E12-architecture-baseline/index.md) | Active | 3 Closed | release-1 |
 | [E13 — The docs work model and derived regions](E11-E20/E13-docs-work-model/index.md) | Closed | 4 Closed | release-1 |
 | [E14 — Docs site navigation and work summaries](E11-E20/E14-site-navigation/index.md) | Closed | 2 Closed | release-1 |
 | [E15 — One CI standard for every archetype](E11-E20/E15-ci-standard/index.md) | Active | 10 Closed | release-1 |

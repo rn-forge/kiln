@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from rn_forge.commons.fs.blocks import ManagedBlock
 from rn_forge.commons.fs.documents import ConfigFormat, DocumentUtils
 from rn_forge.commons.generation import Artifact, ArtifactKind
@@ -20,6 +22,7 @@ from rn_forge.kiln.config import (
     package_module,
 )
 from rn_forge.kiln.constants import CONFIG_PATH
+from rn_forge.kiln.modules.core.architecture import records_for
 
 __all__ = ["IMPORTLINTER_BLOCK", "render"]
 
@@ -58,6 +61,22 @@ def _cli_declaration(config: KilnConfig) -> list[Artifact]:
     return [Artifact(path, ArtifactKind.MANAGED, text)]
 
 
+def _commands_block(config: KilnConfig) -> str:
+    """The indented command modules for `commands-are-independent`, or `""` below two."""
+    if "ARCH-0006" not in {record.id for record in records_for(config)}:
+        return ""
+    cli: dict[str, Any] = config.document.cli or {}
+    commands: list[Any] = cli.get("commands") or []
+    targets: set[str] = set()
+    for command in commands:
+        target = command.get("target") if isinstance(command, dict) else None  # type: ignore[reportUnknownMemberType]
+        if isinstance(target, str):
+            targets.add(target.partition(":")[0])
+    if len(targets) < 2:
+        return ""
+    return "\n".join(f"    {module}" for module in sorted(targets))
+
+
 def _importlinter(config: KilnConfig) -> list[Artifact]:
     engine = TemplateEngine.cached(package="rn_forge.kiln.modules.python")
     workspace = config.manifest.layout == "workspace"
@@ -82,6 +101,7 @@ def _importlinter(config: KilnConfig) -> list[Artifact]:
     }
     if not workspace:
         context["package"] = modules[0]
+        context["commands_block"] = _commands_block(config)
     return render_artifacts(
         engine,
         context,

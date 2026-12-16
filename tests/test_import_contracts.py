@@ -51,6 +51,7 @@ def test_the_file_holds_exactly_the_named_contracts() -> None:
         "concern-modules-are-independent",
         "devops-core-has-no-adapter",
         "kiln-never-imports-devops",
+        "commands-are-independent",
     }
 
 
