@@ -41,9 +41,13 @@ def test_node_yml_is_byte_identical_in_both_cells(tmp_path: Path) -> None:
     # Only a library publishes, so the lib file adds exactly `version`.
     lib_doc = YamlUtils.load((lib / "tasks/node.yml").read_text(encoding="utf-8"))
     text = (app / "tasks/node.yml").read_text(encoding="utf-8")
+    app_doc = YamlUtils.load(text)
+    # `clean` differs by the web app's dist, which its own test covers.
+    for doc in (lib_doc, app_doc):
+        del doc["tasks"]["clean"]
     del lib_doc["tasks"]["version"]
-    assert lib_doc == YamlUtils.load(text)
-    assert set(YamlUtils.load(text)["tasks"]) == {*NODE_CHECKS, *NODE_AUDITS}
+    assert lib_doc == app_doc
+    assert set(YamlUtils.load(text)["tasks"]) == {*NODE_CHECKS, *NODE_AUDITS, "clean"}
 
 
 @pytest.mark.parametrize("cell", ["lib", "app"])
@@ -82,8 +86,8 @@ def test_clean_removes_the_nx_cache_and_the_web_dist(tmp_path: Path) -> None:
     app = _node_root(tmp_path / "app")
     cycle.apply(lib)
     cycle.apply(app)
-    lib_cmds = _load(lib, "tasks/workspace.yml")["tasks"]["clean"]["cmds"]
-    app_cmds = _load(app, "tasks/workspace.yml")["tasks"]["clean"]["cmds"]
+    lib_cmds = _load(lib, "tasks/node.yml")["tasks"]["clean"]["cmds"]
+    app_cmds = _load(app, "tasks/node.yml")["tasks"]["clean"]["cmds"]
     assert "rm -rf .nx" in lib_cmds
     assert "rm -rf .nx apps/web/dist" in app_cmds
     assert not any("dist" in c and ".nx" in c for c in lib_cmds)
@@ -175,6 +179,7 @@ PYTHON_TASKS = (
     "test",
     "test:coverage",
     "build",
+    "clean",
     "version",
 )
 

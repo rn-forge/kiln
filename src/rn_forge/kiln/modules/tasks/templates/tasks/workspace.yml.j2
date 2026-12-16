@@ -26,11 +26,9 @@ tasks:
       - printf '\n--- [%s/%s] %s\n' '{{.N}}' '{{.OF}}' '{{.STEP}}'
 
   clean:
-    desc: Remove build outputs, tool caches, and the rendered docs site.
+    desc: Remove the build outputs and the scratch root.
     internal: true
     cmds:
 {% if overrides.get("workspace:clean") %}      - [[ override("workspace:clean") ]]
-{% else %}      - rm -rf dist build [[ site_dir ]] .tmp .pytest_cache .ruff_cache .uv-cache .import_linter_cache coverage.xml
-      - find . -type d -name __pycache__ -not -path './.venv/*' -exec rm -rf {} +
-{% if node %}      - rm -rf .nx{% if web_dir %} [[ web_dir ]]/dist{% endif %}
-{% endif %}{% endif -%}
+{% else %}      - rm -rf dist build .tmp
+{% endif -%}

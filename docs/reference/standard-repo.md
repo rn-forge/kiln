@@ -111,7 +111,7 @@ editing a managed file:
 | -- | -- |
 | `[tasks] includes` | wire a repository-owned namespace file into the root Taskfile |
 | `[tasks.extra_refs]` | append a call to a managed wrapper verb |
-| `[tasks.command_overrides]` | replace one toolchain primitive's shell line; a dependency audit, the licences check, the secret scan and internal ranges take no key, because overriding one would turn it off without the config saying so |
+| `[tasks.command_overrides]` | replace one toolchain primitive's shell line, including each toolchain's cleanup (`workspace:clean`, `python:clean`, `node:clean`, `docs:clean`); a dependency audit, the licences check, the secret scan and internal ranges take no key, because overriding one would turn it off without the config saying so |
 
 ## 2. One owner per file, or per block
 

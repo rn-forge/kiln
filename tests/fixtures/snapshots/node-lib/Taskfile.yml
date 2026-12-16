@@ -126,3 +126,6 @@ tasks:
     desc: Remove build outputs, caches, and the rendered docs site.
     cmds:
       - task: workspace:clean
+      - task: docs:clean
+      - task: node:clean
+      - task: python:clean

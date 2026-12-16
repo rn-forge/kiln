@@ -130,4 +130,11 @@ tasks:
     cmds:
 {% if overrides.get("node:e2e") %}      - [[ override("node:e2e") ]]
 {% else %}      - pnpm nx run-many -t e2e
+{% endif %}
+  clean:
+    desc: Remove the Nx cache and the web app's dist.
+    internal: true
+    cmds:
+{% if overrides.get("node:clean") %}      - [[ override("node:clean") ]]
+{% else %}      - rm -rf .nx{% if web_dir %} [[ web_dir ]]/dist{% endif %}
 {% endif -%}

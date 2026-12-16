@@ -1,5 +1,5 @@
 {% from "tasks/_overrides.j2" import override with context -%}
-{% from "tasks/python/_macros.yml.j2" import lint_audit, lint_licenses with context -%}
+{% from "tasks/python/_macros.yml.j2" import clean, lint_audit, lint_licenses with context -%}
 version: "3"
 
 # The internal implementation namespace: the uv toolchain the root wrappers
@@ -29,7 +29,7 @@ tasks:
 {% if overrides.get("python:lint:imports") %}      - [[ override("python:lint:imports") ]]
 {% else %}      - uv run lint-imports
 {% endif %}
-[[ lint_audit() ]][[ lint_licenses() ]]
+[[ lint_audit() ]][[ lint_licenses() ]][[ clean() ]]
   format:
     desc: Fix and format src/ (and tests/, when present) in place with ruff.
     internal: true

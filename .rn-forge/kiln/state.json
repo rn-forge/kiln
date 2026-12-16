@@ -138,7 +138,7 @@
     },
     "Taskfile.yml": {
       "begin_marker": null,
-      "content_hash": "9a96a9d7c85917680706be4d4806b8ca595f887a060958a3406e0116f58556bb",
+      "content_hash": "566ebd8448942f3d42dfbee79012828a4aa032051f8191d981a3ed6cfe80f0b4",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -410,7 +410,7 @@
     },
     "tasks/docs.yml": {
       "begin_marker": null,
-      "content_hash": "b58ead87d4269591136818b25e4af82933dba80f3301a07c3d38b1753b59b063",
+      "content_hash": "59cbe1dae5c692af52243348290ee6a8e35a30fcda7394e61a1815f12bcfd8ef",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -426,7 +426,7 @@
     },
     "tasks/python.yml": {
       "begin_marker": null,
-      "content_hash": "953bbdd6e12e5eddef6a4d5e535b601f074a17b8df262511dc95e9c09b472e2e",
+      "content_hash": "553c37c347ef5419e68297ebaefbd9621e783bef675127f905e29b1a9df66514",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -458,7 +458,7 @@
     },
     "tasks/workspace.yml": {
       "begin_marker": null,
-      "content_hash": "101ab257318d8767b658625917c2d135e39a3a2adaa109093141a3e4f106fed6",
+      "content_hash": "aaf7af5b647432b4c73ef5c08bd2b90a591584577e1aed24c1b3cf8ec1fa81c2",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",

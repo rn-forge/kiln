@@ -26,4 +26,11 @@ tasks:
     cmds:
 {% if overrides.get("docs:generate") %}      - [[ override("docs:generate") ]]
 {% else %}      - '{{.KILN}} generate docs .'
+{% endif %}
+  clean:
+    desc: Remove the rendered docs site ([[ site_dir ]]/).
+    internal: true
+    cmds:
+{% if overrides.get("docs:clean") %}      - [[ override("docs:clean") ]]
+{% else %}      - rm -rf [[ site_dir ]]
 {% endif -%}

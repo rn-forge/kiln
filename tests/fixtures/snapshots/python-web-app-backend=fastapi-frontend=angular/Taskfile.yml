@@ -149,6 +149,9 @@ tasks:
     desc: Remove build outputs, caches, and the rendered docs site.
     cmds:
       - task: workspace:clean
+      - task: docs:clean
+      - task: node:clean
+      - task: python:clean
 
   dev:
     desc: Run the API and the frontend dev servers together; Ctrl-C stops both.

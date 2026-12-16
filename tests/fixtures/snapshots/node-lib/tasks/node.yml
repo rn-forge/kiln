@@ -95,3 +95,9 @@ tasks:
     internal: true
     cmds:
       - pnpm nx run-many -t e2e
+
+  clean:
+    desc: Remove the Nx cache and the web app's dist.
+    internal: true
+    cmds:
+      - rm -rf .nx

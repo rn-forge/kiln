@@ -231,8 +231,9 @@ def test_docs_yml_holds_the_three_verbs(tmp_path: Path) -> None:
     root = _root(tmp_path)
     cycle.apply(root)
     tasks = _load(root, "tasks/docs.yml")["tasks"]
-    assert set(tasks) == {"build", "serve", "generate"}
-    assert not any("internal" in task for task in tasks.values())
+    assert set(tasks) == {"build", "serve", "generate", "clean"}
+    assert tasks["clean"]["internal"] is True
+    assert not any("internal" in tasks[name] for name in ("build", "serve", "generate"))
 
 
 @pytest.mark.parametrize(

@@ -57,6 +57,13 @@ tasks:
         --ignore 'python-web-api-backend-fastapi-api'
         --ignore 'text-unidecode'
 
+  clean:
+    desc: Remove the Python tool caches, coverage.xml and every __pycache__ outside .venv.
+    internal: true
+    cmds:
+      - rm -rf .pytest_cache .ruff_cache .uv-cache .import_linter_cache coverage.xml
+      - find . -type d -name __pycache__ -not -path './.venv/*' -exec rm -rf {} +
+
   format:
     desc: Fix and format the API package in place with ruff.
     internal: true

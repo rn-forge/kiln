@@ -34,6 +34,9 @@ __all__ = ["OVERRIDABLE", "render"]
 _KNOWN_NAMESPACES = ("workspace", "quality", "python", "ci")
 OVERRIDABLE = (
     "workspace:clean",
+    "python:clean",
+    "node:clean",
+    "docs:clean",
     "quality:lint:markdown",
     "quality:lint:toml",
     "quality:lint:yaml",

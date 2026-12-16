@@ -210,7 +210,19 @@ def root_tasks(context: Mapping[str, Any]) -> list[RootTask]:
         tasks.append(
             _task(context, "version", "node:version" if node_lib else "python:version")
         )
-    tasks.append(_task(context, "clean", "workspace:clean"))
+    tasks.append(
+        RootTask(
+            "clean",
+            _desc("clean", context),
+            (
+                *_refs(context, "clean"),
+                "workspace:clean",
+                "docs:clean",
+                *(["node:clean"] if node else []),
+                "python:clean",
+            ),
+        )
+    )
     if context["web_app"]:
         tasks.append(
             RootTask("dev", _desc("dev", context), (), deps=("api:dev", "web:dev"))

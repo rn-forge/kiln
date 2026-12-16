@@ -26,3 +26,12 @@
 {% for d in licenses_deny %}        --deny '[[ d ]]'
 {% endfor %}{% for i in licenses_ignore %}        --ignore '[[ i ]]'
 {% endfor %}{% endif %}{% endmacro %}
+{% macro clean() %}
+  clean:
+    desc: Remove the Python tool caches, coverage.xml and every __pycache__ outside .venv.
+    internal: true
+    cmds:
+{% if overrides.get("python:clean") %}      - [[ override("python:clean") ]]
+{% else %}      - rm -rf .pytest_cache .ruff_cache .uv-cache .import_linter_cache coverage.xml
+      - find . -type d -name __pycache__ -not -path './.venv/*' -exec rm -rf {} +
+{% endif %}{% endmacro %}

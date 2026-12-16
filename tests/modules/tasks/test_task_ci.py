@@ -199,7 +199,7 @@ def test_node_yml_holds_the_toolchain(tmp_path: Path) -> None:
     root = _node_root(tmp_path)
     cycle.apply(root)
     tasks = _load(root, "tasks/node.yml")["tasks"]
-    assert set(tasks) == {*NODE_CHECKS, *NODE_AUDITS}
+    assert set(tasks) == {*NODE_CHECKS, *NODE_AUDITS, "clean"}
     for name, cmds in NODE_CHECKS.items():
         assert tasks[name]["internal"] is True
         assert tasks[name]["desc"].strip()
@@ -246,7 +246,8 @@ def test_workspace_install_has_no_pnpm(tmp_path: Path) -> None:
     cycle.apply(root)
     tasks = _load(root, "tasks/workspace.yml")["tasks"]
     assert "pnpm" not in YamlUtils.serialize(tasks)
-    assert any(".nx" in c for c in tasks["clean"]["cmds"])
+    node = _load(root, "tasks/node.yml")["tasks"]
+    assert any(".nx" in c for c in node["clean"]["cmds"])
 
 
 @pytest.mark.parametrize(
@@ -290,7 +291,7 @@ def test_node_yml_adds_typecheck_and_e2e_for_node_lib(
     root = _node_lib_root(tmp_path)
     cycle.apply(root)
     tasks = _load(root, "tasks/node.yml")["tasks"]
-    assert set(tasks) == {*NODE_CHECKS, *NODE_AUDITS, "version"}
+    assert set(tasks) == {*NODE_CHECKS, *NODE_AUDITS, "clean", "version"}
     for name, cmds in NODE_CHECKS.items():
         assert tasks[name]["internal"] is True
         assert tasks[name]["desc"].strip()
@@ -332,7 +333,10 @@ def test_node_lib_calls_no_python_task_that_needs_a_package(
         for cmd in task["cmds"]
         if isinstance(cmd, dict)
     }
-    assert {t for t in called if t.startswith("python:")} <= {"python:install"}
+    assert {t for t in called if t.startswith("python:")} <= {
+        "python:install",
+        "python:clean",
+    }
     assert {"task": "python:format"} not in tasks["format"]["cmds"]
 
 
