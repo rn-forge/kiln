@@ -24,6 +24,9 @@ class RootTask:
 
 
 _DESCS: dict[str, dict[str, str]] = {
+    "sync": {
+        "default": "Re-install exactly what the lock files list, and prune the toolchain caches in the repository.",
+    },
     "setup": {
         "docs_site": "Install the docs tooling.",
         "node_lib": "Install the pnpm workspace and the docs tooling.",
@@ -182,7 +185,8 @@ def root_tasks(context: Mapping[str, Any]) -> list[RootTask]:
     node = bool(context["node"])
     py = not node_lib and not docs_site
     tasks = [
-        _task(context, "setup", "python:install", *(["node:install"] if node else [])),
+        _task(context, "setup", "sync"),
+        _task(context, "sync", "python:sync", *(["node:sync"] if node else [])),
         _validate(context),
         _lint(context),
         _task(

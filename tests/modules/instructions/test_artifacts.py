@@ -533,7 +533,7 @@ def test_node_lib_claude_block_names_the_node_tools(tmp_path: Path) -> None:
     root = _node_lib(tmp_path)
     bullet = _squash(_rendered(root)[BLOCK_KEY])
     start = bullet.index("**Entrypoint:**")
-    entry = bullet[start : bullet.index("the ten root", start)]
+    entry = bullet[start : bullet.index("the eleven root", start)]
     for tool in ("uv", "mkdocs", "pnpm", "npx", "nx", "ng", "kiln"):
         assert f"`{tool}`" in entry
     for tool in ("pytest", "ruff", "pyright"):

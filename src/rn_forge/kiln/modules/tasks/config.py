@@ -92,7 +92,7 @@ class TasksConfig(ConfigModel):
         for key in value:
             if key not in ROOT_VERBS:
                 raise ValueError(
-                    f"tasks.extra_refs.{key} is not one of the ten root verbs "
+                    f"tasks.extra_refs.{key} is not one of the eleven root verbs "
                     f"({', '.join(ROOT_VERBS)})"
                 )
         return value

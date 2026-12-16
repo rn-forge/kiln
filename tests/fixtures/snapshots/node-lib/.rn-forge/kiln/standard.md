@@ -39,6 +39,7 @@ The developer surface for this repo is exactly:
 | `task lint` | Every lint — Nx projects, Prettier formatting, Markdown, TOML and YAML formatting, kiln's checks, workflow security, dependency vulnerabilities, dependency licences. |
 | `task setup` | Install the pnpm workspace and the docs tooling. |
 | `task sonar:local` | Run the coverage tests and scan the checked-out branch on SonarCloud, awaiting the quality gate. Needs SONAR_TOKEN and sonar-scanner on PATH; pass --dry-run after -- to print the commands. |
+| `task sync` | Re-install exactly what the lock files list, and prune the toolchain caches in the repository. |
 | `task test` | Run every project's tests with Nx. |
 | `task test:coverage` | Run every project's tests, writing lcov reports to coverage/. |
 | `task typecheck` | Type-check every project through its Angular build. |

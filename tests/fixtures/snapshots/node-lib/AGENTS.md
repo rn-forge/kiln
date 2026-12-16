@@ -13,8 +13,8 @@ changing anything structural.
 - **Archetype:** `node-lib` · **CI:** GitHub Actions, Sonar on
 - **Entrypoint:** `task`. Workflows and the gate never invoke `uv`, `mkdocs`,
   `pnpm`, `npx`, `nx`, `ng` or `kiln` directly; a document may name a
-  project-scoped native command no verb covers — the ten root verbs are
-  `setup validate lint format typecheck test test:coverage build clean version`,
+  project-scoped native command no verb covers — the eleven root verbs are
+  `setup sync validate lint format typecheck test test:coverage build clean version`,
   plus `docs:build docs:serve docs:generate`.
 - **Generated files** carry a provenance header naming kiln. They are owned by
   kiln, not by this repo: edit `.rn-forge/kiln/config.toml` and run

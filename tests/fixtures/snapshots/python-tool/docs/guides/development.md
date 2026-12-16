@@ -11,13 +11,13 @@ task format      # ruff format + fix, in place
 task docs:serve  # live docs on http://127.0.0.1:8080
 ```
 
-## The ten root verbs
+## The eleven root verbs
 
-`setup`, `validate`, `lint`, `format`, `typecheck`, `test`, `test:coverage`,
-`build`, `clean`, `version` — plus the public `docs:build`, `docs:serve`,
-`docs:generate`. Every other task is `internal: true` and exists to be composed
-by a wrapper. That list is fixed by kiln ADR-0007, and kiln's render tests hold
-every gate reachable from `validate`.
+`setup`, `sync`, `validate`, `lint`, `format`, `typecheck`, `test`,
+`test:coverage`, `build`, `clean`, `version` — plus the public `docs:build`,
+`docs:serve`, `docs:generate`. Every other task is `internal: true` and exists
+to be composed by a wrapper. That list is fixed by kiln ADR-0007, and kiln's
+render tests hold every gate reachable from `validate`.
 
 ## After changing a generated file
 

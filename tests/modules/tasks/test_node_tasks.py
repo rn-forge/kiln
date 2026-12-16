@@ -47,7 +47,12 @@ def test_node_yml_is_byte_identical_in_both_cells(tmp_path: Path) -> None:
         del doc["tasks"]["clean"]
     del lib_doc["tasks"]["version"]
     assert lib_doc == app_doc
-    assert set(YamlUtils.load(text)["tasks"]) == {*NODE_CHECKS, *NODE_AUDITS, "clean"}
+    assert set(YamlUtils.load(text)["tasks"]) == {
+        *NODE_CHECKS,
+        *NODE_AUDITS,
+        "sync",
+        "clean",
+    }
 
 
 @pytest.mark.parametrize("cell", ["lib", "app"])
@@ -170,6 +175,7 @@ def test_a_python_tool_still_refuses_the_node_keys(tmp_path: Path) -> None:
 
 PYTHON_TASKS = (
     "install",
+    "sync",
     "lint",
     "lint:imports",
     "lint:audit",
@@ -274,9 +280,10 @@ def test_the_wrappers_call_python_in_place(
         calls = tasks[verb].get("cmds", tasks[verb].get("deps"))
         return [cmd["task"] for cmd in calls if cmd["task"] != STEP]
 
-    assert refs("setup")[0] == "python:install"
+    assert refs("setup") == ["sync"]
+    assert refs("sync")[0] == "python:sync"
     if archetype == ArchetypeName.PYTHON_WEB_APP:
-        assert refs("setup") == ["python:install", "node:install"]
+        assert refs("sync") == ["python:sync", "node:sync"]
     lint = refs("lint")
     assert lint[0] == "python:lint"
     assert "python:lint:imports" in lint

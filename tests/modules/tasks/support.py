@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 import sys
+from collections.abc import Mapping
 from pathlib import Path
 from rn_forge.commons.fs.documents import YamlUtils
 from rn_forge.kiln.config import KilnConfig
@@ -39,12 +40,20 @@ def _codes(root: Path) -> list[str]:
     return sorted(f.code for f in module_findings("tasks", KilnConfig.load(root), root))
 
 
-def _run_task(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
+def _run_task(
+    root: Path, *args: str, env: Mapping[str, str] | None = None
+) -> subprocess.CompletedProcess[str]:
     # The generated CI sets KILN_DOCTOR_FULL on push and dispatch; a test asks
     # for it explicitly, never inherits it.
-    env = {k: v for k, v in os.environ.items() if k != "KILN_DOCTOR_FULL"}
+    merged = {k: v for k, v in os.environ.items() if k != "KILN_DOCTOR_FULL"}
+    merged.update(env or {})
     return subprocess.run(
-        ["task", *args], cwd=root, capture_output=True, text=True, check=False, env=env
+        ["task", *args],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+        env=merged,
     )
 
 

@@ -56,6 +56,7 @@ NGKIT_RAW = "https://raw.githubusercontent.com/rn-forge/ngkit"
 
 ROOT_VERBS = (
     "setup",
+    "sync",
     "validate",
     "lint",
     "format",
@@ -72,7 +73,7 @@ WEB_APP_VERBS = ("dev",)
 """The root verbs a `python-web-app` adds: `dev` serves the API and the frontend
 together. They wrap a dev server, so `tasks.extra_refs` cannot extend them."""
 
-DOCS_SITE_VERBS = ("setup", "validate", "lint", "format", "build", "clean")
+DOCS_SITE_VERBS = ("setup", "sync", "validate", "lint", "format", "build", "clean")
 """The root verbs a `docs-site` renders: the rest have no code to act on."""
 
 DOCS_VERBS = ("docs:build", "docs:serve", "docs:generate")

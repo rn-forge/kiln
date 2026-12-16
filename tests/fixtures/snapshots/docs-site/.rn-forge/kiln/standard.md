@@ -32,6 +32,7 @@ The developer surface for this repo is exactly:
 | `task kiln:upgrade` | Pin kiln to a ref after `--` (or follow `track`), re-resolve config.toml against the new kiln's defaults, apply its standard, move the rn-forge ranges to its pin table and run `task setup`, `task format` and `task validate`. A failure restores the previous pin, files and locks unless FORCE=1. |
 | `task lint` | Every lint — Markdown, TOML and YAML formatting, kiln's checks (generated files, task layout, CI, docs), workflow security. |
 | `task setup` | Install the docs tooling. |
+| `task sync` | Re-install exactly what the lock files list, and prune the toolchain caches in the repository. |
 | `task validate` | The aggregate gate — lint, docs build. Any failure fails. |
 
 The CI surface, `ci:*`, is public only because a workflow step runs it from the

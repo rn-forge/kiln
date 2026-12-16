@@ -11,13 +11,13 @@ task format      # Markdown, TOML and YAML, in place
 task docs:serve  # live docs on http://127.0.0.1:8080
 ```
 
-## The six root verbs
+## The seven root verbs
 
-`setup`, `validate`, `lint`, `format`, `build`, `clean` — plus the public
-`docs:build`, `docs:serve`, `docs:generate`. There is no code, so `typecheck`,
-`test`, `test:coverage` and `version` are not rendered. Every other task is
-`internal: true` and exists to be composed by a wrapper, and kiln's render tests
-hold every gate reachable from `validate`.
+`setup`, `sync`, `validate`, `lint`, `format`, `build`, `clean` — plus the
+public `docs:build`, `docs:serve`, `docs:generate`. There is no code, so
+`typecheck`, `test`, `test:coverage` and `version` are not rendered. Every other
+task is `internal: true` and exists to be composed by a wrapper, and kiln's
+render tests hold every gate reachable from `validate`.
 
 ## After changing a generated file
 

@@ -11,7 +11,7 @@ from rn_forge.kiln.modules.tasks.config import root_verbs
 from tests.conftest import write_config
 from rn_forge.kiln.constants import ArchetypeName
 
-VERBS = ["setup", "validate", "lint", "format", "build", "clean"]
+VERBS = ["setup", "sync", "validate", "lint", "format", "build", "clean"]
 
 
 def _tasks(root: Path) -> dict[str, dict[str, object]]:
@@ -60,7 +60,7 @@ def test_a_docs_site_validate_reaches_the_gate_and_the_docs_build(
         "ci:lint:workflows",
     ]
     assert _steps(tasks["build"]) == ["docs:build"]
-    assert _steps(tasks["setup"]) == ["python:install"]
+    assert _steps(tasks["setup"]) == ["sync"]
     assert _steps(tasks["format"]) == [
         "quality:format:markdown",
         "quality:format:toml",

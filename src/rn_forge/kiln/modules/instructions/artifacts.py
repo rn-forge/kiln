@@ -45,7 +45,7 @@ a list item, so they hold two fewer characters than the first."""
 _TOKEN = re.compile(r"(?:[^\s`]|`[^`]*`)+")
 """A word; a code span is one, spaces and all, as mdformat never breaks inside one."""
 
-_NUMBER_WORDS = {6: "six", 10: "ten"}
+_NUMBER_WORDS = {7: "seven", 11: "eleven"}
 _DOCS_VERBS = "`docs:build docs:serve docs:generate`"
 _WEB_VERBS = "`web:dev`"
 

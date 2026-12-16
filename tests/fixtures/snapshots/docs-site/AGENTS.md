@@ -12,8 +12,8 @@ changing anything structural.
 
 - **Archetype:** `docs-site` · **CI:** GitHub Actions, Sonar off
 - **Entrypoint:** `task`. Never invoke `uv`, `mkdocs` or `kiln` directly, in a
-  workflow or in a document — the six root verbs are
-  `setup validate lint format build clean`, plus
+  workflow or in a document — the seven root verbs are
+  `setup sync validate lint format build clean`, plus
   `docs:build docs:serve docs:generate`.
 - **Generated files** carry a provenance header naming kiln. They are owned by
   kiln, not by this repo: edit `.rn-forge/kiln/config.toml` and run

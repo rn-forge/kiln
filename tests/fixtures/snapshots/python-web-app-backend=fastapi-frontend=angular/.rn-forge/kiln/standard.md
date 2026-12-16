@@ -37,6 +37,7 @@ The developer surface for this repo is exactly:
 | `task lint` | Every lint — Python, imports, the frontend's Nx lint, Prettier formatting, the generated API client, Markdown, TOML and YAML formatting, kiln's checks (generated files, task layout, CI, dependencies, docs), workflow security, dependency vulnerabilities, dependency licences. |
 | `task setup` | Install the project and its dev + docs dependency groups. |
 | `task sonar:local` | Run the coverage tests and scan the checked-out branch on SonarCloud, awaiting the quality gate. Needs SONAR_TOKEN and sonar-scanner on PATH; pass --dry-run after -- to print the commands. |
+| `task sync` | Re-install exactly what the lock files list, and prune the toolchain caches in the repository. |
 | `task test` | Run the API's pytest suite and the frontend's tests; pytest arguments after -- go to the API suite. |
 | `task test:coverage` | Run both test suites with coverage reports (used by CI/Sonar). |
 | `task typecheck` | Type-check the API in pyright strict mode and the frontend through its Angular build. |

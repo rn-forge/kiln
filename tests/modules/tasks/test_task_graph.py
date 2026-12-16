@@ -320,6 +320,7 @@ def test_task_list_json_lists_exactly_the_ten_root_verbs(
     }
     assert names == {
         "setup",
+        "sync",
         "validate",
         "lint",
         "format",

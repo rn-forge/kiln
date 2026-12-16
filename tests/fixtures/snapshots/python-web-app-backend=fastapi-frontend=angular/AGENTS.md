@@ -14,8 +14,8 @@ changing anything structural.
   **CI:** GitHub Actions, Sonar on
 - **Entrypoint:** `task`. Never invoke `uv`, `pytest`, `ruff`, `pyright`,
   `mkdocs`, `lint-imports`, `pnpm`, `npx`, `nx`, `ng` or `kiln` directly, in a
-  workflow or in a document — the ten root verbs are
-  `setup validate lint format typecheck test test:coverage build clean version`,
+  workflow or in a document — the eleven root verbs are
+  `setup sync validate lint format typecheck test test:coverage build clean version`,
   plus `docs:build docs:serve docs:generate` and `api:dev`, plus `web:dev`,
   and `dev` runs both.
 - **Frontend:** `angular`, managed by pnpm + Nx at `apps/web` (project `web`).

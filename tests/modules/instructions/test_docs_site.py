@@ -13,7 +13,7 @@ from tests.modules.instructions.test_artifacts import (
 )
 from rn_forge.kiln.constants import ArchetypeName
 
-DOCS_SITE_VERBS = "setup validate lint format build clean"
+DOCS_SITE_VERBS = "setup sync validate lint format build clean"
 
 
 def test_docs_site_standard_names_the_archetype_and_no_code_tooling(

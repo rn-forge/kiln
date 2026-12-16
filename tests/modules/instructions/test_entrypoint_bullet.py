@@ -15,7 +15,7 @@ from rn_forge.kiln.constants import ArchetypeName
 
 CASES = list(archetypes.shipped())
 
-COUNT_WORDS = {6: "six", 10: "ten"}
+COUNT_WORDS = {7: "seven", 11: "eleven"}
 
 
 def _bullet(root: Path, archetype: str) -> tuple[KilnConfig, str]:

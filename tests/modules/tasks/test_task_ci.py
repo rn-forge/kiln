@@ -199,7 +199,7 @@ def test_node_yml_holds_the_toolchain(tmp_path: Path) -> None:
     root = _node_root(tmp_path)
     cycle.apply(root)
     tasks = _load(root, "tasks/node.yml")["tasks"]
-    assert set(tasks) == {*NODE_CHECKS, *NODE_AUDITS, "clean"}
+    assert set(tasks) == {*NODE_CHECKS, *NODE_AUDITS, "sync", "clean"}
     for name, cmds in NODE_CHECKS.items():
         assert tasks[name]["internal"] is True
         assert tasks[name]["desc"].strip()
@@ -225,7 +225,7 @@ def test_the_wrappers_call_node(tmp_path: Path) -> None:
     cycle.apply(root)
     tasks = _load(root, "Taskfile.yml")["tasks"]
     setup = tasks["setup"]["cmds"]
-    assert setup == [{"task": "python:install"}, {"task": "node:install"}]
+    assert setup == [{"task": "sync"}]
     lint = _unmarked(tasks["lint"]["cmds"])
     assert lint[lint.index({"task": "python:lint:imports"}) + 1] == {
         "task": "node:lint"
@@ -291,7 +291,7 @@ def test_node_yml_adds_typecheck_and_e2e_for_node_lib(
     root = _node_lib_root(tmp_path)
     cycle.apply(root)
     tasks = _load(root, "tasks/node.yml")["tasks"]
-    assert set(tasks) == {*NODE_CHECKS, *NODE_AUDITS, "clean", "version"}
+    assert set(tasks) == {*NODE_CHECKS, *NODE_AUDITS, "sync", "clean", "version"}
     for name, cmds in NODE_CHECKS.items():
         assert tasks[name]["internal"] is True
         assert tasks[name]["desc"].strip()
@@ -312,7 +312,7 @@ def test_node_lib_root_verbs_wrap_node(tmp_path: Path) -> None:
     root = _node_lib_root(tmp_path)
     cycle.apply(root)
     tasks = _load(root, "Taskfile.yml")["tasks"]
-    assert {"task": "node:install"} in tasks["setup"]["cmds"]
+    assert {"task": "node:sync"} in tasks["sync"]["cmds"]
     assert {"task": "node:lint"} in tasks["lint"]["cmds"]
     assert tasks["typecheck"]["cmds"] == [{"task": "node:typecheck"}]
     assert tasks["test"]["cmds"] == [{"task": "node:test"}]
@@ -334,7 +334,7 @@ def test_node_lib_calls_no_python_task_that_needs_a_package(
         if isinstance(cmd, dict)
     }
     assert {t for t in called if t.startswith("python:")} <= {
-        "python:install",
+        "python:sync",
         "python:clean",
     }
     assert {"task": "python:format"} not in tasks["format"]["cmds"]
