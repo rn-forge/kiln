@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import subprocess
 import sys
@@ -23,7 +24,8 @@ from rn_forge.kiln.constants import ArchetypeName
 
 TOOL_PATHS = {
     "src/python_tool/main.py",
-    "src/python_tool/commands.py",
+    "src/python_tool/commands/__init__.py",
+    "src/python_tool/commands/hello.py",
     "src/python_tool/product.py",
     "tests/test_cli.py",
     "tests/test_product.py",
@@ -75,7 +77,8 @@ def test_app_starter_has_no_product(tmp_path: Path) -> None:
     artifacts = starter.render(config, tmp_path)
     assert {a.path for a in artifacts} == {
         "src/python_tool/main.py",
-        "src/python_tool/commands.py",
+        "src/python_tool/commands/__init__.py",
+        "src/python_tool/commands/hello.py",
         "tests/test_cli.py",
     }
     main = next(a for a in artifacts if a.path.endswith("main.py")).content
@@ -111,15 +114,39 @@ def test_tool_starter_renders_only_into_a_fresh_package(tmp_path: Path) -> None:
 
     package = tmp_path / "src" / "python_tool"
     (package / "service.py").unlink()
-    assert len(starter.render(config, tmp_path)) == 5
+    assert len(starter.render(config, tmp_path)) == 6
 
-    for name in ("main.py", "commands.py", "product.py"):
+    for name in ("main.py", "product.py"):
         (package / name).write_text("", encoding="utf-8")
-    assert len(starter.render(config, tmp_path)) == 5
+    assert len(starter.render(config, tmp_path)) == 6
 
-    assert starter.seedable(package, ["main.py", "commands.py", "product.py"])
+    assert starter.seedable(
+        package, ["main.py", "commands/__init__.py", "commands/hello.py", "product.py"]
+    )
     assert not starter.seedable(package, ["main.py"])
     assert not starter.seedable(tmp_path / "missing", [])
+
+
+def test_the_commands_package_holds_only_its_docstring(tmp_path: Path) -> None:
+    config = _tool(tmp_path)
+    _fresh(tmp_path, "python_tool")
+    by_path = {a.path: a.content for a in starter.render(config, tmp_path)}
+    init = ast.parse(by_path["src/python_tool/commands/__init__.py"])
+    assert len(init.body) == 1
+    node = init.body[0]
+    assert isinstance(node, ast.Expr)
+    assert isinstance(node.value, ast.Constant)
+    assert isinstance(node.value.value, str)
+    hello = ast.parse(by_path["src/python_tool/commands/hello.py"])
+    assert any(isinstance(n, ast.FunctionDef) and n.name == "hello" for n in hello.body)
+
+
+def test_a_package_with_an_older_commands_module_is_not_seeded(
+    tmp_path: Path,
+) -> None:
+    config = _tool(tmp_path)
+    _fresh(tmp_path, "python_tool", "commands.py")
+    assert starter.render(config, tmp_path) == []
 
 
 def _lib(root: Path, packages: list[str], **kwargs: Any) -> KilnConfig:
@@ -348,7 +375,7 @@ def test_starter_flags_seed_cli_and_lifecycle() -> None:
         "name": "demo",
         "help": "The demo command line.",
         "distribution": "demo",
-        "commands": [{"name": "hello", "target": "demo.commands:hello"}],
+        "commands": [{"name": "hello", "target": "demo.commands.hello:hello"}],
     }
     assert starter.starter_flags(ArchetypeName.PYTHON_TOOL, "demo", "demo") == {
         "cli": cli,

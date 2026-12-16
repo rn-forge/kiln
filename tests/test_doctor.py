@@ -335,12 +335,12 @@ def test_apply_fails_on_an_error_finding(
 
 def test_seeded_edits_and_deletions_are_silent(copy: Path) -> None:
     _edit(copy, "README.md", lambda text: text + "\nmy own words\n")
-    (copy / "src" / "python_app" / "commands.py").unlink()
+    (copy / "src" / "python_app" / "commands" / "hello.py").unlink()
     for findings in (checks.run(copy), doctor_full(copy)):
         assert [
             str(f)
             for f in findings
-            if f.path in {"README.md", "src/python_app/commands.py"}
+            if f.path in {"README.md", "src/python_app/commands/hello.py"}
         ] == []
         assert findings == []
 

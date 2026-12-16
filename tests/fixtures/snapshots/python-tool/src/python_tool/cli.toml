@@ -6,7 +6,7 @@ distribution = "python-tool"
 
 [[cli.commands]]
 name = "hello"
-target = "python_tool.commands:hello"
+target = "python_tool.commands.hello:hello"
 
 [lifecycle]
 product = "python_tool.product:PRODUCT"

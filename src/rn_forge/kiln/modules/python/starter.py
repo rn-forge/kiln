@@ -24,14 +24,19 @@ __all__ = ["render", "seedable", "starter_flags"]
 
 _TOOL_SRC = {
     "main.py": "main_tool.py.j2",
-    "commands.py": "commands.py.j2",
+    "commands/__init__.py": "commands_init.py.j2",
+    "commands/hello.py": "hello.py.j2",
     "product.py": "product.py.j2",
 }
 _TOOL_TESTS = {
     "test_cli.py": "test_cli.py.j2",
     "test_product.py": "test_product.py.j2",
 }
-_APP_SRC = {"main.py": "main_app.py.j2", "commands.py": "commands.py.j2"}
+_APP_SRC = {
+    "main.py": "main_app.py.j2",
+    "commands/__init__.py": "commands_init.py.j2",
+    "commands/hello.py": "hello.py.j2",
+}
 _APP_TESTS = {"test_cli.py": "test_cli.py.j2"}
 _LIB_SRC = {"settings.py": "settings.py.j2"}
 _LIB_TESTS = {"test_settings.py": "test_settings.py.j2"}
@@ -143,7 +148,9 @@ def starter_flags(archetype: str, name: str, package: str) -> dict[str, object]:
             "name": name,
             "help": f"The {name} command line.",
             "distribution": name,
-            "commands": [{"name": "hello", "target": f"{package}.commands:hello"}],
+            "commands": [
+                {"name": "hello", "target": f"{package}.commands.hello:hello"}
+            ],
         }
     if manifest.lifecycle:
         flags["lifecycle"] = {"product": f"{package}.product:PRODUCT"}

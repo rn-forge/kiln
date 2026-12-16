@@ -46,7 +46,7 @@ distribution = "python-app"
 
 [[cli.commands]]
 name = "hello"
-target = "python_app.commands:hello"
+target = "python_app.commands.hello:hello"
 
 # The one package of a `python-app` or `python-tool` repository.
 [archetype]

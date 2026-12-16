@@ -46,7 +46,7 @@ distribution = "python-tool"
 
 [[cli.commands]]
 name = "hello"
-target = "python_tool.commands:hello"
+target = "python_tool.commands.hello:hello"
 
 # The lifecycle verbs mounted under the CLI, read by rn-forge-tooling's
 # `build_tool_app` and carried as written. `kiln apply` does not read it.

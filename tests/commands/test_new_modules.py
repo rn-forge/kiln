@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 import json
+import shutil
 import pytest
 import tomllib
 from collections.abc import Callable
@@ -29,7 +30,8 @@ def _reset_console_mode() -> Any:
 
 STARTER = {
     "src/{package}/main.py",
-    "src/{package}/commands.py",
+    "src/{package}/commands/__init__.py",
+    "src/{package}/commands/hello.py",
     "src/{package}/product.py",
     "tests/test_cli.py",
     "tests/test_product.py",
@@ -48,7 +50,9 @@ def test_new_wires_cli_and_script(tmp_path: Path, archetype: str) -> None:
     )
     cli = written["cli"]
     assert cli["name"] == "demo-tool"
-    assert cli["commands"] == [{"name": "hello", "target": "demo_tool.commands:hello"}]
+    assert cli["commands"] == [
+        {"name": "hello", "target": "demo_tool.commands.hello:hello"}
+    ]
     if archetype == ArchetypeName.PYTHON_TOOL:
         assert written["lifecycle"] == {"product": "demo_tool.product:PRODUCT"}
     else:
@@ -105,7 +109,14 @@ def test_new_with_a_module(tmp_path: Path) -> None:
         yes=True,
     )
     package = directory / "src/rn_forge/demo"
-    for name in ("__init__.py", "py.typed", "main.py", "commands.py", "product.py"):
+    for name in (
+        "__init__.py",
+        "py.typed",
+        "main.py",
+        "commands/__init__.py",
+        "commands/hello.py",
+        "product.py",
+    ):
         assert (package / name).is_file()
     assert not (directory / "src/rn_forge/__init__.py").exists()
     assert not (directory / "src/demo_tool").exists()
@@ -125,7 +136,9 @@ def test_new_with_a_module(tmp_path: Path) -> None:
     assert "::: rn_forge.demo" in read("docs/reference/python-api.md")
     written = tomllib.loads(read(CONFIG_PATH.as_posix()))
     assert written["archetype"]["module"] == "rn_forge.demo"
-    assert written["cli"]["commands"][0]["target"] == "rn_forge.demo.commands:hello"
+    assert (
+        written["cli"]["commands"][0]["target"] == "rn_forge.demo.commands.hello:hello"
+    )
     assert written["lifecycle"]["product"] == "rn_forge.demo.product:PRODUCT"
     assert checks.run(directory) == []
 
@@ -162,3 +175,25 @@ def test_module_on_another_archetype_is_refused(tmp_path: Path) -> None:
         )
     assert not directory.exists()
     assert not (tmp_path / ".staging").exists()
+
+
+def test_apply_leaves_an_older_starter_alone(tmp_path: Path) -> None:
+    directory = tmp_path / "demo-tool"
+    new_repo(directory, archetype=ArchetypeName.PYTHON_TOOL, yes=True)
+    package = directory / "src" / "demo_tool"
+    assert (package / "commands" / "__init__.py").is_file()
+
+    shutil.rmtree(package / "commands")
+    (package / "commands.py").write_text("# older starter\n", encoding="utf-8")
+    config = directory / CONFIG_PATH
+    config.write_text(
+        config.read_text(encoding="utf-8").replace(
+            "demo_tool.commands.hello:hello", "demo_tool.commands:hello"
+        ),
+        encoding="utf-8",
+    )
+    cycle.apply(directory)
+
+    assert not (package / "commands").exists()
+    assert (package / "commands.py").read_text(encoding="utf-8") == "# older starter\n"
+    assert "demo_tool.commands:hello" in config.read_text(encoding="utf-8")
