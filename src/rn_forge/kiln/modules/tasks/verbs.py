@@ -21,6 +21,8 @@ class RootTask:
     """The task each command is preceded by, with `vars: {STEP, N, OF}`: `workspace:banner` for `validate`, `workspace:step` for `lint`; `N` is the 1-based index and `OF` the count, after `extra_refs` are appended."""
     deps: tuple[str, ...] = ()
     """Run in parallel instead of `cmds` (`dev`)."""
+    prompt: str | None = None
+    """Asked before the task runs; `--yes` answers it, and no answer fails the task (`clean`)."""
 
 
 _DESCS: dict[str, dict[str, str]] = {
@@ -70,7 +72,7 @@ _DESCS: dict[str, dict[str, str]] = {
         "default": "Print the package version, or bump it, stamp its CHANGELOG.md [Unreleased] section and format it (pass -- patch|minor|major|x.y.z).",
     },
     "clean": {
-        "default": "Remove build outputs, caches, and the rendered docs site.",
+        "default": "Remove build outputs, caches, the docs site and the installed environments, after asking; run task setup after.",
     },
     "dev": {
         "default": "Run the API and the frontend dev servers together; Ctrl-C stops both.",
@@ -225,6 +227,7 @@ def root_tasks(context: Mapping[str, Any]) -> list[RootTask]:
                 *(["node:clean"] if node else []),
                 "python:clean",
             ),
+            prompt="Remove build outputs, caches and the installed environments? Run task setup after.",
         )
     )
     if context["web_app"]:

@@ -86,18 +86,6 @@ def test_python_archetypes_typecheck_calls_no_node(tmp_path: Path) -> None:
     ]
 
 
-def test_clean_removes_the_nx_cache_and_the_web_dist(tmp_path: Path) -> None:
-    lib = _node_lib_root(tmp_path / "lib")
-    app = _node_root(tmp_path / "app")
-    cycle.apply(lib)
-    cycle.apply(app)
-    lib_cmds = _load(lib, "tasks/node.yml")["tasks"]["clean"]["cmds"]
-    app_cmds = _load(app, "tasks/node.yml")["tasks"]["clean"]["cmds"]
-    assert "rm -rf .nx" in lib_cmds
-    assert "rm -rf .nx apps/web/dist" in app_cmds
-    assert not any("dist" in c and ".nx" in c for c in lib_cmds)
-
-
 @pytest.mark.parametrize("name", ["typecheck", "e2e"])
 def test_python_web_app_overrides_take_the_merged_keys(
     tmp_path: Path, name: str

@@ -138,9 +138,10 @@ tasks:
 {% else %}      - pnpm nx run-many -t e2e
 {% endif %}
   clean:
-    desc: Remove the Nx cache and the web app's dist.
+    desc: Remove the Nx cache, coverage, the Angular cache,{% if web_dir %} the web app's dist{% endif %} and every node_modules.
     internal: true
     cmds:
 {% if overrides.get("node:clean") %}      - [[ override("node:clean") ]]
-{% else %}      - rm -rf .nx{% if web_dir %} [[ web_dir ]]/dist{% endif %}
+{% else %}      - rm -rf .nx coverage .angular{% if web_dir %} [[ web_dir ]]/dist{% endif %}
+      - find . -name node_modules -type d -prune -exec rm -rf {} +
 {% endif -%}

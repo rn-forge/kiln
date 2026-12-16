@@ -85,7 +85,8 @@ tasks:
       - pnpm nx run-many -t e2e
 
   clean:
-    desc: Remove the Nx cache and the web app's dist.
+    desc: Remove the Nx cache, coverage, the Angular cache, the web app's dist and every node_modules.
     internal: true
     cmds:
-      - rm -rf .nx apps/web/dist
+      - rm -rf .nx coverage .angular apps/web/dist
+      - find . -name node_modules -type d -prune -exec rm -rf {} +

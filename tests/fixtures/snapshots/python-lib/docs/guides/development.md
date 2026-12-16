@@ -24,7 +24,9 @@ at the root.
 `test:coverage`, `build`, `clean`, `version` — plus the public `docs:build`,
 `docs:serve`, `docs:generate`. Every other task is `internal: true` and exists
 to be composed by a wrapper. That list is fixed by kiln ADR-0007, and kiln's
-render tests hold every gate reachable from `validate`.
+render tests hold every gate reachable from `validate`. `clean` removes the
+installed environments too, so it asks first (`--yes` skips the question); run
+`task setup` after it.
 
 ## After changing a generated file
 

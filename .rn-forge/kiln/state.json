@@ -106,7 +106,7 @@
     },
     ".rn-forge/kiln/standard.md": {
       "begin_marker": null,
-      "content_hash": "0b90eb211ffa7c4a99345c76e5133ddeac2e4a482924432c6c92a7d1458ecdef",
+      "content_hash": "b4258ed1635d706ecf50fd1237f16943e30c52286b09caabfc358480a57cdd49",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -138,7 +138,7 @@
     },
     "Taskfile.yml": {
       "begin_marker": null,
-      "content_hash": "337b40c4f570bc3e65f49296adec52cd39923a4b55a8a45ba54ab1fecd00a1d7",
+      "content_hash": "801989708c793f18b1ac495f52a18b2fe552b9b847d2cb61f258f5f75c775d63",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -426,7 +426,7 @@
     },
     "tasks/python.yml": {
       "begin_marker": null,
-      "content_hash": "4a8f27fbbd585101effee484ced03743ab2fa616f8e824ad3d63cd06b42f3f17",
+      "content_hash": "9e9e6fbadcbbcb2303910554d74e7f3efb159775af586bb5c8ae872bdf5b94b5",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",

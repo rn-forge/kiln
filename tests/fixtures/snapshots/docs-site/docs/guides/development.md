@@ -17,7 +17,9 @@ task docs:serve  # live docs on http://127.0.0.1:8080
 public `docs:build`, `docs:serve`, `docs:generate`. There is no code, so
 `typecheck`, `test`, `test:coverage` and `version` are not rendered. Every other
 task is `internal: true` and exists to be composed by a wrapper, and kiln's
-render tests hold every gate reachable from `validate`.
+render tests hold every gate reachable from `validate`. `clean` removes the
+installed environments too, so it asks first (`--yes` skips the question); run
+`task setup` after it.
 
 ## After changing a generated file
 

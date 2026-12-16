@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 import pytest
+import subprocess
+import sys
+from collections.abc import Callable
 from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import YamlUtils
@@ -9,7 +12,7 @@ from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.core import cycle
 from rn_forge.kiln.modules.tasks import TASKS
-from tests.conftest import requires, write_config
+from tests.conftest import git, requires, write_config
 from tests.modules.tasks.support import (
     RENDER_CELLS,
     _load,
@@ -100,42 +103,131 @@ def test_a_node_clean_override_is_refused_without_node(tmp_path: Path) -> None:
     assert "python:clean" in str(err.value)
 
 
+PROMPT = (
+    "Remove build outputs, caches and the installed environments? Run task setup after."
+)
+NODE_CMDS = [
+    "rm -rf .nx coverage .angular",
+    "find . -name node_modules -type d -prune -exec rm -rf {} +",
+]
+WEB_CMDS = [
+    "rm -rf .nx coverage .angular apps/web/dist",
+    NODE_CMDS[1],
+]
+
+
 @requires("task")
-def test_clean_removes_the_same_paths_in_a_python_lib(tmp_path: Path) -> None:
-    root = _root(tmp_path, ArchetypeName.PYTHON_LIB)
-    cycle.apply(root)
+@pytest.mark.network
+def test_clean_removes_everything_regenerable_in_a_python_lib(
+    rendered_copy: Callable[..., Path],
+) -> None:
+    root = rendered_copy(ArchetypeName.PYTHON_LIB)
+    git(root, "init", "-q")
+    git(root, "add", ".")
+    git(root, "commit", "-q", "-m", "init")
+    assert _run_task(root, "setup").returncode == 0
+    assert _run_task(root, "build").returncode == 0
+    site = KilnConfig.load(root).docs_site_dir
+    for name in (".tmp", ".pytest_cache", ".ruff_cache", ".import_linter_cache", site):
+        (root / name).mkdir(parents=True, exist_ok=True)
+        (root / name / "x").write_text("x", encoding="utf-8")
+    (root / "coverage.xml").write_text("x", encoding="utf-8")
+    result = _run_task(root, "clean", "--yes")
+    assert result.returncode == 0, result.stderr
     gone = [
+        ".venv",
+        ".uv-cache",
         "dist",
         "build",
         ".tmp",
-        KilnConfig.load(root).docs_site_dir,
+        site,
         ".pytest_cache",
         ".ruff_cache",
-        ".uv-cache",
         ".import_linter_cache",
-        "pkg/__pycache__",
+        "coverage.xml",
     ]
     for name in gone:
-        (root / name).mkdir(parents=True)
-    (root / "coverage.xml").write_text("x", encoding="utf-8")
-    (root / "keep.txt").write_text("x", encoding="utf-8")
-    (root / ".venv/x/__pycache__").mkdir(parents=True)
-    result = _run_task(root, "clean")
-    assert result.returncode == 0, result.stderr
-    for name in [*gone, "coverage.xml"]:
         assert not (root / name).exists(), name
-    assert (root / "keep.txt").exists()
-    assert (root / ".venv/x/__pycache__").exists()
+    assert not list(root.rglob("__pycache__"))
+    for tracked in git(root, "ls-files").splitlines():
+        assert (root / tracked).exists(), tracked
+    assert _run_task(root, "setup").returncode == 0
+    bin_dir = Path(sys.executable).parent
+    result = _run_task(
+        root,
+        "validate",
+        f"KILN={bin_dir / 'kiln'}",
+        f"DEVOPS={bin_dir / 'kiln-devops'}",
+    )
+    assert result.returncode == 0, result.stderr
 
 
-def test_node_clean_removes_the_nx_cache_and_the_web_dist(tmp_path: Path) -> None:
+@requires("task")
+def test_clean_without_an_answer_removes_nothing(tmp_path: Path) -> None:
+    root = _root(tmp_path)
+    cycle.apply(root)
+    for name in ("dist/x", ".venv/x"):
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text("x", encoding="utf-8")
+    result = _run_task(root, "clean")
+    assert result.returncode != 0
+    assert (root / "dist/x").exists()
+    assert (root / ".venv/x").exists()
+
+
+def test_clean_asks_before_it_removes(tmp_path: Path) -> None:
+    root = _root(tmp_path)
+    rendered = {a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)}
+    tasks = YamlUtils.load(rendered["Taskfile.yml"])["tasks"]
+    assert tasks["clean"]["prompt"] == PROMPT
+    assert [n for n, t in tasks.items() if "prompt" in t] == ["clean"]
+
+
+def test_node_clean_removes_the_node_outputs(tmp_path: Path) -> None:
     lib = _node_lib_root(tmp_path / "lib")
     app = _node_root(tmp_path / "app")
     cycle.apply(lib)
     cycle.apply(app)
-    assert _cmds(lib, "node:clean") == ["rm -rf .nx"]
-    assert _cmds(app, "node:clean") == ["rm -rf .nx apps/web/dist"]
-    for root in (lib, app):
-        for key in KEYS:
-            if key != "node:clean" and (root / FILES[key]).exists():
-                assert not any(".nx" in c for c in _cmds(root, key))
+    assert _cmds(lib, "node:clean") == NODE_CMDS
+    assert _cmds(app, "node:clean") == WEB_CMDS
+
+
+def test_node_clean_removes_exactly_the_node_paths(tmp_path: Path) -> None:
+    app = _node_root(tmp_path / "app")
+    cycle.apply(app)
+    tree = tmp_path / "tree"
+    gone = [
+        ".nx/x",
+        "coverage/x",
+        ".angular/x",
+        "apps/web/dist/x",
+        "node_modules/a/x",
+        "packages/p/node_modules/b/x",
+        "apps/web/node_modules/c/x",
+    ]
+    kept = [
+        "keep.txt",
+        "packages/p/keep.txt",
+        "apps/web/keep.txt",
+        "apps/web/src/main.ts",
+    ]
+    for name in [*gone, *kept]:
+        (tree / name).parent.mkdir(parents=True, exist_ok=True)
+        (tree / name).write_text("x", encoding="utf-8")
+    for cmd in _cmds(app, "node:clean"):
+        subprocess.run(cmd, shell=True, cwd=tree, check=True)
+    for name in gone:
+        assert not (tree / name).exists(), name
+    for name in kept:
+        assert (tree / name).exists(), name
+
+
+def test_clean_documents_the_prompt_and_the_setup_after(tmp_path: Path) -> None:
+    root = _root(tmp_path)
+    cycle.apply(root)
+    desc = _load(root, "Taskfile.yml")["tasks"]["clean"]["desc"]
+    for word in ("installed environments", "asking", "task setup"):
+        assert word in desc
+    guide = (root / "docs/guides/development.md").read_text(encoding="utf-8")
+    assert "--yes" in guide
+    assert "task setup" in guide

@@ -23,7 +23,7 @@ The developer surface for this repo is exactly:
 | -- | -- |
 | `task api:dev` | Run the API dev server on port 8000. |
 | `task build` | Build the wheel and sdist into dist/. |
-| `task clean` | Remove build outputs, caches, and the rendered docs site. |
+| `task clean` | Remove build outputs, caches, the docs site and the installed environments, after asking; run task setup after. |
 | `task docs:build` | Build the MkDocs site into .docs-site/ (or $1 when given). |
 | `task docs:generate` | Regenerate the docs' derived regions. |
 | `task docs:serve` | Serve the docs site locally with live reload on http://127.0.0.1:8080. |

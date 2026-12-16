@@ -123,7 +123,7 @@ generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
 | [F17.1 — The task surface says what it is](../../specs/epics/E11-E20/E17-task-standard/F17.1-task-surface.md) | E17 | Closed |
 | [F17.2 — One grammar for the CI surface, and one home for check policy](../../specs/epics/E11-E20/E17-task-standard/F17.2-ci-task-grammar.md) | E17 | Closed |
 | [F17.3 — A faster gate](../../specs/epics/E11-E20/E17-task-standard/F17.3-a-faster-gate.md) | E17 | Closed |
-| [F17.4 — `task sync` trims the environments, and `task clean` removes everything regenerable](../../specs/epics/E11-E20/E17-task-standard/F17.4-sync-and-clean.md) | E17 | Active |
+| [F17.4 — `task sync` trims the environments, and `task clean` removes everything regenerable](../../specs/epics/E11-E20/E17-task-standard/F17.4-sync-and-clean.md) | E17 | Closed |
 | [F18.1 — Tests named by behaviour](../../specs/epics/E11-E20/E18-kiln-simplification/F18.1-tests-named-by-behaviour.md) | E18 | Closed |
 | [F18.2 — Spec IDs out of the code and the docs outside the specs](../../specs/epics/E11-E20/E18-kiln-simplification/F18.2-ids-out-of-code-and-docs.md) | E18 | Closed |
 | [F18.5 — Tests that survive a refactor](../../specs/epics/E11-E20/E18-kiln-simplification/F18.5-tests-survive-a-refactor.md) | E18 | Closed |

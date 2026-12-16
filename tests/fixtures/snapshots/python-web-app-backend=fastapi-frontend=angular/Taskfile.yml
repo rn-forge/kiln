@@ -151,7 +151,8 @@ tasks:
       - task: python:version
 
   clean:
-    desc: Remove build outputs, caches, and the rendered docs site.
+    desc: Remove build outputs, caches, the docs site and the installed environments, after asking; run task setup after.
+    prompt: 'Remove build outputs, caches and the installed environments? Run task setup after.'
     cmds:
       - task: workspace:clean
       - task: docs:clean

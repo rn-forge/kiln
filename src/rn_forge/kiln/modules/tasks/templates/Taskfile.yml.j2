@@ -41,7 +41,8 @@ tasks:
 {% for task in root_tasks %}{% if not loop.first %}
 {% endif %}  [[ task.name ]]:
     desc: [[ task.desc ]]
-{% if task.deps %}    # deps run in parallel: each dev server blocks, so cmds could never reach
+{% if task.prompt %}    prompt: '[[ task.prompt ]]'
+{% endif %}{% if task.deps %}    # deps run in parallel: each dev server blocks, so cmds could never reach
     # the second one.
     deps:
 {% for ref in task.deps %}      - task: [[ ref ]]

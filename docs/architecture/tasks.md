@@ -63,7 +63,7 @@ never again.
 
 | Task | What it does | Archetypes |
 | -- | -- | -- |
-| `setup`, `sync`, `validate`, `lint`, `format`, `typecheck`, `test`, `test:coverage`, `build`, `clean`, `version` | The eleven root verbs | all |
+| `setup`, `sync`, `validate`, `lint`, `format`, `typecheck`, `test`, `test:coverage`, `build`, `clean`, `version` | The eleven root verbs; `clean` also removes the installed environments, asks first (`--yes` skips) and needs `task setup` after | all |
 | `docs:build`, `docs:serve`, `docs:generate` | Build, serve and regenerate the MkDocs site | all |
 | `kiln:diff`, `kiln:apply` | Show or apply the difference from a fresh render | all |
 | `kiln:pin -- <ref>` | Move `[kiln] ref` to another ref (tag, branch or SHA) and re-render with the kiln at that ref: `kiln upgrade --pin-only <ref>`, then `kiln apply` with the kiln at `kiln upgrade --show`. Not rendered in kiln's own repository | all but kiln |

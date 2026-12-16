@@ -35,7 +35,7 @@ def test_an_override_with_a_colon_runs_as_one_command(tmp_path: Path) -> None:
     assert _load(root, "tasks/workspace.yml")["tasks"]["clean"]["cmds"] == [
         'echo "a: b"'
     ]
-    result = _run_task(root, "clean")
+    result = _run_task(root, "clean", "--yes")
     assert result.returncode == 0
     assert "a: b" in result.stdout
 

@@ -31,7 +31,9 @@ setup  sync  validate  lint  format  typecheck  test  test:coverage  build  clea
 
 `sync` re-installs exactly what the lock files list and prunes the toolchain
 caches inside the repository; `setup` is `sync` plus the repository's own
-`extra_refs.setup` steps.
+`extra_refs.setup` steps. `clean` removes build outputs, caches, the docs site
+and the installed environments, so it asks first (`--yes` skips the question)
+and `task setup` must run after it.
 
 A `docs-site` repository has no code for four of them to act on, so it renders
 seven ([ADR-0025](../adr/ADR-0025.md)): `typecheck`, `test`, `test:coverage` and

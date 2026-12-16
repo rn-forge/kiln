@@ -35,10 +35,10 @@
       - uv cache prune
 {% endmacro %}{% macro clean() %}
   clean:
-    desc: Remove the Python tool caches, coverage.xml and every __pycache__ outside .venv.
+    desc: Remove the Python tool caches, coverage.xml, every __pycache__ and the virtualenv.
     internal: true
     cmds:
 {% if overrides.get("python:clean") %}      - [[ override("python:clean") ]]
-{% else %}      - rm -rf .pytest_cache .ruff_cache .uv-cache .import_linter_cache coverage.xml
+{% else %}      - rm -rf .pytest_cache .ruff_cache .uv-cache .import_linter_cache coverage.xml .venv
       - find . -type d -name __pycache__ -not -path './.venv/*' -exec rm -rf {} +
 {% endif %}{% endmacro %}
