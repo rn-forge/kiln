@@ -1,4 +1,4 @@
-"""`.importlinter` for a web archetype with internal packages."""
+"""`.importlinter` for an archetype with internal packages."""
 
 from __future__ import annotations
 
@@ -158,3 +158,103 @@ def test_no_packages_keeps_today_s_file(tmp_path: Path) -> None:
     assert empty == absent
     assert "root_package = demo_api" in empty
     assert "packages-stay-below-the-api" not in empty
+
+
+APP_PACKAGES = ["packages/core", "packages/render-engine"]
+BOTH_ARCHETYPES = pytest.mark.parametrize(
+    "archetype", [ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_TOOL]
+)
+
+BELOW_THE_ROOT = """\
+; An internal package ships inside demo's release, below it.
+[importlinter:contract:packages-stay-below-the-root]
+name = Internal packages do not import demo
+type = forbidden
+source_modules =
+    core
+    render_engine
+forbidden_modules =
+    demo
+allow_indirect_imports = False
+"""
+
+
+def _app_render(
+    root: Path, archetype: str, packages: list[str] | None = APP_PACKAGES
+) -> str:
+    write_config(root, archetype, name="demo", packages=packages)
+    config = KilnConfig.load(root)
+    [artifact] = _importlinter(config, root)
+    assert artifact.block is not None
+    return artifact.block.render("", artifact.content)
+
+
+def _app_lint(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, files: dict[str, str]
+) -> int:
+    from importlinter import cli as importlinter_cli
+
+    work = tmp_path / "work"
+    work.mkdir()
+    text = _app_render(tmp_path / "config", ArchetypeName.PYTHON_APP)
+    (work / ".importlinter").write_text(text, encoding="utf-8")
+    for relative, content in files.items():
+        path = work / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+    monkeypatch.chdir(work)
+    for source in ("src", "packages/core/src", "packages/render-engine/src"):
+        monkeypatch.syspath_prepend(str(work / source))
+    return importlinter_cli.lint_imports(config_filename=str(work / ".importlinter"))
+
+
+@BOTH_ARCHETYPES
+def test_app_root_packages_list_the_root_then_each_package(
+    tmp_path: Path, archetype: str
+) -> None:
+    text = _app_render(tmp_path, archetype)
+    assert "root_packages =\n    demo\n    core\n    render_engine\n" in text
+    assert "root_package =" not in text
+
+
+@BOTH_ARCHETYPES
+def test_app_packages_stay_below_the_root(tmp_path: Path, archetype: str) -> None:
+    text = _app_render(tmp_path, archetype)
+    assert BELOW_THE_ROOT in text
+    assert "packages-import-no-web-framework" not in text
+    assert (
+        "[importlinter:contract:dependencies-point-inward]" in text
+        and "containers =\n    demo\n" in text
+    )
+
+
+def test_app_package_importing_the_root_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    files = {
+        "src/demo/__init__.py": "",
+        "packages/core/src/core/__init__.py": "import demo\n",
+        "packages/render-engine/src/render_engine/__init__.py": "",
+    }
+    assert _app_lint(tmp_path, monkeypatch, files) != 0
+
+
+def test_app_root_services_may_import_a_package(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    files = {
+        "src/demo/__init__.py": "",
+        "src/demo/services/__init__.py": "import core\n",
+        "packages/core/src/core/__init__.py": "",
+        "packages/render-engine/src/render_engine/__init__.py": "import core\n",
+    }
+    assert _app_lint(tmp_path, monkeypatch, files) == 0
+
+
+@BOTH_ARCHETYPES
+def test_app_no_packages_keeps_today_s_file(tmp_path: Path, archetype: str) -> None:
+    empty = _app_render(tmp_path / "a", archetype, packages=[])
+    absent = _app_render(tmp_path / "b", archetype, packages=None)
+    assert empty == absent
+    assert "root_package = demo" in empty
+    assert "packages-stay-below" not in empty

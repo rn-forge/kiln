@@ -99,7 +99,7 @@ modules =
 {% endif -%}
 {% if internal_block %}
 ; An internal package ships inside {{ package }}'s release, below it.
-[importlinter:contract:packages-stay-below-the-api]
+[importlinter:contract:{{ below_contract }}]
 name = Internal packages do not import {{ package }}
 type = forbidden
 source_modules =

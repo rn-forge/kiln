@@ -86,14 +86,13 @@ def _importlinter(config: KilnConfig) -> list[Artifact]:
     internal: list[str] = []
     if workspace:
         modules = [member_module(config, package) for package in members(config)]
-    elif web:
+    else:
         packages = part(config, InternalPackagesPart)
         internal = (
             [member_module(config, p) for p in packages.packages] if packages else []
         )
-        modules = [api_module(config), *internal]
-    else:
-        modules = [package_module(config)]
+        root = api_module(config) if web else package_module(config)
+        modules = [root, *internal]
     api = api_settings(config)
     backend = api.backend if api else None
     row = backend_row(config)
@@ -104,6 +103,9 @@ def _importlinter(config: KilnConfig) -> list[Artifact]:
         "own_contracts": import_contracts(config) == "own",
         "framework_edge": row is not None and row.framework_edge,
         "members_block": "\n".join(f"    {member}" for member in modules),
+        "below_contract": (
+            "packages-stay-below-the-api" if web else "packages-stay-below-the-root"
+        ),
         "internal_block": "\n".join(f"    {m}" for m in internal),
         "forbidden_block": "\n".join(f"    {module}" for module in forbidden),
     }
