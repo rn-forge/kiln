@@ -250,10 +250,13 @@ def part[P: ArchetypeSettings](config: KilnConfig, kind: type[P]) -> P | None:
 
 
 def internal_packages(config: KilnConfig) -> list[dict[str, str]]:
-    """Each internal package of *config* as its directory and distribution name."""
+    """Each internal package of *config* as its directory, distribution name and import module."""
     settings = part(config, InternalPackagesPart)
     entries = settings.packages if settings else []
-    return [{"dir": entry, "name": Path(entry).name} for entry in entries]
+    return [
+        {"dir": entry, "name": Path(entry).name, "module": member_module(config, entry)}
+        for entry in entries
+    ]
 
 
 def members(config: KilnConfig) -> tuple[str, ...]:

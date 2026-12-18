@@ -123,3 +123,94 @@ def test_no_packages_renders_today_s_tasks(tmp_path: Path, archetype: str) -> No
     empty = _root(tmp_path / "a", archetype, [])
     absent = _root(tmp_path / "b", archetype, None)
     assert tasks(empty) == tasks(absent)
+
+
+APP_ARCHETYPES = (ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_TOOL)
+APP_PACKAGES = ["packages/core", "packages/render-engine"]
+
+
+def _app_root(
+    tmp_path: Path, archetype: str, packages: list[str] | None = APP_PACKAGES
+) -> Path:
+    return write_config(tmp_path, archetype, name="demo", packages=packages)
+
+
+@pytest.mark.parametrize("archetype", APP_ARCHETYPES)
+@pytest.mark.parametrize(
+    ("task", "check", "fmt"),
+    [
+        ("lint", "ruff check", "ruff format --check"),
+        ("format", "ruff check --fix", "ruff format"),
+    ],
+)
+def test_app_lint_and_format_cover_each_package(
+    tmp_path: Path, archetype: str, task: str, check: str, fmt: str
+) -> None:
+    root = _app_root(tmp_path, archetype)
+    expected = [
+        f"uv run {check} src $(test -d tests && echo tests)",
+        f"uv run {fmt} src $(test -d tests && echo tests)",
+    ]
+    for d, name in (
+        ("packages/core", "core"),
+        ("packages/render-engine", "render-engine"),
+    ):
+        expected += [_line(d, name, check), _line(d, name, fmt)]
+    assert _ruff_commands(root, task) == expected
+
+
+@pytest.mark.parametrize("archetype", APP_ARCHETYPES)
+def test_app_typecheck_covers_each_package(tmp_path: Path, archetype: str) -> None:
+    root = _app_root(tmp_path, archetype)
+    assert _ruff_commands(root, "typecheck") == [
+        "uv run pyright src",
+        "uv run --directory packages/core --package core pyright src",
+        "uv run --directory packages/render-engine --package render-engine pyright src",
+    ]
+
+
+@pytest.mark.parametrize("archetype", APP_ARCHETYPES)
+@pytest.mark.parametrize("packages", [APP_PACKAGES, []])
+def test_app_test_runs_once_from_the_root(
+    tmp_path: Path, archetype: str, packages: list[str]
+) -> None:
+    root = _app_root(tmp_path, archetype, packages)
+    assert _ruff_commands(root, "test") == ["uv run pytest -q {{.CLI_ARGS}}"]
+
+
+@pytest.mark.parametrize("archetype", APP_ARCHETYPES)
+def test_app_coverage_measures_each_package(tmp_path: Path, archetype: str) -> None:
+    root = _app_root(tmp_path, archetype)
+    assert _ruff_commands(root, "test:coverage") == [
+        "uv run pytest -q --cov=demo --cov=core --cov=render_engine"
+        " --cov-report=xml:coverage.xml"
+    ]
+
+
+@pytest.mark.parametrize("archetype", APP_ARCHETYPES)
+def test_app_ruff_runs_in_each_package(tmp_path: Path, archetype: str) -> None:
+    root = _app_root(tmp_path, archetype)
+    files = {
+        tmp_path / "src/demo/__init__.py": "",
+        tmp_path / "packages/core/src/core/__init__.py": "import os\n",
+        tmp_path / "packages/render-engine/src/render_engine/__init__.py": "",
+    }
+    for path, text in files.items():
+        path.parent.mkdir(parents=True)
+        path.write_text(text, encoding="utf-8")
+    lint = _ruff_commands(root, "lint")
+    assert _run_commands(root, lint) != 0
+    (tmp_path / "packages/core/src/core/__init__.py").write_text("", encoding="utf-8")
+    assert _run_commands(root, lint) == 0
+
+
+@pytest.mark.parametrize("archetype", APP_ARCHETYPES)
+def test_app_no_packages_renders_today_s_tasks(tmp_path: Path, archetype: str) -> None:
+    def tasks(root: Path) -> str:
+        return {
+            a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)
+        }["tasks/python.yml"]
+
+    empty = _app_root(tmp_path / "a", archetype, [])
+    absent = _app_root(tmp_path / "b", archetype, None)
+    assert tasks(empty) == tasks(absent)

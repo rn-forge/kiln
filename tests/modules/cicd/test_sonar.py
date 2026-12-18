@@ -365,3 +365,20 @@ def test_web_workflows_ignore_internal_packages(tmp_path: Path, archetype: str) 
     assert {p: with_packages[p] for p in workflows} == {
         p: without[p] for p in workflows
     }
+
+
+@pytest.mark.parametrize(
+    "archetype", [ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_TOOL]
+)
+def test_app_sonar_lists_each_internal_package(tmp_path: Path, archetype: str) -> None:
+    root = write_config(
+        tmp_path,
+        archetype,
+        name="demo",
+        packages=["packages/core", "packages/render-engine"],
+    )
+    lines = _rendered(root)[SONAR_PROPERTIES].splitlines()
+    assert "sonar.sources=src,packages/core/src,packages/render-engine/src" in lines
+    assert (
+        "sonar.tests=tests,packages/core/tests,packages/render-engine/tests"
+    ) in lines

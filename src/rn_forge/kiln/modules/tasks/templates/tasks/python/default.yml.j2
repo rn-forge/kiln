@@ -21,7 +21,9 @@ tasks:
 {% if overrides.get("python:lint") %}      - [[ override("python:lint") ]]
 {% else %}      - uv run ruff check src $(test -d tests && echo tests)
       - uv run ruff format --check src $(test -d tests && echo tests)
-{% endif %}
+{% for p in internal_packages %}      - uv run --directory [[ p.dir ]] --package [[ p.name ]] ruff check src $(test -d [[ p.dir ]]/tests && echo tests)
+      - uv run --directory [[ p.dir ]] --package [[ p.name ]] ruff format --check src $(test -d [[ p.dir ]]/tests && echo tests)
+{% endfor %}{% endif %}
   lint:imports:
     desc: Enforce the import-boundary contracts in .importlinter.
     internal: true
@@ -41,14 +43,17 @@ tasks:
 {% if overrides.get("python:format") %}      - [[ override("python:format") ]]
 {% else %}      - uv run ruff check --fix src $(test -d tests && echo tests)
       - uv run ruff format src $(test -d tests && echo tests)
-{% endif %}
+{% for p in internal_packages %}      - uv run --directory [[ p.dir ]] --package [[ p.name ]] ruff check --fix src $(test -d [[ p.dir ]]/tests && echo tests)
+      - uv run --directory [[ p.dir ]] --package [[ p.name ]] ruff format src $(test -d [[ p.dir ]]/tests && echo tests)
+{% endfor %}{% endif %}
   typecheck:
     desc: Type-check src/ with pyright in strict mode.
     internal: true
     cmds:
 {% if overrides.get("python:typecheck") %}      - [[ override("python:typecheck") ]]
 {% else %}      - uv run pyright src
-{% endif %}
+{% for p in internal_packages %}      - uv run --directory [[ p.dir ]] --package [[ p.name ]] pyright src
+{% endfor %}{% endif %}
   test:
     desc: Run the pytest suite quietly.
     internal: true
@@ -61,7 +66,7 @@ tasks:
     internal: true
     cmds:
 {% if overrides.get("python:test:coverage") %}      - [[ override("python:test:coverage") ]]
-{% else %}      - uv run pytest -q --cov=[[ package ]] --cov-report=xml:coverage.xml
+{% else %}      - uv run pytest -q --cov=[[ package ]]{% for p in internal_packages %} --cov=[[ p.module ]]{% endfor %} --cov-report=xml:coverage.xml
 {% endif %}
   build:
     desc: Build the wheel and sdist into dist/.

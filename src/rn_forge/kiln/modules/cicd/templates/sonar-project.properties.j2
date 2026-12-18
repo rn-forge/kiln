@@ -14,8 +14,8 @@ sonar.tests=[[ api_dir ]]/tests{% for p in internal_packages %},[[ p.dir ]]/test
 {% endif %}{% elif workspace %}sonar.sources={% for package in packages %}packages/[[ package ]]/src{% if not loop.last %},{% endif %}{% endfor %}
 sonar.tests={% for package in packages %}packages/[[ package ]]/tests{% if not loop.last %},{% endif %}{% endfor %}
 {% if sonar_exclusions %}sonar.exclusions=[[ sonar_exclusions | join(",") ]]
-{% endif %}{% else %}sonar.sources=src
-sonar.tests=tests
+{% endif %}{% else %}sonar.sources=src{% for p in internal_packages %},[[ p.dir ]]/src{% endfor %}
+sonar.tests=tests{% for p in internal_packages %},[[ p.dir ]]/tests{% endfor %}
 {% if sonar_exclusions %}sonar.exclusions=[[ sonar_exclusions | join(",") ]]
 {% endif %}{% endif %}{% if sonar_coverage_exclusions %}sonar.coverage.exclusions=[[ sonar_coverage_exclusions | join(",") ]]
 {% endif %}{% if not node_lib %}
