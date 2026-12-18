@@ -21,7 +21,9 @@ tasks:
 {% if overrides.get("python:lint") %}      - [[ override("python:lint") ]]
 {% else %}      - uv run --directory [[ api_dir ]] --package [[ api_package ]] ruff check src $(test -d [[ api_dir ]]/tests && echo tests)
       - uv run --directory [[ api_dir ]] --package [[ api_package ]] ruff format --check src $(test -d [[ api_dir ]]/tests && echo tests)
-{% endif %}
+{% for p in internal_packages %}      - uv run --directory [[ p.dir ]] --package [[ p.name ]] ruff check src $(test -d [[ p.dir ]]/tests && echo tests)
+      - uv run --directory [[ p.dir ]] --package [[ p.name ]] ruff format --check src $(test -d [[ p.dir ]]/tests && echo tests)
+{% endfor %}{% endif %}
   lint:imports:
     desc: Enforce the import-boundary contracts in .importlinter.
     internal: true
@@ -41,21 +43,25 @@ tasks:
 {% if overrides.get("python:format") %}      - [[ override("python:format") ]]
 {% else %}      - uv run --directory [[ api_dir ]] --package [[ api_package ]] ruff check --fix src $(test -d [[ api_dir ]]/tests && echo tests)
       - uv run --directory [[ api_dir ]] --package [[ api_package ]] ruff format src $(test -d [[ api_dir ]]/tests && echo tests)
-{% endif %}
+{% for p in internal_packages %}      - uv run --directory [[ p.dir ]] --package [[ p.name ]] ruff check --fix src $(test -d [[ p.dir ]]/tests && echo tests)
+      - uv run --directory [[ p.dir ]] --package [[ p.name ]] ruff format src $(test -d [[ p.dir ]]/tests && echo tests)
+{% endfor %}{% endif %}
   typecheck:
     desc: Type-check the API package with pyright in strict mode.
     internal: true
     cmds:
 {% if overrides.get("python:typecheck") %}      - [[ override("python:typecheck") ]]
 {% else %}      - uv run --directory [[ api_dir ]] --package [[ api_package ]] pyright src
-{% endif %}
+{% for p in internal_packages %}      - uv run --directory [[ p.dir ]] --package [[ p.name ]] pyright src
+{% endfor %}{% endif %}
   test:
     desc: Run the API package's pytest suite.
     internal: true
     cmds:
 {% if overrides.get("python:test") %}      - [[ override("python:test") ]]
 {% else %}      - uv run --directory [[ api_dir ]] --package [[ api_package ]] pytest -q {{.CLI_ARGS}}
-{% endif %}
+{% for p in internal_packages %}      - uv run --directory [[ p.dir ]] --package [[ p.name ]] pytest -q
+{% endfor %}{% endif %}
   test:coverage:
     desc: Run the API package's tests with an XML coverage report for Sonar.
     internal: true
@@ -71,7 +77,11 @@ tasks:
         COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.[[ api_package ]]"
         uv run --directory [[ api_dir ]] --package [[ api_package ]]
         coverage run --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q
-      - uv run coverage combine
+{% for p in internal_packages %}      - >-
+        COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.[[ p.name ]]"
+        uv run --directory [[ p.dir ]] --package [[ p.name ]]
+        coverage run --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q
+{% endfor %}      - uv run coverage combine
       - uv run coverage xml -o coverage.xml
 {% endif %}
   build:

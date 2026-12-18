@@ -719,3 +719,43 @@ def test_a_package_root_project_table_is_fine(tmp_path: Path) -> None:
     findings = run_check(rn_forge_deps.NAME, root)
 
     assert not [f for f in findings if f.code == "deps.root-project"]
+
+
+def _internal_root(tmp_path: Path, package_dependencies: str = "") -> Path:
+    root = _web_root(tmp_path, WEB_COMPLIANT)
+    config = root / ".rn-forge" / "kiln" / "config.toml"
+    config.write_text(
+        config.read_text(encoding="utf-8") + 'packages = ["packages/render-engine"]\n',
+        encoding="utf-8",
+    )
+    api = root / "apps" / "api" / "pyproject.toml"
+    api.write_text(
+        WEB_COMPLIANT.rstrip("\n")[:-1]
+        + ', "render-engine"]\n\n[tool.uv.sources]\n'
+        + "render-engine = { workspace = true }\n",
+        encoding="utf-8",
+    )
+    package = root / "packages" / "render-engine" / "pyproject.toml"
+    package.parent.mkdir(parents=True)
+    package.write_text(
+        '[project]\nname = "render-engine"\nversion = "0.0.0"\n'
+        f"dependencies = [{package_dependencies}]\n",
+        encoding="utf-8",
+    )
+    return root
+
+
+def test_the_api_may_depend_on_an_internal_package(tmp_path: Path) -> None:
+    assert run(_internal_root(tmp_path)) == []
+
+
+def test_an_internal_package_takes_only_allowed_rn_forge_libraries(
+    tmp_path: Path,
+) -> None:
+    root = _internal_root(tmp_path, f'"{pinned("rn-forge-tooling")}"')
+    findings = run_check(rn_forge_deps.NAME, root)
+    assert any(
+        f.code.startswith(f"{rn_forge_deps.CODE}.")
+        and "packages/render-engine/pyproject.toml" in str(f)
+        for f in findings
+    )

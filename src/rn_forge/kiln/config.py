@@ -57,6 +57,7 @@ __all__ = [
     "docs_members",
     "frontend_row",
     "import_contracts",
+    "internal_packages",
     "member_module",
     "members",
     "package_module",
@@ -246,6 +247,13 @@ def part[P: ArchetypeSettings](config: KilnConfig, kind: type[P]) -> P | None:
     """*config*'s settings when they carry *kind*'s fields, else None."""
     settings = config.settings
     return settings if isinstance(settings, kind) else None
+
+
+def internal_packages(config: KilnConfig) -> list[dict[str, str]]:
+    """Each internal package of *config* as its directory and distribution name."""
+    settings = part(config, InternalPackagesPart)
+    entries = settings.packages if settings else []
+    return [{"dir": entry, "name": Path(entry).name} for entry in entries]
 
 
 def members(config: KilnConfig) -> tuple[str, ...]:

@@ -17,6 +17,7 @@ from tests.modules.cicd.support import (
     _sonar_root,
 )
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
+from tests.conftest import write_config
 
 
 SONAR_PROPERTIES = "sonar-project.properties"
@@ -315,3 +316,52 @@ def test_web_app_excludes_the_generated_client_from_sonar(tmp_path: Path) -> Non
         encoding="utf-8",
     )
     assert "src/app/api" not in _sonar(django)
+
+
+_INTERNAL = ["packages/render-engine", "packages/compositor"]
+
+
+def _web_packages_root(tmp_path: Path, archetype: str, packages: list[str]) -> Path:
+    return write_config(
+        tmp_path,
+        archetype,
+        name="demo",
+        backend="fastapi",
+        frontend="angular" if archetype == ArchetypeName.PYTHON_WEB_APP else None,
+        packages=packages,
+    )
+
+
+@pytest.mark.parametrize(
+    ("archetype", "web"),
+    [
+        (ArchetypeName.PYTHON_WEB_APP, ",apps/web/src"),
+        (ArchetypeName.PYTHON_WEB_API, ""),
+    ],
+)
+def test_web_sonar_lists_each_internal_package(
+    tmp_path: Path, archetype: str, web: str
+) -> None:
+    root = _web_packages_root(tmp_path, archetype, _INTERNAL)
+    lines = _rendered(root)[SONAR_PROPERTIES].splitlines()
+    assert (
+        "sonar.sources=apps/api/src,packages/render-engine/src,"
+        f"packages/compositor/src{web}"
+    ) in lines
+    assert (
+        "sonar.tests=apps/api/tests,packages/render-engine/tests,"
+        "packages/compositor/tests"
+    ) in lines
+
+
+@pytest.mark.parametrize(
+    "archetype", [ArchetypeName.PYTHON_WEB_APP, ArchetypeName.PYTHON_WEB_API]
+)
+def test_web_workflows_ignore_internal_packages(tmp_path: Path, archetype: str) -> None:
+    without = _rendered(_web_packages_root(tmp_path / "a", archetype, []))
+    with_packages = _rendered(_web_packages_root(tmp_path / "b", archetype, _INTERNAL))
+    workflows = {p for p in without if p.startswith(".github/workflows/")}
+    assert workflows
+    assert {p: with_packages[p] for p in workflows} == {
+        p: without[p] for p in workflows
+    }
