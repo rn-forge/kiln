@@ -13,12 +13,15 @@ __all__ = [
     "MODULE_PATTERN",
     "ApiPart",
     "AppSettings",
+    "InternalPackagesPart",
     "LibSettings",
     "ModulePart",
     "PackagesPart",
     "RawImportsPart",
     "WebApiSettings",
 ]
+
+_INTERNAL_PACKAGE = re.compile(r"^packages/[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 
 MODULE_PATTERN = re.compile(r"^[a-z_][a-z0-9_]*(\.[a-z_][a-z0-9_]*)*$")
 """A dotted import module, as `[tool.uv.build-backend] module-name` takes it."""
@@ -57,6 +60,19 @@ class PackagesPart(RawImportsPart):
         return self
 
 
+class InternalPackagesPart(PackagesPart):
+    """An application archetype's internal workspace packages."""
+
+    @model_validator(mode="after")
+    def _entries_are_internal(self) -> InternalPackagesPart:
+        for entry in self.packages:
+            if not _INTERNAL_PACKAGE.match(entry):
+                raise ValueError(f"packages: {entry!r} is not packages/<kebab-name>")
+            if entry == getattr(self, "api_dir", None):
+                raise ValueError(f"packages: {entry!r} is the API member's api_dir")
+        return self
+
+
 class ModulePart(ArchetypeSettings):
     """The import module of a single-package repository."""
 
@@ -85,7 +101,7 @@ class ApiPart(ArchetypeSettings):
     the member's files; it does not move existing code."""
 
 
-class AppSettings(PackagesPart, ModulePart):
+class AppSettings(InternalPackagesPart, ModulePart):
     """The one package of a `python-app` or `python-tool` repository."""
 
 
@@ -98,5 +114,5 @@ class LibSettings(PackagesPart):
     `kiln apply`."""
 
 
-class WebApiSettings(ApiPart, RawImportsPart):
-    """The `python-web-api` archetype's settings: the API, and raw imports."""
+class WebApiSettings(ApiPart, InternalPackagesPart):
+    """The `python-web-api` archetype's settings: the API, internal packages and raw imports."""

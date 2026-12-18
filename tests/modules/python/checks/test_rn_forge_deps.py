@@ -12,7 +12,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from tests.conftest import MISSING_REQUIRED, run_check
+from tests.conftest import MISSING_REQUIRED, run_check, write_config
 
 from rn_forge.commons.findings import Severity
 
@@ -340,6 +340,29 @@ def test_a_python_lib_package_must_still_declare_the_required_set(
     member.parent.mkdir(parents=True)
     member.write_text(MISSING_REQUIRED, encoding="utf-8")
     assert any("required" in line or "requires" in line for line in run(root))
+
+
+def test_a_listed_web_package_with_no_directory_is_missing(tmp_path: Path) -> None:
+    write_config(
+        tmp_path,
+        ArchetypeName.PYTHON_WEB_APP,
+        name="demo",
+        backend="fastapi",
+        frontend="angular",
+        packages=["packages/render-engine"],
+    )
+    api = tmp_path / "apps" / "api" / "pyproject.toml"
+    api.parent.mkdir(parents=True)
+    api.write_text(WEB_COMPLIANT, encoding="utf-8")
+    (tmp_path / "pyproject.toml").write_text(
+        "[tool.uv]\npackage = false\n", encoding="utf-8"
+    )
+    missing = [
+        f
+        for f in run_check(rn_forge_deps.NAME, tmp_path)
+        if f.code == "deps.pyproject-missing"
+    ]
+    assert [str(f.path) for f in missing] == ["packages/render-engine/pyproject.toml"]
 
 
 MEMBERS = ("commons", "cli", "tooling")

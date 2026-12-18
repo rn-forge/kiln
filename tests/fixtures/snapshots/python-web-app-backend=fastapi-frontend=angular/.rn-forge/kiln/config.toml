@@ -37,13 +37,19 @@ ref = "0000000000000000000000000000000000000000"
 # Default: none.
 track = "feature/v1"
 
-# The `python-web-app` archetype's settings: the API, the frontend, and raw imports.
+# The `python-web-app` archetype's settings: the API, the frontend, internal packages and raw imports.
 [archetype]
 # Repository-relative file globs allowed to import a module that pykit
 # replaces, such as one process adapter. `kiln apply` renders each into ruff's
 # per-file ignores for TID251.
 # Default: [].
 # raw_imports = []
+
+# Workspace member directories, one per package. `kiln apply` renders each
+# member's `pyproject.toml`, tasks and CI entries; adding one needs
+# `kiln new` or `init` to create its files first.
+# Default: [].
+# packages = []
 
 # The frontend framework. Changing it re-renders the frontend member's
 # files and tasks on `kiln apply`.
@@ -66,6 +72,12 @@ track = "feature/v1"
 # the member's files; it does not move existing code.
 # Default: "apps/api".
 # api_dir = "apps/api"
+
+# The import module of a member whose name differs from its directory,
+# keyed by the member's path in `packages`. Changing it rewrites the member's
+# build and import-contract settings on `kiln apply`.
+# Default: {}.
+# [archetype.modules]
 
 # How the repo publishes its documentation.
 [docs]

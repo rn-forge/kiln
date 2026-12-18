@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from rn_forge.commons.lang.models import ModelValidationError
 from rn_forge.kiln.config import (
     KilnConfig,
     api_module,
@@ -43,6 +44,34 @@ DERIVED = [
         ArchetypeName.PYTHON_WEB_APP,
         {"backend": "fastapi", "frontend": "angular"},
         (("apps/api",), (), "demo-api", "demo_api", "web", "demo"),
+    ),
+    (
+        ArchetypeName.PYTHON_WEB_API,
+        {"backend": "fastapi", "packages": ["packages/render-engine"]},
+        (
+            ("apps/api", "packages/render-engine"),
+            (),
+            "demo-api",
+            "demo_api",
+            None,
+            "demo",
+        ),
+    ),
+    (
+        ArchetypeName.PYTHON_WEB_APP,
+        {
+            "backend": "fastapi",
+            "frontend": "angular",
+            "packages": ["packages/render-engine"],
+        },
+        (
+            ("apps/api", "packages/render-engine"),
+            (),
+            "demo-api",
+            "demo_api",
+            "web",
+            "demo",
+        ),
     ),
     (ArchetypeName.NODE_LIB, {}, ((), (), None, None, None, "demo")),
     (
@@ -122,3 +151,62 @@ def test_named_accessors_match_the_part(tmp_path: Path) -> None:
     assert raw_imports(app) == ()
     assert import_contracts(app) == "kiln"
     assert release_group(app) == "fixed"
+
+
+def test_a_web_member_module_reads_the_modules_table(tmp_path: Path) -> None:
+    write_config(
+        tmp_path,
+        ArchetypeName.PYTHON_WEB_APP,
+        name="demo",
+        backend="fastapi",
+        frontend="angular",
+        packages=["packages/render-engine", "packages/x-y"],
+        tail='\n[archetype.modules]\n"packages/render-engine" = "video.render"\n',
+    )
+    config = KilnConfig.load(tmp_path)
+    assert member_module(config, "packages/render-engine") == "video.render"
+    assert member_module(config, "packages/x-y") == "x_y"
+
+
+@pytest.mark.parametrize(
+    ("archetype", "extra"),
+    [
+        (ArchetypeName.PYTHON_APP, {}),
+        (ArchetypeName.PYTHON_TOOL, {}),
+        (ArchetypeName.PYTHON_WEB_API, {"backend": "fastapi"}),
+        (
+            ArchetypeName.PYTHON_WEB_APP,
+            {"backend": "fastapi", "frontend": "angular"},
+        ),
+    ],
+)
+@pytest.mark.parametrize(
+    "entry", ["src/core", "packages/Core", "packages/core_x", "packages/"]
+)
+def test_an_application_package_must_live_under_packages(
+    tmp_path: Path, archetype: str, extra: dict[str, str], entry: str
+) -> None:
+    write_config(tmp_path, archetype, name="demo", packages=[entry], **extra)
+    with pytest.raises(ModelValidationError) as raised:
+        KilnConfig.load(tmp_path)
+    assert repr(entry) in raised.value.message
+    assert "packages/<kebab-name>" in raised.value.message
+
+
+def test_a_web_package_is_not_the_api_dir(tmp_path: Path) -> None:
+    write_config(
+        tmp_path,
+        ArchetypeName.PYTHON_WEB_API,
+        name="demo",
+        tail='\n[archetype]\napi_dir = "packages/api"\npackages = ["packages/api"]\n',
+    )
+    with pytest.raises(ModelValidationError) as raised:
+        KilnConfig.load(tmp_path)
+    assert "is the API member's api_dir" in raised.value.message
+
+
+def test_a_lib_package_path_is_not_checked(tmp_path: Path) -> None:
+    write_config(
+        tmp_path, ArchetypeName.PYTHON_LIB, name="demo", packages=["libs/alpha"]
+    )
+    assert members(KilnConfig.load(tmp_path)) == ("libs/alpha",)

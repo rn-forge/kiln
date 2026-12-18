@@ -32,6 +32,7 @@ from rn_forge.kiln.modules.python.backends import BACKENDS, Backend
 from rn_forge.kiln.modules.python.config import (
     ApiPart,
     AppSettings,
+    InternalPackagesPart,
     LibSettings,
     ModulePart,
     PackagesPart,
@@ -69,8 +70,8 @@ __all__ = [
 ]
 
 
-class WebAppSettings(ApiPart, WebPart, RawImportsPart):
-    """The `python-web-app` archetype's settings: the API, the frontend, and raw imports."""
+class WebAppSettings(ApiPart, WebPart, InternalPackagesPart):
+    """The `python-web-app` archetype's settings: the API, the frontend, internal packages and raw imports."""
 
 
 SETTINGS_MODELS: dict[str, type[ArchetypeSettings]] = {
@@ -248,10 +249,11 @@ def part[P: ArchetypeSettings](config: KilnConfig, kind: type[P]) -> P | None:
 
 
 def members(config: KilnConfig) -> tuple[str, ...]:
-    """Workspace member directories: `(api_dir,)` for a web archetype, `packages` where the settings have them, else empty."""
+    """Workspace member directories: `(api_dir, *packages)` for a web archetype, `packages` where the settings have them, else empty."""
     api = api_settings(config)
     if api is not None:
-        return (api.api_dir,)
+        packages = part(config, PackagesPart)
+        return (api.api_dir, *(packages.packages if packages else ()))
     packages = part(config, PackagesPart)
     if packages is not None:
         return tuple(packages.packages)
