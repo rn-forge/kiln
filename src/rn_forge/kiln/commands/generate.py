@@ -10,7 +10,7 @@ from rn_forge.commons.runtime.console import console
 
 from rn_forge.kiln.commands import output
 from rn_forge.kiln.commands.packages import add_package
-from rn_forge.kiln.config import docs_members
+from rn_forge.kiln.config import api_settings, docs_members
 from rn_forge.kiln.constants import CONFIG_PATH
 from rn_forge.kiln.modules.core import umbrella
 from rn_forge.kiln.modules.core.config.manager import ConfigManager
@@ -25,17 +25,18 @@ def generate_package(
     json: bool = False,
     module: str | None = None,
 ) -> None:
-    """Add the package NAME to the `python-lib` repository at `--path`.
+    """Add the package NAME to the python-lib, python-web-api or python-web-app repository at --path.
 
     Writes the package, its docs site, changelog and README, and updates the
     config, the workspace and the managed files that list packages. Everything
     is checked before anything is written. `--module` sets a dotted import
     module (a namespace package such as `rn_forge.cli`) in place of the one
-    derived from NAME.
+    derived from NAME. In a web repository the package is internal, with no
+    docs site, changelog, README or URLs, and the API depends on it.
 
     Raises:
-        AppException: The archetype is not `python-lib`
-            (`generate.unsupported-archetype`), NAME is not a kebab-case
+        AppException: The archetype is not `python-lib`, `python-web-api` or
+            `python-web-app` (`generate.unsupported-archetype`), NAME is not a kebab-case
             distribution name (`generate.invalid-name`), `--module` is not a
             dotted import module (`generate.invalid-module`), NAME is already a
             package or `packages/NAME` exists (`generate.package-exists`),
@@ -45,6 +46,8 @@ def generate_package(
     root = umbrella.find_root(path.resolve())
     result = add_package(root, name, module)
     relative = f"packages/{name}"
+    api = api_settings(ConfigManager().load(root))
+    api_files = [f"{api.api_dir}/pyproject.toml"] if api is not None else []
 
     written = sorted(
         file.relative_to(root).as_posix()
@@ -55,7 +58,7 @@ def generate_package(
     output.emit_rows(
         {
             "root": str(root),
-            "written": [CONFIG_PATH.as_posix(), "pyproject.toml", *written],
+            "written": [CONFIG_PATH.as_posix(), "pyproject.toml", *api_files, *written],
             "artifacts": rows,
         },
         rows,

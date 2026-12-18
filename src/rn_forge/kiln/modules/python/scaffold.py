@@ -106,8 +106,8 @@ def package_preflight(
     """Refuse every case `generate package` cannot write.
 
     Raises:
-        AppException: The archetype is not `python-lib` or a web archetype
-            (`generate.unsupported-archetype`), *name* is not a kebab-case
+        AppException: The archetype is not `python-lib`, `python-web-api` or
+            `python-web-app` (`generate.unsupported-archetype`), *name* is not a kebab-case
             distribution name (`generate.invalid-name`), *module* is not a
             dotted import module (`generate.invalid-module`), or the package
             already exists (`generate.package-exists`).
@@ -115,7 +115,7 @@ def package_preflight(
     if config.manifest.layout not in ("workspace", "web"):
         raise AppException(
             "generate.unsupported-archetype: kiln generate package supports "
-            "python-lib only, not {}",
+            "python-lib, python-web-api and python-web-app, not {}",
             config.archetype,
         )
     if not _PACKAGE_NAME.match(name):

@@ -24,7 +24,9 @@ from typing import Any
 import pytest
 import typer
 import typer.main
-from tests.conftest import git, snapshot
+from tests.commands.test_new_internal_packages import _tools
+from tests.conftest import git, requires, snapshot
+from tests.modules.tasks.support import _run_task
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import OutputMode, console
 
@@ -427,3 +429,92 @@ def test_drift_refuses_before_any_write(tmp_path: Path) -> None:
         _generate(root, "demo-new")
     assert snapshot(root) == before
     assert "packages/demo-new" not in (root / CONFIG_PATH.as_posix()).read_text("utf-8")
+
+
+def _web_api(tmp_path: Path) -> Path:
+    with pytest.MonkeyPatch.context() as patch:
+        patch.chdir(tmp_path)
+        new(
+            tmp_path / "web",
+            archetype=ArchetypeName.PYTHON_WEB_API,
+            owner="rn-forge",
+            yes=True,
+        )
+    return tmp_path / "web"
+
+
+def test_generate_package_adds_an_internal_package_to_a_web_api(
+    tmp_path: Path,
+) -> None:
+    root = _web_api(tmp_path)
+    generate_package("render-engine", path=root)
+    project = _toml(root / "packages/render-engine/pyproject.toml")["project"]
+    assert project["name"] == "render-engine"
+    assert project["version"] == "0.0.0"
+    config = _toml(root / CONFIG_PATH)
+    assert config["archetype"]["packages"] == ["packages/render-engine"]
+    api = _toml(root / "apps/api/pyproject.toml")
+    assert "render-engine" in api["project"]["dependencies"]
+    assert api["tool"]["uv"]["sources"]["render-engine"] == {"workspace": True}
+    assert "--package render-engine" in (root / "tasks/python.yml").read_text(
+        encoding="utf-8"
+    )
+    assert "packages-stay-below-the-api" in (root / ".importlinter").read_text(
+        encoding="utf-8"
+    )
+
+
+def test_a_second_web_package_keeps_the_first(tmp_path: Path) -> None:
+    root = _web_api(tmp_path)
+    generate_package("render-engine", path=root)
+    generate_package("compositor", path=root, module="video.compositor")
+    config = _toml(root / CONFIG_PATH)["archetype"]
+    assert config["packages"] == ["packages/render-engine", "packages/compositor"]
+    assert config["modules"] == {"packages/compositor": "video.compositor"}
+    dependencies = _toml(root / "apps/api/pyproject.toml")["project"]["dependencies"]
+    assert {"render-engine", "compositor"} <= set(dependencies)
+
+
+def test_generate_on_a_web_repo_writes_no_docs_site(tmp_path: Path) -> None:
+    root = _web_api(tmp_path)
+    before = (root / "mkdocs.yml").read_text(encoding="utf-8")
+    generate_package("render-engine", path=root)
+    member = root / "packages/render-engine"
+    for absent in ("docs", "mkdocs.yml", "CHANGELOG.md", "README.md"):
+        assert not (member / absent).exists()
+    # The root site renders the package's reference: only its source path is added.
+    after = (root / "mkdocs.yml").read_text(encoding="utf-8")
+    assert after == before.replace(
+        "apps/api/src]", "apps/api/src, packages/render-engine/src]"
+    )
+
+
+def test_generate_json_lists_the_api_pyproject(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = _web_api(tmp_path)
+    capsys.readouterr()
+    generate_package("render-engine", path=root, json=True)
+    payload = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert "apps/api/pyproject.toml" in payload["written"]
+
+
+def test_an_unsupported_archetype_names_the_supported_ones(tmp_path: Path) -> None:
+    root = _new(tmp_path, "app", archetype=ArchetypeName.PYTHON_APP)
+    with pytest.raises(AppException) as raised:
+        _generate(root, "alpha")
+    assert "python-lib, python-web-api and python-web-app" in raised.value.message
+
+
+@requires("task")
+@pytest.mark.network
+def test_generate_then_validate_a_web_api(tmp_path: Path) -> None:
+    root = _web_api(tmp_path)
+    generate_package("render-engine", path=root)
+    git(root, "init", "-q")
+    git(root, "add", ".")
+    git(root, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "init")
+    done = _run_task(root, "setup")
+    assert done.returncode == 0, done.stderr
+    done = _run_task(root, "validate", *_tools())
+    assert done.returncode == 0, done.stderr

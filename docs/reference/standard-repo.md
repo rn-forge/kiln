@@ -244,8 +244,8 @@ select independent capabilities or implementations within that shape.
 | `python-app` | one uv package; optional internal workspace packages | `v<version>` |
 | `python-tool` | a `python-app` that installs itself as a tool | `v<version>` |
 | `python-lib` | uv workspace of independently published packages | `<package>-v<version>` |
-| `python-web-api` | API service without a separate frontend; optional embedded admin UI | `v<version>` |
-| `python-web-app` | API service and pnpm/Nx frontend workspace | `v<version>` |
+| `python-web-api` | API service without a separate frontend; optional embedded admin UI; optional internal workspace packages | `v<version>` |
+| `python-web-app` | API service and pnpm/Nx frontend workspace; optional internal workspace packages | `v<version>` |
 | `node-lib` | pnpm/Nx workspace of published libraries, one release group (shipped by `kiln new`; [ADR-0015](../adr/ADR-0015.md)) | `v<version>` |
 | `docs-site` | MkDocs site with no code: design documents, specs and decisions; no release ([ADR-0025](../adr/ADR-0025.md)) | none |
 | `node-web-app` | pnpm/Nx frontend consuming remote APIs; deferred | `v<version>` |
@@ -270,8 +270,9 @@ the epic list and the epics, one group per range folder of ten
 (`specs/epics/E1-E10/E<n>-<slug>/`). The root `docs/` holds only cross-package
 material. Every other Python archetype has one root site: its internal workspace
 packages have no docs of their own, and their reference renders in the root
-site. `kiln new` generates the packages a `python-lib` config lists, and
-`kiln generate package` adds the rest one at a time. *Revised 2026-11-09.*
+site. `kiln new` generates the packages a `python-lib`, `python-web-api` or
+`python-web-app` config lists, and `kiln generate package` adds the rest one at
+a time. *Revised 2026-11-09.*
 
 ## 3. The dependency set
 
@@ -338,6 +339,10 @@ name, or a range with no ceiling, is not.
 | `python-lib` | each member |
 | `node-lib` | the release group's `package.json` |
 | `docs-site` | none |
+
+An internal package (`python-app`, `python-tool`, `python-web-api`,
+`python-web-app`) carries `version = "0.0.0"`, which nothing bumps or tags; the
+repository's version stays where the table says.
 
 A virtual workspace root has no `[project]` table, so it carries no version;
 `kiln apply` removes one, and `kiln doctor` reports it (`deps.root-project`).
@@ -719,10 +724,12 @@ lint = ["self:check:dist"]
 # module = "rn_forge.agentkit"   # optional: dotted import module; default is the repository name with '-' as '_'
 #
 # python-web-api:
+# packages = []                  # internal-only; never published; the API depends on each
 # backend = "fastapi"            # fastapi (shipped) | django (untested)
 # api_dir = "apps/api"
 #
 # python-web-app:
+# packages = []                  # internal-only; never published; the API depends on each
 # backend = "fastapi"            # fastapi (shipped) | django (untested)
 # frontend = "angular"           # angular (shipped) | react | svelte (untested)
 # api_dir = "apps/api"
