@@ -307,6 +307,10 @@ nav:
               - F28.9 — Options no repository sets, removed: specs/epics/E21-E30/E28-release-1-reset/F28.9-unused-options-removed.md
               - F28.10 — A test suite that follows the code: specs/epics/E21-E30/E28-release-1-reset/F28.10-tests-follow-the-code.md
               - F28.11 — One version, on the package that ships: specs/epics/E21-E30/E28-release-1-reset/F28.11-one-version-per-shipped-package.md
+          - E29 — Internal packages in the application archetypes:
+              - specs/epics/E21-E30/E29-internal-packages/index.md
+              - F29.1 — Internal packages in the web archetypes: specs/epics/E21-E30/E29-internal-packages/F29.1-web-internal-packages.md
+              - F29.2 — Internal packages in `python-app` and `python-tool`: specs/epics/E21-E30/E29-internal-packages/F29.2-app-internal-packages.md
       - Ideas:
           - specs/ideas/index.md
           - kiln simplification: specs/ideas/kiln-simplification.md
