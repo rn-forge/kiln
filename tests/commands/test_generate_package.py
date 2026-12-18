@@ -503,7 +503,10 @@ def test_an_unsupported_archetype_names_the_supported_ones(tmp_path: Path) -> No
     root = _new(tmp_path, "site", archetype=ArchetypeName.DOCS_SITE)
     with pytest.raises(AppException) as raised:
         _generate(root, "alpha")
-    assert "python-lib, python-web-api and python-web-app" in raised.value.message
+    assert (
+        "python-lib, python-app, python-tool, python-web-api and python-web-app"
+        in raised.value.message
+    )
 
 
 @requires("task")
@@ -511,6 +514,41 @@ def test_an_unsupported_archetype_names_the_supported_ones(tmp_path: Path) -> No
 def test_generate_then_validate_a_web_api(tmp_path: Path) -> None:
     root = _web_api(tmp_path)
     generate_package("render-engine", path=root)
+    git(root, "init", "-q")
+    git(root, "add", ".")
+    git(root, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "init")
+    done = _run_task(root, "setup")
+    assert done.returncode == 0, done.stderr
+    done = _run_task(root, "validate", *_tools())
+    assert done.returncode == 0, done.stderr
+
+
+@pytest.mark.parametrize(
+    "archetype", [ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_TOOL]
+)
+def test_generate_package_adds_an_internal_package_to_an_app(
+    tmp_path: Path, archetype: str
+) -> None:
+    root = _new(tmp_path, "app", archetype=archetype)
+    generate_package("core", path=root)
+    project = _toml(root / "packages/core/pyproject.toml")["project"]
+    assert project["version"] == "0.0.0"
+    assert _toml(root / CONFIG_PATH)["archetype"]["packages"] == ["packages/core"]
+    pyproject = _toml(root / "pyproject.toml")
+    assert "packages/core" in pyproject["tool"]["uv"]["workspace"]["members"]
+    assert "core" in pyproject["project"]["dependencies"]
+    assert pyproject["tool"]["uv"]["sources"]["core"] == {"workspace": True}
+    assert "--package core" in (root / "tasks/python.yml").read_text(encoding="utf-8")
+    assert "packages-stay-below-the-root" in (root / ".importlinter").read_text(
+        encoding="utf-8"
+    )
+
+
+@requires("task")
+@pytest.mark.network
+def test_generate_then_validate_an_app(tmp_path: Path) -> None:
+    root = _new(tmp_path, "app", archetype=ArchetypeName.PYTHON_TOOL)
+    generate_package("core", path=root)
     git(root, "init", "-q")
     git(root, "add", ".")
     git(root, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "init")

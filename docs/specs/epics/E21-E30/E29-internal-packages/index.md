@@ -10,7 +10,7 @@
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
 | [F29.1 — Internal packages in the web archetypes](F29.1-web-internal-packages.md) | Closed | release-1 | 5 Closed |
-| [F29.2 — Internal packages in `python-app` and `python-tool`](F29.2-app-internal-packages.md) | Active | release-1 | 1 New · 4 Closed |
+| [F29.2 — Internal packages in `python-app` and `python-tool`](F29.2-app-internal-packages.md) | Active | release-1 | 5 Closed |
 
 <!-- END derived features -->
 

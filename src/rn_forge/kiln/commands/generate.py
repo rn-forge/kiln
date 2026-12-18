@@ -25,18 +25,21 @@ def generate_package(
     json: bool = False,
     module: str | None = None,
 ) -> None:
-    """Add the package NAME to the python-lib, python-web-api or python-web-app repository at --path.
+    """Add the package NAME to a Python repository at --path: python-lib, python-app, python-tool, python-web-api or python-web-app.
 
     Writes the package, its docs site, changelog and README, and updates the
     config, the workspace and the managed files that list packages. Everything
     is checked before anything is written. `--module` sets a dotted import
     module (a namespace package such as `rn_forge.cli`) in place of the one
-    derived from NAME. In a web repository the package is internal, with no
-    docs site, changelog, README or URLs, and the API depends on it.
+    derived from NAME. In an application repository (python-app, python-tool,
+    python-web-api, python-web-app) the package is internal, with no docs site,
+    changelog, README or URLs, and the root package, or for a web archetype the
+    API, depends on it.
 
     Raises:
-        AppException: The archetype is not `python-lib`, `python-web-api` or
-            `python-web-app` (`generate.unsupported-archetype`), NAME is not a kebab-case
+        AppException: The archetype is not `python-lib`, `python-app`,
+            `python-tool`, `python-web-api` or `python-web-app`
+            (`generate.unsupported-archetype`), NAME is not a kebab-case
             distribution name (`generate.invalid-name`), `--module` is not a
             dotted import module (`generate.invalid-module`), NAME is already a
             package or `packages/NAME` exists (`generate.package-exists`),

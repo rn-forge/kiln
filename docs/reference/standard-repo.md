@@ -242,7 +242,7 @@ select independent capabilities or implementations within that shape.
 | Archetype | Shape | Release tag |
 | -- | -- | -- |
 | `python-app` | one uv package; optional internal workspace packages | `v<version>` |
-| `python-tool` | a `python-app` that installs itself as a tool | `v<version>` |
+| `python-tool` | a `python-app` that installs itself as a tool; optional internal workspace packages | `v<version>` |
 | `python-lib` | uv workspace of independently published packages | `<package>-v<version>` |
 | `python-web-api` | API service without a separate frontend; optional embedded admin UI; optional internal workspace packages | `v<version>` |
 | `python-web-app` | API service and pnpm/Nx frontend workspace; optional internal workspace packages | `v<version>` |
@@ -270,9 +270,9 @@ the epic list and the epics, one group per range folder of ten
 (`specs/epics/E1-E10/E<n>-<slug>/`). The root `docs/` holds only cross-package
 material. Every other Python archetype has one root site: its internal workspace
 packages have no docs of their own, and their reference renders in the root
-site. `kiln new` generates the packages a `python-lib`, `python-web-api` or
-`python-web-app` config lists, and `kiln generate package` adds the rest one at
-a time. *Revised 2026-11-09.*
+site. `kiln new` generates the packages a `python-lib`, `python-app`,
+`python-tool`, `python-web-api` or `python-web-app` config lists, and
+`kiln generate package` adds the rest one at a time. *Revised 2026-11-09.*
 
 ## 3. The dependency set
 
@@ -719,7 +719,7 @@ lint = ["self:check:dist"]
 # modules = { "packages/rn-forge-commons" = "rn_forge.commons" }  # optional: dotted import module; default is the path name with `-` as `_`
 
 # python-app, python-tool:
-# packages = []                  # internal-only; never published
+# packages = []                  # internal-only; never published; the root package depends on each
 # raw_imports = []               # optional: file globs allowed to import a module pykit replaces (TID251)
 # module = "rn_forge.agentkit"   # optional: dotted import module; default is the repository name with '-' as '_'
 #
