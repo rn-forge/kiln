@@ -106,13 +106,13 @@ def package_preflight(
     """Refuse every case `generate package` cannot write.
 
     Raises:
-        AppException: The archetype is not `python-lib`, `python-web-api` or
-            `python-web-app` (`generate.unsupported-archetype`), *name* is not a kebab-case
+        AppException: The archetype is not `python-lib`, `python-web-api`,
+            `python-web-app`, `python-app` or `python-tool` (`generate.unsupported-archetype`), *name* is not a kebab-case
             distribution name (`generate.invalid-name`), *module* is not a
             dotted import module (`generate.invalid-module`), or the package
             already exists (`generate.package-exists`).
     """
-    if config.manifest.layout not in ("workspace", "web"):
+    if config.manifest.layout not in ("workspace", "web", "single"):
         raise AppException(
             "generate.unsupported-archetype: kiln generate package supports "
             "python-lib, python-web-api and python-web-app, not {}",
@@ -194,23 +194,25 @@ def _reconcile_tree(root: Path, config: KilnConfig) -> None:
 
 
 def declared_modules(config: KilnConfig) -> dict[str, str]:
-    """A `python-lib` or web config's `modules` table; empty for any other archetype."""
+    """A `python-lib`, web or single-package config's `modules` table; empty for any other archetype."""
     settings = _member_settings(config)
     return dict(settings.modules) if settings is not None else {}
 
 
 def _member_settings(config: KilnConfig) -> PackagesPart | None:
-    """The settings whose `packages` `kiln new` adds one by one: a `python-lib`'s or a web app's."""
+    """The settings whose `packages` `kiln new` adds one by one: a `python-lib`'s, a web app's or a single-package app's."""
     settings = config.settings
     if isinstance(settings, LibSettings):
         return settings
-    if config.manifest.layout == "web" and isinstance(settings, InternalPackagesPart):
+    if config.manifest.layout in ("web", "single") and isinstance(
+        settings, InternalPackagesPart
+    ):
         return settings
     return None
 
 
 def without_members(config: KilnConfig) -> KilnConfig:
-    """*config* with a `python-lib`'s or web app's `packages` and `modules` emptied."""
+    """*config* with a `python-lib`'s, web app's or single-package app's `packages` and `modules` emptied."""
     settings = _member_settings(config)
     if settings is None:
         return config
@@ -228,7 +230,7 @@ def without_members(config: KilnConfig) -> KilnConfig:
 
 
 def add_internal_package(root: Path, config: KilnConfig, name: str) -> None:
-    """Add the internal package `packages/<name>` to the web repository at *root*.
+    """Add the internal package `packages/<name>` to the web or single-package repository at *root*.
 
     Runs `uv init` and the reconcile for the package alone, sets its version to
     `0.0.0`, then lists it in the root's workspace members and in the API's

@@ -322,10 +322,10 @@ def test_a_name_that_is_not_kebab_case_fails_with_invalid_name(
     assert _tree(root) == tree
 
 
-def test_a_python_app_fails_with_unsupported_archetype_and_writes_nothing(
+def test_a_docs_site_fails_with_unsupported_archetype_and_writes_nothing(
     tmp_path: Path,
 ) -> None:
-    root = _new(tmp_path, "app", archetype=ArchetypeName.PYTHON_APP)
+    root = _new(tmp_path, "site", archetype=ArchetypeName.DOCS_SITE)
     tree = _tree(root)
     with _refused("generate.unsupported-archetype"):
         _generate(root, "alpha")
@@ -500,7 +500,7 @@ def test_generate_json_lists_the_api_pyproject(
 
 
 def test_an_unsupported_archetype_names_the_supported_ones(tmp_path: Path) -> None:
-    root = _new(tmp_path, "app", archetype=ArchetypeName.PYTHON_APP)
+    root = _new(tmp_path, "site", archetype=ArchetypeName.DOCS_SITE)
     with pytest.raises(AppException) as raised:
         _generate(root, "alpha")
     assert "python-lib, python-web-api and python-web-app" in raised.value.message

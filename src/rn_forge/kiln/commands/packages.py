@@ -1,4 +1,4 @@
-"""Add a package to a `python-lib` or web repository; `kiln new` and `kiln generate` share it."""
+"""Add a package to a `python-lib`, web or single-package repository; `kiln new` and `kiln generate` share it."""
 
 from __future__ import annotations
 
@@ -22,9 +22,9 @@ __all__ = ["add_package"]
 
 
 def add_package(root: Path, name: str, module: str | None) -> ApplyResult:
-    """Add the package NAME to the `python-lib` or web repository at *root*; see `generate_package`."""
+    """Add the package NAME to the `python-lib`, web or single-package repository at *root*; see `generate_package`."""
     config = ConfigManager().load(root)
-    internal = config.manifest.layout == "web"
+    internal = config.manifest.layout in ("web", "single")
     python_scaffold.package_preflight(root, config, name, module)
     # A dry run still refuses on drift, so nothing is written for a repository
     # the closing apply would refuse.

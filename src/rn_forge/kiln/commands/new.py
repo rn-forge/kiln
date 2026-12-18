@@ -107,12 +107,12 @@ def new(
         owner=owner,
         allow_untested=allow_untested,
     )
-    web_internal = (
+    internal = (
         [p["dir"] for p in internal_packages(resolved)]
-        if resolved.manifest.layout == "web"
+        if resolved.manifest.layout in ("web", "single")
         else []
     )
-    members = [*docs_members(resolved), *web_internal]
+    members = [*docs_members(resolved), *internal]
     declared = python_scaffold.declared_modules(resolved)
     bare = python_scaffold.without_members(resolved)
 

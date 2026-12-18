@@ -103,7 +103,7 @@ def reconcile_pyproject(root: Path, config: KilnConfig, relative: Path) -> None:
     is_workspace_root = archetypes.is_virtual_root(config) and is_root
     directory = path.parent.relative_to(root).as_posix()
     name = _member_name(config, path, root, directory, web=web, is_member=is_member)
-    internal = web and is_member and _is_internal(config, directory)
+    internal = is_member and _is_internal(config, directory)
     if (workspace or internal) and is_member:
         module = member_module(config, directory)
     elif scripted and is_root:
@@ -415,8 +415,7 @@ def join_internal(root: Path, config: KilnConfig, relative: str, name: str) -> N
         pyproject, {"tool": {"uv": {"workspace": {"members": members}}}}
     )
     api = api_settings(config)
-    assert api is not None
-    shipped = root / api.api_dir / "pyproject.toml"
+    shipped = root / api.api_dir / "pyproject.toml" if api is not None else pyproject
     dependencies = _existing_list(shipped, "project", "dependencies")
     if name not in dependencies:
         dependencies = [*dependencies, name]
@@ -427,6 +426,6 @@ def join_internal(root: Path, config: KilnConfig, relative: str, name: str) -> N
             "tool": {"uv": {"sources": {name: {"workspace": True}}}},
         },
     )
-    for path in (pyproject, shipped):
+    for path in dict.fromkeys((pyproject, shipped)):
         _multiline_lists(path)
         tidy(path)
