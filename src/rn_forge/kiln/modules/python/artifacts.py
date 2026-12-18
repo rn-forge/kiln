@@ -20,9 +20,11 @@ from rn_forge.kiln.config import (
     member_module,
     members,
     package_module,
+    part,
 )
 from rn_forge.kiln.constants import CONFIG_PATH
 from rn_forge.kiln.modules.core.architecture import records_for
+from rn_forge.kiln.modules.python.config import InternalPackagesPart
 
 __all__ = ["IMPORTLINTER_BLOCK", "render"]
 
@@ -81,10 +83,15 @@ def _importlinter(config: KilnConfig) -> list[Artifact]:
     engine = TemplateEngine.cached(package="rn_forge.kiln.modules.python")
     workspace = config.manifest.layout == "workspace"
     web = config.manifest.layout == "web"
+    internal: list[str] = []
     if workspace:
         modules = [member_module(config, package) for package in members(config)]
     elif web:
-        modules = [api_module(config)]
+        packages = part(config, InternalPackagesPart)
+        internal = (
+            [member_module(config, p) for p in packages.packages] if packages else []
+        )
+        modules = [api_module(config), *internal]
     else:
         modules = [package_module(config)]
     api = api_settings(config)
@@ -97,6 +104,7 @@ def _importlinter(config: KilnConfig) -> list[Artifact]:
         "own_contracts": import_contracts(config) == "own",
         "framework_edge": row is not None and row.framework_edge,
         "members_block": "\n".join(f"    {member}" for member in modules),
+        "internal_block": "\n".join(f"    {m}" for m in internal),
         "forbidden_block": "\n".join(f"    {module}" for module in forbidden),
     }
     if not workspace:

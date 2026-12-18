@@ -390,6 +390,10 @@ independent of each other, and — inside pykit — the library layering itself:
 `rn_forge.cli` may not import `rn_forge.tooling`. `python:lint:imports` runs it;
 `task validate` reaches it. ([ADR-0002](../adr/ADR-0002.md))
 
+In an application archetype with internal packages, the contract also stops each
+package importing the shipped module and, where the backend has a framework
+edge, the web framework; packages may import each other.
+
 A `python-lib` repository may set `import_contracts = "own"`; kiln then renders
 only the root packages, and the repository's own contracts are its boundary.
 

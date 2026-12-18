@@ -28,7 +28,7 @@
 ; and two console conventions.
 {% endif %}
 [importlinter]
-{% if workspace -%}
+{% if workspace or internal_block -%}
 root_packages =
 {{ members_block }}
 {% else -%}
@@ -96,6 +96,29 @@ name = {{ package }}'s command modules do not import each other (ARCH-0006)
 type = independence
 modules =
 {{ commands_block }}
+{% endif -%}
+{% if internal_block %}
+; An internal package ships inside {{ package }}'s release, below it.
+[importlinter:contract:packages-stay-below-the-api]
+name = Internal packages do not import {{ package }}
+type = forbidden
+source_modules =
+{{ internal_block }}
+forbidden_modules =
+    {{ package }}
+allow_indirect_imports = False
+{% if framework_edge %}
+; An internal package has no entry points, so no part of it imports the web framework.
+[importlinter:contract:packages-import-no-web-framework]
+name = Internal packages import no web framework
+type = forbidden
+source_modules =
+{{ internal_block }}
+forbidden_modules =
+    fastapi
+    starlette
+allow_indirect_imports = False
+{% endif -%}
 {% endif -%}
 {% endif -%}
 {% endif %}
