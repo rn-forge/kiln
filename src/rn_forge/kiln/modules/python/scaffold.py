@@ -22,8 +22,14 @@ from rn_forge.kiln.config import (
     package_module,
 )
 from rn_forge.kiln.modules.core import gitignore
-from rn_forge.kiln.modules.python.config import MODULE_PATTERN, LibSettings
+from rn_forge.kiln.modules.python.config import (
+    MODULE_PATTERN,
+    InternalPackagesPart,
+    LibSettings,
+    PackagesPart,
+)
 from rn_forge.kiln.modules.python.pyproject import (
+    join_internal,
     join_workspace,
     reconcile_pyproject,
     reconcile_pyprojects,
@@ -32,6 +38,7 @@ from rn_forge.kiln.modules.python.pyproject import (
 from rn_forge.kiln.modules.python.uv_init import uv_init, write_sample_test
 
 __all__ = [
+    "add_internal_package",
     "add_package",
     "declared_modules",
     "package_preflight",
@@ -99,13 +106,13 @@ def package_preflight(
     """Refuse every case `generate package` cannot write.
 
     Raises:
-        AppException: The archetype is not `python-lib`
+        AppException: The archetype is not `python-lib` or a web archetype
             (`generate.unsupported-archetype`), *name* is not a kebab-case
             distribution name (`generate.invalid-name`), *module* is not a
             dotted import module (`generate.invalid-module`), or the package
             already exists (`generate.package-exists`).
     """
-    if config.manifest.layout != "workspace":
+    if config.manifest.layout not in ("workspace", "web"):
         raise AppException(
             "generate.unsupported-archetype: kiln generate package supports "
             "python-lib only, not {}",
@@ -187,15 +194,30 @@ def _reconcile_tree(root: Path, config: KilnConfig) -> None:
 
 
 def declared_modules(config: KilnConfig) -> dict[str, str]:
-    """A `python-lib` config's `modules` table; empty for any other archetype."""
+    """A `python-lib` or web config's `modules` table; empty for any other archetype."""
+    settings = _member_settings(config)
+    return dict(settings.modules) if settings is not None else {}
+
+
+def _member_settings(config: KilnConfig) -> PackagesPart | None:
+    """The settings whose `packages` `kiln new` adds one by one: a `python-lib`'s or a web app's."""
     settings = config.settings
-    return dict(settings.modules) if isinstance(settings, LibSettings) else {}
+    if isinstance(settings, LibSettings):
+        return settings
+    if config.manifest.layout == "web" and isinstance(settings, InternalPackagesPart):
+        return settings
+    return None
 
 
 def without_members(config: KilnConfig) -> KilnConfig:
-    """*config* with a `python-lib`'s `packages` and `modules` emptied."""
-    settings = config.settings
-    if not isinstance(settings, LibSettings):
+    """*config* with a `python-lib`'s or web app's `packages` and `modules` emptied."""
+    settings = _member_settings(config)
+    if settings is None:
+        return config
+    if not isinstance(settings, LibSettings) and not (
+        settings.packages or settings.modules
+    ):
+        # Nothing to empty: copying would write an explicit `packages = []`.
         return config
     bare = config.document.model_copy(
         update={
@@ -203,3 +225,21 @@ def without_members(config: KilnConfig) -> KilnConfig:
         }
     )
     return dataclasses.replace(config, document=bare)
+
+
+def add_internal_package(root: Path, config: KilnConfig, name: str) -> None:
+    """Add the internal package `packages/<name>` to the web repository at *root*.
+
+    Runs `uv init` and the reconcile for the package alone, sets its version to
+    `0.0.0`, then lists it in the root's workspace members and in the API's
+    dependencies and sources.
+    """
+    relative = f"packages/{name}"
+    member = root / relative
+    member.mkdir(parents=True, exist_ok=True)
+    module = member_module(config, relative)
+    uv_init(member, name=name, bare=False, member=True, lib=True, module=module)
+    write_sample_test(member, name, module)
+    reconcile_pyproject(root, config, Path(relative) / "pyproject.toml")
+    DocumentUtils.update(member / "pyproject.toml", {"project": {"version": "0.0.0"}})
+    join_internal(root, config, relative, name)

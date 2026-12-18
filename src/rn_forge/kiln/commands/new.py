@@ -14,7 +14,7 @@ from rn_forge.commons.runtime.console import console
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.commands import ask, output
 from rn_forge.kiln.commands.packages import add_package
-from rn_forge.kiln.config import KilnConfig, docs_members
+from rn_forge.kiln.config import KilnConfig, docs_members, internal_packages
 from rn_forge.kiln.modules.core import cycle, kiln_ref, tooling
 from rn_forge.kiln.modules.core.config import catalog
 from rn_forge.kiln.modules.core.config.manager import ConfigManager, read_start
@@ -107,7 +107,12 @@ def new(
         owner=owner,
         allow_untested=allow_untested,
     )
-    members = docs_members(resolved)
+    web_internal = (
+        [p["dir"] for p in internal_packages(resolved)]
+        if resolved.manifest.layout == "web"
+        else []
+    )
+    members = [*docs_members(resolved), *web_internal]
     declared = python_scaffold.declared_modules(resolved)
     bare = python_scaffold.without_members(resolved)
 

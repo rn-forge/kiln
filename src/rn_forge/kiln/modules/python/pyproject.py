@@ -21,7 +21,9 @@ from rn_forge.kiln import archetypes
 from rn_forge.kiln.config import (
     KilnConfig,
     api_package,
+    api_settings,
     backend_row,
+    internal_packages,
     member_module,
     package_module,
 )
@@ -35,6 +37,7 @@ __all__ = [
     "PYTHON_TOOLS",
     "REQUIRES_PYTHON",
     "drop_root_project",
+    "join_internal",
     "join_workspace",
     "reconcile_pyproject",
     "reconcile_pyprojects",
@@ -98,9 +101,11 @@ def reconcile_pyproject(root: Path, config: KilnConfig, relative: Path) -> None:
     is_root = path.parent == root
     is_member = not is_root
     is_workspace_root = archetypes.is_virtual_root(config) and is_root
-    name = _member_name(config, path, root, web=web, is_member=is_member)
-    if workspace and is_member:
-        module = member_module(config, path.parent.relative_to(root).as_posix())
+    directory = path.parent.relative_to(root).as_posix()
+    name = _member_name(config, path, root, directory, web=web, is_member=is_member)
+    internal = web and is_member and _is_internal(config, directory)
+    if (workspace or internal) and is_member:
+        module = member_module(config, directory)
     elif scripted and is_root:
         module = package_module(config)
     else:
@@ -113,10 +118,12 @@ def reconcile_pyproject(root: Path, config: KilnConfig, relative: Path) -> None:
             module=module,
             role=role,
             venv_path=os.path.relpath(root, path.parent) or ".",
-            dependencies=() if is_workspace_root else _dependencies(config, name),
+            dependencies=()
+            if is_workspace_root or internal
+            else _dependencies(config, name),
             lib=workspace,
             groups=root_groups(config),
-            extra_dev=_extra_dev(config, web=web, is_member=is_member),
+            extra_dev=_extra_dev(config, directory, web=web, is_member=is_member),
         )
     )
     if web and is_member:
@@ -134,6 +141,10 @@ def reconcile_pyproject(root: Path, config: KilnConfig, relative: Path) -> None:
             },
         )
         tidy(path)
+
+
+def _is_internal(config: KilnConfig, directory: str) -> bool:
+    return any(p["dir"] == directory for p in internal_packages(config))
 
 
 def drop_root_project(root: Path, config: KilnConfig) -> bool:
@@ -167,17 +178,36 @@ def _dependencies(config: KilnConfig, name: str) -> tuple[str, ...]:
 
 
 def _member_name(
-    config: KilnConfig, path: Path, root: Path, *, web: bool, is_member: bool
+    config: KilnConfig,
+    path: Path,
+    root: Path,
+    directory: str,
+    *,
+    web: bool,
+    is_member: bool,
 ) -> str:
     api_name = api_package(config)
-    if web and is_member and api_name is not None:
+    if (
+        web
+        and is_member
+        and api_name is not None
+        and not _is_internal(config, directory)
+    ):
         return api_name
     return path.parent.name if path.parent != root else config.name
 
 
-def _extra_dev(config: KilnConfig, *, web: bool, is_member: bool) -> tuple[str, ...]:
+def _extra_dev(
+    config: KilnConfig, directory: str, *, web: bool, is_member: bool
+) -> tuple[str, ...]:
     row = backend_row(config)
-    if web and is_member and row is not None and row.starter:
+    if (
+        web
+        and is_member
+        and row is not None
+        and row.starter
+        and not _is_internal(config, directory)
+    ):
         return ("uvicorn>=0.30", "httpx>=0.28.1")
     return ()
 
@@ -373,3 +403,30 @@ def _existing_list(path: Path, *keys: str) -> list[str]:
     return DictUtils.get_strings(
         DocumentUtils.read(path, missing_ok=True), ".".join(keys)
     )
+
+
+def join_internal(root: Path, config: KilnConfig, relative: str, name: str) -> None:
+    """List the internal package *relative* as a workspace member the API depends on."""
+    pyproject = root / "pyproject.toml"
+    members = _existing_list(pyproject, "tool", "uv", "workspace", "members")
+    if relative not in members:
+        members = [*members, relative]
+    DocumentUtils.update(
+        pyproject, {"tool": {"uv": {"workspace": {"members": members}}}}
+    )
+    api = api_settings(config)
+    assert api is not None
+    shipped = root / api.api_dir / "pyproject.toml"
+    dependencies = _existing_list(shipped, "project", "dependencies")
+    if name not in dependencies:
+        dependencies = [*dependencies, name]
+    DocumentUtils.update(
+        shipped,
+        {
+            "project": {"dependencies": dependencies},
+            "tool": {"uv": {"sources": {name: {"workspace": True}}}},
+        },
+    )
+    for path in (pyproject, shipped):
+        _multiline_lists(path)
+        tidy(path)
