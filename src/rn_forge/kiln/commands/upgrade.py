@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -97,8 +98,15 @@ def _status(root: Path) -> list[str]:
 
 
 def _task(root: Path, verb: str) -> int:
+    # kiln's own uvx holds the uv cache shared; a prune would wait on it forever.
     return process.run(
-        f"task-{verb}", "task", verb, cwd=root, check=False, capture_output=False
+        f"task-{verb}",
+        "task",
+        verb,
+        cwd=root,
+        check=False,
+        capture_output=False,
+        env={**os.environ, "KILN_SKIP_PRUNE": "1"},
     ).return_code
 
 

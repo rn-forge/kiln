@@ -28,6 +28,7 @@ EXTRA = (
     '[[tasks.includes]]\nnamespace = "my"\ntaskfile = "tasks/my.yml"\n'
     '[tasks.extra_refs]\nsetup = ["my:once"]\nsync = ["my:prune"]\n'
 )
+PRUNE = {"cmd": "uv cache prune", "if": '[ -z "${KILN_SKIP_PRUNE:-}" ]'}
 CELLS = [*RENDER_CELLS, (ArchetypeName.DOCS_SITE, "")]
 
 
@@ -90,7 +91,7 @@ def test_python_sync_installs_then_prunes(tmp_path: Path, archetype: str) -> Non
     root = _root(tmp_path, archetype)
     cycle.apply(root)
     cmds = _load(root, "tasks/python.yml")["tasks"]["sync"]["cmds"]
-    assert cmds == [{"task": "install"}, "uv cache prune"]
+    assert cmds == [{"task": "install"}, PRUNE]
 
 
 @pytest.mark.parametrize(
@@ -107,7 +108,7 @@ def test_python_sync_installs_then_prunes_in_the_web_cells(
     root = _web_root(tmp_path, archetype, backend, extra=extra)
     cycle.apply(root)
     cmds = _load(root, "tasks/python.yml")["tasks"]["sync"]["cmds"]
-    assert cmds == [{"task": "install"}, "uv cache prune"]
+    assert cmds == [{"task": "install"}, PRUNE]
 
 
 @requires("task")
@@ -129,6 +130,32 @@ def test_an_install_override_runs_from_sync(tmp_path: Path) -> None:
     assert result.stdout.index("overridden-install") < result.stdout.index(
         "<cache><prune>"
     )
+
+
+@requires("task")
+def test_sync_prunes_unless_kiln_skips_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = _root(
+        tmp_path,
+        extra='\n[tasks]\n[tasks.command_overrides]\n"python:install" = "echo overridden-install"\n',
+    )
+    cycle.apply(root)
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    uv = bin_dir / "uv"
+    uv.write_text(f"#!/bin/sh\n{PNPM_ECHO}\n", encoding="utf-8")
+    uv.chmod(0o755)
+    monkeypatch.delenv("KILN_SKIP_PRUNE", raising=False)
+    path = {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"}
+    for extra, pruned in (
+        ({}, True),
+        ({"KILN_SKIP_PRUNE": ""}, True),
+        ({"KILN_SKIP_PRUNE": "1"}, False),
+    ):
+        result = _run_task(root, "sync", env={**path, **extra})
+        assert result.returncode == 0, result.stderr
+        assert ("<cache><prune>" in result.stdout) is pruned, extra
 
 
 @pytest.mark.parametrize("make", [_node_lib_root, _node_root])

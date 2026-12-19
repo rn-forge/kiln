@@ -13,6 +13,7 @@
 | [F17.2 — One grammar for the CI surface, and one home for check policy](F17.2-ci-task-grammar.md) | Closed | release-1 | 5 Closed |
 | [F17.3 — A faster gate](F17.3-a-faster-gate.md) | Closed | release-1 | 8 Closed |
 | [F17.4 — `task sync` trims the environments, and `task clean` removes everything regenerable](F17.4-sync-and-clean.md) | Closed | release-1 | 3 Closed |
+| [F17.5 — `task kiln:upgrade` does not prune the cache kiln runs from](F17.5-upgrade-skips-the-prune.md) | Closed | release-1 | 1 Closed |
 
 <!-- END derived features -->
 

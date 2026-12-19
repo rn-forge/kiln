@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import tomllib
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
@@ -91,6 +92,7 @@ class Repo:
     exit_codes: dict[tuple[str | Path, ...], list[int]] = field(default_factory=dict)
     before_validate: Callable[[], None] | None = None
     update_lock: bool = False
+    task_envs: list[dict[str, str]] = field(default_factory=list)
 
     @property
     def task_calls(self) -> list[tuple[str | Path, ...]]:
@@ -117,6 +119,8 @@ def _install_fakes(root: Path, monkeypatch: pytest.MonkeyPatch) -> Repo:
         if args[0] not in {"task", "uvx", "pnpm"}:
             return run(label, *args, **kwargs)
         repo.calls.append(args)
+        if args[0] == "task":
+            repo.task_envs.append(kwargs.pop("env", None))
         assert kwargs == {
             "cwd": root.resolve(),
             "check": False,
@@ -465,6 +469,17 @@ def test_target_restores_flat_epics_after_failed_validate(
     assert _files(repo.root) == before
     assert not (repo.root / RANGED_EPIC).exists()
     assert script.stat().st_mode & 0o777 == 0o755
+
+
+def test_target_runs_every_verb_with_the_prune_skipped(
+    repo: Repo, kiln_remote_sha: str
+) -> None:
+    repo.exit_codes[("task", "validate")] = [1]
+    with pytest.raises(AppException, match="upgrade.failed: task validate failed"):
+        upgrade(target_ref=kiln_remote_sha)
+    assert len(repo.task_envs) == len(repo.task_calls)
+    assert repo.task_calls[-1] == ("task", "setup")
+    assert all(e == {**os.environ, "KILN_SKIP_PRUNE": "1"} for e in repo.task_envs)
 
 
 def test_target_skips_validate_and_restores_after_failed_setup(

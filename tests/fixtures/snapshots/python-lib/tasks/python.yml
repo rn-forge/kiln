@@ -80,7 +80,10 @@ tasks:
     internal: true
     cmds:
       - task: install
-      - uv cache prune
+      # `kiln upgrade` sets KILN_SKIP_PRUNE: its own uvx holds the cache
+      # shared, and a prune would wait on it forever.
+      - cmd: uv cache prune
+        if: '[ -z "${KILN_SKIP_PRUNE:-}" ]'
 
   format:
     desc: Fix and format every workspace package in place with ruff.
