@@ -157,7 +157,7 @@ generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
 | [F23.6 — `kiln new` asks with menus](../../specs/epics/E21-E30/E23-command-surface/F23.6-new-asks-with-menus.md) | E23 | Closed |
 | [F23.7 — Doctor's JSON carries every finding field](../../specs/epics/E21-E30/E23-command-surface/F23.7-doctor-json-carries-every-finding-field.md) | E23 | Closed |
 | [F23.8 — kiln's CLI takes root and subcommand options through the command context](../../specs/epics/E21-E30/E23-command-surface/F23.8-options-through-the-command-context.md) | E23 | Closed |
-| [F23.9 — Extension keys reach generated tools](../../specs/epics/E21-E30/E23-command-surface/F23.9-extension-keys-reach-generated-tools.md) | E23 | Active |
+| [F23.9 — Extension keys reach generated tools](../../specs/epics/E21-E30/E23-command-surface/F23.9-extension-keys-reach-generated-tools.md) | E23 | Closed |
 | [F23.10 — `kiln apply` refreshes config.toml's comments](../../specs/epics/E21-E30/E23-command-surface/F23.10-apply-refreshes-config-comments.md) | E23 | Closed |
 | [F23.11 — The standard names every doctor check, without a count](../../specs/epics/E21-E30/E23-command-surface/F23.11-the-standard-names-every-check.md) | E23 | Closed |
 | [F23.12 — `kiln apply` drops a removed key's provenance](../../specs/epics/E21-E30/E23-command-surface/F23.12-apply-prunes-removed-config-keys.md) | E23 | Closed |
