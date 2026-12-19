@@ -32,7 +32,7 @@ def check(config: KilnConfig, root: Path) -> list[Finding]:
         Finding(
             "docs.release-evidence-missing",
             Severity.ERROR,
-            f"{newest.dir} is shipped but has no security.md; run task release:evidence -- <run-id> {newest.number}",
+            f"{newest.name} is shipped but has no security.md; run task release:evidence -- <run-id> {newest.number}",
             path=f"docs/releases/{newest.dir}/index.md",
         )
     ]

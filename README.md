@@ -21,9 +21,9 @@ kiln doctor
 
 ## Where kiln is
 
-Working towards [release 1](docs/releases/release-1/index.md). The canon and the
-rendered archetype cells match pykit's `feature/upgrade` branch, tool lifecycle
-surface included (E1–E3, done 2026-09-15). The
+Working towards [release 1](docs/releases/R1-R10/release-1/index.md). The canon
+and the rendered archetype cells match pykit's `feature/upgrade` branch, tool
+lifecycle surface included (E1–E3, done 2026-09-15). The
 [shared CLI integration](docs/specs/epics/E1-E10/E3-realign-goldens-and-canon/index.md#shared-cli-design)
 was proven by the hand-authored golden repos, which have since left git. E4's
 render-free checks, module contract, config manager, apply cycle and concern

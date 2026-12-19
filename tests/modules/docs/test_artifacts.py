@@ -808,7 +808,7 @@ def test_releases_structure_names_the_evidence_page_when_recorded(
     rendered = {a.key: a.content for a in DOCS.artifacts(KilnConfig.load(root), root)}
     text = " ".join(rendered["docs/releases/_structure.md"].split())
     for phrase in (
-        "`release-<n>/security.md`",
+        "`R<a>-R<b>/release-<n>/security.md`",
         "task release:evidence",
         "A second stands",
     ):

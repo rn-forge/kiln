@@ -267,12 +267,15 @@ directory under `docs/` and whose nav is one `!include` entry per package. Each
 area is a top tab with its own sidebar ([ADR-0013](../adr/ADR-0013.md)); an
 area's `nav` is `children`, `index-only`, `include` or `work`, and `work` lists
 the epic list and the epics, one group per range folder of ten
-(`specs/epics/E1-E10/E<n>-<slug>/`). The root `docs/` holds only cross-package
-material. Every other Python archetype has one root site: its internal workspace
-packages have no docs of their own, and their reference renders in the root
-site. `kiln new` generates the packages a `python-lib`, `python-app`,
-`python-tool`, `python-web-api` or `python-web-app` config lists, and
-`kiln generate package` adds the rest one at a time. *Revised 2026-11-09.*
+(`specs/epics/E1-E10/E<n>-<slug>/`). Release pages live in
+`releases/R<a>-R<b>/release-<n>/`, one range folder of ten each, and
+`release-0/` stays at the top ([ADR-0027](../adr/ADR-0027.md)). The root `docs/`
+holds only cross-package material. Every other Python archetype has one root
+site: its internal workspace packages have no docs of their own, and their
+reference renders in the root site. `kiln new` generates the packages a
+`python-lib`, `python-app`, `python-tool`, `python-web-api` or `python-web-app`
+config lists, and `kiln generate package` adds the rest one at a time. *Revised
+2026-11-09.*
 
 ## 3. The dependency set
 

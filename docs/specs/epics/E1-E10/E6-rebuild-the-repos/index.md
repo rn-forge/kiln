@@ -23,7 +23,7 @@
 
 <!-- END derived features -->
 
-Release: [release-1](../../../../releases/release-1/index.md) · Phase: F
+Release: [release-1](../../../../releases/R1-R10/release-1/index.md) · Phase: F
 
 Each repository's cutover onto kiln is that repository's own work, accepted by
 its own specs ([ADR-0009](../../../../adr/ADR-0009.md)). kiln's part is to

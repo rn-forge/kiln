@@ -42,8 +42,9 @@ def _install(
 
 def _releases(tmp_path: Path, number: int = 4) -> Path:
     releases = tmp_path / "releases"
-    (releases / f"release-{number}").mkdir(parents=True)
-    (releases / f"release-{number}" / "index.md").write_text("# R\n", encoding="utf-8")
+    folder = releases / "R1-R10" / f"release-{number}"
+    folder.mkdir(parents=True)
+    (folder / "index.md").write_text("# R\n", encoding="utf-8")
     return releases
 
 
@@ -71,7 +72,7 @@ def test_render_writes_the_page(
 ) -> None:
     _install(monkeypatch)
     page = _render(_releases(tmp_path))
-    assert page == tmp_path / "releases" / "release-4" / "security.md"
+    assert page == tmp_path / "releases" / "R1-R10" / "release-4" / "security.md"
     expected = (FIXTURES / "security.md").read_text(encoding="utf-8")
     assert page.read_text(encoding="utf-8") == expected
 
@@ -111,7 +112,7 @@ def test_render_fails_without_an_artifact(
     releases = _releases(tmp_path)
     with pytest.raises(ValueError, match="run 123"):
         _render(releases)
-    assert not (releases / "release-4" / "security.md").exists()
+    assert not (releases / "R1-R10" / "release-4" / "security.md").exists()
 
 
 def test_render_fails_without_a_release_page(
@@ -145,3 +146,14 @@ def test_cli_render_exits_2_and_names_the_run(
     )
     assert code == 2
     assert "run 123" in capsys.readouterr().err
+
+
+def test_render_finds_a_ranged_release(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    _install(monkeypatch)
+    folder = tmp_path / "releases" / "R11-R20" / "release-12"
+    folder.mkdir(parents=True)
+    (folder / "index.md").write_text("# R\n", encoding="utf-8")
+    page = evidence.render_page(123, 12, tmp_path / "releases", TODAY)
+    assert page == folder / "security.md"

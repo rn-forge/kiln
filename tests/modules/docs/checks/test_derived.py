@@ -48,7 +48,7 @@ SPECS_INDEX = f"# Specs\n\n{BOARD}"
 EPIC = "# E1 — Epic\n\n" + TABLE + "| **State** | New |\n"
 FEATURE = (
     "# F1.1 — A\n\n" + TABLE + "| **State** | New |\n| **Parent** | E1 |\n"
-    "| **Iteration** | [Release 1](../../../../releases/release-1/index.md) |\n"
+    "| **Iteration** | [Release 1](../../../../releases/R1-R10/release-1/index.md) |\n"
     "| **Predecessors** | none |\n"
 )
 FENCED_EPIC = (
@@ -66,7 +66,7 @@ def _specs(repo, **extra: str):
             "docs__specs__index.md": SPECS_INDEX,
             "docs__specs__epics__E1-E10__E1-x__index.md": FENCED_EPIC,
             "docs__specs__epics__E1-E10__E1-x__F1.1-a.md": FENCED_FEATURE,
-            "docs__releases__release-1__index.md": RELEASE,
+            "docs__releases__R1-R10__release-1__index.md": RELEASE,
             **extra,
         },
     )
@@ -120,7 +120,7 @@ def test_a_tree_without_the_board_fence_has_no_work_findings(repo) -> None:
         **{
             "docs__specs__index.md": "# Specs\n",
             "docs__specs__epics__E1-E10__E1-x__index.md": "# Broken\n",
-            "docs__releases__release-1__index.md": "# R\n",
+            "docs__releases__R1-R10__release-1__index.md": "# R\n",
         },
     )
     assert generate.stale(root) == []
@@ -131,8 +131,8 @@ def test_a_release_without_a_scope_fence_is_reported_and_left_alone(
     repo,
 ) -> None:
     release = "# Release 1\n\n" + TABLE + "| **Status** | planned |\n"
-    root = _specs(repo, **{"docs__releases__release-1__index.md": release})
-    page = root / "docs" / "releases" / "release-1" / "index.md"
+    root = _specs(repo, **{"docs__releases__R1-R10__release-1__index.md": release})
+    page = root / "docs" / "releases" / "R1-R10" / "release-1" / "index.md"
     before = page.read_bytes()
     assert "docs.scope-markers" in _codes(root)
     _, findings = generate.generate(root)

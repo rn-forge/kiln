@@ -282,7 +282,7 @@
     },
     "docs/releases/_structure.md": {
       "begin_marker": null,
-      "content_hash": "4702c2e2585253b6a20ba4f80ecae1bf97b1d683b6209caa1c367a3731954d08",
+      "content_hash": "68873ff4f61e151eab8893ee845f17b42dba61c696e97677393b246a8ecfd12d",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -338,7 +338,7 @@
     },
     "docs/specs/_structure.md": {
       "begin_marker": null,
-      "content_hash": "9489b56ff17600407adb789ba22e8841f26fd1f4bab94239cc6043ed6eea2dff",
+      "content_hash": "47f717a81293d4970261a6c50298c727ba587d8eba80e9107cdce741cd2d9f3b",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",

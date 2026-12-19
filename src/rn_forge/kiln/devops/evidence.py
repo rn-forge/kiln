@@ -9,7 +9,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from rn_forge.kiln.devops import github
+from rn_forge.kiln.devops import github, umbrella
 
 _REPO = "repos/{owner}/{repo}"
 _SOURCES = frozenset(
@@ -305,10 +305,11 @@ def render_page(
     """Write the evidence page of `release` from run `run`'s record; return its path.
 
     Raises:
-        ValueError: When `releases/release-<release>/index.md` does not exist, or
+        ValueError: When the release's `index.md`, in `releases/R<a>-R<b>/release-<release>/`
+            (`releases/release-0/` for release 0), does not exist, or
             the run has no `security-evidence` artifact.
     """
-    folder = releases / f"release-{release}"
+    folder = umbrella.release_folder(releases, release)
     if not (folder / "index.md").is_file():
         raise ValueError(f"no release page {folder / 'index.md'}")
     with tempfile.TemporaryDirectory() as scratch:

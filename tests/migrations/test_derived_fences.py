@@ -15,7 +15,8 @@ EPIC = "# E1 — Epic\n\n" + TABLE + "| **State** | New |\n"
 ROW = "| **Predecessors** | none |\n"
 FEATURE = (
     "# F1.1 — A\n\n" + TABLE + "| **State** | New |\n| **Parent** | E1 |\n"
-    "| **Iteration** | [Release 1](../../../../releases/release-1/index.md) |\n" + ROW
+    "| **Iteration** | [Release 1](../../../../releases/R1-R10/release-1/index.md) |\n"
+    + ROW
 )
 STORIES = "<!-- BEGIN derived stories -->\n<!-- END derived stories -->"
 STORY = "\n## S1.1.1 — One\n\n**State:** New\n"
@@ -30,7 +31,7 @@ def _specs(repo, **extra: str):
             "docs__specs__index.md": f"# Specs\n\n{BOARD}",
             f"{PAGES}index.md": EPIC,
             f"{PAGES}F1.1-a.md": FEATURE + STORY,
-            "docs__releases__release-1__index.md": RELEASE,
+            "docs__releases__R1-R10__release-1__index.md": RELEASE,
             **extra,
         },
     )

@@ -17,8 +17,8 @@
 
 <!-- END derived features -->
 
-Release: [release-1](../../../../releases/release-1/index.md) · Decisions:
-[ADR-0003](../../../../adr/ADR-0003.md) (revised),
+Release: [release-1](../../../../releases/R1-R10/release-1/index.md) ·
+Decisions: [ADR-0003](../../../../adr/ADR-0003.md) (revised),
 [ADR-0011](../../../../adr/ADR-0011.md) (revised),
 [ADR-0012](../../../../adr/ADR-0012.md)
 

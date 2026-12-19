@@ -227,6 +227,67 @@ class TestCheckStructure:
         write(repo / "docs/specs/epics/E11-E20/E12-y/F12.1-a.md", "# f\n")
         assert _naming(repo) == []
 
+    def test_a_top_level_release_folder_names_kiln_apply(self, repo):
+        write(repo / "docs/releases/release-3/index.md", "# r\n")
+        write(repo / "docs/releases/notes/index.md", "# n\n")
+        messages = _naming(repo)
+        assert any(
+            m.endswith(
+                "does not match R<a>-R<b>/; run task kiln:apply to move release "
+                "folders into their ranges"
+            )
+            and "releases/release-3" in m
+            for m in messages
+        )
+        assert any(
+            m.endswith("does not match R<a>-R<b>/") and "releases/notes" in m
+            for m in messages
+        )
+
+    def test_a_release_range_with_wrong_bounds_fails(self, repo):
+        write(repo / "docs/releases/R1-R9/release-3/index.md", "# r\n")
+        assert any("R1-R9 is not a range of ten" in m for m in _naming(repo))
+
+    def test_a_release_in_the_wrong_range_fails(self, repo):
+        write(repo / "docs/releases/R1-R10/release-12/index.md", "# r\n")
+        assert any(
+            "release-12" in m and "belongs in R11-R20/" in m for m in _naming(repo)
+        )
+
+    def test_release_zero_in_a_range_fails(self, repo):
+        write(repo / "docs/releases/R1-R10/release-0/index.md", "# r\n")
+        assert any(
+            "release-0" in m and "belongs in releases/" in m for m in _naming(repo)
+        )
+
+    def test_a_misnamed_folder_in_a_release_range_fails(self, repo):
+        write(repo / "docs/releases/R1-R10/other/index.md", "# o\n")
+        assert any(
+            "R1-R10/other" in m and "does not match release-<n>/" in m
+            for m in _naming(repo)
+        )
+
+    def test_a_file_in_a_release_range_fails(self, repo):
+        write(repo / "docs/releases/R1-R10/x.md", "# x\n")
+        assert any(
+            "R1-R10/x.md" in m and "a range folder holds only release folders" in m
+            for m in _naming(repo)
+        )
+
+    def test_a_ranged_release_without_an_index_fails(self, repo):
+        (repo / "docs/releases/R1-R10/release-3").mkdir(parents=True)
+        findings = [
+            f
+            for f in check_structure(repo, repo / "docs")
+            if f.code == "docs.missing-index"
+        ]
+        assert any("R1-R10/release-3" in str(f) for f in findings)
+
+    def test_a_ranged_release_tree_is_clean(self, repo):
+        write(repo / "docs/releases/release-0/index.md", "# r\n")
+        write(repo / "docs/releases/R1-R10/release-3/index.md", "# r\n")
+        assert _naming(repo) == []
+
     def test_missing_areas_manifest_is_one_finding(self, repo):
         (repo / "docs/_areas.yml").unlink()
         assert codes(check_structure(repo, repo / "docs")) == ["docs.areas-manifest"]

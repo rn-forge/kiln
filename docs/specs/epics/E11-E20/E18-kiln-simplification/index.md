@@ -93,7 +93,7 @@ Source: the owner's decisions of 2026-11-06, refined from
 | `plans/` and `releases/` | 44,843 words |
 | `feature/v1` ahead of `main` | 312 commits. `main` holds only `initial commit`. |
 | Test functions named `test_s<id>_…` | 1,366 |
-| Spec-ID references outside `specs/` | `releases/release-1` 296, `plans/context.md` 34, the ADRs about 70, `README.md` 7, `runbooks/cutover.md` 6, `src/` 15 |
+| Spec-ID references outside `specs/` | `releases/R1-R10/release-1` 296, `plans/context.md` 34, the ADRs about 70, `README.md` 7, `runbooks/cutover.md` 6, `src/` 15 |
 | Pages linking into `plans/` | 27, plus `mkdocs.yml` and `docs/_areas.yml` |
 
 ### Numbering

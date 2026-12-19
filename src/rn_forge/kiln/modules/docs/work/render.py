@@ -61,7 +61,7 @@ def _release_rows(work: Work) -> list[str]:
         if finish := page.get("Finish Date"):
             status += f" ({finish})"
         features = _counts(
-            f.page.get("State") for f in work.features if f.iteration == release.dir
+            f.page.get("State") for f in work.features if f.iteration == release.name
         )
         rows.append(
             f"| [{page.title}](../releases/{release.dir}/index.md) | {status} | {features} |"
@@ -187,13 +187,14 @@ def render_board(work: Work) -> str:
 def render_scope(work: Work, release: Release) -> str:
     """The body of *release*'s Scope region: the features whose `Iteration` names it."""
     features = sorted(
-        (f for f in work.features if f.iteration == release.dir),
+        (f for f in work.features if f.iteration == release.name),
         key=lambda f: (f.epic_number, _id_key(f.id)),
     )
+    up = "../" * (release.dir.count("/") + 2)
     lines = ["", "| Feature | Epic | State |", "| -- | -- | -- |"]
     lines += [
         f"| [{_cell(f.page.title)}]"
-        f"(../../specs/epics/{f.epic_dir}/{f.page.path.name}) "
+        f"({up}specs/epics/{f.epic_dir}/{f.page.path.name}) "
         f"| E{f.epic_number} | {f.page.get('State') or ''} |"
         for f in features
     ]

@@ -10,7 +10,7 @@ standard, the architecture and the runbook) and the hand-authored golden repos
 that every later render is diffed against. No generator code — kiln's own
 skeleton was hand-copied from the first golden, and it regenerates itself in
 [F4.8](../../specs/epics/E1-E10/E4-generator/F4.8-self-hosting.md), in
-[release-1](../release-1/index.md).
+[release-1](../R1-R10/release-1/index.md).
 
 ## Entry criteria
 

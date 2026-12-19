@@ -41,7 +41,7 @@ EPIC_ROWS = (
 )
 ACTIVE = (
     "# F1.1 — A\n\n" + TABLE + "| **State** | Active |\n| **Parent** | E1 |\n"
-    "| **Iteration** | [release-1](../../../../releases/release-1/index.md) |\n"
+    "| **Iteration** | [release-1](../../../../releases/R1-R10/release-1/index.md) |\n"
     "| **Predecessors** | none |\n"
 )
 DEFERRED = (
@@ -55,7 +55,7 @@ VALID = {
     "specs/epics/E1-E10/E1-x/index.md": EPIC,
     "specs/epics/E1-E10/E1-x/F1.1-a.md": ACTIVE,
     "specs/epics/E1-E10/E1-x/F1.2-b.md": DEFERRED,
-    "releases/release-1/index.md": RELEASE,
+    "releases/R1-R10/release-1/index.md": RELEASE,
 }
 
 
@@ -73,7 +73,7 @@ def broken(tmp_path: Path, name: str, old: str, new: str) -> list[str]:
 
 
 def _release_meta(tmp_path: Path, text: str) -> tuple[tuple[str, str], ...]:
-    page = tmp_path / "docs/releases/release-1/index.md"
+    page = tmp_path / "docs/releases/R1-R10/release-1/index.md"
     page.parent.mkdir(parents=True)
     page.write_text(text, encoding="utf-8")
     return load_work(tmp_path / "docs").releases[0].page.meta
@@ -99,7 +99,7 @@ def test_valid_tree_has_no_findings(tmp_path: Path) -> None:
 E = "specs/epics/E1-E10/E1-x/index.md"
 F1 = "specs/epics/E1-E10/E1-x/F1.1-a.md"
 F2 = "specs/epics/E1-E10/E1-x/F1.2-b.md"
-R = "releases/release-1/index.md"
+R = "releases/R1-R10/release-1/index.md"
 
 
 @pytest.mark.parametrize(
@@ -137,7 +137,7 @@ R = "releases/release-1/index.md"
         (
             "iteration",
             F1,
-            "| **Iteration** | [release-1](../../../../releases/release-1/index.md) |\n",
+            "| **Iteration** | [release-1](../../../../releases/R1-R10/release-1/index.md) |\n",
             "",
         ),
         ("iteration", F1, "release-1](", "release-9]("),
@@ -201,13 +201,13 @@ RELEASE_2 = "# Release 2\n\n" + TABLE + "| **Status** | planned |\n"
 def test_render_board_lists_releases_newest_first_and_the_backlog(
     tmp_path: Path,
 ) -> None:
-    work = _tree(tmp_path, {**VALID, "releases/release-2/index.md": RELEASE_2})
+    work = _tree(tmp_path, {**VALID, "releases/R1-R10/release-2/index.md": RELEASE_2})
     board = render_board(work)
     assert board == (
         "\n## Releases\n\n"
         "| Release | Status | Features |\n| -- | -- | -- |\n"
-        "| [Release 2](../releases/release-2/index.md) | planned | — |\n"
-        "| [Release 1](../releases/release-1/index.md) | in progress | 1 Active |\n"
+        "| [Release 2](../releases/R1-R10/release-2/index.md) | planned | — |\n"
+        "| [Release 1](../releases/R1-R10/release-1/index.md) | in progress | 1 Active |\n"
         "\n## Backlog\n\nFeatures with no Iteration, by State and epic.\n"
         "\n### Deferred\n\n"
         "| Epic | Features | Entry criteria |\n| -- | -- | -- |\n"
@@ -276,7 +276,7 @@ def test_render_scope_orders_features_numerically(tmp_path: Path) -> None:
         return (
             f"# {fid} — T\n\n" + TABLE + f"| **State** | {state} |\n"
             "| **Parent** | E1 |\n"
-            "| **Iteration** | [Release 1](../../../../releases/release-1/index.md) |\n"
+            "| **Iteration** | [Release 1](../../../../releases/R1-R10/release-1/index.md) |\n"
             "| **Predecessors** | none |\n"
         )
 
@@ -293,9 +293,9 @@ def test_render_scope_orders_features_numerically(tmp_path: Path) -> None:
         scope
         == (
             "\n| Feature | Epic | State |\n| -- | -- | -- |\n"
-            "| [F1.1 \u2014 A](../../specs/epics/E1-E10/E1-x/F1.1-a.md) | E1 | Active |\n"
-            "| [F2.1 \u2014 T](../../specs/epics/E1-E10/E1-x/F2.1-d.md) | E1 | Closed |\n"
-            "| [F10.1 \u2014 T](../../specs/epics/E1-E10/E1-x/F10.1-c.md) | E1 | New |\n"
+            "| [F1.1 \u2014 A](../../../specs/epics/E1-E10/E1-x/F1.1-a.md) | E1 | Active |\n"
+            "| [F2.1 \u2014 T](../../../specs/epics/E1-E10/E1-x/F2.1-d.md) | E1 | Closed |\n"
+            "| [F10.1 \u2014 T](../../../specs/epics/E1-E10/E1-x/F10.1-c.md) | E1 | New |\n"
         )
         + "\n"
     )
@@ -305,7 +305,7 @@ def test_render_scope_orders_features_numerically(tmp_path: Path) -> None:
 def test_render_scope_of_an_empty_release_keeps_the_header(
     tmp_path: Path,
 ) -> None:
-    work = _tree(tmp_path, {**VALID, "releases/release-2/index.md": RELEASE_2})
+    work = _tree(tmp_path, {**VALID, "releases/R1-R10/release-2/index.md": RELEASE_2})
     scope = render_scope(work, work.releases[1])
     assert scope == "\n| Feature | Epic | State |\n| -- | -- | -- |\n\n"
     _stable(SCOPE_BLOCK, scope)
@@ -532,8 +532,8 @@ def test_iterations_are_distinct_and_sorted_by_release(tmp_path: Path) -> None:
         tmp_path,
         {
             **VALID,
-            "releases/release-2/index.md": RELEASE_2,
-            "releases/release-10/index.md": RELEASE_2,
+            "releases/R1-R10/release-2/index.md": RELEASE_2,
+            "releases/R1-R10/release-10/index.md": RELEASE_2,
             "specs/epics/E1-E10/E1-x/F1.3-c.md": feature("F1.3", 10),
             "specs/epics/E1-E10/E1-x/F1.4-d.md": feature("F1.4", 2),
         },
@@ -690,7 +690,9 @@ def test_render_features_lists_files_in_id_order(tmp_path: Path) -> None:
             + "| **Predecessors** | none |\n\n## S1.1.1 \u2014 s\n\n**State:** Closed (2026-01-01)\n"
         )
 
-    iteration = "| **Iteration** | [r](../../../../releases/release-1/index.md) |\n"
+    iteration = (
+        "| **Iteration** | [r](../../../../releases/R1-R10/release-1/index.md) |\n"
+    )
     work = _tree(
         tmp_path,
         {
@@ -730,7 +732,9 @@ def test_scope_link_text_is_the_title_with_pipes_escaped(
     feature = ACTIVE.replace("# F1.1 \u2014 A", "# F1.1 \u2014 A | B")
     work = _tree(tmp_path, {**VALID, "specs/epics/E1-E10/E1-x/F1.1-a.md": feature})
     scope = render_scope(work, work.releases[0])
-    assert "| [F1.1 \u2014 A \\| B](../../specs/epics/E1-E10/E1-x/F1.1-a.md) |" in scope
+    assert (
+        "| [F1.1 \u2014 A \\| B](../../../specs/epics/E1-E10/E1-x/F1.1-a.md) |" in scope
+    )
     _stable(SCOPE_BLOCK, scope)
 
 
@@ -744,7 +748,7 @@ def _states(epic: str, feature: str, story: str | None = None) -> dict[str, str]
         return "| **Start Date** | 2026-01-01 |\n" + closed
 
     iteration = (
-        "| **Iteration** | [release-1](../../../../releases/release-1/index.md) |\n"
+        "| **Iteration** | [release-1](../../../../releases/R1-R10/release-1/index.md) |\n"
         if feature != "New"
         else ""
     )
@@ -892,7 +896,7 @@ _RANGED = {
     "specs/epics/E1-E10/E3-three/index.md": _epic(3, "New", title="Three"),
     "specs/epics/E1-E10/E3-three/F3.1-a.md": ACTIVE,
     "specs/epics/E11-E20/E12-twelve/index.md": _epic(12, "New", title="Twelve"),
-    "releases/release-1/index.md": RELEASE,
+    "releases/R1-R10/release-1/index.md": RELEASE,
 }
 
 
@@ -908,3 +912,47 @@ def test_derived_links_carry_the_range_segment(tmp_path: Path) -> None:
     assert "(E1-E10/E3-three/index.md)" in render_epics(work)
     assert "(F3.1-a.md)" in render_features(work, work.epics[0])
     assert "epics/E1-E10/E3-three/F3.1-a.md" in render_scope(work, work.releases[0])
+
+
+_RANGED_FEATURE = (
+    "# F1.1 — A\n\n" + TABLE + "| **State** | Active |\n| **Parent** | E1 |\n"
+    "| **Iteration** | [Release 12](../../../../releases/R11-R20/release-12/index.md) |\n"
+    "| **Predecessors** | none |\n"
+)
+_RANGED_TREE = {
+    "specs/epics/E1-E10/E1-a/index.md": EPIC,
+    "specs/epics/E1-E10/E1-a/F1.1-b.md": _RANGED_FEATURE,
+    "releases/release-0/index.md": "# Release 0\n\n"
+    + TABLE
+    + "| **Status** | shipped |\n",
+    "releases/R1-R10/release-3/index.md": "# Release 3\n\n"
+    + TABLE
+    + "| **Status** | shipped |\n",
+    "releases/R11-R20/release-12/index.md": "# Release 12\n\n"
+    + TABLE
+    + "| **Status** | in progress |\n",
+}
+
+
+def test_load_work_reads_release_ranges(tmp_path: Path) -> None:
+    work = _tree(tmp_path, _RANGED_TREE)
+    assert [r.dir for r in work.releases] == [
+        "release-0",
+        "R1-R10/release-3",
+        "R11-R20/release-12",
+    ]
+    assert [r.number for r in work.releases] == [0, 3, 12]
+    assert work.features[0].iteration == "release-12"
+
+
+def test_board_and_scope_link_ranged_releases(tmp_path: Path) -> None:
+    work = _tree(tmp_path, _RANGED_TREE)
+    board = render_board(work)
+    assert (
+        "| [Release 12](../releases/R11-R20/release-12/index.md) | in progress | 1 Active |"
+        in board
+    )
+    release = next(r for r in work.releases if r.number == 12)
+    scope = render_scope(work, release)
+    assert "F1.1" in scope
+    assert "(../../../specs/epics/E1-E10/E1-a/F1.1-b.md)" in scope

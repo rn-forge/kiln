@@ -25,8 +25,8 @@
 
 <!-- END derived features -->
 
-Release: [release-1](../../../../releases/release-1/index.md) · Phase: D ·
-Estimate: 2–3 weeks
+Release: [release-1](../../../../releases/R1-R10/release-1/index.md) · Phase: D
+· Estimate: 2–3 weeks
 
 Repo `rn-forge/kiln`, **one distribution**: `rn-forge-kiln` (module
 `rn_forge.kiln`), which every generated repo takes as a pinned dev dependency

@@ -399,6 +399,29 @@ def test_apply_moves_a_flat_epic_into_its_range(
     assert "docs.naming" not in [f.code for f in checks.run(repo)]
 
 
+def test_apply_moves_a_flat_release_into_its_range(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    page = repo / "docs/releases/release-3/index.md"
+    page.parent.mkdir(parents=True, exist_ok=True)
+    page.write_text(
+        "# Release 3\n\n|  |  |\n| -- | -- |\n| **Status** | planned |\n\n"
+        "## Scope\n\n<!-- BEGIN derived scope -->\n<!-- END derived scope -->\n",
+        encoding="utf-8",
+    )
+
+    apply()
+
+    assert (repo / "docs/releases/R1-R10/release-3/index.md").is_file()
+    assert not (repo / "docs/releases/release-3").exists()
+    assert (
+        "moved docs/releases/release-3 -> docs/releases/R1-R10/release-3"
+        in capsys.readouterr().out
+    )
+    assert "docs.naming" not in [f.code for f in checks.run(repo)]
+
+
 def test_apply_dry_run_reports_the_move_and_moves_nothing(
     repo: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

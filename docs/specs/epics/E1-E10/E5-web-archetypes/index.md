@@ -18,8 +18,8 @@
 
 <!-- END derived features -->
 
-Release: [release-1](../../../../releases/release-1/index.md) · Phase: E ·
-Estimate: 2 weeks
+Release: [release-1](../../../../releases/R1-R10/release-1/index.md) · Phase: E
+· Estimate: 2 weeks
 
 Repo `rn-forge/kiln`. There are no hand-authored goldens: templates are written
 directly and approved through the render matrix

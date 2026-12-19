@@ -15,7 +15,7 @@
 
 <!-- END derived features -->
 
-Release: [release-1](../../../../releases/release-1/index.md) · Decision:
+Release: [release-1](../../../../releases/R1-R10/release-1/index.md) · Decision:
 [ADR-0010](../../../../adr/ADR-0010.md)
 
 kiln's canon stops at the repository's structure today. `src/` and `tests/` are

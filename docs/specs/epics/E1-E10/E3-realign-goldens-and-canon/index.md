@@ -17,8 +17,8 @@
 
 <!-- END derived features -->
 
-Release: [release-1](../../../../releases/release-1/index.md) · Phase: C.4 ·
-Estimate: 3 days
+Release: [release-1](../../../../releases/R1-R10/release-1/index.md) · Phase:
+C.4 · Estimate: 3 days
 
 Repo `rn-forge/kiln`, branch `feature/v1`. The hand-authored goldens are the
 reference [E4](../E4-generator/index.md) writes templates from

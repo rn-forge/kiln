@@ -99,16 +99,52 @@ def _check_numbered_naming(docs_root: Path) -> list[Finding]:
 
 
 def _check_release_naming(directory: Path) -> list[Finding]:
-    """Every release directory named to the shape, each with an ``index.md``."""
+    """Every range folder and release folder named to the shape, each release with an ``index.md``."""
     if not directory.is_dir():
         return []
     findings: list[Finding] = []
+    releases: list[tuple[Path, tuple[int, int] | None]] = []
     for path in sorted(p for p in directory.iterdir() if p.is_dir()):
-        if not policy.RELEASE_DIR.match(path.name):
+        found = policy.RELEASE_RANGE_DIR.match(path.name)
+        if found is None:
+            if path.name == "release-0":
+                releases.append((path, None))
+                continue
+            message = f"does not match {policy.RELEASE_RANGE_SHAPE}"
+            if policy.RELEASE_DIR.match(path.name):
+                message += (
+                    "; run task kiln:apply to move release folders into their ranges"
+                )
+            findings.append(error("naming", path, message))
+            continue
+        span = (int(found.group(1)), int(found.group(2)))
+        if span != layout.epic_range(span[0]):
+            findings.append(error("naming", path, f"{path.name} is not a range of ten"))
+            continue
+        for child in sorted(path.iterdir()):
+            if child.name.startswith("."):
+                continue
+            if child.is_dir():
+                releases.append((child, span))
+            else:
+                findings.append(
+                    error("naming", child, "a range folder holds only release folders")
+                )
+    for path, span in releases:
+        found = policy.RELEASE_DIR.match(path.name)
+        if found is None:
             findings.append(
                 error("naming", path, f"does not match {policy.RELEASE_SHAPE}")
             )
-        elif not (path / "index.md").exists():
+            continue
+        number = int(found.group(1))
+        if span is not None and number == 0:
+            findings.append(error("naming", path, "belongs in releases/"))
+        elif span is not None and layout.epic_range(number) != span:
+            findings.append(
+                error("naming", path, f"belongs in {policy.release_range_dir(number)}/")
+            )
+        if not (path / "index.md").exists():
             findings.append(
                 error("missing-index", path, f"{policy.RELEASE_SHAPE} has no index.md")
             )

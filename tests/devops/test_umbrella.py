@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from rn_forge.kiln.devops import cli, github, proc
+from rn_forge.kiln.devops import cli, github, proc, umbrella
 
 SHA = "abc1234"
 NOTES: list[str] = []
@@ -26,7 +26,7 @@ Body line.
 
 
 def _repo(root: Path, status: str, number: int = 2) -> Path:
-    page = root / "docs" / "releases" / f"release-{number}" / "index.md"
+    page = umbrella.release_folder(root / "docs" / "releases", number) / "index.md"
     page.parent.mkdir(parents=True)
     page.write_text(PAGE.format(status=status), encoding="utf-8")
     return page
@@ -229,7 +229,7 @@ RUN_ROW = (
 
 
 def _evidence_page(root: Path, run_row: str = RUN_ROW) -> Path:
-    page = root / "docs" / "releases" / "release-2" / "security.md"
+    page = root / "docs" / "releases" / "R1-R10" / "release-2" / "security.md"
     page.write_text(EVIDENCE_PAGE.format(run=run_row), encoding="utf-8")
     return page
 
@@ -332,3 +332,16 @@ def test_no_evidence_flag_attaches_nothing(
     assert _umbrella() == 0
     assert _creates(calls)[0][4] == "--title"
     assert runs == []
+
+
+def test_release_folder() -> None:
+    assert umbrella.release_folder(Path("r"), 0) == Path("r/release-0")
+    assert umbrella.release_folder(Path("r"), 12) == Path("r/R11-R20/release-12")
+
+
+def test_shipped_reads_release_zero_and_ranges(tmp_path: Path) -> None:
+    for folder in ("release-0", "R11-R20/release-12"):
+        page = tmp_path / folder / "index.md"
+        page.parent.mkdir(parents=True)
+        page.write_text(PAGE.format(status="shipped"), encoding="utf-8")
+    assert [r.tag for r in umbrella.shipped(tmp_path)] == ["release-0", "release-12"]

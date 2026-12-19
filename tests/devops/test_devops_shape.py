@@ -78,11 +78,11 @@ PAGES = {
 
 def test_umbrella_and_work_read_pages_alike(tmp_path: Path) -> None:
     for number, text in PAGES.items():
-        page = tmp_path / "releases" / f"release-{number}" / "index.md"
+        page = tmp_path / "releases" / "R1-R10" / f"release-{number}" / "index.md"
         page.parent.mkdir(parents=True)
         page.write_text(text, encoding="utf-8")
     shipped = {r.tag: r for r in umbrella.shipped(tmp_path / "releases")}
-    pages = {r.dir: r.page for r in model.load_work(tmp_path).releases}
+    pages = {r.name: r.page for r in model.load_work(tmp_path).releases}
     assert set(pages) == {"release-1", "release-2", "release-3"}
     assert {t for t, p in pages.items() if p.get("Status") == "shipped"} == set(shipped)
     for tag, release in shipped.items():

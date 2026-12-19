@@ -55,10 +55,24 @@ def _read(page: Path, tag: str) -> Release | None:
     return Release(tag, title, "\n".join(lines[end:]).strip("\n") + "\n")
 
 
+def release_folder(releases: Path, number: int) -> Path:
+    """Return the folder of release `number`: `release-0` at the top, else in its range of ten."""
+    if number == 0:
+        return releases / "release-0"
+    first = (number - 1) // 10 * 10 + 1
+    return releases / f"R{first}-R{first + 9}" / f"release-{number}"
+
+
+def _number(tag: str) -> int:
+    """Return the number of the release tagged `tag`."""
+    return int(tag.removeprefix("release-"))
+
+
 def shipped(releases: Path) -> list[Release]:
-    """Return the release of each `release-<n>/index.md` marked `shipped`, by number."""
+    """Return the release of each `release-0/` and `R<a>-R<b>/release-<n>/` page marked `shipped`, by number."""
     found: list[tuple[int, Release]] = []
-    for directory in releases.iterdir():
+    candidates = [releases / "release-0", *sorted(releases.glob("R*-R*/release-*"))]
+    for directory in candidates:
         match = _DIR_RE.fullmatch(directory.name)
         page = directory / "index.md"
         if match is None or not page.is_file():
@@ -95,7 +109,7 @@ def evidence_files(
     releases: Path, tag: str, dest: Path
 ) -> tuple[list[str], str | None]:
     """Return the evidence assets for release `tag`, downloaded into `dest`, or `[]` and why not."""
-    page = releases / tag / "security.md"
+    page = release_folder(releases, _number(tag)) / "security.md"
     if not page.is_file():
         return [], "no security.md"
     run = _page_run(page)
@@ -141,7 +155,7 @@ def run(releases: Path, sha: str, dry_run: bool, evidence: bool = False) -> int:
     files: list[str] = []
     if evidence:
         if dry_run:
-            page = releases / newest.tag / "security.md"
+            page = release_folder(releases, _number(newest.tag)) / "security.md"
             named = page.is_file() and _page_run(page) is not None
             files = [_RECORD, str(page)] if named else []
             why = "no security.md" if not page.is_file() else "security.md names no run"

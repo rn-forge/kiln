@@ -18,8 +18,9 @@
 
 <!-- END derived features -->
 
-Release: [release-1](../../../../releases/release-1/index.md) · Decisions:
-[ADR-0008](../../../../adr/ADR-0008.md), [ADR-0009](../../../../adr/ADR-0009.md)
+Release: [release-1](../../../../releases/R1-R10/release-1/index.md) ·
+Decisions: [ADR-0008](../../../../adr/ADR-0008.md),
+[ADR-0009](../../../../adr/ADR-0009.md)
 
 pykit adopted kiln's docs model on 2026-09-26, and kiln's docs checker was run
 against pykit's tree (the pykit docs alignment plan). It passed on everything

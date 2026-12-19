@@ -92,6 +92,11 @@ class Release:
     number: int
     dir: str
 
+    @property
+    def name(self) -> str:
+        """The `release-<n>` name a feature's `Iteration` gives (`Feature.iteration`)."""
+        return f"release-{self.number}"
+
 
 @dataclass(frozen=True)
 class Work:
@@ -275,10 +280,18 @@ def load_work(docs_root: Path) -> Work:
                     read_stories(path.read_text(encoding="utf-8")),
                 )
             )
+    releases_root = docs_root / "releases"
     releases = [
-        Release(_page(p)[0], page_number(p.parent.name), p.parent.name)
+        Release(
+            _page(p)[0],
+            page_number(p.parent.name),
+            p.parent.relative_to(releases_root).as_posix(),
+        )
         for p in sorted(
-            (docs_root / "releases").glob("release-*/index.md"),
+            [
+                *releases_root.glob("release-0/index.md"),
+                *releases_root.glob("R*-R*/release-*/index.md"),
+            ],
             key=lambda p: page_number(p.parent.name),
         )
     ]
