@@ -739,7 +739,21 @@ lint = ["self:check:dist"]
 name = "my-tool"
 owner = "my-org"            # the GitHub owner; required, no default
 options = ["json", "dry-run", "yes", "log-level"]
+# extend = "my_tool.cli:root"          # options on the root command; also on a [[cli.commands]] entry
+
+[lifecycle]                      # python-tool only; read by rn-forge-tooling, not by kiln
+product = "my_tool.product:PRODUCT"
+# extend = "my_tool.cli:self_group"    # options on `self`, run before any verb
+
+# [lifecycle.commands.install]
+# extend = "my_tool.lifecycle:install" # options added to `self install`
+# [lifecycle.commands.repair]
+# target = "my_tool.lifecycle:repair"  # adds `self repair`
 ```
+
+kiln copies `[cli]` and `[lifecycle]` into the package's `cli.toml` as written,
+`extend` and `[lifecycle.commands.<name>]` included, and does not validate them:
+`rn-forge-cli` and `rn-forge-tooling` refuse a bad entry, naming the key.
 
 `--backend` and `--frontend` map to the matching keys under `[archetype]`,
 validated by the archetype's own model. They select an implementation library,

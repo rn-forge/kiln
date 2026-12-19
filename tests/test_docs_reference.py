@@ -79,3 +79,14 @@ def test_the_reference_states_no_check_count() -> None:
         r"|fourteen|fifteen)\b"
     )
     assert number.findall(section) == []
+
+
+def test_the_reference_names_the_cli_extension_keys() -> None:
+    text = _text()
+    assert "[lifecycle.commands.install]" in text
+    assert "[lifecycle.commands.repair]" in text
+    assert '# extend = "my_tool.cli:root"' in text
+    assert (
+        "as written, `extend` and `[lifecycle.commands.<name>]` included, "
+        "and does not validate them"
+    ) in text
