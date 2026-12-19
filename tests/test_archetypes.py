@@ -231,7 +231,7 @@ def test_a_web_app_table_under_a_python_app_config_is_rejected(
 
 
 def test_requirement_is_a_range() -> None:
-    assert archetypes.requirement("rn-forge-cli") == "rn-forge-cli>=0.2.6,<0.3"
+    assert archetypes.requirement("rn-forge-cli") == "rn-forge-cli>=0.2.7,<0.3"
 
 
 def test_every_tag_is_pinned() -> None:
@@ -252,11 +252,11 @@ def test_every_tag_is_pinned() -> None:
         assert re.fullmatch(rf"{key}-v\d+\.\d+\.\d+", tag)
 
 
-def test_floors_are_pykit_release_17() -> None:
+def test_floors_take_release_18_cli_and_tooling() -> None:
     assert archetypes.RN_FORGE_TAGS == {
         "rn-forge-commons": "rn-forge-commons-v0.10.8",
-        "rn-forge-cli": "rn-forge-cli-v0.2.6",
-        "rn-forge-tooling": "rn-forge-tooling-v0.5.2",
+        "rn-forge-cli": "rn-forge-cli-v0.2.7",
+        "rn-forge-tooling": "rn-forge-tooling-v0.5.3",
         "rn-forge-web": "rn-forge-web-v0.5.1",
         "rn-forge-auth": "rn-forge-auth-v0.2.5",
         "rn-forge-django": "rn-forge-django-v0.7.5",

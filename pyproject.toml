@@ -18,8 +18,8 @@ classifiers = [
 # rn-forge libraries resolve from PyPI by range (ADR-0018).
 dependencies = [
     "rn-forge-commons[pydantic,markdown,templates,prompts]>=0.10.8,<0.11",
-    "rn-forge-cli>=0.2.6,<0.3",
-    "rn-forge-tooling>=0.5.2,<0.6",
+    "rn-forge-cli>=0.2.7,<0.3",
+    "rn-forge-tooling>=0.5.3,<0.6",
     "packaging>=24",
     # The docs checks read `exclude_docs` the way MkDocs does, with its matcher.
     "pathspec>=1.1",

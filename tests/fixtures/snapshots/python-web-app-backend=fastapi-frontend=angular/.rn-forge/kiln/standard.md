@@ -173,7 +173,7 @@ release:
 ```toml
 dependencies = [
   "rn-forge-commons>=0.10.8,<0.11",
-  "rn-forge-cli>=0.2.6,<0.3",
+  "rn-forge-cli>=0.2.7,<0.3",
 ]
 ```
 

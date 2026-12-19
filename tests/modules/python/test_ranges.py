@@ -61,7 +61,7 @@ def test_a_git_pin_becomes_a_range(root: Path) -> None:
 
     (move,) = ranges.plan(KilnConfig.load(root), root)
 
-    assert move.new == "rn-forge-cli>=0.2.6,<0.3"
+    assert move.new == "rn-forge-cli>=0.2.7,<0.3"
     assert move.old_floor == "0.1.3"
     assert move.breaking
 
@@ -98,7 +98,7 @@ def test_groups_and_optional_dependencies_move(root: Path) -> None:
 
     moves = ranges.plan(KilnConfig.load(root), root)
 
-    assert [move.new for move in moves] == [NEW, "rn-forge-cli>=0.2.6,<0.3"]
+    assert [move.new for move in moves] == [NEW, "rn-forge-cli>=0.2.7,<0.3"]
 
 
 def test_write_changes_only_the_moved_strings(root: Path) -> None:
@@ -110,7 +110,7 @@ def test_write_changes_only_the_moved_strings(root: Path) -> None:
     ranges.write(root, moves)
 
     assert path.read_text(encoding="utf-8") == before.replace(OLD, NEW).replace(
-        "rn-forge-cli>=0.1.3,<0.2", "rn-forge-cli>=0.2.6,<0.3"
+        "rn-forge-cli>=0.1.3,<0.2", "rn-forge-cli>=0.2.7,<0.3"
     )
 
 

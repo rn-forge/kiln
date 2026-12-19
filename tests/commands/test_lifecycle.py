@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import sys
 from collections.abc import Callable
 import shutil
 from importlib import metadata
@@ -29,7 +30,7 @@ from rn_forge.kiln.modules.core import cycle
 from rn_forge.kiln.modules.core.config.schema import RootConfig
 
 from tests.conftest import INSTALLED_COMMIT, requires
-from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.constants import CONFIG_PATH, ArchetypeName
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -256,3 +257,43 @@ def test_self_doctor_after_an_install_reports_install_ok(
     out = capsys.readouterr().out
     assert "install.ok" in out
     assert "ERROR" not in out
+
+
+def test_a_generated_tool_takes_an_install_extension(
+    rendered_copy: Callable[..., Path],
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root = rendered_copy(ArchetypeName.PYTHON_TOOL)
+    config = root / CONFIG_PATH
+    config.write_text(
+        config.read_text(encoding="utf-8")
+        + '\n[lifecycle.commands.install]\nextend = "python_tool.extension:install"\n',
+        encoding="utf-8",
+    )
+    (root / "src/python_tool/extension.py").write_text(
+        '"""An install extension."""\n\n'
+        "from typing import Annotated\n\n"
+        "from rn_forge.cli import Option\n\n\n"
+        "def install(\n"
+        '    source: Annotated[str | None, Option("--source", help="Where the files came from.")] = None,\n'
+        ") -> None:\n"
+        '    """Install."""\n'
+        "    del source\n",
+        encoding="utf-8",
+    )
+    cycle.apply(root)
+    for name in [n for n in sys.modules if n.split(".")[0] == "python_tool"]:
+        monkeypatch.delitem(sys.modules, name, raising=False)
+    monkeypatch.syspath_prepend(str(root / "src"))
+    version = metadata.version
+    monkeypatch.setattr(
+        metadata,
+        "version",
+        lambda name: "0.0.0" if name == ArchetypeName.PYTHON_TOOL else version(name),
+    )
+
+    app = build_tool_app(root / "src/python_tool/cli.toml")
+
+    assert app.run(["self", "install", "--help"]) == 0
+    assert "--source" in capsys.readouterr().out

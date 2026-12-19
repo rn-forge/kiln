@@ -42,8 +42,8 @@ RN_FORGE_PREFIX = "rn-forge-"
 
 RN_FORGE_TAGS = {
     "rn-forge-commons": "rn-forge-commons-v0.10.8",
-    "rn-forge-cli": "rn-forge-cli-v0.2.6",
-    "rn-forge-tooling": "rn-forge-tooling-v0.5.2",
+    "rn-forge-cli": "rn-forge-cli-v0.2.7",
+    "rn-forge-tooling": "rn-forge-tooling-v0.5.3",
     "rn-forge-web": "rn-forge-web-v0.5.1",
     "rn-forge-auth": "rn-forge-auth-v0.2.5",
     "rn-forge-django": "rn-forge-django-v0.7.5",
@@ -51,8 +51,9 @@ RN_FORGE_TAGS = {
     "rn-forge-sqlalchemy": "rn-forge-sqlalchemy-v0.2.8",
     "rn-forge-data": "rn-forge-data-v0.1.8",
 }
-"""pykit's release tags, read from pykit on 2026-12-09
-(`release-17`). A requirement's floor is its tag's version
+"""pykit's release tags: `rn-forge-cli` and `rn-forge-tooling` read from
+pykit on 2026-12-19 (`release-18`), the rest on 2026-12-09 (`release-17`).
+A requirement's floor is its tag's version
 ([ADR-0018](https://github.com/rn-forge/kiln/blob/main/docs/adr/ADR-0018.md))."""
 KILN_REF = "feature/v1"
 """The ref `kiln new` pins, until a kiln release is tagged."""
