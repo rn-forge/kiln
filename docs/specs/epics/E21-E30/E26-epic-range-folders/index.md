@@ -2,9 +2,8 @@
 
 |  |  |
 | -- | -- |
-| **State** | Closed |
+| **State** | Active |
 | **Start Date** | 2026-12-11 |
-| **Closed Date** | 2026-12-11 |
 
 <!-- BEGIN derived features -->
 
@@ -12,10 +11,12 @@
 | -- | -- | -- | -- |
 | [F26.1 — Epics live in range folders](F26.1-epics-live-in-range-folders.md) | Closed | release-1 | 2 Closed |
 | [F26.2 — The epic list shows open epics by status](F26.2-epic-list-by-status.md) | Closed | release-1 | 1 Closed |
+| [F26.3 — Releases live in range folders](F26.3-releases-live-in-range-folders.md) | New | release-1 | 2 New |
 
 <!-- END derived features -->
 
-Decision: [ADR-0024](../../../../adr/ADR-0024.md) (accepted 2026-12-11)
+Decisions: [ADR-0024](../../../../adr/ADR-0024.md) (accepted 2026-12-11),
+[ADR-0027](../../../../adr/ADR-0027.md) (accepted 2026-12-19)
 
 Epic folders move into fixed ranges of ten,
 `docs/specs/epics/E<a>-E<b>/E<n>-<slug>/`, so the top level of `epics/` stays
@@ -27,15 +28,19 @@ range, and `epics/index.md` adds a By status view above its range tables.
 kiln's loader, sidebar, derived regions and doctor, a one-time move that
 `kiln apply` makes, the standard's text, and kiln's own tree.
 [F26.2](F26.2-epic-list-by-status.md) adds the By status view.
+[F26.3](F26.3-releases-live-in-range-folders.md) does the same for release
+folders, `docs/releases/R<a>-R<b>/release-<n>/`, with `release-0/` kept at the
+top ([ADR-0027](../../../../adr/ADR-0027.md)).
 
 Every other repository moves when it next runs `kiln upgrade` or
 `task kiln:apply` on a kiln that carries F26.1. No adoption feature is needed:
 the move runs inside `apply`, and the gate `kiln upgrade` runs afterwards fails
 on a flat tree.
 
-Closed 2026-12-11: F26.1's acceptance block passed on `feature/v1` at `53753272`
-(3468 tests, strict docs build, idempotent `task kiln:apply`), and S26.2.1's
-gate passed.
+F26.1 and F26.2 closed 2026-12-11: F26.1's acceptance block passed on
+`feature/v1` at `53753272` (3468 tests, strict docs build, idempotent
+`task kiln:apply`), and S26.2.1's gate passed. F26.3 reopened the epic on
+2026-12-19.
 
 ## Context
 

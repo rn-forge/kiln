@@ -39,6 +39,7 @@ it generates.
 | [0024](ADR-0024.md) | Epic folders live in fixed ranges of ten, and kiln moves them there once | the `docs/specs/epics/` tree of every `mkdocs` repository, and kiln's |
 | [0025](ADR-0025.md) | A repository with no code is the `docs-site` archetype | the archetype catalogue, and `docs-site` repositories |
 | [0026](ADR-0026.md) | `sync` trims the environments; `clean` removes everything regenerable | the root verbs of every repository kiln generates, and kiln's |
+| [0027](ADR-0027.md) | Release folders live in fixed ranges of ten, and kiln moves them there once | the `docs/releases/` tree of every `mkdocs` repository, and kiln's |
 
 <!-- BEGIN rn-forge kiln -->
 
