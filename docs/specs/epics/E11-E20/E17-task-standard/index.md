@@ -2,8 +2,9 @@
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-11-05 |
+| **Closed Date** | 2026-12-19 |
 
 <!-- BEGIN derived features -->
 
@@ -49,3 +50,7 @@ deletes the uv cache outright and leaves the environments to grow. The owner
 wants a `sync` verb that trims them and a `clean` that removes everything
 regenerable, after asking ([ADR-0026](../../../../adr/ADR-0026.md)). It adds one
 root verb and renames none.
+
+**Reopened 2026-12-19** for [F17.5](F17.5-upgrade-skips-the-prune.md): F17.4's
+prune deadlocks `task kiln:upgrade`, whose own kiln holds the uv cache. It
+changes no public task name.
