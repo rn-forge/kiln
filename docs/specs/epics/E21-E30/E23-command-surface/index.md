@@ -17,7 +17,7 @@
 | [F23.6 — `kiln new` asks with menus](F23.6-new-asks-with-menus.md) | Closed | release-1 | 1 Closed |
 | [F23.7 — Doctor's JSON carries every finding field](F23.7-doctor-json-carries-every-finding-field.md) | Closed | release-1 | 2 Closed |
 | [F23.8 — kiln's CLI takes root and subcommand options through the command context](F23.8-options-through-the-command-context.md) | Closed | release-1 | 1 Closed |
-| [F23.9 — Extension keys reach generated tools](F23.9-extension-keys-reach-generated-tools.md) | Active | release-1 | 3 New |
+| [F23.9 — Extension keys reach generated tools](F23.9-extension-keys-reach-generated-tools.md) | Active | release-1 | 2 New · 1 Closed |
 | [F23.10 — `kiln apply` refreshes config.toml's comments](F23.10-apply-refreshes-config-comments.md) | Closed | release-1 | 2 Closed |
 | [F23.11 — The standard names every doctor check, without a count](F23.11-the-standard-names-every-check.md) | Closed | release-1 | 1 Closed |
 | [F23.12 — `kiln apply` drops a removed key's provenance](F23.12-apply-prunes-removed-config-keys.md) | Closed | release-1 | 1 Closed |

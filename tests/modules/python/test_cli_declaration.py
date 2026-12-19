@@ -8,9 +8,11 @@ from pathlib import Path
 from tests.conftest import write_config
 from rn_forge.commons.generation import Artifact, ArtifactKind
 
+from rn_forge.kiln import checks
 from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.modules.core import cycle
 from rn_forge.kiln.modules.python import artifacts
-from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.constants import CONFIG_PATH, ArchetypeName
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -21,6 +23,28 @@ help = "A tool."
 
 [lifecycle]
 verbs = ["version"]
+"""
+
+EXTENDED_TAIL = """
+[cli]
+name = "python-tool"
+help = "A tool."
+extend = "python_tool.cli:root"
+
+[[cli.commands]]
+name = "sync"
+target = "python_tool.sync:app"
+extend = "python_tool.sync:extra"
+
+[lifecycle]
+verbs = ["version", "install"]
+extend = "python_tool.cli:self_group"
+
+[lifecycle.commands.install]
+extend = "python_tool.cli:install_flags"
+
+[lifecycle.commands.repair]
+target = "python_tool.cli:repair"
 """
 
 
@@ -65,3 +89,67 @@ def test_kilns_own_cli_declaration_is_rendered() -> None:
 
     assert declaration.path == "src/rn_forge/kiln/cli.toml"
     assert (ROOT / declaration.path).read_text(encoding="utf-8") == declaration.content
+
+
+def _extended(tmp_path: Path) -> KilnConfig:
+    return KilnConfig.load(
+        write_config(
+            tmp_path,
+            ArchetypeName.PYTHON_TOOL,
+            name=ArchetypeName.PYTHON_TOOL,
+            tail=EXTENDED_TAIL,
+        )
+    )
+
+
+def test_the_extension_keys_round_trip_through_cli_toml(tmp_path: Path) -> None:
+    config = _extended(tmp_path)
+
+    [declaration] = _declarations(config)
+
+    parsed = tomllib.loads(declaration.content)
+    assert parsed["cli"] == config.document.cli
+    assert parsed["lifecycle"] == config.document.lifecycle
+    assert parsed["lifecycle"]["commands"]["repair"] == {
+        "target": "python_tool.cli:repair"
+    }
+
+
+def test_lifecycle_commands_dump_as_tables(tmp_path: Path) -> None:
+    [declaration] = _declarations(_extended(tmp_path))
+
+    lines = declaration.content.splitlines()
+    assert "[lifecycle.commands.install]" in lines
+    assert "[lifecycle.commands.repair]" in lines
+    assert "commands = {" not in declaration.content
+
+
+def test_a_tool_using_the_extension_keys_has_no_drift(rendered_copy) -> None:
+    root = rendered_copy(ArchetypeName.PYTHON_TOOL)
+    path = root / CONFIG_PATH
+    text = path.read_text(encoding="utf-8")
+    for anchor, addition in (
+        ('distribution = "python-tool"\n', 'extend = "python_tool.cli:root"\n'),
+        (
+            'target = "python_tool.commands.hello:hello"\n',
+            'extend = "python_tool.commands.hello:extra"\n',
+        ),
+        (
+            'product = "python_tool.product:PRODUCT"\n',
+            'extend = "python_tool.cli:self_group"\n\n'
+            "[lifecycle.commands.install]\n"
+            'extend = "python_tool.cli:install_flags"\n\n'
+            "[lifecycle.commands.repair]\n"
+            'target = "python_tool.cli:repair"\n',
+        ),
+    ):
+        changed = text.replace(anchor, anchor + addition, 1)
+        assert changed != text
+        text = changed
+    path.write_text(text, encoding="utf-8")
+
+    cycle.apply(root)
+
+    declaration = (root / "src/python_tool/cli.toml").read_text(encoding="utf-8")
+    assert "[lifecycle.commands.repair]" in declaration
+    assert "artifact.drift" not in {f.code for f in checks.run(root)}
