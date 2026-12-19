@@ -75,7 +75,7 @@ def test_the_registry_holds_every_migration_module() -> None:
     on_disk = {
         path.stem
         for path in MIGRATIONS_DIR.glob("*.py")
-        if path.stem not in {"__init__", "base"}
+        if path.stem not in {"__init__", "base", "relocate"}
     }
     assert len(names) == len(set(names))
     conversions = {

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from rn_forge.kiln.modules.docs import layout
+from rn_forge.kiln.modules.docs import layout, policy
 
 
 @pytest.mark.parametrize(
@@ -21,3 +21,12 @@ def test_the_patterns_match_kiln_names() -> None:
     assert layout.RANGE_DIR.match("E21-E30")
     assert layout.FEATURE_PAGE.match("F28.3-constants-and-utilities.md")
     assert not layout.FEATURE_PAGE.match("F28.3-Bad.md")
+
+
+def test_release_range_dir() -> None:
+    assert policy.release_range_dir(1) == "R1-R10"
+    assert policy.release_range_dir(10) == "R1-R10"
+    assert policy.release_range_dir(11) == "R11-R20"
+    assert policy.release_range_dir(19) == "R11-R20"
+    with pytest.raises(ValueError):
+        policy.release_range_dir(0)

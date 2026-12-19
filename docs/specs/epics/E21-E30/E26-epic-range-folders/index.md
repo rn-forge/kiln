@@ -11,7 +11,7 @@
 | -- | -- | -- | -- |
 | [F26.1 — Epics live in range folders](F26.1-epics-live-in-range-folders.md) | Closed | release-1 | 2 Closed |
 | [F26.2 — The epic list shows open epics by status](F26.2-epic-list-by-status.md) | Closed | release-1 | 1 Closed |
-| [F26.3 — Releases live in range folders](F26.3-releases-live-in-range-folders.md) | New | release-1 | 2 New |
+| [F26.3 — Releases live in range folders](F26.3-releases-live-in-range-folders.md) | Active | release-1 | 1 New · 1 Closed |
 
 <!-- END derived features -->
 

@@ -22,8 +22,11 @@ __all__ = [
     "KEBAB_NAME",
     "RELEASES",
     "RELEASE_DIR",
+    "RELEASE_RANGE_DIR",
+    "RELEASE_RANGE_SHAPE",
     "RELEASE_SHAPE",
     "STATUS_LINE",
+    "release_range_dir",
 ]
 
 INSTRUCTION_FILES = ("AGENTS.md",)
@@ -47,6 +50,19 @@ ADR_SHAPE = "ADR-<nnnn>.md"
 RELEASES = "releases"
 RELEASE_DIR = re.compile(r"^release-(\d+)$")
 RELEASE_SHAPE = "release-<n>/"
+RELEASE_RANGE_DIR = re.compile(r"^R(\d+)-R(\d+)$")
+"""A release range folder name."""
+RELEASE_RANGE_SHAPE = "R<a>-R<b>/"
+"""How a release range folder is written in messages."""
+
+
+def release_range_dir(number: int) -> str:
+    """The `R<a>-R<b>` folder of ten that holds release *number* (at least 1)."""
+    if number < 1:
+        raise ValueError(f"release number must be at least 1, got {number}")
+    first = (number - 1) // 10 * 10 + 1
+    return f"R{first}-R{first + 9}"
+
 
 IDEAS = "specs/ideas"
 """The ideas folder, under the docs root."""

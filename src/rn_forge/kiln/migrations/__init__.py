@@ -22,6 +22,7 @@ from rn_forge.kiln.migrations import (
     flat_archetype,
     legacy_tree,
     lifecycle_flag,
+    release_ranges,
     sparse_config,
     unused_keys,
 )
@@ -32,6 +33,7 @@ __all__ = ["DOCUMENT_CONVERSIONS", "MIGRATIONS", "Migrated", "Move", "convert", 
 MIGRATIONS: tuple[ModuleType, ...] = (
     legacy_tree,
     epic_ranges,
+    release_ranges,
     derived_fences,
     block_entries,
     sparse_config,

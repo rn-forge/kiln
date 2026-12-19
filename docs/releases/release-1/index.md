@@ -173,7 +173,7 @@ generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
 | [F25.2 — A change only to documentation runs no package tests, smoke or scan, on every archetype](../../specs/epics/E21-E30/E25-ci-run-time/F25.2-docs-only-changes-run-no-tests.md) | E25 | Closed |
 | [F26.1 — Epics live in range folders](../../specs/epics/E21-E30/E26-epic-range-folders/F26.1-epics-live-in-range-folders.md) | E26 | Closed |
 | [F26.2 — The epic list shows open epics by status](../../specs/epics/E21-E30/E26-epic-range-folders/F26.2-epic-list-by-status.md) | E26 | Closed |
-| [F26.3 — Releases live in range folders](../../specs/epics/E21-E30/E26-epic-range-folders/F26.3-releases-live-in-range-folders.md) | E26 | New |
+| [F26.3 — Releases live in range folders](../../specs/epics/E21-E30/E26-epic-range-folders/F26.3-releases-live-in-range-folders.md) | E26 | Active |
 | [F27.1 — `kiln new --archetype docs-site` renders a docs-only repository](../../specs/epics/E21-E30/E27-docs-site-archetype/F27.1-docs-site-archetype.md) | E27 | Closed |
 | [F28.1 — Committed render snapshots](../../specs/epics/E21-E30/E28-release-1-reset/F28.1-render-snapshots.md) | E28 | Closed |
 | [F28.2 — Migrations in one package](../../specs/epics/E21-E30/E28-release-1-reset/F28.2-migrations-package.md) | E28 | Closed |

@@ -17,7 +17,7 @@ def _modules(root: Path) -> set[str]:
     return {
         path.stem
         for path in (root / PACKAGE_DIR).glob("*.py")
-        if path.stem not in {"__init__", "base"}
+        if path.stem not in {"__init__", "base", "relocate"}
     }
 
 
