@@ -149,6 +149,7 @@ def _mkdocs_yml(engine: TemplateEngine, config: KilnConfig, root: Path) -> Artif
             "site_url": f"https://{config.owner}.github.io/{config.name}/",
             "repo_url": f"https://github.com/{config.owner}/{config.name}",
             "archetype": config.archetype,
+            "python_product": config.manifest.python_product,
             "kiln_version": __version__,
             "source_paths": ", ".join(sources),
             "site_dir": config.docs.site_dir,

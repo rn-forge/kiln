@@ -25,10 +25,15 @@ _DOCS_GROUP_MKDOCS_LIB = [
 ]
 """`_DOCS_GROUP_MKDOCS` plus the monorepo plugin, for `python-lib`, which
 includes each package's site."""
+_DOCS_GROUP_NO_PACKAGE = ["mkdocs-material>=9.6"]
+"""Added to the `docs` group beside the shared entries for an archetype with no
+Python product, whose site documents no Python API."""
 
 
 def docs_group(config: KilnConfig) -> list[str]:
     """The `docs` dependency group `kiln new` writes for *config*, entry by entry."""
+    if not config.manifest.python_product:
+        return [*_DOCS_GROUP, *_DOCS_GROUP_NO_PACKAGE]
     mkdocs_group = (
         _DOCS_GROUP_MKDOCS_LIB
         if config.manifest.layout == "workspace"

@@ -362,6 +362,31 @@ def _rendered_mkdocs(root: Path) -> str:
 
 
 @pytest.mark.parametrize(
+    ("archetype", "extra"),
+    [
+        (ArchetypeName.DOCS_SITE, {"sonar": False}),
+        (ArchetypeName.NODE_LIB, {}),
+    ],
+)
+def test_no_package_archetypes_render_no_mkdocstrings(
+    tmp_path: Path, archetype: str, extra: dict[str, Any]
+) -> None:
+    body = _rendered_mkdocs(_config_root(tmp_path, archetype, **extra))
+    assert "mkdocstrings" not in body
+    assert "- search\n" in body
+    assert YamlUtils.load(body.replace("!!python/name:", ""))["plugins"][0] == "search"
+
+
+@pytest.mark.parametrize("archetype", sorted({*ARCHETYPES, ArchetypeName.PYTHON_LIB}))
+def test_python_archetypes_keep_mkdocstrings(tmp_path: Path, archetype: str) -> None:
+    extra = (
+        {"packages": ["packages/a"]} if archetype == ArchetypeName.PYTHON_LIB else {}
+    )
+    body = _rendered_mkdocs(_config_root(tmp_path, archetype, **extra))
+    assert "- mkdocstrings:\n" in body
+
+
+@pytest.mark.parametrize(
     ("archetype", "extra", "paths"),
     [
         (ArchetypeName.PYTHON_APP, "", "[src]"),

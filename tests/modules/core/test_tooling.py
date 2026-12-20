@@ -49,6 +49,7 @@ DOCS_NONE = [
     "mdformat-gfm>=0.4",
     "mdformat-mkdocs>=5.3.0",
 ]
+DOCS_NO_PACKAGE = [*DOCS_NONE, "mkdocs-material>=9.6"]
 DOCS_MKDOCS = [*DOCS_NONE, "mkdocs-material>=9.6", "mkdocstrings[python]>=0.30"]
 DOCS_MKDOCS_LIB = [
     *DOCS_NONE,
@@ -72,7 +73,7 @@ def _expected(archetype: str) -> dict[str, list[str]]:
     lib = archetype == ArchetypeName.PYTHON_LIB
     if archetype in (ArchetypeName.NODE_LIB, ArchetypeName.DOCS_SITE):
         dev = sorted([*CORE_TOOLS, *CICD_TOOLS], key=distribution)
-        return {"dev": dev, "docs": DOCS_MKDOCS}
+        return {"dev": dev, "docs": DOCS_NO_PACKAGE}
     group = DOCS_MKDOCS_LIB if lib else DOCS_MKDOCS
     return {"dev": DEV_LIB if lib else DEV, "docs": group}
 

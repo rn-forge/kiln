@@ -33,7 +33,7 @@ theme:
 {{ theme_extra }}plugins:
   - search
 {% if archetype == "python-lib" %}  - monorepo
-{% endif %}  - mkdocstrings:
+{% endif %}{% if python_product %}  - mkdocstrings:
       handlers:
         python:
           paths: [{{ source_paths }}]
@@ -46,7 +46,7 @@ theme:
             show_root_heading: true
             show_symbol_type_heading: true
             show_symbol_type_toc: true
-{{ plugins_extra }}markdown_extensions:
+{% endif %}{{ plugins_extra }}markdown_extensions:
   - admonition
   - attr_list
   - pymdownx.highlight:
