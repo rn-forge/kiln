@@ -149,6 +149,11 @@ nav:
               - F7.12 — kiln and its archetypes take pykit's Release 17: specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.12-pykit-release-17.md
           - E8 — The Azure DevOps CI provider:
               - specs/epics/E1-E10/E8-ado-provider/index.md
+              - F8.1 — `ci.provider`, and how kiln renders Azure Pipelines: specs/epics/E1-E10/E8-ado-provider/F8.1-provider-decision.md
+              - F8.2 — `docs-site` on Azure DevOps: specs/epics/E1-E10/E8-ado-provider/F8.2-docs-site-on-ado.md
+              - F8.3 — The Python archetypes on Azure DevOps: specs/epics/E1-E10/E8-ado-provider/F8.3-python-on-ado.md
+              - F8.4 — `node-lib` on Azure DevOps: specs/epics/E1-E10/E8-ado-provider/F8.4-node-lib-on-ado.md
+              - F8.5 — Dependency updates and pipeline lint on Azure DevOps: specs/epics/E1-E10/E8-ado-provider/F8.5-maintenance-on-ado.md
           - E9 — The node archetypes:
               - specs/epics/E1-E10/E9-node-archetypes/index.md
               - F9.1 — `node-lib` renders ngkit's CI: specs/epics/E1-E10/E9-node-archetypes/F9.1-node-lib-hosts-ngkit-ci.md
@@ -288,6 +293,7 @@ nav:
               - specs/epics/E21-E30/E25-ci-run-time/index.md
               - F25.1 — `sonar` skips a change that touches only `docs/`: specs/epics/E21-E30/E25-ci-run-time/F25.1-sonar-skips-docs-only-changes.md
               - F25.2 — A change only to documentation runs no package tests, smoke or scan, on every archetype: specs/epics/E21-E30/E25-ci-run-time/F25.2-docs-only-changes-run-no-tests.md
+              - F25.3 — `sonar` reuses the coverage the test jobs measured: specs/epics/E21-E30/E25-ci-run-time/F25.3-sonar-reuses-coverage.md
           - E26 — Epic range folders:
               - specs/epics/E21-E30/E26-epic-range-folders/index.md
               - F26.1 — Epics live in range folders: specs/epics/E21-E30/E26-epic-range-folders/F26.1-epics-live-in-range-folders.md
@@ -309,6 +315,7 @@ nav:
               - F28.9 — Options no repository sets, removed: specs/epics/E21-E30/E28-release-1-reset/F28.9-unused-options-removed.md
               - F28.10 — A test suite that follows the code: specs/epics/E21-E30/E28-release-1-reset/F28.10-tests-follow-the-code.md
               - F28.11 — One version, on the package that ships: specs/epics/E21-E30/E28-release-1-reset/F28.11-one-version-per-shipped-package.md
+              - F28.12 — No-package repositories carry no Python tooling, old ones included: specs/epics/E21-E30/E28-release-1-reset/F28.12-no-package-docs-and-migration.md
           - E29 — Internal packages in the application archetypes:
               - specs/epics/E21-E30/E29-internal-packages/index.md
               - F29.1 — Internal packages in the web archetypes: specs/epics/E21-E30/E29-internal-packages/F29.1-web-internal-packages.md

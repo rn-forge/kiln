@@ -2,9 +2,8 @@
 
 |  |  |
 | -- | -- |
-| **State** | Closed |
+| **State** | Active |
 | **Start Date** | 2026-12-12 |
-| **Closed Date** | 2026-12-15 |
 
 <!-- BEGIN derived features -->
 
@@ -21,6 +20,7 @@
 | [F28.9 — Options no repository sets, removed](F28.9-unused-options-removed.md) | Closed | release-1 | 3 Closed |
 | [F28.10 — A test suite that follows the code](F28.10-tests-follow-the-code.md) | Closed | release-1 | 4 Closed |
 | [F28.11 — One version, on the package that ships](F28.11-one-version-per-shipped-package.md) | Closed | release-1 | 1 Closed |
+| [F28.12 — No-package repositories carry no Python tooling, old ones included](F28.12-no-package-docs-and-migration.md) | New | release-1 | 1 New |
 
 <!-- END derived features -->
 
@@ -95,3 +95,6 @@ F18.3's area epics describe the reset code.
   moves to `independent`, kiln's ngkit range moves (`modules/node/ranges.py`,
   one `NGKIT_VERSION` today) must track a version per package. The decision is
   ngkit's, not this epic's.
+
+F28.12 reopened the epic on 2026-12-20: F28.7's no-package tooling, finished for
+repositories rendered before it.
