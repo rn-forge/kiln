@@ -164,7 +164,7 @@ def test_turning_sonar_off_updates_only_the_block_and_standard(
         for key, action in _actions(root, tmp_path).items()
         if action not in (Action.UNCHANGED, Action.SKIP)
     }
-    # `cicd` owns the Sonar job, its workflow and the properties file, so those rows move as well, and `tasks` owns the `sonar:local` verb.
+    # `cicd` owns the Sonar job, its workflow and the properties file, so those rows move as well, and `tasks` owns the `sonar:local` verb and the `ci:sonar:coverage` task.
     assert changed == {
         BLOCK_KEY,
         STANDARD,
@@ -172,6 +172,7 @@ def test_turning_sonar_off_updates_only_the_block_and_standard(
         ".github/workflows/_sonar.yml",
         "sonar-project.properties",
         "Taskfile.yml",
+        "tasks/ci.yml",
         "tasks/sonar.yml",
     }
 

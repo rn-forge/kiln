@@ -58,7 +58,7 @@
     },
     ".github/workflows/_sonar.yml": {
       "begin_marker": null,
-      "content_hash": "4f66451e3ac5777ea836fc44500f3486966ae61725a629dabf90fd5b53de50f3",
+      "content_hash": "6f2a5f27b78d45abdd841e85eb2ae5b93e407af4cb39f3b1b81ce2a33a2b3e2c",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -74,7 +74,7 @@
     },
     ".github/workflows/ci.yml": {
       "begin_marker": null,
-      "content_hash": "e2cfbaba872f526ca12a15c44596632e5e370bb57cf447d3619648d60dea4a80",
+      "content_hash": "55c76542ea91d457b5a4ca9de1dedc479162c313fd7b621f353ea00d0c74691a",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -106,7 +106,7 @@
     },
     ".rn-forge/kiln/standard.md": {
       "begin_marker": null,
-      "content_hash": "63903fb2a672a6ad313d778df0de4e8927f5957c65c446da0b367be3c6265139",
+      "content_hash": "46c20431582313e70fc137d7a0f9ccbf7483d7b075dbf49b3e20c36aec7c1df5",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -402,7 +402,7 @@
     },
     "tasks/ci.yml": {
       "begin_marker": null,
-      "content_hash": "2992ebb6a0024ddcec741bb56188ef2bcbb61390cfe8d4736fba4d728554b38a",
+      "content_hash": "0f3b7c2aee4ee33f96773fac04e229032940d26914f26310ad639e5ab3b39f7a",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",

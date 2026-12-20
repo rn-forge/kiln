@@ -58,6 +58,20 @@ tasks:
     cmds:
       - '{{.DEVOPS}} sonar-target'
 
+  sonar:coverage:
+    desc: "CI only: Cover the packages no job measured, then combine every .coverage.* file into coverage.xml (SELECTED = the plan's packages, as JSON)."
+    cmds:
+      - |
+        set -euo pipefail
+        selected=$(jq -r '.[].dir' <<<"$SELECTED")
+        for dir in ; do
+          if ! grep -qxF "$dir" <<<"$selected"; then
+            COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.${dir##*/}" uv run --directory "$dir" --package "${dir##*/}" coverage run --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q || [ $? -eq 5 ]
+          fi
+        done
+        uv run coverage combine
+        uv run coverage xml -o coverage.xml
+
   plan:
     desc: "CI only: Print the plan's outputs for $GITHUB_OUTPUT."
     silent: true
@@ -83,7 +97,7 @@ tasks:
       - uv run --directory "$PACKAGE_DIR" --package {{.CLI_ARGS}} pyright src
       - |
         eval "set -- $PYTEST_ARGS"
-        uv run --directory "$PACKAGE_DIR" --package {{.CLI_ARGS}} pytest -q "$@"
+        COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.{{.CLI_ARGS}}" uv run --directory "$PACKAGE_DIR" --package {{.CLI_ARGS}} coverage run --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q "$@"
 
   integration:
     desc: "CI only: A member's tests against the service containers it declares (-- <package>)."

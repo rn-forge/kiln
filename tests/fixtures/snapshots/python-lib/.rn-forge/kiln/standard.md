@@ -55,6 +55,7 @@ developer has no reason to call it:
 | `task ci:release:publish` | CI only: Publish a GitHub release for each package release:build built, prerequisites first. |
 | `task ci:secret-scan` | CI only: Scan the git history for secrets with the pinned gitleaks (downloads it on first run, so it is not part of lint). |
 | `task ci:smoke` | CI only: Install one extra from the built wheel and import it (-- \<package> [extra]). |
+| `task ci:sonar:coverage` | CI only: Cover the packages no job measured, then combine every .coverage.\* file into coverage.xml (SELECTED = the plan's packages, as JSON). |
 | `task ci:sonar:target` | CI only: Print the Sonar branch argument for this run as a $GITHUB_OUTPUT line. |
 | `task ci:suites` | CI only: Run one workspace-wide pytest suite. |
 | `task ci:test` | CI only: Lint, typecheck and test one member (-- \<package>, with PACKAGE_DIR). |

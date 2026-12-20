@@ -84,6 +84,7 @@ a task is read from the golden cells' `task --list`.
 | Task | Archetypes |
 | -- | -- |
 | `ci:sonar:target`, `ci:secret-scan` | all; `ci:secret-scan` unless `[ci.checks] secret-scan = false` |
+| `ci:sonar:coverage` | the Python archetypes with `[ci] sonar` on, unless `python:test` or `python:test:coverage` is overridden |
 | `ci:release:umbrella` | with the `umbrella-release` check on |
 | `ci:plan`, `ci:test`, `ci:integration`, `ci:smoke`, `ci:suites`, `ci:verify-release`, `ci:release:publish` | every Python archetype |
 | `ci:validate` | every Python archetype but `python-lib`, and `node-lib` |

@@ -27,6 +27,7 @@ from rn_forge.kiln.config import (
     web_settings,
 )
 from rn_forge.kiln.constants import DOCS_VERBS, KILN_GIT
+from rn_forge.kiln.modules.core.coverage import reuses_coverage
 from rn_forge.kiln.modules.core.pins import load_pins
 from rn_forge.kiln.modules.tasks.verbs import root_tasks
 
@@ -168,6 +169,7 @@ def _context(config: KilnConfig, *, node: bool) -> dict[str, object]:
         "licenses_ignore_node": list(policy.ignore),
         "audit_ignore": [entry.id for entry in ci.audit_policy().ignore],
         "sonar": ci.sonar,
+        "coverage_reuse": reuses_coverage(config),
         "web": manifest.layout == "web",
         "web_app": manifest.frontend,
         "node": node,

@@ -288,7 +288,18 @@ plan:
           name: ok-${{ matrix.name }}.test
           path: ok/
           retention-days: 1
-
+{% if coverage_reuse %}
+      # `upload-artifact` skips hidden files unless told otherwise, and coverage's
+      # data files are named `.coverage.<name>`.
+      - name: Upload the coverage
+        uses: [[ pins["upload-artifact"].uses ]]@[[ pins["upload-artifact"].sha ]] # [[ pins["upload-artifact"].version ]]
+        with:
+          name: coverage-${{ matrix.name }}
+          path: .coverage.*
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+{% endif %}
   # For a package with `[tool.workspace-ci.integration.<service>]` tables: its
   # tests again, with the service containers `task ci:integration` starts around
   # them. A job's `services` cannot vary with the matrix leg, so the task starts
@@ -351,7 +362,9 @@ plan:
       contents: read
       pull-requests: read
     uses: ./.github/workflows/_sonar.yml # zizmor: ignore[self-repository] actionlint rejects the $/ form
-    secrets:
+{% if coverage_reuse %}    with:
+      packages: ${{ needs.plan.outputs.packages }}
+{% endif %}    secrets:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 {% endif %}
 {%- endmacro %}

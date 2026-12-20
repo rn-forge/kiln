@@ -53,9 +53,10 @@ developer has no reason to call it:
 | `task ci:release:state` | CI only: Print the release's state for this version as $GITHUB_OUTPUT lines. |
 | `task ci:secret-scan` | CI only: Scan the git history for secrets with the pinned gitleaks (downloads it on first run, so it is not part of lint). |
 | `task ci:smoke` | CI only: Install one extra from the built wheel and import it (-- \<package> [extra]). |
+| `task ci:sonar:coverage` | CI only: Cover the packages no job measured, then combine every .coverage.\* file into coverage.xml (SELECTED = the plan's packages, as JSON). |
 | `task ci:sonar:target` | CI only: Print the Sonar branch argument for this run as a $GITHUB_OUTPUT line. |
 | `task ci:suites` | CI only: Run one workspace-wide pytest suite. |
-| `task ci:test` | CI only: Run the repository's tests (the plan's one member). |
+| `task ci:test` | CI only: Run the repository's tests, measuring coverage (the plan's one member). |
 | `task ci:validate` | CI only: Run the repository-wide checks — lint, typecheck, docs build; `test` runs the tests. |
 | `task ci:verify-release` | CI only: Install the release from its git tag, outside the repository, and import it (-- \<tag>). |
 

@@ -176,7 +176,7 @@ generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
 | [F24.5 — The runbook says how a release absorbs Dependabot updates](../../../specs/epics/E21-E30/E24-releasing-runbook/F24.5-the-runbook-absorbs-dependabot-updates.md) | E24 | Closed |
 | [F25.1 — `sonar` skips a change that touches only `docs/`](../../../specs/epics/E21-E30/E25-ci-run-time/F25.1-sonar-skips-docs-only-changes.md) | E25 | Closed |
 | [F25.2 — A change only to documentation runs no package tests, smoke or scan, on every archetype](../../../specs/epics/E21-E30/E25-ci-run-time/F25.2-docs-only-changes-run-no-tests.md) | E25 | Closed |
-| [F25.3 — `sonar` reuses the coverage the test jobs measured](../../../specs/epics/E21-E30/E25-ci-run-time/F25.3-sonar-reuses-coverage.md) | E25 | New |
+| [F25.3 — `sonar` reuses the coverage the test jobs measured](../../../specs/epics/E21-E30/E25-ci-run-time/F25.3-sonar-reuses-coverage.md) | E25 | Active |
 | [F26.1 — Epics live in range folders](../../../specs/epics/E21-E30/E26-epic-range-folders/F26.1-epics-live-in-range-folders.md) | E26 | Closed |
 | [F26.2 — The epic list shows open epics by status](../../../specs/epics/E21-E30/E26-epic-range-folders/F26.2-epic-list-by-status.md) | E26 | Closed |
 | [F26.3 — Releases live in range folders](../../../specs/epics/E21-E30/E26-epic-range-folders/F26.3-releases-live-in-range-folders.md) | E26 | Closed |

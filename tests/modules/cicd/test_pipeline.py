@@ -228,7 +228,9 @@ def test_ci_ok_and_sonar_need_the_declared_jobs(tmp_path: Path) -> None:
 
 
 def _marker_steps(job: dict[str, object]) -> list[dict[str, object]]:
-    return job["steps"][-2:]  # type: ignore[index,return-value]
+    steps = job["steps"]  # type: ignore[index]
+    start = next(i for i, s in enumerate(steps) if s.get("name") == "Record the check")  # type: ignore[union-attr]
+    return steps[start : start + 2]  # type: ignore[return-value]
 
 
 def test_check_jobs_end_with_marker_steps(tmp_path: Path) -> None:

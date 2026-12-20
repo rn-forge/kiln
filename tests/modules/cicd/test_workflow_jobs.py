@@ -145,7 +145,12 @@ def test_scan_passes_the_target_branch_arg(tmp_path: Path) -> None:
         steps = _sonar_steps(root)
         names = [step["name"] for step in steps]
         target = next(i for i, step in enumerate(steps) if step.get("id") == "target")
-        assert target < names.index("Test with coverage"), root.name
+        coverage = (
+            "Download the coverage"
+            if "Download the coverage" in names
+            else "Test with coverage"
+        )
+        assert target < names.index(coverage), root.name
         scan = next(step for step in steps if step["name"] == "SonarQube scan")
         assert (
             "${{ steps.target.outputs.branch-arg }}" in scan["with"]["args"]  # type: ignore[index]

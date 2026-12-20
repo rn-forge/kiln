@@ -145,7 +145,11 @@ def test_sonar_runs_the_root_verb(tmp_path: Path) -> None:
         text = (root / ".github/workflows/_sonar.yml").read_text(encoding="utf-8")
         steps = YamlUtils.load(text)["jobs"]["sonar"]["steps"]
         runs = [step.get("run") for step in steps]
-        assert "task test:coverage" in runs, archetype
+        if archetype == ArchetypeName.NODE_LIB:
+            assert "task test:coverage" in runs, archetype
+        else:
+            assert "task ci:sonar:coverage" in runs, archetype
+            assert "task test:coverage" not in runs, archetype
         assert "ci:coverage" not in text, archetype
 
 

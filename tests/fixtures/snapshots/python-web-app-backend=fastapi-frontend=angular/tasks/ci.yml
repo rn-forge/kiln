@@ -58,6 +58,12 @@ tasks:
     cmds:
       - '{{.DEVOPS}} sonar-target'
 
+  sonar:coverage:
+    desc: "CI only: Cover the packages no job measured, then combine every .coverage.* file into coverage.xml (SELECTED = the plan's packages, as JSON)."
+    cmds:
+      - uv run coverage combine
+      - uv run coverage xml -o coverage.xml
+
   release:state:
     desc: "CI only: Print the release's state for this version as $GITHUB_OUTPUT lines."
     cmds:
@@ -108,9 +114,12 @@ tasks:
       - task: :docs:build
 
   test:
-    desc: "CI only: Run the repository's tests (the plan's one member)."
+    desc: "CI only: Run the repository's tests, measuring coverage (the plan's one member)."
     cmds:
-      - task test
+      - >-
+        COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.python-web-app-backend-fastapi-frontend-angular-api"
+        uv run --directory apps/api --package python-web-app-backend-fastapi-frontend-angular-api
+        coverage run --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q
 
   integration:
     desc: "CI only: A member's tests against the service containers it declares (-- <package>)."

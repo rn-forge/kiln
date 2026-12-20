@@ -3,7 +3,12 @@ name: Sonar
 
 on:
   workflow_call:
-    secrets:
+{% if coverage_reuse %}    inputs:
+      packages:
+        description: The packages plan selected, as JSON
+        required: true
+        type: string
+{% endif %}    secrets:
       SONAR_TOKEN:
         description: The SonarQube Cloud token
         required: true
@@ -44,9 +49,22 @@ jobs:
           REF_NAME: ${{ github.ref_name }}
         run: task ci:sonar:target >> "$GITHUB_OUTPUT"
 
-      - name: Test with coverage
-        run: task test:coverage
+{% if coverage_reuse %}      # Each `test` leg measured its package; this job covers the packages `plan`
+      # did not select and combines everything into the one report.
+      - name: Download the coverage
+        uses: [[ pins["download-artifact"].uses ]]@[[ pins["download-artifact"].sha ]] # [[ pins["download-artifact"].version ]]
+        with:
+          pattern: coverage-*
+          merge-multiple: true
+          path: .
 
+      - name: Cover the packages no job measured, and combine
+        env:
+          SELECTED: ${{ inputs.packages }}
+        run: task ci:sonar:coverage
+{% else %}      - name: Test with coverage
+        run: task test:coverage
+{% endif %}
       # `sonar.qualitygate.wait` is what makes the gate a gate: without it the
       # job succeeds on *submitting* the analysis, and a release can ship while
       # Sonar is still deciding it failed.

@@ -47,6 +47,7 @@ CI_PIPELINE_TASKS = {
     "integration",
     "smoke",
     "suites",
+    "sonar:coverage",
     "release:build",
     "release:publish",
     "verify-release",
@@ -61,6 +62,7 @@ SINGLE_PIPELINE_TASKS = {
     "integration",
     "smoke",
     "suites",
+    "sonar:coverage",
     "verify-release",
 }
 
@@ -479,7 +481,10 @@ def test_single_member_ci_test_does_not_forward_cli_args(
     if archetype == ArchetypeName.PYTHON_LIB:
         assert all("vars" not in c for c in test["cmds"] if isinstance(c, dict))
         return
-    assert test["cmds"] == ["task test"]
+    # The member name names the coverage data file; it is never a pytest argument.
+    assert not any(
+        re.search(r"pytest[^\n]*\{\{\.CLI_ARGS\}\}", c) for c in test["cmds"]
+    )
 
 
 @requires("task")
@@ -506,8 +511,7 @@ def test_single_member_ci_test_runs_pytest_without_the_member(
         cwd=root,
     )
     out = done.stdout + done.stderr
-    # --dry does not expand the nested `task test` process, so it shows the
-    # command CI runs: the root verb, with the member nowhere after it.
-    lines = [line for line in out.splitlines() if line.endswith("task test")]
+    # The member names the coverage data file, and no pytest command ends with it.
+    lines = [line for line in out.splitlines() if "pytest" in line]
     assert lines, out
-    assert "apollo-api" not in out.split("task test", 1)[1], out
+    assert not any(line.endswith("apollo-api") for line in lines), out

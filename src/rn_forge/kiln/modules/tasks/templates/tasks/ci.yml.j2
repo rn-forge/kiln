@@ -55,7 +55,23 @@ tasks:
     desc: "CI only: Print the Sonar branch argument for this run as a $GITHUB_OUTPUT line."
     cmds:
       - '{{.DEVOPS}} sonar-target'
-{% if "umbrella-release" in checks %}
+{% if coverage_reuse and sonar %}
+  sonar:coverage:
+    desc: "CI only: Cover the packages no job measured, then combine every .coverage.* file into coverage.xml (SELECTED = the plan's packages, as JSON)."
+    cmds:
+{% if workspace %}      - |
+        set -euo pipefail
+        selected=$(jq -r '.[].dir' <<<"$SELECTED")
+        for dir in [[ package_dirs | join(" ") ]]; do
+          if ! grep -qxF "$dir" <<<"$selected"; then
+            COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.${dir##*/}" uv run --directory "$dir" --package "${dir##*/}" coverage run --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q || [ $? -eq 5 ]
+          fi
+        done
+        uv run coverage combine
+        uv run coverage xml -o coverage.xml
+{% else %}      - uv run coverage combine
+      - uv run coverage xml -o coverage.xml
+{% endif %}{% endif %}{% if "umbrella-release" in checks %}
   release:umbrella:
     desc: "CI only: Create a GitHub release for each shipped release page that has none."
     cmds:
@@ -487,10 +503,23 @@ tasks:
 {% for ref in extra_refs.get("validate", []) %}      - task: :[[ ref ]]
 {% endfor %}
   test:
-    desc: "CI only: Run the repository's tests (the plan's one member)."
+{% if coverage_reuse %}    desc: "CI only: Run the repository's tests, measuring coverage (the plan's one member)."
+    cmds:
+{% if web %}      - >-
+        COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.[[ api_package ]]"
+        uv run --directory [[ api_dir ]] --package [[ api_package ]]
+        coverage run --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q
+{% for p in internal_packages %}      - >-
+        COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.[[ p.name ]]"
+        uv run --directory [[ p.dir ]] --package [[ p.name ]]
+        coverage run --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q
+{% endfor %}{% else %}      - >-
+        COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.{{.CLI_ARGS}}"
+        uv run pytest -q --cov=[[ package ]]{% for p in internal_packages %} --cov=[[ p.module ]]{% endfor %} --cov-report=
+{% endif %}{% else %}    desc: "CI only: Run the repository's tests (the plan's one member)."
     cmds:
       - task test
-
+{% endif %}
 {% else %}{% if "internal-ranges" in checks %}  internal-ranges:
     desc: "CI only: Check that members depend on each other by range, not by exact pin."
     silent: true
@@ -510,8 +539,9 @@ tasks:
       - uv run --directory "$PACKAGE_DIR" --package {{.CLI_ARGS}} pyright src
       - |
         eval "set -- $PYTEST_ARGS"
-        uv run --directory "$PACKAGE_DIR" --package {{.CLI_ARGS}} pytest -q "$@"
-
+{% if coverage_reuse %}        COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.{{.CLI_ARGS}}" uv run --directory "$PACKAGE_DIR" --package {{.CLI_ARGS}} coverage run --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q "$@"
+{% else %}        uv run --directory "$PACKAGE_DIR" --package {{.CLI_ARGS}} pytest -q "$@"
+{% endif %}
 {% endif %}  integration:
     desc: "CI only: A member's tests against the service containers it declares (-- <package>)."
     silent: true
