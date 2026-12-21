@@ -439,7 +439,10 @@ def test_commands_follow_the_story(tmp_path: Path) -> None:
     tasks = _ci_tasks(_root(tmp_path, ArchetypeName.PYTHON_LIB))["tasks"]
     assert tasks["smoke"]["cmds"] == ['{{.DEVOPS}} smoke {{.CLI_ARGS}} "${EXTRA:-}"']  # type: ignore[index]
     assert tasks["suites"]["cmds"] == [  # type: ignore[index]
-        'eval "set -- $SUITE_ARGS"\nuv run pytest "$@"\n'
+        'eval "set -- $SUITE_ARGS"\n'
+        'COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.suite.$SUITE_NAME" uv run coverage run '
+        '--rcfile "{{.ROOT_DIR}}/pyproject.toml" '
+        '--source packages/alpha/src,packages/beta/src -m pytest "$@"\n'
     ]
 
 

@@ -103,7 +103,7 @@ tasks:
     desc: "CI only: A member's tests against the service containers it declares (-- <package>)."
     silent: true
     cmds:
-      - '{{.DEVOPS}} integration {{.CLI_ARGS}}'
+      - '{{.DEVOPS}} integration --coverage {{.CLI_ARGS}}'
 
   smoke:
     desc: "CI only: Install one extra from the built wheel and import it (-- <package> [extra])."
@@ -116,7 +116,7 @@ tasks:
     cmds:
       - |
         eval "set -- $SUITE_ARGS"
-        uv run pytest "$@"
+        COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.suite.$SUITE_NAME" uv run coverage run --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source  -m pytest "$@"
 
   verify-release:
     desc: "CI only: Install the release from its git tag, outside the repository, and import it."

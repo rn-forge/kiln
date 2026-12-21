@@ -264,7 +264,19 @@ jobs:
       - name: Run the suite
         env:
           SUITE_ARGS: ${{ matrix.args }}
+          SUITE_NAME: ${{ matrix.name }}
         run: task ci:suites
+
+      # `upload-artifact` skips hidden files unless told otherwise, and coverage's
+      # data files are named `.coverage.<name>`.
+      - name: Upload the coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-suite-${{ matrix.name }}
+          path: .coverage.*
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
 
   sonar:
     needs: [validate, plan, test, integration, smoke, suites]

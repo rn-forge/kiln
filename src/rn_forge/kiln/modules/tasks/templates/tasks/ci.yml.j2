@@ -546,7 +546,7 @@ tasks:
     desc: "CI only: A member's tests against the service containers it declares (-- <package>)."
     silent: true
     cmds:
-      - '{{.DEVOPS}} integration {{.CLI_ARGS}}'
+      - '{{.DEVOPS}} integration {% if coverage_reuse %}--coverage {% endif %}{{.CLI_ARGS}}'
 
   smoke:
     desc: "CI only: Install one extra from the built wheel and import it (-- <package> [extra])."
@@ -559,8 +559,9 @@ tasks:
     cmds:
       - |
         eval "set -- $SUITE_ARGS"
-        uv run pytest "$@"
-
+{% if coverage_reuse %}        COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.suite.$SUITE_NAME" uv run coverage run --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source {% set sources = [] if workspace or web else ["src"] %}{% for dir in package_dirs %}{% set _ = sources.append(dir ~ "/src") %}{% endfor %}[[ sources | join(",") ]] -m pytest "$@"
+{% else %}        uv run pytest "$@"
+{% endif %}
   verify-release:
     desc: "CI only: Install the release from {% if release == "pypi" %}PyPI{% else %}its git tag{% endif %}, outside the repository, and import it{% if not workspace %} (-- <tag>){% endif %}."
     cmds:

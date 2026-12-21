@@ -43,7 +43,18 @@ jobs:
 
       - name: Test against the declared services
         run: task ci:integration -- ${{ matrix.name }}
-
+{% if coverage_reuse %}
+      # `upload-artifact` skips hidden files unless told otherwise, and coverage's
+      # data files are named `.coverage.<name>`.
+      - name: Upload the coverage
+        uses: [[ pins["upload-artifact"].uses ]]@[[ pins["upload-artifact"].sha ]] # [[ pins["upload-artifact"].version ]]
+        with:
+          name: coverage-${{ matrix.name }}-integration
+          path: .coverage.*
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+{% endif %}
       - name: Record the check
         run: mkdir ok && touch "ok/${{ matrix.marker }}"
 

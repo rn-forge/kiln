@@ -34,7 +34,7 @@
     },
     ".github/workflows/_integration.yml": {
       "begin_marker": null,
-      "content_hash": "72c1137d84cd9f894bef711785fdb70ae98817859abaa1e13e2f41b10413b98d",
+      "content_hash": "aaefb90e8b3ca61fd70662859a42387aa13a997fc2bc2b07ef3084b6d0eefa14",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -74,7 +74,7 @@
     },
     ".github/workflows/ci.yml": {
       "begin_marker": null,
-      "content_hash": "55c76542ea91d457b5a4ca9de1dedc479162c313fd7b621f353ea00d0c74691a",
+      "content_hash": "a6436ff7b4426c0caaaaef7cdb4ea1d92c4a115ea455ddf79260a84ab34f0808",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -402,7 +402,7 @@
     },
     "tasks/ci.yml": {
       "begin_marker": null,
-      "content_hash": "0f3b7c2aee4ee33f96773fac04e229032940d26914f26310ad639e5ab3b39f7a",
+      "content_hash": "a747a5a11afa9cf3fc8953a07e3263f8df9e573477fe51863496ec7872393698",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",

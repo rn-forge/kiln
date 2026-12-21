@@ -348,8 +348,20 @@ plan:
       - name: Run the suite
         env:
           SUITE_ARGS: ${{ matrix.args }}
-        run: task ci:suites
-{% if sonar %}
+{% if coverage_reuse %}          SUITE_NAME: ${{ matrix.name }}
+{% endif %}        run: task ci:suites
+{% if coverage_reuse %}
+      # `upload-artifact` skips hidden files unless told otherwise, and coverage's
+      # data files are named `.coverage.<name>`.
+      - name: Upload the coverage
+        uses: [[ pins["upload-artifact"].uses ]]@[[ pins["upload-artifact"].sha ]] # [[ pins["upload-artifact"].version ]]
+        with:
+          name: coverage-suite-${{ matrix.name }}
+          path: .coverage.*
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+{% endif %}{% if sonar %}
   sonar:
     needs: [validate, plan, test, integration, smoke, suites]
     # The scan runs on a same-repository pull request and on main, nowhere else.

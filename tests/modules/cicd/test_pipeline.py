@@ -210,7 +210,8 @@ def test_suites_job(tmp_path: Path) -> None:
     runs = [s.get("run") for s in steps]  # type: ignore[attr-defined]
     assert runs.index("task setup") < runs.index("task ci:suites")
     assert steps[runs.index("task ci:suites")]["env"] == {  # type: ignore[index]
-        "SUITE_ARGS": "${{ matrix.args }}"
+        "SUITE_ARGS": "${{ matrix.args }}",
+        "SUITE_NAME": "${{ matrix.name }}",
     }
 
 

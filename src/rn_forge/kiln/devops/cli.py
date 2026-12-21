@@ -74,6 +74,11 @@ def _parser() -> argparse.ArgumentParser:
     )
     services.set_defaults(func=_integration)
     services.add_argument("package", metavar="PACKAGE")
+    services.add_argument(
+        "--coverage",
+        action="store_true",
+        help="write the run's coverage data under the workspace root",
+    )
     verify = commands.add_parser(
         "verify-release",
         help="install each released version from its registry and import it",
@@ -617,7 +622,10 @@ def _integration(args: argparse.Namespace) -> int:
     workspace = _workspace()
     package = workspace.packages[canonicalize_name(args.package)]
     return integration.run(
-        package, integration.subprocess_runner, workspace.pytest_args
+        package,
+        integration.subprocess_runner,
+        workspace.pytest_args,
+        coverage_root=workspace.root if args.coverage else None,
     )
 
 

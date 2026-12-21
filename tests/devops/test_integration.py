@@ -121,6 +121,59 @@ def test_run_removes_containers_when_never_healthy() -> None:
     assert runner.commands()[-1] == ["docker", "rm", "-f", "kiln-ci-app-postgres"]
 
 
+def test_run_under_coverage_runs_coverage_and_names_the_data_file() -> None:
+    runner = Runner()
+    integration.run(
+        _package(),
+        runner,
+        ["-m", "x"],
+        sleep=_no_sleep,
+        coverage_root=Path("/repo"),
+    )
+    call = next((c, e) for c, e in runner.calls if c[0] == "uv")
+    assert call[0] == [
+        "uv", "run", "--directory", "packages/app", "--package", "app",
+        "coverage", "run", "--rcfile", "/repo/pyproject.toml", "--source", "src",
+        "-m", "pytest", "-q", "-m", "x",
+    ]  # fmt: skip
+    assert call[1] == {
+        "DATABASE_URL": "postgresql://ci@localhost:5432/ci",
+        "REDIS_URL": "redis://localhost:6379/0",
+        "COVERAGE_FILE": "/repo/.coverage.app.integration",
+    }
+
+
+def test_cli_passes_the_coverage_flag(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "pyproject.toml").write_text(
+        '[tool.uv.workspace]\nmembers = ["pkgs/*"]\n'
+    )
+    member = tmp_path / "pkgs/app"
+    member.mkdir(parents=True)
+    (member / "pyproject.toml").write_text(
+        '[project]\nname = "app"\nversion = "1"\n\n'
+        '[tool.workspace-ci.integration.redis]\nimage = "redis:7"\n'
+    )
+    monkeypatch.chdir(tmp_path)
+    seen: list[Path | None] = []
+
+    def fake(
+        package: Package,
+        runner: object,
+        pytest_args: list[str],
+        coverage_root: Path | None = None,
+        **_: object,
+    ) -> int:
+        seen.append(coverage_root)
+        return 0
+
+    monkeypatch.setattr(integration, "run", fake)
+    assert cli.main(["integration", "--coverage", "app"]) == 0
+    assert cli.main(["integration", "app"]) == 0
+    assert seen == [tmp_path, None]
+
+
 def test_cli_runs_the_integration_tests_of_a_member(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

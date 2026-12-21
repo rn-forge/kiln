@@ -8,6 +8,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Callable
+from pathlib import Path
 from typing import Protocol
 
 from rn_forge.kiln.devops import proc
@@ -99,6 +100,7 @@ def run(
     pytest_args: list[str],
     sleep: Callable[[float], None] = time.sleep,
     attempts: int | None = None,
+    coverage_root: Path | None = None,
 ) -> int:
     """Start `package`'s services, run its tests against them and remove them.
 
@@ -112,6 +114,8 @@ def run(
         sleep: Waits between health checks.
         attempts: Health checks per service before giving up; by default
             `ceil(health_wait / 2)` of each service.
+        coverage_root: The workspace root; when given, the tests run under coverage and write
+            `<root>/.coverage.<name>.integration`.
 
     Returns:
         The exit status of pytest, or the status of a failed `docker run`, or 1 when a service does not become
@@ -131,13 +135,18 @@ def run(
             ):
                 print(f"{service.name} did not become ready", file=sys.stderr)
                 return 1
-        return runner(
-            [
-                "uv", "run", "--directory", package.dir, "--package", package.name,
-                "pytest", "-q", *pytest_args, *extra,
-            ],
-            env=expose,
-        ).returncode  # fmt: skip
+        prefix = ["uv", "run", "--directory", package.dir, "--package", package.name]
+        env = expose
+        if coverage_root is None:
+            tests = ["pytest"]
+        else:
+            tests = [
+                "coverage", "run", "--rcfile", str(coverage_root / "pyproject.toml"),
+                "--source", "src", "-m", "pytest",
+            ]  # fmt: skip
+            data = coverage_root / f".coverage.{package.name}.integration"
+            env = {**expose, "COVERAGE_FILE": str(data)}
+        return runner([*prefix, *tests, "-q", *pytest_args, *extra], env=env).returncode
     finally:
         for service in package.services:
             runner(["docker", "rm", "-f", container(package, service)])

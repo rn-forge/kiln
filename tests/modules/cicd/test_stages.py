@@ -135,7 +135,9 @@ def test_python_lib_integration_task(tmp_path: Path) -> None:
     tasks = YamlUtils.load(_render(tmp_path, ArchetypeName.PYTHON_LIB)["tasks/ci.yml"])[
         "tasks"
     ]
-    assert tasks["integration"]["cmds"] == ["{{.DEVOPS}} integration {{.CLI_ARGS}}"]
+    assert tasks["integration"]["cmds"] == [
+        "{{.DEVOPS}} integration --coverage {{.CLI_ARGS}}"
+    ]
     assert not {"postgres", "redis"} & set(tasks)
 
 
