@@ -178,7 +178,7 @@ The assignment is normative:
 | `.rn-forge/kiln/backups/`, `rendered/`, `state.lock` | kiln | derived data — gitignored |
 | `.gitignore` | repo body, seeded once by `kiln new` from uv's and (for a frontend) Nx's own ignore bodies, in that order; `# BEGIN rn-forge kiln` block → kiln | block |
 | `<repo-name>.code-workspace` | repo after scaffolding — one relative folder, `{ "path": "." }` | **seeded** |
-| `pyproject.toml` | **repo** — scaffolded once; inside `tool.ruff.lint`, kiln owns `TID251` in the test glob's and in `raw_imports`' per-file ignores, `TID251` in `extend-select` and the `flake8-tidy-imports.banned-api` table, rewritten by `kiln apply` and checked by `banned-api`; the repository owns the rest | scaffolded |
+| `pyproject.toml` | **repo** — scaffolded once; inside `tool.ruff.lint`, kiln owns `TID251` in the test glob's and in `raw_imports`' per-file ignores, `TID251` in `extend-select` and the `flake8-tidy-imports.banned-api` table, rewritten by `kiln apply` and checked by `banned-api`; on a virtual workspace root kiln also owns `tool.ruff.target-version`; the repository owns the rest | scaffolded |
 | `.editorconfig` | kiln | managed |
 | `.importlinter` | kiln | managed import-boundary contracts |
 | `Taskfile.yml`, `tasks/workspace.yml`, `tasks/quality.yml`, `tasks/python.yml`, `tasks/kiln.yml`, `tasks/docs.yml`, `tasks/ci.yml`, archetype namespace files (`tasks/api.yml`; `tasks/web.yml` and `tasks/node.yml` for `python-web-app`) | kiln | managed |
@@ -349,6 +349,8 @@ repository's version stays where the table says.
 
 A virtual workspace root has no `[project]` table, so it carries no version;
 `kiln apply` removes one, and `kiln doctor` reports it (`deps.root-project`).
+kiln writes `[tool.ruff] target-version` there instead, because ruff takes its
+target only from `requires-python` in the file that holds its configuration.
 
 Never `[tool.uv.sources]` — that is a *local* override which does not survive
 into a built wheel. An `[tool.uv.sources]` entry for an rn-forge package is

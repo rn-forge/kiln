@@ -1,4 +1,4 @@
-"""A virtual workspace root carries no `[project]` table; a package root keeps it."""
+"""A virtual workspace root carries no `[project]` table and pins ruff's target version; a package root keeps its `[project]` table."""
 
 from __future__ import annotations
 
@@ -12,8 +12,11 @@ from tests.conftest import write_config
 
 from rn_forge.kiln.commands.apply import apply
 from rn_forge.kiln.config import KilnConfig
+from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.kiln.modules.python.pyproject import (
+    RUFF_TARGET,
     drop_root_project,
+    pin_ruff_target,
     reconcile_pyproject,
 )
 from rn_forge.kiln.constants import ArchetypeName
@@ -118,3 +121,85 @@ def test_apply_removes_the_root_project_table(
     members = list((root / "packages").glob("*/pyproject.toml"))
     assert len(members) == 2
     assert all("project" in _toml(member) for member in members)
+
+
+def test_ruff_target_follows_the_python_version() -> None:
+    assert RUFF_TARGET == "py314"
+
+
+@pytest.mark.parametrize("archetype", list(VIRTUAL))
+def test_reconcile_pins_ruff_target_on_a_virtual_root(
+    tmp_path: Path, archetype: str
+) -> None:
+    root, config = _root(tmp_path, archetype)
+
+    reconcile_pyproject(root, config, Path("pyproject.toml"))
+
+    ruff = _toml(root / "pyproject.toml")["tool"]["ruff"]
+    assert ruff["target-version"] == RUFF_TARGET
+    assert "per-file-ignores" in ruff["lint"]
+
+
+@pytest.mark.parametrize("archetype", PACKAGE)
+def test_reconcile_leaves_ruff_target_unset_on_a_package_root(
+    tmp_path: Path, archetype: str
+) -> None:
+    root, config = _root(tmp_path, archetype)
+
+    reconcile_pyproject(root, config, Path("pyproject.toml"))
+
+    assert "target-version" not in _toml(root / "pyproject.toml")["tool"]["ruff"]
+
+
+_BARE = '[tool.uv.workspace]\nmembers = []\n\n[tool.ruff.lint]\nextend-select = ["S"]\n'
+
+
+def test_pin_ruff_target_sets_it_once(tmp_path: Path) -> None:
+    root, config = _root(tmp_path, ArchetypeName.PYTHON_WEB_APP)
+    path = root / "pyproject.toml"
+    path.write_text(_BARE, encoding="utf-8")
+
+    assert pin_ruff_target(root, config) is True
+
+    text = path.read_text(encoding="utf-8")
+    assert _toml(path)["tool"]["ruff"]["target-version"] == RUFF_TARGET
+    assert text.index("[tool.ruff]\n") < text.index("[tool.ruff.lint]")
+    after = path.read_bytes()
+    assert pin_ruff_target(root, config) is False
+    assert path.read_bytes() == after
+
+
+def test_pin_ruff_target_corrects_a_stale_value(tmp_path: Path) -> None:
+    root, config = _root(tmp_path, ArchetypeName.PYTHON_WEB_APP)
+    path = root / "pyproject.toml"
+    path.write_text(
+        _BARE + '\n[tool.ruff]\ntarget-version = "py312"\n', encoding="utf-8"
+    )
+
+    assert pin_ruff_target(root, config) is True
+    assert _toml(path)["tool"]["ruff"]["target-version"] == RUFF_TARGET
+
+
+def test_pin_ruff_target_leaves_a_package_root_alone(tmp_path: Path) -> None:
+    root, config = _root(tmp_path, ArchetypeName.PYTHON_TOOL)
+    before = (root / "pyproject.toml").read_bytes()
+
+    assert pin_ruff_target(root, config) is False
+    assert (root / "pyproject.toml").read_bytes() == before
+
+
+def test_apply_pins_ruff_target_on_the_virtual_root(
+    rendered_copy: Callable[..., Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = rendered_copy(ArchetypeName.PYTHON_LIB)
+    pyproject = root / "pyproject.toml"
+    document = DocumentUtils.read_document(pyproject)
+    document["tool"]["ruff"].pop("target-version", None)
+    DocumentUtils.write_document(pyproject, document)
+    monkeypatch.chdir(root)
+
+    apply()
+
+    assert _toml(pyproject)["tool"]["ruff"]["target-version"] == RUFF_TARGET
+    for member in (root / "packages").glob("*/pyproject.toml"):
+        assert "target-version" not in _toml(member).get("tool", {}).get("ruff", {})

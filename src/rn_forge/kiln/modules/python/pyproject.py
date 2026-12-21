@@ -36,9 +36,11 @@ __all__ = [
     "PYTEST_ADDOPTS",
     "PYTHON_TOOLS",
     "REQUIRES_PYTHON",
+    "RUFF_TARGET",
     "drop_root_project",
     "join_internal",
     "join_workspace",
+    "pin_ruff_target",
     "reconcile_pyproject",
     "reconcile_pyprojects",
     "test_glob",
@@ -46,6 +48,7 @@ __all__ = [
 ]
 
 REQUIRES_PYTHON = f">={PYTHON_VERSION}"
+RUFF_TARGET = "py" + PYTHON_VERSION.replace(".", "")
 PYTEST_ADDOPTS = "-ra --import-mode=importlib -n auto"
 PYRIGHT_EXPECTED = {"typeCheckingMode": "strict", "reportMissingTypeStubs": False}
 RUFF_TEST_IGNORES = {"S101", "D", "ANN", "PLR2004", "TID251"}
@@ -155,6 +158,26 @@ def drop_root_project(root: Path, config: KilnConfig) -> bool:
     if removed:
         tidy(root / "pyproject.toml")
     return removed
+
+
+def pin_ruff_target(root: Path, config: KilnConfig) -> bool:
+    """Pin a virtual root's `[tool.ruff] target-version`; whether it changed.
+
+    ruff takes its target only from `requires-python` in the file that holds its
+    configuration, and a virtual root has none.
+    """
+    path = root / "pyproject.toml"
+    if not archetypes.is_virtual_root(config) or not path.exists():
+        return False
+    document = DocumentUtils.read_document(path)
+    tool = document.setdefault("tool", {})
+    ruff = tool.setdefault("ruff", {})
+    if ruff.get("target-version") == RUFF_TARGET:
+        return False
+    ruff["target-version"] = RUFF_TARGET
+    DocumentUtils.write_document(path, document)
+    blank_before_tables(path)
+    return True
 
 
 def _remove_project(path: Path) -> bool:
@@ -267,9 +290,12 @@ def _tool_table(target: _Target) -> dict[str, object]:
         "pytest": {"ini_options": {"addopts": PYTEST_ADDOPTS}},
     }
     if not (target.lib and not target.is_root):
-        tool["ruff"] = {
+        ruff: dict[str, object] = {
             "lint": {"per-file-ignores": {tests: sorted(RUFF_TEST_IGNORES)}}
         }
+        if target.is_workspace_root:
+            ruff["target-version"] = RUFF_TARGET
+        tool["ruff"] = ruff
     if not target.is_workspace_root:
         tool["uv"] = {
             "build-backend": {
