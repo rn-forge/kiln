@@ -24,7 +24,7 @@ from rn_forge.kiln.config import (
 from rn_forge.kiln.constants import UMBRELLA
 from rn_forge.kiln.modules.cicd import controls, registry
 from rn_forge.kiln.modules.cicd.config import STAGES
-from rn_forge.kiln.modules.core.coverage import reuses_coverage
+from rn_forge.kiln.modules.core.coverage import reuses_coverage, reuses_node_coverage
 from rn_forge.kiln.modules.core.pins import load_pins
 from rn_forge.kiln.modules.core.versions import PYTHON_VERSION
 
@@ -190,6 +190,7 @@ def render(config: KilnConfig) -> list[Artifact]:
         "doctor_full": ci.doctor_full,
         "checks": checks,
         "coverage_reuse": reuses_coverage(config),
+        "node_coverage_reuse": reuses_node_coverage(config),
         "plan_keys": _PLAN_KEYS,
         "pins": load_pins(),
         "pinned_actions": pinned_actions(),

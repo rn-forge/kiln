@@ -131,8 +131,8 @@ def test_a_test_override_turns_coverage_reuse_off(
 def test_node_lib_and_docs_site_render_no_coverage_reuse(tmp_path: Path) -> None:
     node = _root(tmp_path / "node", ArchetypeName.NODE_LIB)
     rendered = _rendered(node)
-    assert "coverage-" not in rendered[CI]
-    assert "task test:coverage" in rendered[SONAR]
+    assert "coverage-${{" not in rendered[CI]
+    assert "task ci:sonar:test" in rendered[SONAR]
     docs = write_config(
         tmp_path / "docs", ArchetypeName.DOCS_SITE, name="demo", sonar=False
     )

@@ -38,10 +38,11 @@ def test_sonar_job_matches_ngkit(tmp_path: Path) -> None:
     )
     assert job["timeout-minutes"] == 15
     assert job["permissions"] == {"contents": "read", "pull-requests": "read"}
-    checkout, setup, coverage, reports, scan = job["steps"]
+    checkout, setup, download, tests, reports, scan = job["steps"]
     assert checkout["with"] == {"fetch-depth": 0, "persist-credentials": False}
     assert setup["uses"].startswith("./.github/actions/setup")
-    assert coverage["run"] == "task test:coverage"
+    assert download["name"] == "Download the coverage"
+    assert tests["run"] == "task ci:sonar:test"
     assert reports["id"] == "reports"
     assert reports["run"] == 'task ci:sonar:reports >> "$GITHUB_OUTPUT"'
     assert scan["uses"].startswith(

@@ -93,7 +93,7 @@ a task is read from the golden cells' `task --list`.
 | `ci:internal-ranges` | `python-lib`, with two or more members; always in `node-lib` |
 | `ci:release:sign` | `python-lib`, with `[ci] release = "pypi"` |
 | `ci:docs:publish` | `python-lib` |
-| `ci:test`, `ci:test:has-e2e`, `ci:test:playwright`, `ci:test:playwright-deps`, `ci:smoke`, `ci:sonar:reports` | `node-lib` |
+| `ci:test`, `ci:test:has-e2e`, `ci:test:playwright`, `ci:test:playwright-deps`, `ci:smoke`, `ci:sonar:reports`, `ci:sonar:test` | `node-lib` |
 | `ci:release:state`, `:author`, `:tag`, `:verify`, `:push`, `:github`, `:publish`, `:finalize`, `:latest`, and `ci:verify-release` | `node-lib`, with `[ci] release = "nx-dispatch"` |
 | `ci:docs:site` | `node-lib` |
 

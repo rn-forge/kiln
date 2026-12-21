@@ -30,10 +30,22 @@ jobs:
       - uses: ./.github/actions/setup # zizmor: ignore[self-repository] actionlint rejects the $/ form
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
+{% if node_coverage_reuse %}
+      # `pattern`, not `name`: when the Nx Cloud path ran there is no artifact, and
+      # a missing one is fine - the next step then tests every project.
+      - name: Download the coverage
+        uses: [[ pins["download-artifact"].uses ]]@[[ pins["download-artifact"].sha ]] # [[ pins["download-artifact"].version ]]
+        with:
+          pattern: coverage-node
+          merge-multiple: true
+          path: coverage
 
+      - name: Test the projects no job measured
+        run: task ci:sonar:test
+{% else %}
       - name: Test with coverage
         run: task test:coverage
-
+{% endif %}
       - name: Discover the lcov reports
         id: reports
         run: task ci:sonar:reports >> "$GITHUB_OUTPUT"

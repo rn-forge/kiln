@@ -131,7 +131,15 @@ jobs:
       - uses: [[ pins["nx-set-shas"].uses ]]@[[ pins["nx-set-shas"].sha ]] # [[ pins["nx-set-shas"].version ]]
 
       - run: task ci:test -- lint test build e2e
-{% if sonar %}
+{% if node_coverage_reuse %}
+      - name: Upload the coverage
+        uses: [[ pins["upload-artifact"].uses ]]@[[ pins["upload-artifact"].sha ]] # [[ pins["upload-artifact"].version ]]
+        with:
+          name: coverage-node
+          path: coverage/
+          if-no-files-found: ignore
+          retention-days: 1
+{% endif %}{% if sonar %}
   # Scans one tree, so it runs after either path. Skipped for Dependabot and fork
   # pull requests: GitHub sandboxes both (no Actions secrets), so SONAR_TOKEN is
   # not available there; the next push to main still scans the merged code.

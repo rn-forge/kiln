@@ -146,7 +146,8 @@ def test_sonar_runs_the_root_verb(tmp_path: Path) -> None:
         steps = YamlUtils.load(text)["jobs"]["sonar"]["steps"]
         runs = [step.get("run") for step in steps]
         if archetype == ArchetypeName.NODE_LIB:
-            assert "task test:coverage" in runs, archetype
+            assert "task ci:sonar:test" in runs, archetype
+            assert "task test:coverage" not in runs, archetype
         else:
             assert "task ci:sonar:coverage" in runs, archetype
             assert "task test:coverage" not in runs, archetype
@@ -206,3 +207,78 @@ def test_workspace_test_tolerates_no_tests(tmp_path: Path) -> None:
                 c["cmd"] if isinstance(c, dict) else c for c in tasks[task]["cmds"]
             )
             assert (guard in text) is guarded
+
+
+def _sonar_test_run(
+    tmp_path: Path, lcov: tuple[str, ...]
+) -> subprocess.CompletedProcess[str]:
+    root = _node_lib_root(tmp_path / "cell")
+    cycle.apply(root)
+    stub = tmp_path / "bin"
+    stub.mkdir()
+    pnpm = stub / "pnpm"
+    pnpm.write_text(
+        "#!/bin/sh\n"
+        'case "$*" in\n'
+        '  *"show project "*) echo "{\\"root\\": \\"libs/$5\\"}" ;;\n'
+        '  *"show projects"*) echo \'["a", "b"]\' ;;\n'
+        '  *) echo "pnpm $*" ;;\n'
+        "esac\n"
+    )
+    pnpm.chmod(0o755)
+    repo = tmp_path / "work"
+    repo.mkdir()
+    for name in lcov:
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text("")
+    return subprocess.run(
+        [
+            "task",
+            "-t",
+            str(root / "Taskfile.yml"),
+            "--dir",
+            str(repo),
+            "ci:sonar:test",
+        ],
+        capture_output=True,
+        text=True,
+        env={**os.environ, "PATH": f"{stub}:{os.environ['PATH']}"},
+    )
+
+
+@requires("task", "jq")
+def test_sonar_test_runs_only_the_projects_without_a_report(tmp_path: Path) -> None:
+    done = _sonar_test_run(tmp_path, ("coverage/a/lcov.info",))
+    assert done.returncode == 0, done.stderr
+    lines = [line for line in done.stdout.splitlines() if "run-many" in line]
+    assert len(lines) == 1
+    assert "nx run-many -t test --projects=b" in lines[0]
+
+
+@requires("task", "jq")
+def test_sonar_test_runs_every_project_when_nothing_was_downloaded(
+    tmp_path: Path,
+) -> None:
+    done = _sonar_test_run(tmp_path, ())
+    assert done.returncode == 0, done.stderr
+    assert "--projects=a,b" in done.stdout
+
+
+@requires("task", "jq")
+def test_sonar_test_runs_nothing_when_every_project_has_a_report(
+    tmp_path: Path,
+) -> None:
+    done = _sonar_test_run(
+        tmp_path, ("coverage/a/lcov.info", "coverage/libs/b/lcov.info")
+    )
+    assert done.returncode == 0, done.stderr
+    assert "run-many" not in done.stdout
+
+
+def test_sonar_test_is_described_public_and_only_on_node_lib(tmp_path: Path) -> None:
+    task = _ci_tasks(_node_lib_root(tmp_path / "node"))["tasks"]["sonar:test"]  # type: ignore[index]
+    assert task["desc"]
+    assert "internal" not in task
+    for archetype, root in _ci_cells(tmp_path / "cells"):
+        if archetype != ArchetypeName.NODE_LIB:
+            assert "sonar:test" not in _ci_tasks(root)["tasks"], archetype  # type: ignore[operator]

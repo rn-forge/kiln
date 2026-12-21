@@ -13,7 +13,10 @@ from rn_forge.kiln import checks
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core.pins import load_pins
 from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.modules.tasks import TASKS
+from tests.modules.cicd import workflows
 from tests.modules.cicd.support import (
+    ARCHETYPES,
     CALL,
     CI_YML,
     KILN_DOCTOR_FULL_EXPRESSION,
@@ -26,6 +29,7 @@ from tests.modules.cicd.support import (
     _with_ci,
 )
 from rn_forge.kiln.constants import ArchetypeName
+from tests.conftest import write_config
 
 
 RETIRED_HELPERS = tuple(
@@ -261,7 +265,8 @@ def test_ci_local_matches_ngkit(tmp_path: Path) -> None:
         "|| (github.event_name != 'workflow_dispatch' && vars.USE_NX_CLOUD != 'true')) }}"
     )
     assert "env" not in job
-    checkout, setup, e2e, cache, install, deps, shas, affected = job["steps"]
+    checkout, setup, e2e, cache, install, deps, shas, affected, upload = job["steps"]
+    assert upload["name"] == "Upload the coverage"
     assert checkout["with"] == {
         "filter": "tree:0",
         "fetch-depth": 0,
@@ -463,3 +468,99 @@ def test_validate_step_runs_ci_validate(
         assert job["timeout-minutes"] == 20, archetype
         comment = "# The Nx projects are checked by test-cloud or test-local; this job runs the rest."
         assert (comment in workflow) == (archetype == ArchetypeName.NODE_LIB), archetype
+
+
+def _node_lib_files(tmp_path: Path, override: str | None = None) -> dict[str, str]:
+    root = _root(tmp_path, ArchetypeName.NODE_LIB)
+    if override:
+        config = root / ".rn-forge" / "kiln" / "config.toml"
+        config.write_text(
+            config.read_text(encoding="utf-8")
+            + f'\n[tasks]\n[tasks.command_overrides]\n"{override}" = "echo hi"\n',
+            encoding="utf-8",
+        )
+    files = _rendered(root)
+    files["tasks/ci.yml"] = next(
+        a.content
+        for a in TASKS.artifacts(KilnConfig.load(root), root)
+        if a.path == "tasks/ci.yml"
+    )
+    return files
+
+
+def _sonar_steps(files: dict[str, str]) -> list[dict[str, object]]:
+    return YamlUtils.load(files[".github/workflows/_sonar.yml"])["jobs"]["sonar"][
+        "steps"
+    ]
+
+
+def test_the_local_path_uploads_its_coverage(tmp_path: Path) -> None:
+    jobs = _node_lib_ci(tmp_path)["jobs"]
+    pins = load_pins()
+    upload = jobs["test-local"]["steps"][-1]  # type: ignore[index]
+    assert upload["name"] == "Upload the coverage"
+    assert upload["uses"].startswith(
+        f"actions/upload-artifact@{pins['upload-artifact']['sha']}"
+    )
+    assert upload["with"] == {
+        "name": "coverage-node",
+        "path": "coverage/",
+        "if-no-files-found": "ignore",
+        "retention-days": 1,
+    }
+    assert "Upload the coverage" not in [
+        s.get("name")
+        for s in jobs["test-cloud"]["steps"]  # type: ignore[index]
+    ]
+
+
+def test_the_node_sonar_workflow_downloads_then_tests_the_rest(tmp_path: Path) -> None:
+    steps = _sonar_steps(_node_lib_files(tmp_path))
+    pins = load_pins()
+    assert [s.get("name") for s in steps][2:] == [
+        "Download the coverage",
+        "Test the projects no job measured",
+        "Discover the lcov reports",
+        "SonarQube Cloud Scan",
+    ]
+    download, test = steps[2], steps[3]
+    assert download["uses"].startswith(
+        f"actions/download-artifact@{pins['download-artifact']['sha']}"
+    )
+    assert download["with"] == {
+        "pattern": "coverage-node",
+        "merge-multiple": True,
+        "path": "coverage",
+    }
+    assert test["run"] == "task ci:sonar:test"
+    assert all(s.get("run") != "task test:coverage" for s in steps)
+
+
+def test_a_node_test_override_turns_node_coverage_reuse_off(tmp_path: Path) -> None:
+    files = _node_lib_files(tmp_path, "node:test")
+    jobs = workflows.jobs(files)
+    assert "Upload the coverage" not in [
+        s.get("name")
+        for s in jobs["test-local"]["steps"]  # type: ignore[index]
+    ]
+    steps = _sonar_steps(files)
+    assert "Download the coverage" not in [s.get("name") for s in steps]
+    assert any(s.get("run") == "task test:coverage" for s in steps)
+    assert "sonar:test" not in YamlUtils.load(files["tasks/ci.yml"])["tasks"]
+
+
+def test_python_and_docs_site_render_no_node_coverage(tmp_path: Path) -> None:
+    for archetype in (*ARCHETYPES, ArchetypeName.DOCS_SITE):
+        root = (
+            write_config(tmp_path / archetype, archetype, name="demo", sonar=False)
+            if archetype == ArchetypeName.DOCS_SITE
+            else _root(tmp_path / archetype, archetype)
+        )
+        files = _rendered(root)
+        assert all("coverage-node" not in text for text in files.values()), archetype
+        tasks = next(
+            a.content
+            for a in TASKS.artifacts(KilnConfig.load(root), root)
+            if a.path == "tasks/ci.yml"
+        )
+        assert "sonar:test" not in YamlUtils.load(tasks)["tasks"], archetype

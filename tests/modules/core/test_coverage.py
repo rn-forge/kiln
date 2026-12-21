@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.constants import ArchetypeName
-from rn_forge.kiln.modules.core.coverage import reuses_coverage
+from rn_forge.kiln.modules.core.coverage import reuses_coverage, reuses_node_coverage
 from tests.conftest import LIB_PACKAGES, write_config
 
 PYTHON = [
@@ -59,3 +59,15 @@ def test_a_test_override_turns_it_off(tmp_path: Path, key: str) -> None:
 def test_an_unrelated_override_does_not(tmp_path: Path) -> None:
     config = _config(tmp_path, ArchetypeName.PYTHON_TOOL, "python:lint")
     assert reuses_coverage(config) is True
+
+
+def test_reuses_node_coverage(tmp_path: Path) -> None:
+    assert reuses_node_coverage(_config(tmp_path / "a", ArchetypeName.NODE_LIB))
+    assert not reuses_node_coverage(
+        _config(tmp_path / "b", ArchetypeName.NODE_LIB, "node:test")
+    )
+    assert reuses_node_coverage(
+        _config(tmp_path / "c", ArchetypeName.NODE_LIB, "node:build")
+    )
+    for archetype in (*PYTHON, ArchetypeName.DOCS_SITE):
+        assert not reuses_node_coverage(_config(tmp_path / archetype, archetype))

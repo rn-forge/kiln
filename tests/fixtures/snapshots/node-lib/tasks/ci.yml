@@ -145,6 +145,23 @@ tasks:
         fi
         echo "reports=$reports"
 
+  sonar:test:
+    desc: "CI only: Run the tests of the projects with a test target and no lcov report under coverage/ (the local test path's reports are downloaded first)."
+    cmds:
+      - |
+        set -eo pipefail
+        export NODE_OPTIONS="--no-experimental-webstorage${NODE_OPTIONS:+ $NODE_OPTIONS}"
+        missing=()
+        for project in $(pnpm exec nx show projects --with-target test --json | jq -r '.[]'); do
+          root=$(pnpm exec nx show project "$project" --json | jq -r '.root')
+          if [ ! -f "coverage/$project/lcov.info" ] && [ ! -f "coverage/$root/lcov.info" ]; then
+            missing+=("$project")
+          fi
+        done
+        if [ "${#missing[@]}" -gt 0 ]; then
+          pnpm exec nx run-many -t test --projects="$(IFS=,; echo "${missing[*]}")"
+        fi
+
   smoke:
     desc: "CI only: Pack the publishable projects and verify their tarballs."
     cmds:

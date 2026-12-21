@@ -71,6 +71,7 @@ developer has no reason to call it:
 | `task ci:smoke` | CI only: Pack the publishable projects and verify their tarballs. |
 | `task ci:sonar:reports` | CI only: Print the lcov reports found under coverage/ as a reports=\<list> $GITHUB_OUTPUT line, failing when a project wrote none. |
 | `task ci:sonar:target` | CI only: Print the Sonar branch argument for this run as a $GITHUB_OUTPUT line. |
+| `task ci:sonar:test` | CI only: Run the tests of the projects with a test target and no lcov report under coverage/ (the local test path's reports are downloaded first). |
 | `task ci:test` | CI only: Run Nx targets (-- \<targets>) on the affected projects, or on all of them for a dispatch or a change outside every project. |
 | `task ci:test:has-e2e` | CI only: Print whether any project has an e2e target, as a $GITHUB_OUTPUT line. |
 | `task ci:test:playwright` | CI only: Install Playwright's browsers and their system dependencies. |

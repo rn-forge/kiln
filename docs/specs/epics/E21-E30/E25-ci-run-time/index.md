@@ -2,8 +2,9 @@
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-12-09 |
+| **Closed Date** | 2026-12-20 |
 
 <!-- BEGIN derived features -->
 
@@ -11,7 +12,7 @@
 | -- | -- | -- | -- |
 | [F25.1 — `sonar` skips a change that touches only `docs/`](F25.1-sonar-skips-docs-only-changes.md) | Closed | release-1 | 1 Closed |
 | [F25.2 — A change only to documentation runs no package tests, smoke or scan, on every archetype](F25.2-docs-only-changes-run-no-tests.md) | Closed | release-1 | 4 Closed |
-| [F25.3 — `sonar` reuses the coverage the test jobs measured](F25.3-sonar-reuses-coverage.md) | Active | release-1 | 1 New · 2 Closed |
+| [F25.3 — `sonar` reuses the coverage the test jobs measured](F25.3-sonar-reuses-coverage.md) | Closed | release-1 | 3 Closed |
 
 <!-- END derived features -->
 
