@@ -178,7 +178,7 @@ The assignment is normative:
 | `.rn-forge/kiln/backups/`, `rendered/`, `state.lock` | kiln | derived data — gitignored |
 | `.gitignore` | repo body, seeded once by `kiln new` from uv's and (for a frontend) Nx's own ignore bodies, in that order; `# BEGIN rn-forge kiln` block → kiln | block |
 | `<repo-name>.code-workspace` | repo after scaffolding — one relative folder, `{ "path": "." }` | **seeded** |
-| `pyproject.toml` | **repo** — scaffolded once; inside `tool.ruff.lint`, kiln owns `TID251` in the test glob's and in `raw_imports`' per-file ignores, `TID251` in `extend-select` and the `flake8-tidy-imports.banned-api` table, rewritten by `kiln apply` and checked by `banned-api`; on a virtual workspace root kiln also owns `tool.ruff.target-version`; the repository owns the rest | scaffolded |
+| `pyproject.toml` | **repo** — scaffolded once; inside `tool.ruff.lint`, kiln owns `TID251` in the test glob's and in `raw_imports`' per-file ignores, `TID251` in `extend-select` and the `flake8-tidy-imports.banned-api` table, rewritten by `kiln apply` and checked by `banned-api`; on a Python archetype's virtual workspace root kiln also owns `tool.ruff.target-version`; the repository owns the rest | scaffolded |
 | `.editorconfig` | kiln | managed |
 | `.importlinter` | kiln | managed import-boundary contracts |
 | `Taskfile.yml`, `tasks/workspace.yml`, `tasks/quality.yml`, `tasks/python.yml`, `tasks/kiln.yml`, `tasks/docs.yml`, `tasks/ci.yml`, archetype namespace files (`tasks/api.yml`; `tasks/web.yml` and `tasks/node.yml` for `python-web-app`) | kiln | managed |

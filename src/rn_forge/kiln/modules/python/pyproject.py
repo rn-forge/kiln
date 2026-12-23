@@ -161,13 +161,17 @@ def drop_root_project(root: Path, config: KilnConfig) -> bool:
 
 
 def pin_ruff_target(root: Path, config: KilnConfig) -> bool:
-    """Pin a virtual root's `[tool.ruff] target-version`; whether it changed.
+    """Pin a Python archetype's virtual root `[tool.ruff] target-version`; whether it changed.
 
     ruff takes its target only from `requires-python` in the file that holds its
     configuration, and a virtual root has none.
     """
     path = root / "pyproject.toml"
-    if not archetypes.is_virtual_root(config) or not path.exists():
+    if (
+        not config.manifest.python_product
+        or not archetypes.is_virtual_root(config)
+        or not path.exists()
+    ):
         return False
     document = DocumentUtils.read_document(path)
     tool = document.setdefault("tool", {})
@@ -383,12 +387,13 @@ _TABLE_HEADER = re.compile(r"^\[\[?[A-Za-z0-9_.\"'-]+\]\]?$")
 
 
 def tidy(path: Path) -> None:
-    """Sort `[tool.pyright]`'s keys and put a blank line before every table."""
+    """Sort `[tool.pyright]`'s keys, when there is one, and put a blank line before every table."""
     document = DocumentUtils.read_document(path)
-    pyright = document["tool"]["pyright"]
-    for key in sorted(pyright):
-        pyright[key] = pyright.pop(key)
-    DocumentUtils.write_document(path, document)
+    pyright = document.get("tool", {}).get("pyright")
+    if pyright is not None:
+        for key in sorted(pyright):
+            pyright[key] = pyright.pop(key)
+        DocumentUtils.write_document(path, document)
     blank_before_tables(path)
 
 

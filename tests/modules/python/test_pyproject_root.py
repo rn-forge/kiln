@@ -203,3 +203,37 @@ def test_apply_pins_ruff_target_on_the_virtual_root(
     assert _toml(pyproject)["tool"]["ruff"]["target-version"] == RUFF_TARGET
     for member in (root / "packages").glob("*/pyproject.toml"):
         assert "target-version" not in _toml(member).get("tool", {}).get("ruff", {})
+
+
+@pytest.mark.parametrize("archetype", [ArchetypeName.NODE_LIB, ArchetypeName.DOCS_SITE])
+def test_apply_upgrades_an_old_no_package_root(
+    rendered_copy: Callable[..., Path],
+    monkeypatch: pytest.MonkeyPatch,
+    archetype: str,
+) -> None:
+    root = rendered_copy(archetype)
+    pyproject = root / "pyproject.toml"
+    pyproject.write_text(
+        '[project]\nname = "repo"\nversion = "0.1.0"\nrequires-python = ">=3.14"\n\n'
+        '[tool.pyright]\ntypeCheckingMode = "strict"\n\n'
+        '[tool.ruff.lint.per-file-ignores]\n"**/tests/*" = ["S101"]\n\n'
+        + pyproject.read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(root)
+
+    apply()
+
+    document = _toml(pyproject)
+    assert "project" not in document
+    assert not {"pyright", "ruff"} & set(document.get("tool", {}))
+
+
+def test_pin_ruff_target_leaves_a_no_package_root_alone(tmp_path: Path) -> None:
+    root, config = _root(tmp_path, ArchetypeName.NODE_LIB)
+    path = root / "pyproject.toml"
+    path.write_text(_BARE, encoding="utf-8")
+    before = path.read_bytes()
+
+    assert pin_ruff_target(root, config) is False
+    assert path.read_bytes() == before
