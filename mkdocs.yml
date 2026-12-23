@@ -320,8 +320,23 @@ nav:
               - specs/epics/E21-E30/E29-internal-packages/index.md
               - F29.1 — Internal packages in the web archetypes: specs/epics/E21-E30/E29-internal-packages/F29.1-web-internal-packages.md
               - F29.2 — Internal packages in `python-app` and `python-tool`: specs/epics/E21-E30/E29-internal-packages/F29.2-app-internal-packages.md
+          - E30 — A smaller kiln:
+              - specs/epics/E21-E30/E30-a-smaller-kiln/index.md
+              - F30.1 — kiln ships numbered releases: specs/epics/E21-E30/E30-a-smaller-kiln/F30.1-kiln-ships-releases.md
+              - F30.2 — Layout rules leave the decision log: specs/epics/E21-E30/E30-a-smaller-kiln/F30.2-layout-rules-leave-the-decision-log.md
+              - F30.3 — Override keys earn their place: specs/epics/E21-E30/E30-a-smaller-kiln/F30.3-override-keys-earn-their-place.md
+              - F30.4 — The CI planner's boundary: specs/epics/E21-E30/E30-a-smaller-kiln/F30.4-the-ci-planner-boundary.md
+              - F30.5 — The work-item model's boundary: specs/epics/E21-E30/E30-a-smaller-kiln/F30.5-the-work-item-model-boundary.md
+              - F30.6 — Release coupling with pykit and ngkit: specs/epics/E21-E30/E30-a-smaller-kiln/F30.6-coupling-with-pykit-and-ngkit.md
+              - F30.7 — Every archetype has an adopter: specs/epics/E21-E30/E30-a-smaller-kiln/F30.7-archetypes-have-adopters.md
+              - F30.8 — The composer is a layer the import contracts check: specs/epics/E21-E30/E30-a-smaller-kiln/F30.8-the-composer-is-a-layer.md
+              - F30.9 — One undo for an apply: specs/epics/E21-E30/E30-a-smaller-kiln/F30.9-one-undo-for-an-apply.md
+              - F30.10 — Migrations retire by measurement: specs/epics/E21-E30/E30-a-smaller-kiln/F30.10-migrations-retire-by-measurement.md
+              - F30.11 — The working branch is checked: specs/epics/E21-E30/E30-a-smaller-kiln/F30.11-the-working-branch-is-checked.md
+              - F30.12 — One helper per job: specs/epics/E21-E30/E30-a-smaller-kiln/F30.12-one-helper-per-job.md
+              - F30.13 — `kiln-devops` fails one way: specs/epics/E21-E30/E30-a-smaller-kiln/F30.13-kiln-devops-fails-one-way.md
+              - F30.14 — Coverage counts branches: specs/epics/E21-E30/E30-a-smaller-kiln/F30.14-coverage-counts-branches.md
       - Ideas:
           - specs/ideas/index.md
-          - kiln simplification: specs/ideas/kiln-simplification.md
   - Decisions: adr/index.md
 # END derived nav

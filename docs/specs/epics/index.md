@@ -33,6 +33,7 @@ Jump to:
 | Epic | State | Features | Iterations |
 | -- | -- | -- | -- |
 | [E8 — The Azure DevOps CI provider](E1-E10/E8-ado-provider/index.md) | New | 5 New | release-1 |
+| [E30 — A smaller kiln](E21-E30/E30-a-smaller-kiln/index.md) | New | 14 New | — |
 
 ### Deferred
 
@@ -85,5 +86,6 @@ Jump to:
 | [E27 — The `docs-site` archetype](E21-E30/E27-docs-site-archetype/index.md) | Closed | 1 Closed | release-1 |
 | [E28 — The release-1 reset](E21-E30/E28-release-1-reset/index.md) | Closed | 12 Closed | release-1 |
 | [E29 — Internal packages in the application archetypes](E21-E30/E29-internal-packages/index.md) | Closed | 2 Closed | release-1 |
+| [E30 — A smaller kiln](E21-E30/E30-a-smaller-kiln/index.md) | New | 14 New | — |
 
 <!-- END derived epics -->

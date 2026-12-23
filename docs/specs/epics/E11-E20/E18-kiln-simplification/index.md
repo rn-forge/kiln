@@ -11,7 +11,7 @@
 | -- | -- | -- | -- |
 | [F18.1 — Tests named by behaviour](F18.1-tests-named-by-behaviour.md) | Closed | release-1 | 4 Closed |
 | [F18.2 — Spec IDs out of the code and the docs outside the specs](F18.2-ids-out-of-code-and-docs.md) | Closed | release-1 | 4 Closed |
-| [F18.3 — One epic per area](F18.3-area-epics.md) | New | deferred | 10 New |
+| [F18.3 — One epic per area](F18.3-area-epics.md) | New | deferred | 11 New |
 | [F18.4 — `feature/v1` lands on `main` as one commit](F18.4-one-commit-on-main.md) | New | deferred | 2 New |
 | [F18.5 — Tests that survive a refactor](F18.5-tests-survive-a-refactor.md) | Closed | release-1 | 4 Closed |
 | [F18.6 — `commands` is a package, one module per command](F18.6-commands-package.md) | Closed | release-1 | 3 Closed |
@@ -27,10 +27,9 @@
 <!-- END derived features -->
 
 Simplifies kiln's code, tests and specs before v1, then lands `feature/v1` on
-`main` as a single commit. It acts on
-[the kiln-simplification idea](../../../ideas/kiln-simplification.md). The epic
-was renamed from "The v1 spec rewrite and one commit on main" on 2026-11-10,
-when the code review of that date added F18.5 to F18.11.
+`main` as a single commit. It acts on the kiln-simplification idea (retired
+2026-12-23). The epic was renamed from "The v1 spec rewrite and one commit on
+main" on 2026-11-10, when the code review of that date added F18.5 to F18.11.
 
 ### The order
 
@@ -68,8 +67,8 @@ and it starts once every other release-1 story has closed. Starting earlier
 would mean merging the rewrite against every story still closing in the shared
 checkout.
 
-Source: the owner's decisions of 2026-11-06, refined from
-[the kiln-simplification idea](../../../ideas/kiln-simplification.md).
+Source: the owner's decisions of 2026-11-06, refined from the
+kiln-simplification idea.
 
 ## Context
 
@@ -96,13 +95,18 @@ Source: the owner's decisions of 2026-11-06, refined from
 | Spec-ID references outside `specs/` | `releases/R1-R10/release-1` 296, `plans/context.md` 34, the ADRs about 70, `README.md` 7, `runbooks/cutover.md` 6, `src/` 15 |
 | Pages linking into `plans/` | 27, plus `mkdocs.yml` and `docs/_areas.yml` |
 
+Re-measured 2026-12-23, by the architecture review that wrote
+[E30](../../E21-E30/E30-a-smaller-kiln/index.md): the specs had grown to 385,869
+words, 159k of them in closed epics, and E19 to E29 had opened since. F18.3
+covers them too, and S18.3.11 keeps the reset from growing back.
+
 ### Numbering
 
-The area epics take the next free IDs after E18. The old IDs are not reused,
-because `feature/v1`'s commits name them and that branch is kept. Each area epic
-carries one plain line under its table, `Replaces: E4, E15`, which leads from an
-area back to the old IDs and from there to the branch. There is no separate
-mapping table. E18 stays on `main` as the record of the reset.
+The area epics take the next free IDs. The old IDs are not reused, because
+`feature/v1`'s commits name them and that branch is kept. Each area epic carries
+one plain line under its table, `Replaces: E4, E15`, which leads from an area
+back to the old IDs and from there to the branch. There is no separate mapping
+table. E18 stays on `main` as the record of the reset.
 
 ### Other repositories
 

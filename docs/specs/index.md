@@ -20,6 +20,12 @@ Backlog sections below are derived from the epic, feature and release pages by
 
 Features with no Iteration, by State and epic.
 
+### New
+
+| Epic | Features |
+| -- | -- |
+| [E30 — A smaller kiln](epics/E21-E30/E30-a-smaller-kiln/index.md) | [F30.1](epics/E21-E30/E30-a-smaller-kiln/F30.1-kiln-ships-releases.md), [F30.2](epics/E21-E30/E30-a-smaller-kiln/F30.2-layout-rules-leave-the-decision-log.md), [F30.3](epics/E21-E30/E30-a-smaller-kiln/F30.3-override-keys-earn-their-place.md), [F30.4](epics/E21-E30/E30-a-smaller-kiln/F30.4-the-ci-planner-boundary.md), [F30.5](epics/E21-E30/E30-a-smaller-kiln/F30.5-the-work-item-model-boundary.md), [F30.6](epics/E21-E30/E30-a-smaller-kiln/F30.6-coupling-with-pykit-and-ngkit.md), [F30.7](epics/E21-E30/E30-a-smaller-kiln/F30.7-archetypes-have-adopters.md), [F30.8](epics/E21-E30/E30-a-smaller-kiln/F30.8-the-composer-is-a-layer.md), [F30.9](epics/E21-E30/E30-a-smaller-kiln/F30.9-one-undo-for-an-apply.md), [F30.10](epics/E21-E30/E30-a-smaller-kiln/F30.10-migrations-retire-by-measurement.md), [F30.11](epics/E21-E30/E30-a-smaller-kiln/F30.11-the-working-branch-is-checked.md), [F30.12](epics/E21-E30/E30-a-smaller-kiln/F30.12-one-helper-per-job.md), [F30.13](epics/E21-E30/E30-a-smaller-kiln/F30.13-kiln-devops-fails-one-way.md), [F30.14](epics/E21-E30/E30-a-smaller-kiln/F30.14-coverage-counts-branches.md) |
+
 ### Deferred
 
 | Epic | Features | Entry criteria |

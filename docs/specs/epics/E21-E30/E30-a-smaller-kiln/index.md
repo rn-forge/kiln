@@ -1,0 +1,123 @@
+# E30 — A smaller kiln
+
+|  |  |
+| -- | -- |
+| **State** | New |
+
+<!-- BEGIN derived features -->
+
+| Feature | State | Iteration | Stories |
+| -- | -- | -- | -- |
+| [F30.1 — kiln ships numbered releases](F30.1-kiln-ships-releases.md) | New | — | 2 New |
+| [F30.2 — Layout rules leave the decision log](F30.2-layout-rules-leave-the-decision-log.md) | New | — | 2 New |
+| [F30.3 — Override keys earn their place](F30.3-override-keys-earn-their-place.md) | New | — | 2 New |
+| [F30.4 — The CI planner's boundary](F30.4-the-ci-planner-boundary.md) | New | — | 1 New |
+| [F30.5 — The work-item model's boundary](F30.5-the-work-item-model-boundary.md) | New | — | 1 New |
+| [F30.6 — Release coupling with pykit and ngkit](F30.6-coupling-with-pykit-and-ngkit.md) | New | — | 2 New |
+| [F30.7 — Every archetype has an adopter](F30.7-archetypes-have-adopters.md) | New | — | 1 New |
+| [F30.8 — The composer is a layer the import contracts check](F30.8-the-composer-is-a-layer.md) | New | — | 1 New |
+| [F30.9 — One undo for an apply](F30.9-one-undo-for-an-apply.md) | New | — | 4 New |
+| [F30.10 — Migrations retire by measurement](F30.10-migrations-retire-by-measurement.md) | New | — | 2 New |
+| [F30.11 — The working branch is checked](F30.11-the-working-branch-is-checked.md) | New | — | 2 New |
+| [F30.12 — One helper per job](F30.12-one-helper-per-job.md) | New | — | 4 New |
+| [F30.13 — `kiln-devops` fails one way](F30.13-kiln-devops-fails-one-way.md) | New | — | 1 New |
+| [F30.14 — Coverage counts branches](F30.14-coverage-counts-branches.md) | New | — | 2 New |
+
+<!-- END derived features -->
+
+Cuts kiln's scope to what its adopters use, and loosens the release coupling
+between kiln, pykit and ngkit. It comes from the architecture review of
+2026-12-23, which re-measured and extended three findings of the 2026-10-20
+review: the work-item model, archetypes without adopters, and coupling with
+pykit. The spec rewrite is not here: it is
+[F18.3](../../E11-E20/E18-kiln-simplification/F18.3-area-epics.md). The scope is
+a draft: other reviews run before it is settled, and no feature has an
+`Iteration` until then.
+
+## Context
+
+### What the review kept
+
+The core model is sound and stays as it is: complete-or-absent ownership
+([ADR-0003](../../../../adr/ADR-0003.md)), rendering only from committed
+configuration ([ADR-0004](../../../../adr/ADR-0004.md)), CI running the pinned
+kiln read-only ([ADR-0006](../../../../adr/ADR-0006.md)), templates reviewed as
+rendered snapshots, and one distribution of modules under import contracts
+([ADR-0001](../../../../adr/ADR-0001.md)).
+
+### What the review found (measured 2026-12-23)
+
+| Measure | Value |
+| -- | -- |
+| Product code under `src/` | ~18.5k lines: `modules/` 11.4k, `devops/` 3.6k, `commands/` 1.6k, `migrations/` 1.0k |
+| Tests | ~45k lines; snapshots 390 files in 7 cells |
+| Specs | 385,869 words, 159k of them in closed epics |
+| ADRs | 27 records, 18.8k words |
+| Adopting repositories | 17, pinned to 13 different kiln commits; none on a tag |
+| Override keys | 10 of 17 repositories set none; `tasks.command_overrides` is set by none |
+| Archetypes with no adopter | `python-web-api` |
+| `devops/` commits | 43, of which 25 also touch `modules/` |
+| Upstream-pin rows on the board | 16, each a kiln feature that waited on a pykit or ngkit release |
+
+kiln is three products in one distribution: the generator and standard, the CI
+planner (`devops/`), and the work-item model (`modules/docs/work/`, 917 lines).
+Each changes at its own rate, and every change to any of them reaches every
+adopter as a kiln pin bump.
+
+### Order
+
+Confirmed 2026-12-23, after the three reviews below. Stories in one step that
+share a file are built one at a time.
+
+1. **Now, while pull request #3 is open:** S30.11.2 (the lock catches up) and
+   S30.9.1 (a failed upgrade leaves other writers' files alone). The first
+   puts the branch back under CI, and the second is the only finding that can
+   lose work.
+1. **Build stories that wait on no decision:** S30.13.1, then S30.12.2 (both
+   edit `devops/`); S30.12.1; S30.12.3; S30.12.4; S30.9.3; S30.9.4; S30.2.1;
+   and S30.3.1 once the owner confirms it.
+1. **Decisions, compared in parallel and taken by the owner:** S30.1.1 together
+   with F30.10's `kiln_ref` key, then S30.11.1, S30.7.1, S30.3.2, S30.5.1,
+   S30.14.1, S30.8.1, S30.9.2 and S30.6.2.
+1. **Builds those decisions unlock:** S30.1.2; F30.10, then the story S30.9.2
+   adds, then the story S30.8.1 adds, in that order, because all three rewrite
+   `migrations/__init__.py` or `modules/core/cycle.py` and the composer's move
+   is easiest to check when nothing else is in flight; the stories S30.7.1 and
+   S30.11.1 add; S30.14.2.
+1. **After F30.1:** S30.4.1 and S30.6.1, which both assume an adopter pins a
+   release rather than a commit, and whatever they add.
+1. **Last:** S30.2.2, after
+   [S18.3.1](../../E11-E20/E18-kiln-simplification/F18.3-area-epics.md#s1831-where-current-behaviour-lives)
+   says where the text cut from a record goes.
+
+### The system-design review (2026-12-23)
+
+A second review the same day, of the code rather than the scope, added three
+features. The first is [F30.8](F30.8-the-composer-is-a-layer.md): the composer
+lives in `modules/core`, about ten function-level imports break the cycles that
+causes, and the layers contract names none of kiln's real packages. The second
+is [F30.9](F30.9-one-undo-for-an-apply.md): four recovery mechanisms guard one
+apply, and a failed upgrade can revert other writers' files under `docs/`. The
+third is [F30.10](F30.10-migrations-retire-by-measurement.md): migrations run on
+every apply and retire on a condition nothing can observe. It also added a
+constraint to S30.1.1 and a data point to F30.4. All three are independent of
+F30.1, but S30.1.1's header question and F30.10's `kiln_ref` key should be
+decided together.
+
+### The tech-debt review (2026-12-23)
+
+A third review the same day looked at code, test, dependency and CI debt, and
+added four features. The most urgent is
+[F30.11](F30.11-the-working-branch-is-checked.md): nothing checked `feature/v1`
+for 526 commits, because CI, Sonar and Dependabot all point at `main`. The draft
+pull request #3 was reopened the same day as a stopgap.
+[F30.12](F30.12-one-helper-per-job.md) removes duplicated helpers and bypassed
+constants. [F30.13](F30.13-kiln-devops-fails-one-way.md) makes `kiln-devops`
+fail one way, and [F30.14](F30.14-coverage-counts-branches.md) measures branch
+coverage. The review also added a note each to F30.5 and F30.9. Line coverage
+was 97.8%, and suppressions and dead code were negligible.
+
+## Open questions
+
+- Does E30 start before or after release 1? Removing a key or an archetype after
+  adoption needs a migration in every adopter; before, it does not.
