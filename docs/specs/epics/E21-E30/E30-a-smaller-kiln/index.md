@@ -19,7 +19,7 @@
 | [F30.8 — The composer is a layer the import contracts check](F30.8-the-composer-is-a-layer.md) | New | — | 1 New |
 | [F30.9 — One undo for an apply](F30.9-one-undo-for-an-apply.md) | Active | release-1 | 3 New · 1 Closed |
 | [F30.10 — Migrations retire by measurement](F30.10-migrations-retire-by-measurement.md) | New | — | 2 New |
-| [F30.11 — The working branch is checked](F30.11-the-working-branch-is-checked.md) | New | — | 3 New |
+| [F30.11 — The working branch is checked](F30.11-the-working-branch-is-checked.md) | Active | release-1 | 1 Active · 2 New |
 | [F30.12 — One helper per job](F30.12-one-helper-per-job.md) | New | — | 3 New |
 | [F30.13 — `kiln-devops` fails one way](F30.13-kiln-devops-fails-one-way.md) | New | — | 1 New |
 | [F30.14 — Coverage counts branches](F30.14-coverage-counts-branches.md) | New | — | 2 New |

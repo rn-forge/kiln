@@ -5,6 +5,8 @@ import sys
 import tomllib
 from collections.abc import Callable
 from pathlib import Path
+
+import pytest
 from rn_forge.commons.fs.documents import YamlUtils
 from rn_forge.kiln.modules.cicd import CICD
 from rn_forge.kiln.modules.core import pins as pins_module
@@ -75,6 +77,12 @@ def test_kiln_and_rendered_repos_check_out_first(
             _assert_checks_out_first(
                 workflow.read_text(encoding="utf-8"), f"{root.name}/{workflow.name}"
             )
+
+
+@pytest.mark.parametrize("archetype", ARCHETYPES)
+def test_the_test_job_has_a_30_minute_timeout(tmp_path: Path, archetype) -> None:
+    job = _ci_jobs(_root(tmp_path / archetype, archetype))["test"]
+    assert job["timeout-minutes"] == 30
 
 
 def test_every_job_has_a_timeout(tmp_path: Path) -> None:

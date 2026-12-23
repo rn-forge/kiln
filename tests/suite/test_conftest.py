@@ -1,4 +1,4 @@
-"""The test session must not inherit CI's UV_LOCKED."""
+"""The test session, and the shared builds, must not inherit CI's UV_LOCKED."""
 
 from __future__ import annotations
 
@@ -11,7 +11,8 @@ import uuid
 from pathlib import Path
 
 import pytest
-from tests.conftest import requires
+import tests.conftest as conftest
+from tests.conftest import SESSION_ENV, requires
 from rn_forge.kiln.constants import ArchetypeName
 
 
@@ -24,6 +25,22 @@ def test_uv_locked_is_not_inherited() -> None:
         check=True,
     )
     assert out.stdout.strip() == "False"
+
+
+def test_the_session_snapshot_has_no_uv_locked() -> None:
+    assert "UV_LOCKED" not in SESSION_ENV
+
+
+def test_a_shared_build_runs_without_uv_locked(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    seen: list[dict[str, str]] = []
+    monkeypatch.setattr(
+        conftest, "new_repo", lambda *_args, **_kwargs: seen.append(dict(os.environ))
+    )
+    conftest._render(tmp_path, ArchetypeName.PYTHON_WEB_APP)
+    assert len(seen) == 1
+    assert "UV_LOCKED" not in seen[0]
 
 
 def _cleanup(path: Path) -> None:

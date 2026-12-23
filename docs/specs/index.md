@@ -13,7 +13,7 @@ Backlog sections below are derived from the epic, feature and release pages by
 | Release | Status | Features |
 | -- | -- | -- |
 | [Release 2 — repositories on kiln's `main`](../releases/R1-R10/release-2/index.md) | planned | — |
-| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/R1-R10/release-1/index.md) | in progress | 1 Active · 5 New · 159 Closed |
+| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/R1-R10/release-1/index.md) | in progress | 2 Active · 5 New · 159 Closed |
 | [Release 0 — the canon and the hand-authored goldens](../releases/release-0/index.md) | shipped (2026-09-12) | — |
 
 ## Backlog
@@ -24,7 +24,7 @@ Features with no Iteration, by State and epic.
 
 | Epic | Features |
 | -- | -- |
-| [E30 — A smaller kiln](epics/E21-E30/E30-a-smaller-kiln/index.md) | [F30.1](epics/E21-E30/E30-a-smaller-kiln/F30.1-kiln-ships-releases.md), [F30.2](epics/E21-E30/E30-a-smaller-kiln/F30.2-layout-rules-leave-the-decision-log.md), [F30.3](epics/E21-E30/E30-a-smaller-kiln/F30.3-override-keys-earn-their-place.md), [F30.4](epics/E21-E30/E30-a-smaller-kiln/F30.4-the-ci-planner-boundary.md), [F30.5](epics/E21-E30/E30-a-smaller-kiln/F30.5-the-work-item-model-boundary.md), [F30.6](epics/E21-E30/E30-a-smaller-kiln/F30.6-coupling-with-pykit-and-ngkit.md), [F30.7](epics/E21-E30/E30-a-smaller-kiln/F30.7-archetypes-have-adopters.md), [F30.8](epics/E21-E30/E30-a-smaller-kiln/F30.8-the-composer-is-a-layer.md), [F30.10](epics/E21-E30/E30-a-smaller-kiln/F30.10-migrations-retire-by-measurement.md), [F30.11](epics/E21-E30/E30-a-smaller-kiln/F30.11-the-working-branch-is-checked.md), [F30.12](epics/E21-E30/E30-a-smaller-kiln/F30.12-one-helper-per-job.md), [F30.13](epics/E21-E30/E30-a-smaller-kiln/F30.13-kiln-devops-fails-one-way.md), [F30.14](epics/E21-E30/E30-a-smaller-kiln/F30.14-coverage-counts-branches.md) |
+| [E30 — A smaller kiln](epics/E21-E30/E30-a-smaller-kiln/index.md) | [F30.1](epics/E21-E30/E30-a-smaller-kiln/F30.1-kiln-ships-releases.md), [F30.2](epics/E21-E30/E30-a-smaller-kiln/F30.2-layout-rules-leave-the-decision-log.md), [F30.3](epics/E21-E30/E30-a-smaller-kiln/F30.3-override-keys-earn-their-place.md), [F30.4](epics/E21-E30/E30-a-smaller-kiln/F30.4-the-ci-planner-boundary.md), [F30.5](epics/E21-E30/E30-a-smaller-kiln/F30.5-the-work-item-model-boundary.md), [F30.6](epics/E21-E30/E30-a-smaller-kiln/F30.6-coupling-with-pykit-and-ngkit.md), [F30.7](epics/E21-E30/E30-a-smaller-kiln/F30.7-archetypes-have-adopters.md), [F30.8](epics/E21-E30/E30-a-smaller-kiln/F30.8-the-composer-is-a-layer.md), [F30.10](epics/E21-E30/E30-a-smaller-kiln/F30.10-migrations-retire-by-measurement.md), [F30.12](epics/E21-E30/E30-a-smaller-kiln/F30.12-one-helper-per-job.md), [F30.13](epics/E21-E30/E30-a-smaller-kiln/F30.13-kiln-devops-fails-one-way.md), [F30.14](epics/E21-E30/E30-a-smaller-kiln/F30.14-coverage-counts-branches.md) |
 
 ### Deferred
 

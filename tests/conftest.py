@@ -332,21 +332,8 @@ def _cli_context() -> Iterator[typer.Context]:
         yield ctx
 
 
-@pytest.fixture(autouse=True, scope="session")
-def _no_uv_locked() -> Iterator[None]:
-    """CI sets UV_LOCKED=1 for kiln's own lock; tests that run `task setup` in a
-    repository they just wrote (no uv.lock yet) must not inherit it.
-
-    Session-scoped with its own MonkeyPatch, so a test's `monkeypatch.undo()`
-    cannot bring the variable back.
-    """
-    with pytest.MonkeyPatch.context() as patch:
-        patch.delenv("UV_LOCKED", raising=False)
-        yield
-
-
 SESSION_ENV: dict[str, str] = {}
-"""The environment as the session starts, before any test's network guard."""
+"""The environment as the session starts, after the shell's leaks are removed and before any test's network guard."""
 
 UNREACHABLE = "network unreachable"
 PROXY_VARIABLES = ("HTTPS_PROXY", "https_proxy", "ALL_PROXY", "all_proxy")
@@ -468,14 +455,18 @@ def _no_network(
 
 @pytest.fixture(autouse=True, scope="session")
 def _no_shell_leaks() -> Iterator[None]:
-    """A developer's shell sets `VIRTUAL_ENV` and Nx sets `NX_WORKSPACE_ROOT_PATH`;
-    a subprocess test must not inherit either.
+    """A developer's shell sets `VIRTUAL_ENV`, Nx sets `NX_WORKSPACE_ROOT_PATH` and CI
+    sets `UV_LOCKED=1` for kiln's own lock; a subprocess test, and a shared build
+    that restores `SESSION_ENV`, must inherit none of them, and tests that run
+    `task setup` in a repository they just wrote have no `uv.lock` yet.
 
-    Session-scoped with its own MonkeyPatch, like `_no_uv_locked`.
+    Session-scoped with its own MonkeyPatch, so a test's `monkeypatch.undo()`
+    cannot bring a variable back.
     """
     with pytest.MonkeyPatch.context() as patch:
         patch.delenv("VIRTUAL_ENV", raising=False)
         patch.delenv("NX_WORKSPACE_ROOT_PATH", raising=False)
+        patch.delenv("UV_LOCKED", raising=False)
         SESSION_ENV.update(os.environ)
         yield
 
