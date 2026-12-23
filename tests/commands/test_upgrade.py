@@ -341,6 +341,33 @@ def test_target_leaves_a_blocked_plan_unchanged(
     assert repo.task_calls == []
 
 
+def test_target_leaves_other_writers_docs_after_failed_validate(
+    repo: Repo, kiln_remote_sha: str
+) -> None:
+    guide = repo.root / "docs/guide.md"
+    guide.parent.mkdir(exist_ok=True)
+    guide.write_text("# Guide\n", encoding="utf-8")
+    _commit(repo.root, "guide")
+    before = _files(repo.root)
+    note = repo.root / "docs/scratch-note.md"
+
+    def other_writer() -> None:
+        note.write_text("note\n", encoding="utf-8")
+        guide.write_text("# Guide\nmore\n", encoding="utf-8")
+
+    repo.before_validate = other_writer
+    repo.exit_codes[("task", "validate")] = [1]
+    with pytest.raises(AppException, match="upgrade.failed: task validate failed"):
+        upgrade(target_ref=kiln_remote_sha)
+
+    assert note.read_text(encoding="utf-8") == "note\n"
+    assert guide.read_text(encoding="utf-8") == "# Guide\nmore\n"
+    after = _files(repo.root)
+    del after["docs/scratch-note.md"]
+    after["docs/guide.md"] = b"# Guide\n"
+    assert after == before
+
+
 def test_target_restores_pin_files_and_lock_after_failed_validate(
     repo: Repo, kiln_remote_sha: str
 ) -> None:

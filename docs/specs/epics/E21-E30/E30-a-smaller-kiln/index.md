@@ -2,7 +2,8 @@
 
 |  |  |
 | -- | -- |
-| **State** | New |
+| **State** | Active |
+| **Start Date** | 2026-12-23 |
 
 <!-- BEGIN derived features -->
 
@@ -16,7 +17,7 @@
 | [F30.6 — Release coupling with pykit and ngkit](F30.6-coupling-with-pykit-and-ngkit.md) | New | — | 2 New |
 | [F30.7 — Every archetype has an adopter](F30.7-archetypes-have-adopters.md) | New | — | 1 New |
 | [F30.8 — The composer is a layer the import contracts check](F30.8-the-composer-is-a-layer.md) | New | — | 1 New |
-| [F30.9 — One undo for an apply](F30.9-one-undo-for-an-apply.md) | New | — | 4 New |
+| [F30.9 — One undo for an apply](F30.9-one-undo-for-an-apply.md) | Active | release-1 | 3 New · 1 Closed |
 | [F30.10 — Migrations retire by measurement](F30.10-migrations-retire-by-measurement.md) | New | — | 2 New |
 | [F30.11 — The working branch is checked](F30.11-the-working-branch-is-checked.md) | New | — | 3 New |
 | [F30.12 — One helper per job](F30.12-one-helper-per-job.md) | New | — | 3 New |

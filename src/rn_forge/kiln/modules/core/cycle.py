@@ -33,6 +33,7 @@ from rn_forge.kiln.modules.core.config.manager import ConfigManager
 from rn_forge.kiln.modules.core.process import run
 
 __all__ = [
+    "DERIVED",
     "SCAFFOLDED_KEY",
     "CycleRefused",
     "Footprint",
@@ -48,6 +49,10 @@ __all__ = [
 SCAFFOLDED_KEY = "scaffolded"
 
 UNFENCED_CODE = "core.block-unfenced"
+
+DERIVED = (Path("docs"), Path("mkdocs.yml"))
+"""The trees every apply may rewrite in any file, so a footprint snapshots them
+whole and, once sealed, restores only what kiln changed in them."""
 
 _NO_APPEND = frozenset({".importlinter"})
 """Files a block may not be appended to: a second `[importlinter]` section is
@@ -69,23 +74,33 @@ class Prepared:
         paths.add(STATE_PATH)
         if self.candidate:
             paths.add(CONFIG_PATH)
-        paths.update((Path("docs"), Path("mkdocs.yml")))
         return paths
 
 
 class Footprint:
-    """Snapshot repository-relative files and directory trees for recovery."""
+    """Snapshot repository-relative files and directory trees for recovery.
 
-    def __init__(self, root: Path, paths: Iterable[Path]) -> None:
+    Paths in `derived` are snapshotted too. Until :meth:`seal` runs they are
+    restored in full; after it, only what changed before the seal is restored.
+    """
+
+    def __init__(
+        self, root: Path, paths: Iterable[Path], *, derived: Iterable[Path] = ()
+    ) -> None:
         self._paths = tuple(root / path for path in paths)
+        self._derived = tuple(root / path for path in derived)
+        self._after: dict[Path, bytes] | None = None
+        self._after_directories: set[Path] = set()
         files, self._directories = self._contents()
         self._files = {path: path.read_bytes() for path in files}
         self._modes = {path: path.stat().st_mode for path in files}
 
-    def _contents(self) -> tuple[set[Path], set[Path]]:
+    def _contents(
+        self, trees: tuple[Path, ...] | None = None
+    ) -> tuple[set[Path], set[Path]]:
         files: set[Path] = set()
         directories: set[Path] = set()
-        for path in self._paths:
+        for path in self._paths + self._derived if trees is None else trees:
             if path.is_dir():
                 directories.add(path)
                 for child in path.rglob("*"):
@@ -94,16 +109,39 @@ class Footprint:
                 files.add(path)
         return files, directories
 
+    def seal(self) -> None:
+        """Record the bytes and directories now under the derived paths."""
+        files, self._after_directories = self._contents(self._derived)
+        self._after = {path: path.read_bytes() for path in files}
+
+    def _ours(self, path: Path, *, directory: bool = False) -> bool:
+        """Say whether the restore may touch `path`: kiln changed it before the seal."""
+        if self._after is None or not any(
+            path == tree or tree in path.parents for tree in self._derived
+        ):
+            return True
+        if directory:
+            return path not in self._directories and path in self._after_directories
+        return self._files.get(path) != self._after.get(path)
+
     def restore(self) -> None:
-        """Restore original bytes and modes; remove files and directories created within the footprint."""
+        """Restore original bytes and modes; remove files and directories created within the footprint.
+
+        After :meth:`seal`, a derived path is restored only if kiln changed it
+        before the seal.
+        """
         files, directories = self._contents()
         for path in files - self._files.keys():
-            path.unlink()
+            if self._ours(path):
+                path.unlink()
         for path in sorted(directories - self._directories, reverse=True):
-            path.rmdir()
+            if self._ours(path, directory=True) and not any(path.iterdir()):
+                path.rmdir()
         for path in self._directories:
             path.mkdir(parents=True, exist_ok=True)
         for path, content in self._files.items():
+            if not self._ours(path):
+                continue
             if not path.is_file() or path.read_bytes() != content:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(content)
@@ -188,7 +226,9 @@ def execute(
     post: Callable[[], None] | None = None,
 ) -> ApplyResult:
     """Execute a prepared plan, with callbacks before and after the state write."""
-    footprint = None if dry_run else Footprint(root, prepared.write_paths())
+    footprint = (
+        None if dry_run else Footprint(root, prepared.write_paths(), derived=DERIVED)
+    )
     try:
         if prepared.candidate and not dry_run:
             catalog.write(root, prepared.config)

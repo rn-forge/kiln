@@ -425,3 +425,68 @@ def test_cycle_has_no_adoption_api() -> None:
         assert not hasattr(cycle, name)
     for function in (cycle.plan, cycle.apply, cycle.prepare):
         assert "adopt" not in inspect.signature(function).parameters
+
+
+def _write(root: Path, name: str, text: str) -> Path:
+    path = root / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_footprint_restores_derived_files_kiln_wrote(tmp_path: Path) -> None:
+    a = _write(tmp_path, "docs/a.md", "a1")
+    b = _write(tmp_path, "docs/b.md", "b1")
+    fp = cycle.Footprint(tmp_path, (), derived=[Path("docs")])
+    a.write_text("a2", encoding="utf-8")
+    b.unlink()
+    c = _write(tmp_path, "docs/c.md", "c")
+    fp.seal()
+    fp.restore()
+    assert a.read_text(encoding="utf-8") == "a1"
+    assert b.read_text(encoding="utf-8") == "b1"
+    assert not c.exists()
+
+
+def test_footprint_leaves_derived_files_changed_after_the_seal(
+    tmp_path: Path,
+) -> None:
+    a = _write(tmp_path, "docs/a.md", "a1")
+    untouched = _write(tmp_path, "docs/untouched.md", "u1")
+    fp = cycle.Footprint(tmp_path, (), derived=[Path("docs")])
+    a.write_text("a2", encoding="utf-8")
+    _write(tmp_path, "docs/made/x.md", "x")
+    fp.seal()
+    late = _write(tmp_path, "docs/late.md", "late")
+    nested = _write(tmp_path, "docs/new/late.md", "late")
+    untouched.write_text("u2", encoding="utf-8")
+    fp.restore()
+    assert late.read_text(encoding="utf-8") == "late"
+    assert nested.read_text(encoding="utf-8") == "late"
+    assert untouched.read_text(encoding="utf-8") == "u2"
+    assert a.read_text(encoding="utf-8") == "a1"
+    assert not (tmp_path / "docs/made").exists()
+
+
+def test_footprint_restores_derived_paths_in_full_until_sealed(
+    tmp_path: Path,
+) -> None:
+    a = _write(tmp_path, "docs/a.md", "a1")
+    fp = cycle.Footprint(tmp_path, (), derived=[Path("docs")])
+    a.write_text("a2", encoding="utf-8")
+    new = _write(tmp_path, "docs/new.md", "n")
+    fp.restore()
+    assert a.read_text(encoding="utf-8") == "a1"
+    assert not new.exists()
+
+
+def test_footprint_restores_explicit_paths_in_full_after_the_seal(
+    tmp_path: Path,
+) -> None:
+    lock = _write(tmp_path, "uv.lock", "old")
+    _write(tmp_path, "docs/a.md", "a")
+    fp = cycle.Footprint(tmp_path, [Path("uv.lock")], derived=[Path("docs")])
+    fp.seal()
+    lock.write_text("new", encoding="utf-8")
+    fp.restore()
+    assert lock.read_text(encoding="utf-8") == "old"

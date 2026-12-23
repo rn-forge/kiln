@@ -137,7 +137,8 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
 
     pinned = cycle.Footprint(root, {CONFIG_PATH})
     old = kiln_ref.write_pin(root / CONFIG_PATH, target_ref, target_track)
-    footprints: list[cycle.Footprint] = []
+    derived = cycle.Footprint(root, (), derived=cycle.DERIVED)
+    footprints: list[cycle.Footprint] = [derived]
     try:
         config = ConfigManager().load(root, allow_schema_upgrade=True)
         moves = ranges.plan(config, root)
@@ -154,6 +155,7 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
             config,
             protect=lambda paths: footprints.append(cycle.Footprint(root, paths)),
         )
+        derived.seal()
         console.info("kiln ref {} → {}", old, target_ref)
         rows = output.change_rows(reconciled.result.changes)
         output.emit_rows({"root": str(root), "artifacts": rows}, rows)
