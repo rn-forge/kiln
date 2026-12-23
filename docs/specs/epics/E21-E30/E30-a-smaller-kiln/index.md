@@ -11,7 +11,7 @@
 | -- | -- | -- | -- |
 | [F30.1 — kiln ships numbered releases](F30.1-kiln-ships-releases.md) | New | — | 2 New |
 | [F30.2 — Layout rules leave the decision log](F30.2-layout-rules-leave-the-decision-log.md) | New | — | 2 New |
-| [F30.3 — Override keys earn their place](F30.3-override-keys-earn-their-place.md) | New | — | 2 New |
+| [F30.3 — Override keys earn their place](F30.3-override-keys-earn-their-place.md) | New | — | 1 New · 1 Removed |
 | [F30.4 — The CI planner's boundary](F30.4-the-ci-planner-boundary.md) | New | — | 1 New |
 | [F30.5 — The work-item model's boundary](F30.5-the-work-item-model-boundary.md) | New | — | 1 New |
 | [F30.6 — Release coupling with pykit and ngkit](F30.6-coupling-with-pykit-and-ngkit.md) | New | — | 2 New |
@@ -33,9 +33,8 @@ most of the second can be built now. It comes from the architecture review of
 2026-12-23, which re-measured and extended three findings of the 2026-10-20
 review: the work-item model, archetypes without adopters, and coupling with
 pykit. The spec rewrite is not here: it is
-[F18.3](../../E11-E20/E18-kiln-simplification/F18.3-area-epics.md). The scope is
-a draft: other reviews run before it is settled, and no feature has an
-`Iteration` until then.
+[F18.3](../../E11-E20/E18-kiln-simplification/F18.3-area-epics.md). Its scope
+was settled on 2026-12-23: E30 is built before release 1.
 
 ## Context
 
@@ -121,7 +120,12 @@ fail one way, and [F30.14](F30.14-coverage-counts-branches.md) measures branch
 coverage. The review also added a note each to F30.5 and F30.9. Line coverage
 was 97.8%, and suppressions and dead code were negligible.
 
-## Open questions
+### Decisions of 2026-12-23
 
-- Does E30 start before or after release 1? Removing a key or an archetype after
-  adoption needs a migration in every adopter; before, it does not.
+E30 is built before release 1, so a removal needs no migration in the adopters.
+The owner took S30.1.1 (D), S30.3.2, S30.4.1 (A), S30.5.1, S30.6.1 (B), S30.7.1,
+S30.8.1 (B), S30.9.2 (B) and S30.11.1, and kept the key S30.3.1 would have
+removed. Each choice is recorded on its story, and each of those stories now
+only writes its ADR or standard section and the build stories it adds. The
+assumptions of S30.9.3, S30.10.1, S30.13.1 and F30.2 are confirmed. S30.6.2 and
+S30.14.1 still measure before the owner decides.
