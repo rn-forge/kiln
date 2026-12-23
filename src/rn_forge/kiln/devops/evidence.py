@@ -318,7 +318,7 @@ def render_page(
         if not found or not source.is_file():
             raise ValueError(f"run {run} has no security-evidence artifact")
         record = json.loads(source.read_text(encoding="utf-8"))
-    filled = _fill(record, today or date.today())  # noqa: DTZ011
+    filled = _fill(record, today or date.today())
     page = folder / "security.md"
     page.write_text(
         _PAGE.format(
