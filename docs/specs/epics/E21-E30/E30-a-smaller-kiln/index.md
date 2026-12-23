@@ -18,15 +18,17 @@
 | [F30.8 — The composer is a layer the import contracts check](F30.8-the-composer-is-a-layer.md) | New | — | 1 New |
 | [F30.9 — One undo for an apply](F30.9-one-undo-for-an-apply.md) | New | — | 4 New |
 | [F30.10 — Migrations retire by measurement](F30.10-migrations-retire-by-measurement.md) | New | — | 2 New |
-| [F30.11 — The working branch is checked](F30.11-the-working-branch-is-checked.md) | New | — | 2 New |
-| [F30.12 — One helper per job](F30.12-one-helper-per-job.md) | New | — | 4 New |
+| [F30.11 — The working branch is checked](F30.11-the-working-branch-is-checked.md) | New | — | 3 New |
+| [F30.12 — One helper per job](F30.12-one-helper-per-job.md) | New | — | 3 New |
 | [F30.13 — `kiln-devops` fails one way](F30.13-kiln-devops-fails-one-way.md) | New | — | 1 New |
 | [F30.14 — Coverage counts branches](F30.14-coverage-counts-branches.md) | New | — | 2 New |
 
 <!-- END derived features -->
 
-Cuts kiln's scope to what its adopters use, and loosens the release coupling
-between kiln, pykit and ngkit. It comes from the architecture review of
+Cuts kiln's scope to what its adopters use, loosens the release coupling between
+kiln, pykit and ngkit (F30.1–F30.7), and pays down the code debt the same
+reviews found (F30.8–F30.14). The first half is mostly the owner's decisions;
+most of the second can be built now. It comes from the architecture review of
 2026-12-23, which re-measured and extended three findings of the 2026-10-20
 review: the work-item model, archetypes without adopters, and coupling with
 pykit. The spec rewrite is not here: it is
@@ -69,13 +71,14 @@ adopter as a kiln pin bump.
 Confirmed 2026-12-23, after the three reviews below. Stories in one step that
 share a file are built one at a time.
 
-1. **Now, while pull request #3 is open:** S30.11.2 (the lock catches up) and
-   S30.9.1 (a failed upgrade leaves other writers' files alone). The first
-   puts the branch back under CI, and the second is the only finding that can
+1. **Now, while pull request #3 is open:** S30.11.3 (CI green again: its first
+   run in 526 commits failed), then S30.11.2 (the lock catches up), and
+   S30.9.1 (a failed upgrade leaves other writers' files alone). The first two
+   put the branch back under CI, and the third is the only finding that can
    lose work.
 1. **Build stories that wait on no decision:** S30.13.1, then S30.12.2 (both
-   edit `devops/`); S30.12.1; S30.12.3; S30.12.4; S30.9.3; S30.9.4; S30.2.1;
-   and S30.3.1 once the owner confirms it.
+   edit `devops/`); S30.12.1; S30.12.3; S30.9.3; S30.9.4; S30.2.1; and S30.3.1
+   once the owner confirms it.
 1. **Decisions, compared in parallel and taken by the owner:** S30.1.1 together
    with F30.10's `kiln_ref` key, then S30.11.1, S30.7.1, S30.3.2, S30.5.1,
    S30.14.1, S30.8.1, S30.9.2 and S30.6.2.
