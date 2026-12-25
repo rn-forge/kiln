@@ -1,13 +1,14 @@
-"""The move a range planner makes, and the changelog slice that describes it."""
+"""The move a range planner makes, and the changelog that describes it."""
 
 from __future__ import annotations
 
 import re
+import urllib.request
 from dataclasses import dataclass
 
 from rn_forge.kiln.utils.versions import key
 
-__all__ = ["Move", "changelog_between"]
+__all__ = ["Move", "changelog_between", "changelog_notes"]
 
 _HEADING = re.compile(r"^## \[?(\d+\.\d+\.\d+)\]?")
 
@@ -35,3 +36,19 @@ def changelog_between(changelog: str, old: str | None, new: str) -> str:
         if (old is None or key(old) < version) and version <= key(new):
             sections.append(section.rstrip())
     return "\n\n".join(sections)
+
+
+def _fetch(url: str) -> str | None:
+    try:
+        with urllib.request.urlopen(url, timeout=10) as response:
+            return response.read().decode("utf-8")
+    except OSError:
+        return None
+
+
+def changelog_notes(url: str, old: str | None, new: str) -> str:
+    """The changelog at *url* after *old* up to *new*, or the URL if unavailable."""
+    changelog = _fetch(url)
+    if changelog is None:
+        return f"release notes: {url}"
+    return changelog_between(changelog, old, new)

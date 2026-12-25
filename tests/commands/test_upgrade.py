@@ -28,8 +28,8 @@ from rn_forge.kiln.modules.core import cycle, process
 from rn_forge.kiln.modules.core.config.manager import ConfigManager
 from rn_forge.kiln.modules.core.config import catalog
 from rn_forge.kiln.modules.core.config.catalog import set_paths
-from rn_forge.kiln.modules.node import ranges as node_ranges
-from rn_forge.kiln.modules.python import bans, ranges
+from rn_forge.kiln.modules.python import bans
+from rn_forge.kiln.utils import ranges as utils_ranges
 
 from tests.conftest import git
 
@@ -140,8 +140,7 @@ def _install_fakes(root: Path, monkeypatch: pytest.MonkeyPatch) -> Repo:
         )
 
     monkeypatch.setattr(process, "run", fake_run)
-    monkeypatch.setattr(ranges, "_fetch", lambda _: None)
-    monkeypatch.setattr(node_ranges, "_fetch", lambda _: None)
+    monkeypatch.setattr(utils_ranges, "_fetch", lambda _: None)
     return repo
 
 

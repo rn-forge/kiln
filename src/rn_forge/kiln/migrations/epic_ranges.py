@@ -9,7 +9,7 @@ Remove it once those repositories have upgraded.
 
 from __future__ import annotations
 
-import re
+from functools import partial
 from pathlib import Path
 
 from rn_forge.commons.exceptions import AppException
@@ -34,7 +34,11 @@ def migrate(context: Context) -> Migrated:
         AppException: A move target already exists; nothing is moved.
     """
     return relocate.relocate(
-        context, _plan(context.root), _EPICS, _rewrite_paths, paths_everywhere=True
+        context,
+        _plan(context.root),
+        _EPICS,
+        partial(relocate.rewrite_moved_paths, prefix="specs/epics/"),
+        paths_everywhere=True,
     )
 
 
@@ -64,20 +68,3 @@ def _plan(root: Path) -> list[Move]:
 def _epic_key(folder: Path) -> tuple[int, str]:
     found = layout.EPIC_DIR.match(folder.name)
     return (int(found.group(1)) if found else 0, folder.name)
-
-
-def _rewrite_paths(text: str, moves: list[Move]) -> str:
-    names = {m.old.rsplit("/", 1)[1]: m.new.rsplit("/", 2)[1] for m in moves}
-    pattern = re.compile(
-        r"specs/epics/("
-        + "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True))
-        + r")(?![A-Za-z0-9_-])"
-    )
-
-    def replace(match: re.Match[str]) -> str:
-        token = re.split(r"[\s(<\"'`]", text[: match.start()])[-1]
-        if "://" in token:
-            return match.group(0)
-        return f"specs/epics/{names[match.group(1)]}/{match.group(1)}"
-
-    return pattern.sub(replace, text)

@@ -9,6 +9,7 @@ import pytest
 
 from rn_forge.kiln.modules.node import ranges
 from rn_forge.kiln.modules.node.angular import NGKIT_RANGE
+from rn_forge.kiln.utils import ranges as utils_ranges
 
 OLD_NG = (
     "https://github.com/rn-forge/ngkit/releases/download/v0.4.0/rn-forge-ng-0.4.0.tgz"
@@ -165,7 +166,7 @@ def test_release_notes_are_the_sections_crossed(
         "## 0.7.0 (2026-12-07)\n\nseven\n\n## 0.6.0 (2026-11-20)\n\nsix\n\n"
         "## 0.5.0 (2026-11-18)\n\nfive\n\n## 0.4.0 (2026-11-15)\n\nfour\n"
     )
-    monkeypatch.setattr(ranges, "_fetch", lambda _: changelog)
+    monkeypatch.setattr(utils_ranges, "_fetch", lambda _: changelog)
     _package(tmp_path, {"@rn-forge/ng": OLD_NG})
 
     notes = ranges.release_notes(ranges.plan(tmp_path))
@@ -177,7 +178,7 @@ def test_release_notes_are_the_sections_crossed(
 def test_unreachable_release_notes_give_the_url(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(ranges, "_fetch", lambda _: None)
+    monkeypatch.setattr(utils_ranges, "_fetch", lambda _: None)
     _package(tmp_path, {"@rn-forge/ng": OLD_NG})
 
     notes = ranges.release_notes(ranges.plan(tmp_path))

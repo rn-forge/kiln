@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import re
-import urllib.request
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -19,7 +18,7 @@ from rn_forge.kiln.modules.node.angular import (
     NGKIT_VERSION,
 )
 from rn_forge.kiln.utils import versions
-from rn_forge.kiln.utils.ranges import Move, changelog_between
+from rn_forge.kiln.utils.ranges import Move, changelog_notes
 
 __all__ = ["PACKAGE_JSON", "Move", "plan", "release_notes", "write"]
 
@@ -103,14 +102,6 @@ def write(root: Path, moves: list[Move]) -> None:
     DocumentUtils.write(path, document)
 
 
-def _fetch(url: str) -> str | None:
-    try:
-        with urllib.request.urlopen(url, timeout=10) as response:
-            return response.read().decode("utf-8")
-    except OSError:
-        return None
-
-
 def release_notes(moves: list[Move]) -> str:
     """Return ngkit's changelog sections the moves cross, or the URL if unavailable."""
     floors = [
@@ -121,7 +112,4 @@ def release_notes(moves: list[Move]) -> str:
     if not floors:
         return ""
     url = f"{NGKIT_RAW}/v{NGKIT_VERSION}/CHANGELOG.md"
-    changelog = _fetch(url)
-    if changelog is None:
-        return f"release notes: {url}"
-    return changelog_between(changelog, min(floors, key=versions.key), NGKIT_VERSION)
+    return changelog_notes(url, min(floors, key=versions.key), NGKIT_VERSION)

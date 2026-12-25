@@ -13,6 +13,7 @@ from rn_forge.kiln import archetypes
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.devops.notes import stamp_unreleased
 from rn_forge.kiln.modules.python import ranges
+from rn_forge.kiln.utils import ranges as utils_ranges
 from rn_forge.kiln.constants import ArchetypeName
 
 COMMONS = "rn-forge-commons"
@@ -123,7 +124,7 @@ def test_release_notes_are_the_sections_between_the_floors(
         "## [0.9.1]\n\nFixes\n\n"
         "## [0.9.0]\n\nOld changes\n"
     )
-    monkeypatch.setattr(ranges, "_fetch", lambda url: changelog)
+    monkeypatch.setattr(utils_ranges, "_fetch", lambda url: changelog)
     move = ranges.Move("pyproject.toml", COMMONS, OLD, NEW, "0.9.0", True)
 
     assert ranges.release_notes(move) == (
@@ -137,7 +138,7 @@ def test_release_notes_read_a_stamped_section(
     changelog = stamp_unreleased(
         "## [Unreleased]\n\nFixes\n\n## [0.9.0]\n\nOld\n", "0.10.0", "2026-12-10"
     )
-    monkeypatch.setattr(ranges, "_fetch", lambda url: changelog)
+    monkeypatch.setattr(utils_ranges, "_fetch", lambda url: changelog)
     move = ranges.Move("pyproject.toml", COMMONS, OLD, NEW, "0.9.0", True)
 
     assert ranges.release_notes(move) == "## [0.10.0] - 2026-12-10\n\nFixes"
@@ -146,7 +147,7 @@ def test_release_notes_read_a_stamped_section(
 def test_unreachable_release_notes_give_the_url(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(ranges, "_fetch", lambda url: None)
+    monkeypatch.setattr(utils_ranges, "_fetch", lambda url: None)
     move = ranges.Move("pyproject.toml", COMMONS, OLD, NEW, "0.9.0", True)
 
     assert ranges.release_notes(move).startswith(

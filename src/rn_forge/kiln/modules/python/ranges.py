@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import urllib.request
 from collections.abc import Iterator, Mapping
 from pathlib import Path
 from typing import cast
@@ -19,7 +18,7 @@ from rn_forge.kiln.modules.python.checks.rn_forge_deps import (
     workspace_members,
 )
 from rn_forge.kiln.utils import versions
-from rn_forge.kiln.utils.ranges import Move, changelog_between
+from rn_forge.kiln.utils.ranges import Move, changelog_notes
 
 __all__ = ["Move", "plan", "release_notes", "write"]
 
@@ -93,20 +92,9 @@ def write(root: Path, moves: list[Move]) -> None:
         DocumentUtils.write_document(path, document)
 
 
-def _fetch(url: str) -> str | None:
-    try:
-        with urllib.request.urlopen(url, timeout=10) as response:
-            return response.read().decode("utf-8")
-    except OSError:
-        return None
-
-
 def release_notes(move: Move) -> str:
     """Return the changelog sections for a move, or the URL if unavailable."""
     name = move.name
     tag = archetypes.RN_FORGE_TAGS[name]
     url = f"{PYKIT_RAW}/{tag}/packages/{name}/CHANGELOG.md"
-    changelog = _fetch(url)
-    if changelog is None:
-        return f"release notes: {url}"
-    return changelog_between(changelog, move.old_floor, tag.rpartition("-v")[2])
+    return changelog_notes(url, move.old_floor, tag.rpartition("-v")[2])

@@ -1,7 +1,8 @@
 """The move-and-relink core the range migrations share.
 
-Each range migration plans its moves and says how to rewrite path strings; this
-module renames the folders and relinks every file that pointed at them.
+Each range migration plans its moves; this module renames the folders, rewrites
+the moved paths for a migration's prefix, and relinks every file that pointed at
+them.
 
 Remove it with the last of the range migrations.
 """
@@ -9,6 +10,7 @@ Remove it with the last of the range migrations.
 from __future__ import annotations
 
 import posixpath
+import re
 from collections.abc import Callable
 from pathlib import Path
 
@@ -19,7 +21,7 @@ from rn_forge.kiln.migrations.base import Context, Migrated, Move
 from rn_forge.kiln.modules.core.process import run
 from rn_forge.kiln.modules.docs import links
 
-__all__ = ["relocate"]
+__all__ = ["relocate", "rewrite_moved_paths"]
 
 
 def relocate(
@@ -70,6 +72,28 @@ def relocate(
         ordered,
         frozenset({Path(area), *map(Path, ordered)}),
     )
+
+
+def rewrite_moved_paths(text: str, moves: list[Move], *, prefix: str) -> str:
+    """Rewrite each `<prefix><folder>` in *text* to where the folder moved.
+
+    A path inside a URL is left alone.
+    """
+    names = {m.old.rsplit("/", 1)[1]: m.new.rsplit("/", 2)[1] for m in moves}
+    pattern = re.compile(
+        re.escape(prefix)
+        + "("
+        + "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True))
+        + r")(?![A-Za-z0-9_-])"
+    )
+
+    def replace(match: re.Match[str]) -> str:
+        token = re.split(r"[\s(<\"'`]", text[: match.start()])[-1]
+        if "://" in token:
+            return match.group(0)
+        return f"{prefix}{names[match.group(1)]}/{match.group(1)}"
+
+    return pattern.sub(replace, text)
 
 
 def _managed_paths(root: Path) -> set[str]:

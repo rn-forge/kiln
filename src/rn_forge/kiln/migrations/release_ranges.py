@@ -9,7 +9,7 @@ Remove it once the repositories with flat release folders have upgraded.
 
 from __future__ import annotations
 
-import re
+from functools import partial
 from pathlib import Path
 
 from rn_forge.commons.exceptions import AppException
@@ -37,7 +37,7 @@ def migrate(context: Context) -> Migrated:
         context,
         _plan(context.root),
         _RELEASES,
-        _rewrite_paths,
+        partial(relocate.rewrite_moved_paths, prefix="releases/"),
         paths_everywhere=False,
     )
 
@@ -69,20 +69,3 @@ def _plan(root: Path) -> list[Move]:
 def _release_key(folder: Path) -> tuple[int, str]:
     found = policy.RELEASE_DIR.match(folder.name)
     return (int(found.group(1)) if found else 0, folder.name)
-
-
-def _rewrite_paths(text: str, moves: list[Move]) -> str:
-    names = {m.old.rsplit("/", 1)[1]: m.new.rsplit("/", 2)[1] for m in moves}
-    pattern = re.compile(
-        r"releases/("
-        + "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True))
-        + r")(?![A-Za-z0-9_-])"
-    )
-
-    def replace(match: re.Match[str]) -> str:
-        token = re.split(r"[\s(<\"'`]", text[: match.start()])[-1]
-        if "://" in token:
-            return match.group(0)
-        return f"releases/{names[match.group(1)]}/{match.group(1)}"
-
-    return pattern.sub(replace, text)
