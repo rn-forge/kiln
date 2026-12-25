@@ -25,7 +25,7 @@ from rn_forge.kiln.config import (
     web_project,
     web_settings,
 )
-from rn_forge.kiln.constants import UMBRELLA, WEB_APP_VERBS
+from rn_forge.kiln.constants import DOCS_VERBS, UMBRELLA, WEB_APP_VERBS
 from rn_forge.kiln.modules.core.architecture import records_for
 
 __all__ = ["KILN_BLOCK", "context", "md_cell", "render"]
@@ -46,7 +46,7 @@ _TOKEN = re.compile(r"(?:[^\s`]|`[^`]*`)+")
 """A word; a code span is one, spaces and all, as mdformat never breaks inside one."""
 
 _NUMBER_WORDS = {7: "seven", 11: "eleven"}
-_DOCS_VERBS = "`docs:build docs:serve docs:generate`"
+_DOCS_VERBS = f"`{' '.join(DOCS_VERBS)}`"
 _WEB_VERBS = "`web:dev`"
 
 

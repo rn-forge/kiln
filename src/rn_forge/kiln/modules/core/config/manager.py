@@ -234,7 +234,7 @@ def read_start(config: str) -> dict[str, Any]:
         )
     path = Path.cwd() / config
     try:
-        return DocumentUtils.read(path / "config.toml" if path.is_dir() else path)
+        return DocumentUtils.read(path / CONFIG_PATH.name if path.is_dir() else path)
     except (OSError, DocumentError) as error:
         raise AppException("new.config: {}: {}", config, error) from error
 

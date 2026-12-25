@@ -1,4 +1,5 @@
-"""Archetype names, umbrella paths and remote URLs are spelled once, in constants."""
+"""Archetype names, umbrella paths, remote URLs, the docs verbs and the config file
+name are spelled once, in constants."""
 
 from __future__ import annotations
 
@@ -10,6 +11,7 @@ from rn_forge.kiln import archetypes
 from rn_forge.kiln.constants import (
     BACKUPS,
     CONFIG_PATH,
+    DOCS_VERBS,
     KILN_GIT,
     KILN_REPO,
     NGKIT_RAW,
@@ -169,6 +171,24 @@ def test_the_check_name_exemption_holds_only_for_its_file(tmp_path: Path) -> Non
 def test_no_kiln_module_spells_a_constant_out() -> None:
     files = sorted((ROOT / SRC).rglob("*.py"))
     assert _violations(files) == []
+
+
+def test_the_docs_verbs_string_is_built_from_the_constant() -> None:
+    joined = " ".join(DOCS_VERBS)
+    path = ROOT / SRC / "modules/instructions/artifacts.py"
+    assert [value for _, value in _literals(path) if joined in value] == []
+
+
+def test_only_migrations_spell_the_config_file_name() -> None:
+    spelled = [
+        f"{path.relative_to(ROOT).as_posix()}:{line}"
+        for path in sorted((ROOT / SRC).rglob("*.py"))
+        if path != ROOT / CONSTANTS
+        and not path.is_relative_to(ROOT / SRC / "migrations")
+        for line, value in _literals(path)
+        if value == CONFIG_PATH.name
+    ]
+    assert spelled == []
 
 
 def test_the_archetype_names_are_the_shipped_manifests() -> None:
