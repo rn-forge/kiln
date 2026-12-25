@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 from collections.abc import Callable
@@ -296,4 +297,6 @@ def test_a_generated_tool_takes_an_install_extension(
     app = build_tool_app(root / "src/python_tool/cli.toml")
 
     assert app.run(["self", "install", "--help"]) == 0
-    assert "--source" in capsys.readouterr().out
+    # Typer colours its help in GitHub Actions, which splits the option's name.
+    out = re.sub(r"\x1b\[[0-9;]*m", "", capsys.readouterr().out)
+    assert "--source" in out
