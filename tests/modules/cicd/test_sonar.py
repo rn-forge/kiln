@@ -29,6 +29,7 @@ def test_sonar_job_matches_ngkit(tmp_path: Path) -> None:
     assert job["if"] == (
         "${{ !cancelled() && needs.validate.outputs.docs-only != 'true' "
         "&& !contains(needs.*.result, 'failure') "
+        "&& !contains(needs.*.result, 'cancelled') "
         "&& github.actor != 'dependabot[bot]' "
         "&& ((github.event_name == 'pull_request' "
         "&& github.event.pull_request.head.repo.full_name == github.repository) "

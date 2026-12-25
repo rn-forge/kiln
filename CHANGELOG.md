@@ -14,3 +14,5 @@
 - A failed `kiln apply`, a blocked or declined one included, puts back the files
   and folders its migrations changed, and no longer reverts other changes
   under `docs/`.
+- The Sonar job is skipped when a job it waits on is cancelled or times out, as
+  it already was when one fails.

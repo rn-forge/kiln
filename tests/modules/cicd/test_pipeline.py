@@ -123,6 +123,7 @@ def test_sonar_waits_for_test(tmp_path: Path) -> None:
     assert str(sonar["if"]).startswith(
         "${{ !cancelled() && needs.plan.outputs.packages != '[]' && "
         "!contains(needs.*.result, 'failure') && "
+        "!contains(needs.*.result, 'cancelled') && "
         "github.actor != 'dependabot[bot]' && ("
     )
     assert "head.repo.full_name == github.repository" in str(sonar["if"])

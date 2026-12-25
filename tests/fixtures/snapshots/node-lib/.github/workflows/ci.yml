@@ -213,7 +213,7 @@ jobs:
   # not available there; the next push to main still scans the merged code.
   sonar:
     needs: [validate, test-cloud, test-local, smoke]
-    if: ${{ !cancelled() && needs.validate.outputs.docs-only != 'true' && !contains(needs.*.result, 'failure') && github.actor != 'dependabot[bot]' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name != 'pull_request' && github.ref == 'refs/heads/main')) }}
+    if: ${{ !cancelled() && needs.validate.outputs.docs-only != 'true' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && github.actor != 'dependabot[bot]' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name != 'pull_request' && github.ref == 'refs/heads/main')) }}
     permissions:
       contents: read
       pull-requests: read

@@ -600,6 +600,7 @@ def test_lib_gate(tmp_path: Path) -> None:
 SONAR_IF = (
     "${{ !cancelled() && needs.plan.outputs.packages != '[]' "
     "&& !contains(needs.*.result, 'failure') "
+    "&& !contains(needs.*.result, 'cancelled') "
     "&& github.actor != 'dependabot[bot]' "
     "&& ((github.event_name == 'pull_request' "
     "&& github.event.pull_request.head.repo.full_name == github.repository) "

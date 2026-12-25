@@ -68,10 +68,11 @@ env:
 {%- endmacro %}
 
 {#- The one `if` of the `sonar` job in every archetype: it scans a same-repository pull
-    request and main, never Dependabot's (no Actions secrets there). A caller may add one
-    condition through `extra`. #}
+    request and main, never Dependabot's (no Actions secrets there). A failed or cancelled job
+    uploads no coverage, and a job that times out is `cancelled`, so either one skips the
+    scan. A caller may add one condition through `extra`. #}
 {% macro sonar_guard(extra="") -%}
-${{ !cancelled() && {% if extra %}[[ extra ]] && {% endif %}!contains(needs.*.result, 'failure') && github.actor != 'dependabot[bot]' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name != 'pull_request' && github.ref == 'refs/heads/main')) }}
+${{ !cancelled() && {% if extra %}[[ extra ]] && {% endif %}!contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && github.actor != 'dependabot[bot]' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name != 'pull_request' && github.ref == 'refs/heads/main')) }}
 {%- endmacro %}
 
 {% macro docs_if(plan) -%}

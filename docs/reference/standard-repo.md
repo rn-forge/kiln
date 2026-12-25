@@ -732,7 +732,9 @@ The rules:
 - `UV_LOCKED: "1"` at workflow level: CI resolves the committed lockfile and
   never rewrites it.
 - The Sonar job is skipped for fork pull requests, whose workflows cannot see
-  `SONAR_TOKEN`. Validation stays required.
+  `SONAR_TOKEN`. Validation stays required. It is also skipped when a job it
+  waits on failed or was cancelled, a timeout included, because that job's
+  coverage is missing.
 - `sonar.qualitygate.wait=true`, and `release` depends on `sonar`. Submitting an
   analysis is not passing a gate.
 - Release runs only on the default branch, never on a pull request, and only for

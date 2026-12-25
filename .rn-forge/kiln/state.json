@@ -74,7 +74,7 @@
     },
     ".github/workflows/ci.yml": {
       "begin_marker": null,
-      "content_hash": "984d5f47b81ea03fe8d00c9de885816cc92d6dd9399b4f32b82756d265bbf21d",
+      "content_hash": "a06d5882d9cfb511f0f3951922139179e7d810f22243addc9f282b155d7a1b76",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
