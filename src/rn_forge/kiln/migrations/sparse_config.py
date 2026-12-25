@@ -25,6 +25,9 @@ from rn_forge.kiln.modules.core.config.manager import ConfigManager
 
 __all__ = ["migrate"]
 
+_FORMER_DEFAULTS = {"ci.doctor_full": "default-branch"}
+"""A default kiln has since changed: a config that recorded it follows the new one."""
+
 
 def migrate(context: Context) -> Migrated:
     """Comment out each recorded default key the repository left unchanged."""
@@ -56,7 +59,8 @@ def migrate(context: Context) -> Migrated:
         for path, entry in entries.items()
         if entry.get("layer") == "defaults"
         and path in defaults
-        and entry.get("value") == defaults[path]
+        and entry.get("value") is not None
+        and entry.get("value") in (defaults[path], _FORMER_DEFAULTS.get(path))
         and DictUtils.get(committed, path) == entry.get("value")
     ]
     if not dropped:

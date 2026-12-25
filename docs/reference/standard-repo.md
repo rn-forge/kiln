@@ -496,9 +496,9 @@ linters `zizmor` and `actionlint` (`lint:workflows`) and the dependency audit
 (`lint:audit`, which runs `pip-audit` against the lock and needs the network).
 `kiln doctor --full`, which adds a full render and diff, runs where the workflow
 asks for it: `kiln:doctor` runs it when the `KILN_DOCTOR_FULL` task variable is
-set, by default on pushes to the default branch and on manual dispatch.
-`[ci] doctor_full` chooses where: pushes to the default branch and dispatch by
-default, or every run.
+set, by default on every CI run. `[ci] doctor_full` chooses where: every run by
+default, or, as `default-branch`, only pushes to the default branch and manual
+dispatch.
 
 A cold clone with go-task and the pinned language toolchain — `uv sync`, but no
 installed kiln, no `$RNF_HOME`, no bootstrap script — proves all of this:
@@ -765,8 +765,8 @@ from it into `main`:
 - it is opened when the branch is, and stays a draft until the branch's work is
   ready to land;
 - CI and Sonar then run on every push to the branch, and no extra run is added;
-- `KILN_DOCTOR_FULL` follows `[ci] doctor_full`, and a pull request is not a
-  push to the default branch;
+- `KILN_DOCTOR_FULL` follows `[ci] doctor_full`: under `default-branch` a pull
+  request run does not set it, because it is not a push to the default branch;
 - Dependabot still targets `main`, so the branch's lock is updated by hand;
 - the pull request is closed when the branch's work reaches `main`.
 

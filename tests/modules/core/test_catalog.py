@@ -76,7 +76,7 @@ def test_choices_and_defaults() -> None:
 
     doctor_full = index["ci.doctor_full"]
     assert doctor_full.choices == ("default-branch", "every-run")
-    assert doctor_full.default == "default-branch"
+    assert doctor_full.default == "every-run"
     assert doctor_full.module == "cicd"
     release = index["ci.release"]
     assert release.default is None
@@ -106,11 +106,11 @@ def test_commented_render(tmp_path: Path) -> None:
     expected = [f"# {line}" for line in spec.description.splitlines()]
     expected += [
         '# One of: "default-branch", "every-run".',
-        '# Default: "default-branch".',
-        '# doctor_full = "default-branch"',
+        '# Default: "every-run".',
+        '# doctor_full = "every-run"',
     ]
     lines = text.splitlines()
-    at = lines.index('# doctor_full = "default-branch"')
+    at = lines.index('# doctor_full = "every-run"')
     assert lines[at - len(expected) + 1 : at + 1] == expected
 
 

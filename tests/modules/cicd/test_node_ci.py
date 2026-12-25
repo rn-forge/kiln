@@ -19,7 +19,6 @@ from tests.modules.cicd.support import (
     ARCHETYPES,
     CALL,
     CI_YML,
-    KILN_DOCTOR_FULL_EXPRESSION,
     _cell_root,
     _ci_jobs,
     _node_lib_ci,
@@ -464,7 +463,7 @@ def test_validate_step_runs_ci_validate(
         job = YamlUtils.load(workflow)["jobs"]["validate"]
         step = next(s for s in job["steps"] if s["name"] == "Validate")
         assert step["run"] == run, archetype
-        assert step["env"]["KILN_DOCTOR_FULL"] == KILN_DOCTOR_FULL_EXPRESSION, archetype
+        assert step["env"]["KILN_DOCTOR_FULL"] == "1", archetype
         assert job["timeout-minutes"] == 20, archetype
         comment = "# The Nx projects are checked by test-cloud or test-local; this job runs the rest."
         assert (comment in workflow) == (archetype == ArchetypeName.NODE_LIB), archetype

@@ -25,6 +25,7 @@ from tests.modules.cicd.support import (
     _root,
     _step_index,
     _web_root,
+    _with_ci,
 )
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
 
@@ -304,7 +305,10 @@ def test_ci_sets_the_variable_on_default_branch_pushes(
     tmp_path: Path,
 ) -> None:
     for archetype in ARCHETYPES:
-        root = _root(tmp_path / archetype, archetype)
+        root = _with_ci(
+            _root(tmp_path / archetype, archetype),
+            'doctor_full = "default-branch"\n',
+        )
         jobs = workflows.jobs(_rendered(root))
         step = next(s for s in jobs["validate"]["steps"] if s["name"] == "Validate")
         assert step["run"] == (

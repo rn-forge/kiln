@@ -165,28 +165,30 @@ def _ci_workflow(root: Path) -> dict[str, object]:
 def test_default_is_byte_identical(tmp_path: Path, archetype: str) -> None:
     plain = _rendered(_root(tmp_path / "plain", archetype))
     named = _rendered(
-        _with_ci(
-            _root(tmp_path / "named", archetype), 'doctor_full = "default-branch"\n'
-        )
+        _with_ci(_root(tmp_path / "named", archetype), 'doctor_full = "every-run"\n')
     )
     assert plain[".github/workflows/ci.yml"] == named[".github/workflows/ci.yml"]
 
 
 @pytest.mark.parametrize("archetype", ARCHETYPES)
-def test_every_run_sets_the_variable(tmp_path: Path, archetype: str) -> None:
+def test_default_branch_changes_only_the_variable(
+    tmp_path: Path, archetype: str
+) -> None:
     default = _ci_workflow(_root(tmp_path / "default", archetype))
-    every = _ci_workflow(
-        _with_ci(_root(tmp_path / "every", archetype), 'doctor_full = "every-run"\n')
+    branch = _ci_workflow(
+        _with_ci(
+            _root(tmp_path / "branch", archetype), 'doctor_full = "default-branch"\n'
+        )
     )
-    steps = every["jobs"]["validate"]["steps"]  # type: ignore[index]
+    steps = default["jobs"]["validate"]["steps"]  # type: ignore[index]
     step = next(s for s in steps if s["name"] == "Validate")
     assert step["env"] == {"KILN_DOCTOR_FULL": "1"}
     step["env"] = next(
         s
-        for s in default["jobs"]["validate"]["steps"]  # type: ignore[index]
+        for s in branch["jobs"]["validate"]["steps"]  # type: ignore[index]
         if s["name"] == "Validate"
     )["env"]
-    assert every == default
+    assert default == branch
 
 
 def test_bad_value_is_refused(tmp_path: Path) -> None:

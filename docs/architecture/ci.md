@@ -191,7 +191,7 @@ cut to the repository's archetype, is under "CI checks" in
 | pyright strict | `task typecheck` | test | yes | yes | yes | yes |  |  | S |
 | `lint-imports` | `task lint` | yes | yes | yes | yes | yes |  |  | S |
 | Markdown, TOML and YAML formatting | `task lint` | yes | yes | yes | yes | yes | yes | yes | S |
-| `kiln doctor` | `task lint` | yes | yes | yes | yes | yes | yes | yes | S; `--full` per `[ci] doctor_full`, default `default-branch` |
+| `kiln doctor` | `task lint` | yes | yes | yes | yes | yes | yes | yes | S; `--full` per `[ci] doctor_full`, default `every-run` |
 | zizmor, actionlint | `task lint` | yes | yes | yes | yes | yes | yes | yes | S |
 | `pip-audit` | `task lint` | yes | yes | yes | yes | yes |  |  | S; ignore list `[ci.checks] pip-audit` |
 | `pnpm-audit` | `task node:lint:audit` |  |  |  |  | yes | yes |  | S |
@@ -216,9 +216,10 @@ cut to the repository's archetype, is under "CI checks" in
 
 <!-- END derived ci-matrix -->
 
-`kiln doctor --full` runs on a push to the default branch and on dispatch, or on
-every run with `[ci] doctor_full = "every-run"`. Sonar is skipped for a fork's
-pull request in every archetype, and for Dependabot in `node-lib`.
+`kiln doctor --full` runs on every run; with
+`[ci] doctor_full = "default-branch"` it runs only on a push to the default
+branch and on dispatch. Sonar is skipped for a fork's pull request in every
+archetype, and for Dependabot in `node-lib`.
 
 ## Hooks
 
@@ -414,7 +415,7 @@ A newer push to the same pull request cancels the run in progress. Pushes to
 
 | Job | What it proves | Pull request | Push to `main` | Dispatch |
 | -- | -- | -- | -- | -- |
-| `validate` | `task lint` (ruff and format, generated-file drift, rn-forge dependency pins, import contracts, task layout, `ci-entrypoint`, docs links, structure and derived regions, markdown), `task ci:adapters`, and the strict docs build of the root and every package site | runs | runs, with `kiln doctor --full` | runs, with `kiln doctor --full` |
+| `validate` | `task lint` (ruff and format, generated-file drift, rn-forge dependency pins, import contracts, task layout, `ci-entrypoint`, docs links, structure and derived regions, markdown), `task ci:adapters`, and the strict docs build of the root and every package site | runs, with `kiln doctor --full` | runs, with `kiln doctor --full` | runs, with `kiln doctor --full` |
 | `plan` | the selection above | runs | runs | runs, every package |
 | `test`, one per selected package | ruff, pyright and pytest for that member | selected | selected | every package |
 | `integration`, one per selected package that declares `[tool.workspace-ci.integration.<service>]` | that member's tests against the service containers it declares | selected | selected | every declaring package |

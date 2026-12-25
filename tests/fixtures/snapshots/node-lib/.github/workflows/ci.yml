@@ -73,7 +73,7 @@ jobs:
       - name: Validate
         run: task ci:validate
         env:
-          KILN_DOCTOR_FULL: ${{ ((github.event_name == 'push' && github.ref_name == github.event.repository.default_branch) || github.event_name == 'workflow_dispatch') && '1' || '' }}
+          KILN_DOCTOR_FULL: "1"
 
       - name: Changes
         id: changes

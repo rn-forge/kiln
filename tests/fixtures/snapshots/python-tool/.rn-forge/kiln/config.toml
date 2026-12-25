@@ -122,8 +122,8 @@ product = "python_tool.product:PRODUCT"
 # dispatch, or on every run. Changing it rewrites the validate job in
 # `ci.yml` on `kiln apply`.
 # One of: "default-branch", "every-run".
-# Default: "default-branch".
-# doctor_full = "default-branch"
+# Default: "every-run".
+# doctor_full = "every-run"
 
 # Paths Sonar skips, added to the archetype's own. Changing the list rewrites
 # the Sonar properties on `kiln apply`.

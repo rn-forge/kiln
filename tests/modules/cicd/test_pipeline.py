@@ -14,7 +14,6 @@ from tests.conftest import requires, write_config
 from tests.modules.cicd import workflows
 from tests.modules.cicd.support import (
     CALL,
-    KILN_DOCTOR_FULL_EXPRESSION,
     RELEASE_PERMISSIONS,
     UPSTREAM_PINS,
     _ci_jobs,
@@ -63,7 +62,7 @@ def test_python_lib_jobs_and_validate_steps(tmp_path: Path) -> None:
     for command in ("task setup", "task lint", "task ci:adapters", "task docs:build"):
         assert command in runs, command
     lint = next(s for s in jobs["validate"]["steps"] if s.get("run") == "task lint")  # type: ignore[attr-defined]
-    assert lint["env"]["KILN_DOCTOR_FULL"] == KILN_DOCTOR_FULL_EXPRESSION
+    assert lint["env"]["KILN_DOCTOR_FULL"] == "1"
     no_sonar = list(_lib_jobs(tmp_path / "n", sonar=False))
     assert "sonar" not in no_sonar
     no_release = list(_lib_jobs(tmp_path / "r", release="none"))

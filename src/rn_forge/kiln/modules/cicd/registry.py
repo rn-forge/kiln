@@ -118,7 +118,7 @@ CHECKS: tuple[CiCheck, ...] = (
         "kiln doctor",
         "lint",
         _ALL,
-        "S; `--full` per `[ci] doctor_full`, default `default-branch`",
+        "S; `--full` per `[ci] doctor_full`, default `every-run`",
     ),
     _std("zizmor, actionlint", "lint", _ALL),
     replace(

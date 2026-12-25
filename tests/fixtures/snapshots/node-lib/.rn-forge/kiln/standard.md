@@ -197,9 +197,9 @@ of `eslint.config.mjs`, and `task lint` runs them.
 CI runs the pinned kiln read-only: it never runs `kiln apply` and never writes a
 generated file. `task validate` runs `kiln doctor` on every run;
 `kiln doctor --full` runs where the workflow asks, through `lint` with the
-`KILN_DOCTOR_FULL` task variable set. `[ci] doctor_full` chooses where: pushes
-to the default branch and dispatch by default, or every run. Branch protection
-requires `ci-ok` and nothing else.
+`KILN_DOCTOR_FULL` task variable set. `[ci] doctor_full` chooses where: every
+run by default, or, as `default-branch`, only pushes to the default branch and
+dispatch. Branch protection requires `ci-ok` and nothing else.
 
 `task validate` proves: the archetype's dependency set is present, allowed and
 pinned; the task layout and validate gate are intact; no workflow step invokes a
@@ -248,7 +248,7 @@ model.
 | Check | Verb | Switch and key |
 | -- | -- | -- |
 | Markdown, TOML and YAML formatting | `task lint` | S |
-| `kiln doctor` | `task lint` | S; `--full` per `[ci] doctor_full`, default `default-branch` |
+| `kiln doctor` | `task lint` | S; `--full` per `[ci] doctor_full`, default `every-run` |
 | zizmor, actionlint | `task lint` | S |
 | `pnpm-audit` | `task node:lint:audit` | S |
 | Nx lint, typecheck, test, build | `task node:*`, `task ci:test` | S |

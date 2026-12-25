@@ -64,11 +64,11 @@ def repo(monkeypatch: pytest.MonkeyPatch, rendered_copy: Callable[..., Path]) ->
 def test_configure_changes_one_key_and_applies(
     repo: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    _terminal(monkeypatch, {"ci.doctor_full": "every-run"})
+    _terminal(monkeypatch, {"ci.doctor_full": "default-branch"})
 
     configure()
 
-    assert 'doctor_full = "every-run"' in (repo / CONFIG_PATH).read_text("utf-8")
+    assert '\ndoctor_full = "default-branch"' in (repo / CONFIG_PATH).read_text("utf-8")
     doctor([repo], full=True)
 
 
@@ -114,7 +114,7 @@ def test_configure_skips_keys_kiln_writes(
 def test_configure_declined_writes_nothing(
     repo: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    _terminal(monkeypatch, {"ci.doctor_full": "every-run"}, write=False)
+    _terminal(monkeypatch, {"ci.doctor_full": "default-branch"}, write=False)
     before = snapshot(repo)
 
     configure()

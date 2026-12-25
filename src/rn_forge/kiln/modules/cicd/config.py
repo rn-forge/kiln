@@ -194,7 +194,7 @@ class CiConfig(ConfigModel):
     the `node-lib` flow that also publishes to npm by trusted publishing, and
     `none` has no release job. Changing it rewrites the release workflow on
     `kiln apply`. Default: `tag-exists`; `nx-dispatch` for `node-lib`; `none` for `docs-site`."""
-    doctor_full: Literal["default-branch", "every-run"] = "default-branch"
+    doctor_full: Literal["default-branch", "every-run"] = "every-run"
     """When CI runs `kiln doctor --full`: on pushes to the default branch and on
     dispatch, or on every run. Changing it rewrites the validate job in
     `ci.yml` on `kiln apply`."""

@@ -229,9 +229,9 @@ module directly, such as one process adapter, is listed in the archetype table's
 CI runs the pinned kiln read-only: it never runs `kiln apply` and never writes a
 generated file. `task validate` runs `kiln doctor` on every run;
 `kiln doctor --full` runs where the workflow asks, through `lint` with the
-`KILN_DOCTOR_FULL` task variable set. `[ci] doctor_full` chooses where: pushes
-to the default branch and dispatch by default, or every run. Branch protection
-requires `ci-ok` and nothing else.
+`KILN_DOCTOR_FULL` task variable set. `[ci] doctor_full` chooses where: every
+run by default, or, as `default-branch`, only pushes to the default branch and
+dispatch. Branch protection requires `ci-ok` and nothing else.
 
 `task validate` proves: ruff is clean and formatted in every package; the
 archetype's dependency set is present, allowed and pinned; the import contracts
@@ -292,7 +292,7 @@ model.
 | pyright strict | `task typecheck` | S |
 | `lint-imports` | `task lint` | S |
 | Markdown, TOML and YAML formatting | `task lint` | S |
-| `kiln doctor` | `task lint` | S; `--full` per `[ci] doctor_full`, default `default-branch` |
+| `kiln doctor` | `task lint` | S; `--full` per `[ci] doctor_full`, default `every-run` |
 | zizmor, actionlint | `task lint` | S |
 | `pip-audit` | `task lint` | S; ignore list `[ci.checks] pip-audit` |
 | pytest | `task test` | S |
