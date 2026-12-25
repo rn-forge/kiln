@@ -206,13 +206,6 @@ def test_normalize_maps_the_cell_name_to_the_archetype(matrix: ModuleType) -> No
         matrix.normalize(text, ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_APP)
         == text
     )
-    for word in ("Generated", "Seeded"):
-        assert (
-            matrix.normalize(
-                f"# {word} by kiln 1.2.3 from", "golden-app", ArchetypeName.PYTHON_APP
-            )
-            == f"# {word} by kiln <version> from"
-        )
 
 
 PARITY = (

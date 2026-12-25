@@ -64,12 +64,14 @@ class KilnPin(ConfigModel):
     """The kiln this repository runs."""
 
     ref: str
-    """A kiln release tag, `v<version>`, or a full 40-character commit SHA.
-    `kiln apply` pins the dev dependency, the `uvx` commands and the CI install
-    to it. A branch name is refused."""
+    """The kiln this repository runs: a full 40-character commit SHA, which
+    `kiln upgrade` writes for a branch or a tag. A release tag, `v<version>`, is
+    also accepted. `kiln apply` pins the dev dependency, the `uvx` commands and
+    the CI install to it. A branch name is refused."""
     track: str | None = None
-    """The branch `ref`'s commit was taken from, for `kiln upgrade --pin-only` to move on from.
-    Only with a SHA `ref`. Default: none."""
+    """The branch or release tag `ref`'s commit was taken from, which
+    `kiln upgrade` follows when given no ref. Only with a SHA `ref`. Default:
+    none."""
 
     @model_validator(mode="after")
     def _ref_is_a_commit(self) -> KilnPin:

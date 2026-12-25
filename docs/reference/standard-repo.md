@@ -596,6 +596,7 @@ dependency edit fails `task validate` and never a regeneration.
 | `taskgraph.missing-include` / `.unresolved` / `.cycle` | a `tasks.includes` file exists; an `extra_refs` target into one names a task it defines; the owned tasks and the root verbs' `extra_refs` form no cycle |
 | `ci.entrypoint` | no forbidden tool, `kiln` included, invoked directly in a workflow |
 | `kiln.pin-missing` / `kiln.pin-mismatch` | `[kiln] ref` is set, and a tag ref names the running kiln's version |
+| `kiln.release` | info: `[kiln] track` is a release tag, and the pin is that release |
 | `deps.no-ceiling` | an rn-forge version range has a ceiling (`<…` or `==…`) |
 | `deps.no-index` | a range on a package outside the workspace has pykit's `[[tool.uv.index]]` declared at the root |
 | `deps.root-project` | error: a virtual workspace root has a `[project]` table; `kiln apply` removes it |
@@ -805,7 +806,8 @@ archetype = "python-tool"  # python-app | python-tool | python-lib
                            # node-web-app   (deferred)
 
 [kiln]
-ref = "v0.1.0"             # the kiln release tag this repository runs
+ref = "0123456789abcdef0123456789abcdef01234567"  # the commit of kiln this repository runs
+track = "v0.1.0"           # the release tag or branch it was taken from
 
 [docs]
 site_dir = ".docs-site"

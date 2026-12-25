@@ -17,11 +17,12 @@ from rn_forge.kiln.constants import CONFIG_PATH
 from rn_forge.kiln.modules.core import kiln_ref
 from rn_forge.kiln.product import running_install
 
-__all__ = ["MISMATCH", "MISSING", "NAME", "check"]
+__all__ = ["MISMATCH", "MISSING", "NAME", "RELEASE", "check"]
 
 NAME = "kiln-pin"
 MISMATCH = "kiln.pin-mismatch"
 MISSING = "kiln.pin-missing"
+RELEASE = "kiln.release"
 
 _OWN_MODULE = "rn_forge.kiln"
 
@@ -45,7 +46,16 @@ def check(config: KilnConfig, root: Path) -> list[Finding]:
     if not kiln_ref.TAG.match(pin.ref):
         installed = running_install()
         if installed is None or installed.commit is None or pin.ref == installed.commit:
-            return []
+            if pin.track is None or not kiln_ref.TAG.match(pin.track):
+                return []
+            return [
+                Finding(
+                    RELEASE,
+                    Severity.INFO,
+                    f"[kiln] ref pins kiln release {pin.track} ({pin.ref[:12]})",
+                    path=label,
+                )
+            ]
         return [
             Finding(
                 MISMATCH,

@@ -40,8 +40,9 @@ def upgrade(
     failed gate restores the previous pin, files and locks unless `--force`
     keeps the applied upgrade.
     `--pin-only` moves only the `[kiln]` pin and writes nothing else; it does
-    not apply, `task kiln:pin` does. A branch pins its newest commit and is
-    recorded as `track`; a tag or SHA pins itself and drops `track`. `--show`
+    not apply, `task kiln:pin` does. A branch or a tag
+    pins its commit and is recorded as `track`; a SHA pins itself and drops
+    `track`. `--show`
     prints the current pinned `ref` and writes nothing. The launcher sets the
     internal options `--target-ref` and `--target-track`.
 
@@ -65,6 +66,10 @@ def upgrade(
         console.info("kiln ref {} \u2192 {}", old, new)
         return
     if target_ref:
+        if kiln_ref.TAG.match(target_ref):
+            # An older kiln dispatches a tag by name.
+            target_ref, tracked = kiln_ref.target(target_ref, None)
+            target_track = tracked or ""
         _apply(root, target_ref, target_track or None, force)
         return
 

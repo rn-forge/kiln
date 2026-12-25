@@ -8,3 +8,6 @@
   `kiln_version`.
 - `[ci] doctor_full` defaults to `every-run`: CI runs `kiln doctor --full` on
   every run unless a repository sets `default-branch`.
+- Generated headers no longer name a kiln version, so every generated file
+  changes once. Pinning a release tag writes its commit as `[kiln] ref` and
+  the tag as `[kiln] track`, and `kiln doctor` names the release.

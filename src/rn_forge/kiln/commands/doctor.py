@@ -72,7 +72,9 @@ def _run_all(paths: list[Path], full: bool) -> None:
                 (path, [Finding("config.load", Severity.ERROR, str(exc), path=None)])
             )
     error_counts = [sum(f.is_error for f in found) for _, found in reports]
-    warning_counts = [len(found) - n for (_, found), n in zip(reports, error_counts)]
+    warning_counts = [
+        sum(f.severity is Severity.WARNING for f in found) for _, found in reports
+    ]
 
     def text() -> None:
         console.table(

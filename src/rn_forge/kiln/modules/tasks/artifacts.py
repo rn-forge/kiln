@@ -11,7 +11,6 @@ from rn_forge.commons.generation import Artifact, ArtifactKind
 from rn_forge.commons.generation.templated import TemplateArtifact, render_artifacts
 from rn_forge.commons.text.templates import TemplateEngine
 
-from rn_forge.kiln import __version__
 from rn_forge.kiln.archetypes import KILN_REF, kiln_command
 from rn_forge.kiln.config import (
     KilnConfig,
@@ -141,7 +140,6 @@ def _context(config: KilnConfig, *, node: bool) -> dict[str, object]:
         "kiln": kiln,
         "kiln_git": KILN_GIT,
         "kiln_own": package_module(config) == "rn_forge.kiln",
-        "kiln_version": __version__,
         "name": config.name,
         "package": package_module(config),
         "workspace": manifest.layout == "workspace",
@@ -233,7 +231,6 @@ def render(config: KilnConfig) -> list[Artifact]:
                     include.taskfile,
                     ArtifactKind.SEEDED,
                     template="tasks/include.yml.j2",
-                    context={"kiln_version": __version__},
                 )
                 for include in tasks_config.includes
             ),

@@ -205,10 +205,20 @@ def test_upgrade_dispatches_to_the_resolved_kiln(
     assert _files(repo.root) == before
 
 
-def test_upgrade_with_a_tag_passes_no_track(repo: Repo) -> None:
+def test_upgrade_with_a_tag_passes_its_commit_and_track(
+    repo: Repo, kiln_remote_sha: str
+) -> None:
     _set_track(repo.root)
     upgrade("v0.0.1")
-    assert repo.calls == [_dispatch("v0.0.1")]
+    assert repo.calls == [_dispatch(kiln_remote_sha, "--target-track", "v0.0.1")]
+
+
+def test_a_tag_dispatched_by_name_is_pinned_by_commit(
+    repo: Repo, kiln_remote_sha: str
+) -> None:
+    upgrade(target_ref="v0.0.1")
+    table = DocumentUtils.read(repo.root / CONFIG_PATH)["kiln"]
+    assert (table["ref"], table["track"]) == (kiln_remote_sha, "v0.0.1")
 
 
 def test_upgrade_without_a_ref_follows_track(repo: Repo, kiln_remote_sha: str) -> None:

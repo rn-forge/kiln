@@ -17,7 +17,6 @@ from rn_forge.kiln.config import docs_members
 
 import difflib
 import json
-import re
 import shutil
 import subprocess
 import sys
@@ -222,14 +221,14 @@ def validate(ref: str, out_root: Path) -> int:
 
 
 def normalize(text: str, name: str, target: str) -> str:
-    """Rename *name* (and its module form) to *target*, and blank provenance versions.
+    """Rename *name* (and its module form) to *target*.
 
     A cell's name can equal its archetype (`python-app`), so *name* is mapped
     directly onto *target* rather than through a placeholder.
     """
     text = text.replace(name, target)
     text = text.replace(name.replace("-", "_"), target.replace("-", "_"))
-    return re.sub(r"\b(Generated|Seeded) by kiln \S+", r"\1 by kiln <version>", text)
+    return text
 
 
 def _snapshot_kept(relative: str) -> bool:

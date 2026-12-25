@@ -11,7 +11,7 @@ from rn_forge.commons.generation import Artifact, ArtifactKind
 from rn_forge.commons.generation.templated import TemplateArtifact, render_artifacts
 from rn_forge.commons.text.templates import TemplateEngine
 
-from rn_forge.kiln import __version__, archetypes
+from rn_forge.kiln import archetypes
 from rn_forge.kiln.config import (
     KilnConfig,
     api_module,
@@ -274,7 +274,6 @@ def context(config: KilnConfig) -> dict[str, object]:
         "archetype_part": _archetype_part(config),
         "stack_part": _stack_part(config),
         "entrypoint_part": _entrypoint_part(config),
-        "kiln_version": __version__,
         "pins": {
             name: archetypes.requirement(name) for name in archetypes.RN_FORGE_TAGS
         },

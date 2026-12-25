@@ -7,7 +7,6 @@ from rn_forge.commons.generation import Artifact, ArtifactKind
 from rn_forge.commons.generation.templated import TemplateArtifact, render_artifacts
 from rn_forge.commons.text.templates import TemplateEngine
 
-from rn_forge.kiln import __version__
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core.architecture import records_for
 
@@ -26,7 +25,6 @@ def render(config: KilnConfig, engine: TemplateEngine) -> list[Artifact]:
     if not records:
         return []
     context = {
-        "kiln_version": __version__,
         "records": [(record.id, record.title) for record in records],
     }
     return render_artifacts(

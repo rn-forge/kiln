@@ -12,6 +12,7 @@ from tests.conftest import INSTALLED_COMMIT, run_check
 from rn_forge.kiln.constants import CONFIG_PATH
 from rn_forge.kiln import __version__
 from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.modules.core import kiln_ref
 from rn_forge.kiln.modules.core.checks import pin
 
 
@@ -63,6 +64,32 @@ def test_other_tag_is_a_mismatch_from_an_install(repo, fake_install) -> None:
     fake_install()
     findings = run(repo(), '\n[kiln]\nref = "v0.0.1"\n')
     assert [(f.code, f.severity) for f in findings] == [(pin.MISMATCH, Severity.ERROR)]
+
+
+def test_a_tag_in_track_names_the_release(
+    repo, monkeypatch: pytest.MonkeyPatch, kiln_remote_sha: str
+) -> None:
+    def refuse(name: str) -> str:
+        raise AssertionError(name)
+
+    monkeypatch.setattr(kiln_ref, "resolve", refuse)
+    findings = run(repo(), f'\n[kiln]\nref = "{kiln_remote_sha}"\ntrack = "v0.0.1"\n')
+    assert [(f.code, f.severity) for f in findings] == [(pin.RELEASE, Severity.INFO)]
+    assert "v0.0.1" in findings[0].message
+
+
+def test_a_branch_in_track_names_no_release(repo, kiln_remote_sha: str) -> None:
+    extra = f'\n[kiln]\nref = "{kiln_remote_sha}"\ntrack = "feature/v1"\n'
+    assert run(repo(), extra) == []
+
+
+def test_a_mismatched_pin_reports_only_the_mismatch(
+    repo, fake_install, kiln_remote_sha: str
+) -> None:
+    fake_install()
+    extra = f'\n[kiln]\nref = "{kiln_remote_sha}"\ntrack = "v0.0.1"\n'
+    findings = run(repo(), extra)
+    assert [f.code for f in findings] == [pin.MISMATCH]
 
 
 def test_missing_pin_is_a_warning(repo) -> None:

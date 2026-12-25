@@ -27,13 +27,14 @@ archetype = "python-tool"
 
 # The kiln this repository pins. Absent until the first kiln release.
 [kiln]
-# A kiln release tag, `v<version>`, or a full 40-character commit SHA.
-# `kiln apply` pins the dev dependency, the `uvx` commands and the CI install
-# to it. A branch name is refused.
+# The kiln this repository runs: a full 40-character commit SHA, which
+# `kiln upgrade` writes for a branch or a tag. A release tag, `v<version>`, is
+# also accepted. `kiln apply` pins the dev dependency, the `uvx` commands and
+# the CI install to it. A branch name is refused.
 ref = "0000000000000000000000000000000000000000"
 
-# The branch `ref`'s commit was taken from, for `kiln upgrade --pin-only` to move on from.
-# Only with a SHA `ref`.
+# The branch or release tag `ref`'s commit was taken from, which
+# `kiln upgrade` follows when given no ref. Only with a SHA `ref`.
 # Default: none.
 track = "feature/v1"
 

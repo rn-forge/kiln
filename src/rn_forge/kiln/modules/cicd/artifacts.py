@@ -10,7 +10,6 @@ from rn_forge.commons.generation import Artifact, ArtifactKind
 from rn_forge.commons.generation.templated import TemplateArtifact, render_artifacts
 from rn_forge.commons.text.templates import TemplateEngine
 
-from rn_forge.kiln import __version__
 from rn_forge.kiln.config import (
     KilnConfig,
     api_settings,
@@ -162,7 +161,6 @@ def render(config: KilnConfig) -> list[Artifact]:
     backend = backend_row(config)
     web_ui = web_settings(config)
     context: dict[str, object] = {
-        "kiln_version": __version__,
         "forbidden_tools": "/".join(config.manifest.forbidden_tools),
         "name": config.name,
         "workspace": workspace,

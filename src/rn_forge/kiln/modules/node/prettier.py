@@ -7,7 +7,6 @@ from rn_forge.commons.generation import Artifact, ArtifactKind
 from rn_forge.commons.generation.templated import TemplateArtifact, render_artifacts
 from rn_forge.commons.text.templates import TemplateEngine
 
-from rn_forge.kiln import __version__
 from rn_forge.kiln.config import KilnConfig, backend_row, web_settings
 
 __all__ = ["PRETTIERIGNORE_BLOCK", "render"]
@@ -32,7 +31,6 @@ def render(config: KilnConfig) -> list[Artifact]:
     context = {
         "client": client,
         "web_dir": web_ui.web_dir if web_ui else None,
-        "kiln_version": __version__,
         "site_dir": config.docs_site_dir,
     }
     return render_artifacts(

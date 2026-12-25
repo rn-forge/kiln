@@ -46,14 +46,18 @@ def resolve(name: str) -> str:
         ).splitlines()
         if "\t" in line
     }
-    for ref in (f"refs/tags/{name}^{{}}", f"refs/tags/{name}", f"refs/heads/{name}"):
+    candidates = [f"refs/tags/{name}^{{}}", f"refs/tags/{name}"]
+    if not TAG.match(name):
+        candidates.append(f"refs/heads/{name}")
+    for ref in candidates:
         if ref in refs:
             return refs[ref]
     raise AppException(f"kiln.ref-unknown: no branch or tag {name!r} at {REMOTE}")
 
 
 def target(ref: str, track: str | None) -> tuple[str, str | None]:
-    """Resolve a requested ref, or follow the current tracking branch."""
+    """Resolve a requested ref, or the current `track`, to the commit to pin and
+    the branch or tag to record."""
     ref = ref.strip()
     if not ref:
         if not track:
@@ -63,9 +67,6 @@ def target(ref: str, track: str | None) -> tuple[str, str | None]:
             )
         ref = str(track)
     if SHA.match(ref):
-        return ref, None
-    if TAG.match(ref):
-        resolve(ref)
         return ref, None
     return resolve(ref), ref
 

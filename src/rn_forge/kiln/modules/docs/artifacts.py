@@ -12,7 +12,6 @@ from rn_forge.commons.generation import Artifact, ArtifactKind
 from rn_forge.commons.generation.templated import TemplateArtifact, render_artifacts
 from rn_forge.commons.text.templates import TemplateEngine
 
-from rn_forge.kiln import __version__
 from rn_forge.kiln.config import (
     KilnConfig,
     docs_members,
@@ -113,7 +112,6 @@ def seed_context(config: KilnConfig) -> dict[str, object]:
         "name": config.name,
         "archetype": config.archetype,
         "module": package_module(config),
-        "kiln_version": __version__,
         "release_evidence": "release-evidence" in config.ci_checks,
         "release": config.release,
         "release_group": release_group(config),
@@ -150,7 +148,6 @@ def _mkdocs_yml(engine: TemplateEngine, config: KilnConfig, root: Path) -> Artif
             "repo_url": f"https://github.com/{config.owner}/{config.name}",
             "archetype": config.archetype,
             "python_product": config.manifest.python_product,
-            "kiln_version": __version__,
             "source_paths": ", ".join(sources),
             "site_dir": config.docs.site_dir,
             "site_description_line": _yaml({"site_description": description}).rstrip(),

@@ -15,6 +15,7 @@ import pytest
 from tests.conftest import IGNORE, MISSING_REQUIRED, canonical_config, run_check
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.findings import Finding, Severity
+from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.runtime.console import OutputMode, console
 
 from rn_forge.kiln import checks
@@ -543,6 +544,24 @@ def test_warnings_alone_exit_0_across_repos(
 ) -> None:
     _warn_only(monkeypatch, "warned")
     doctor([fleet / "clean", fleet / "warned"], all=True)
+
+
+def test_a_named_release_is_not_counted_as_a_warning(
+    rendered_copy: Callable[..., Path], capsys: pytest.CaptureFixture[str]
+) -> None:
+    roots = [rendered_copy(ArchetypeName.PYTHON_TOOL, name) for name in ("a", "b")]
+    for root in roots:
+        path = root / CONFIG_PATH
+        document = DocumentUtils.read_document(path)
+        document["kiln"]["track"] = "v0.0.1"
+        DocumentUtils.write_document(path, document)
+        _canonical(root)
+    capsys.readouterr()  # the shared build may have printed
+    doctor(roots, all=True, json=True)
+    payload: dict[str, Any] = json.loads(capsys.readouterr().out)
+    assert payload["summary"]["warnings"] == 0
+    for repo in payload["repos"]:
+        assert "kiln.release" in {item["code"] for item in repo["findings"]}
 
 
 def test_bare_doctor_reports_the_quality_checks(

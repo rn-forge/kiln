@@ -9,7 +9,7 @@
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F30.1 — kiln ships numbered releases](F30.1-kiln-ships-releases.md) | Active | release-1 | 1 New · 2 Closed |
+| [F30.1 — kiln ships numbered releases](F30.1-kiln-ships-releases.md) | Closed | release-1 | 3 Closed |
 | [F30.2 — Layout rules leave the decision log](F30.2-layout-rules-leave-the-decision-log.md) | Active | release-1 | 1 New · 1 Closed |
 | [F30.3 — Override keys earn their place](F30.3-override-keys-earn-their-place.md) | Active | release-1 | 1 New · 2 Closed · 1 Removed |
 | [F30.4 — The CI planner's boundary](F30.4-the-ci-planner-boundary.md) | Closed | release-1 | 1 Closed |
