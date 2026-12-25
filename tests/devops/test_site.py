@@ -152,7 +152,7 @@ def test_a_project_with_declared_target_but_no_output_fails(
     monkeypatch.chdir(root)
     assert cli.main(["site-assemble"]) == 1
     assert capsys.readouterr().err == (
-        f"ui: expected compodoc output not found at {root}/dist/compodoc/ui\n"
+        f"kiln-devops: ui: expected compodoc output not found at {root}/dist/compodoc/ui\n"
     )
     assert not (root / "dist" / "site" / "index.html").exists()
 

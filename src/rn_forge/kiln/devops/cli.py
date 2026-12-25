@@ -11,7 +11,7 @@ import sys
 import tempfile
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, NoReturn
 
 from packaging.utils import canonicalize_name
 
@@ -20,6 +20,7 @@ from rn_forge.kiln.devops import (
     consumer,
     dist,
     evidence,
+    failure,
     git,
     github,
     integration,
@@ -38,8 +39,20 @@ from rn_forge.kiln.devops import (
 )
 
 
+class _Parser(argparse.ArgumentParser):
+    """An `ArgumentParser` whose usage errors read like every other failure."""
+
+    def error(self, message: str) -> NoReturn:
+        self.print_usage(sys.stderr)
+        self.exit(failure.fail(message, 2))
+
+
+class _InputError(Exception):
+    """An input no handler can work with."""
+
+
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
+    parser = _Parser(
         prog="kiln-devops",
         description="Plan and run a workspace's CI pipeline from its own manifests.",
     )
@@ -356,9 +369,10 @@ def _notes(args: argparse.Namespace) -> int:
     try:
         text = Path(args.changelog).read_text(encoding="utf-8")
         print(notes.changelog_section(text, args.version))
-    except (OSError, ValueError) as error:
-        print(error, file=sys.stderr)
-        return 1
+    except OSError as error:
+        return failure.fail(str(error), 2)
+    except ValueError as error:
+        return failure.fail(str(error), 1)
     return 0
 
 
@@ -366,9 +380,10 @@ def _changelog(args: argparse.Namespace) -> int:
     path = Path(args.changelog)
     try:
         notes.stamp_changelog(path, args.version)
-    except (OSError, ValueError) as error:
-        print(f"{path}: {error}", file=sys.stderr)
-        return 1
+    except OSError as error:
+        return failure.fail(f"{path}: {error}", 2)
+    except ValueError as error:
+        return failure.fail(f"{path}: {error}", 1)
     return 0
 
 
@@ -377,16 +392,16 @@ def _bump(args: argparse.Namespace) -> int:
     if bump not in ("patch", "minor", "major") and not re.fullmatch(
         r"[0-9]+\.[0-9]+\.[0-9]+", bump
     ):
-        print("::error::pass patch, minor, major or x.y.z", file=sys.stderr)
-        return 1
+        return failure.fail("pass patch, minor, major or x.y.z", 2)
     path = Path(args.changelog)
     package = ["--package", args.package] if args.package else []
     if path.exists():
         try:
             notes.unreleased_check(path)
-        except (OSError, ValueError) as error:
-            print(error, file=sys.stderr)
-            return 1
+        except OSError as error:
+            return failure.fail(str(error), 2)
+        except ValueError as error:
+            return failure.fail(str(error), 1)
     flag = ["--bump", bump] if bump in ("patch", "minor", "major") else [bump]
     try:
         proc.run(["uv", "version", *flag, *package], check=True)
@@ -394,7 +409,7 @@ def _bump(args: argparse.Namespace) -> int:
             ["uv", "version", "--short", *package], capture=True, check=True
         ).stdout.strip()
     except subprocess.CalledProcessError:
-        return 1
+        return failure.fail("uv version failed")
     if path.exists():
         return _changelog(argparse.Namespace(changelog=path, version=version))
     return 0
@@ -404,25 +419,22 @@ def _publishable(args: argparse.Namespace) -> int:
     try:
         projects = publishable.find(Path.cwd())
     except (OSError, ValueError) as error:
-        print(f"kiln-devops: {error}", file=sys.stderr)
-        return 1
+        return failure.fail(str(error), 2)
     if args.one_version:
         versions = list(dict.fromkeys(p.version for p in projects))
         if len(versions) != 1:
-            print(
-                "::error::Expected one version across the publishable projects,"
+            return failure.fail(
+                "Expected one version across the publishable projects,"
                 f" found: {', '.join(versions) or 'none'}",
-                file=sys.stderr,
+                annotation=True,
             )
-            return 1
         print(versions[0])
     elif args.ordered:
         try:
             for p in publishable.ordered(projects):
                 print(p.name, p.version, p.dir, p.package)
         except publishable.CycleError as error:
-            print(f"::error::{error}", file=sys.stderr)
-            return 1
+            return failure.fail(str(error), annotation=True)
     else:
         for p in projects:
             print(p.name, p.dir if args.dirs else p.version)
@@ -434,14 +446,14 @@ def _read_manifest(dist_dir: str) -> tuple[Path, dict[str, Any]] | None:
     try:
         return path, package_json.read(path.parent)
     except (OSError, ValueError) as error:
-        print(f"Could not read/parse {path} ({error})", file=sys.stderr)
+        failure.fail(f"Could not read/parse {path} ({error})", 2)
         return None
 
 
 def _dist_resolve(args: argparse.Namespace) -> int:
     read = _read_manifest(args.dist_dir)
     if read is None:
-        return 1
+        return 2
     path, manifest = read
     root = Path.cwd()
     shown = f"{args.dist_dir}/package.json"
@@ -450,8 +462,7 @@ def _dist_resolve(args: argparse.Namespace) -> int:
             manifest, lambda: {p.name: p.version for p in nx.packages(root).values()}
         )
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
-        print(error, file=sys.stderr)
-        return 1
+        return failure.fail(str(error))
     if changed:
         path.write_text(json.dumps(resolved, indent=2) + "\n", encoding="utf-8")
         print(f"Resolved workspace: protocol dependencies in {shown}")
@@ -463,15 +474,13 @@ def _dist_resolve(args: argparse.Namespace) -> int:
 def _dist_verify(args: argparse.Namespace) -> int:
     read = _read_manifest(args.dist_dir)
     if read is None:
-        return 1
+        return 2
     found = dist.problems(read[1])
     if found:
-        print(
-            f"Dist manifest verification failed for {args.dist_dir}:\n", file=sys.stderr
+        lines = "\n".join(f"  - {problem}" for problem in found)
+        return failure.fail(
+            f"Dist manifest verification failed for {args.dist_dir}:\n\n{lines}"
         )
-        for problem in found:
-            print(f"  - {problem}", file=sys.stderr)
-        return 1
     print(f"Dist manifest verification passed for {args.dist_dir}")
     return 0
 
@@ -492,8 +501,7 @@ def _site_assemble(args: argparse.Namespace) -> int:
         }
         site.assemble(root, root / target, projects, repository or None)
     except (OSError, subprocess.CalledProcessError) as error:
-        print(error, file=sys.stderr)
-        return 1
+        return failure.fail(str(error))
     return 0
 
 
@@ -506,10 +514,9 @@ def _licenses(args: argparse.Namespace) -> int:
     try:
         offenders = licenses.run(sys.stdin.read(), args.format, deny, args.ignore)
     except ValueError as error:
-        print(f"kiln-devops: {error}", file=sys.stderr)
-        return 2
+        return failure.fail(str(error), 2)
     for line in offenders:
-        print(line, file=sys.stderr)
+        failure.fail(line)
     return 1 if offenders else 0
 
 
@@ -523,10 +530,9 @@ def _requirements(args: argparse.Namespace) -> int:
         else:
             problems = requirements.check(Path(args.root))
     except (FileNotFoundError, ValueError) as error:
-        print(f"kiln-devops: {error}", file=sys.stderr)
-        return 2
+        return failure.fail(str(error), 2)
     for line in problems:
-        print(line)
+        failure.fail(line)
     return 1 if problems else 0
 
 
@@ -534,8 +540,7 @@ def _umbrella(args: argparse.Namespace) -> int:
     try:
         return umbrella.run(Path(args.releases), args.sha, args.dry_run, args.evidence)
     except FileNotFoundError as error:
-        print(f"kiln-devops: {error}", file=sys.stderr)
-        return 2
+        return failure.fail(str(error), 2)
 
 
 def _evidence_collect(args: argparse.Namespace) -> int:
@@ -543,8 +548,7 @@ def _evidence_collect(args: argparse.Namespace) -> int:
         controls = evidence.load_controls(Path(args.controls))
         record = evidence.collect(controls, args.run, args.attempt, args.sha)
     except ValueError as error:
-        print(f"kiln-devops: {error}", file=sys.stderr)
-        return 2
+        return failure.fail(str(error), 2)
     Path(args.out).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     print(evidence.table(record))
     return 0
@@ -554,8 +558,7 @@ def _evidence_render(args: argparse.Namespace) -> int:
     try:
         page = evidence.render_page(args.run, args.release, Path(args.releases))
     except ValueError as error:
-        print(f"kiln-devops: {error}", file=sys.stderr)
-        return 2
+        return failure.fail(str(error), 2)
     print(page, file=sys.stderr)
     return 0
 
@@ -564,7 +567,14 @@ def _workspace() -> ci.Workspace:
     try:
         return uv.load_workspace(uv.find_root(Path.cwd()))
     except (FileNotFoundError, ValueError) as error:
-        sys.exit(str(error))
+        raise _InputError(str(error)) from error
+
+
+def _member(workspace: ci.Workspace, name: str) -> ci.Package:
+    package = workspace.packages.get(canonicalize_name(name))
+    if package is None:
+        raise _InputError(f"unknown package '{name}'")
+    return package
 
 
 def _plan(args: argparse.Namespace) -> int:
@@ -615,12 +625,19 @@ def _released(_: argparse.Namespace) -> int:
 
 
 def _smoke(args: argparse.Namespace) -> int:
-    return uv.smoke(_workspace(), args.package, args.extra)
+    workspace = _workspace()
+    package = _member(workspace, args.package)
+    extras = package.smoke.extras if package.smoke else {}
+    if args.extra and args.extra not in extras:
+        raise _InputError(
+            f"package '{args.package}' declares no smoke extra '{args.extra}'"
+        )
+    return uv.smoke(workspace, args.package, args.extra)
 
 
 def _integration(args: argparse.Namespace) -> int:
     workspace = _workspace()
-    package = workspace.packages[canonicalize_name(args.package)]
+    package = _member(workspace, args.package)
     return integration.run(
         package,
         integration.subprocess_runner,
@@ -632,7 +649,7 @@ def _integration(args: argparse.Namespace) -> int:
 def _adapters(_: argparse.Namespace) -> int:
     problems = uv.check_adapters(_workspace())
     for problem in problems:
-        print(problem, file=sys.stderr)
+        failure.fail(problem)
     return 1 if problems else 0
 
 
@@ -640,9 +657,13 @@ def _verify_release(args: argparse.Namespace) -> int:
     workspace = _workspace()
     url = os.environ.get("REPOSITORY_URL", "")
     if args.source == "git" and not url:
-        print("kiln-devops: REPOSITORY_URL is not set", file=sys.stderr)
-        return 2
+        return failure.fail("REPOSITORY_URL is not set", 2)
     if args.tag:
+        if len(workspace.packages) != 1:
+            raise _InputError(
+                "TAG needs a single-package repository;"
+                f" this one has {len(workspace.packages)} packages"
+            )
         (package,) = workspace.packages.values()
         found = [
             ci.Release(
@@ -673,8 +694,10 @@ def _verify_release(args: argparse.Namespace) -> int:
 def _sonar_target(_: argparse.Namespace) -> int:
     try:
         print(github.sonar_target())
+    except KeyError as error:
+        return failure.fail(f"{error.args[0]} is not set", 2)
     except ValueError as error:
-        sys.exit(str(error))
+        return failure.fail(str(error), 2)
     return 0
 
 
@@ -687,12 +710,18 @@ def main(argv: list[str] | None = None) -> int:
 
     Args:
         argv: The arguments after the program name; `sys.argv[1:]` when omitted.
+
+    Returns:
+        2 for bad input or usage and 1 for a finding, or a child process's own
+        status; 0 on success.
     """
     args = _parser().parse_args(argv)
     try:
         _validate(args)
     except ValueError as error:
-        print(f"kiln-devops: {error}", file=sys.stderr)
-        return 2
+        return failure.fail(str(error), 2)
     handler: Callable[[argparse.Namespace], int] = args.func
-    return handler(args)
+    try:
+        return handler(args)
+    except _InputError as error:
+        return failure.fail(str(error), 2)

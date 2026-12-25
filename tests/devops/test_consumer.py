@@ -215,7 +215,7 @@ def test_a_workspace_range_in_the_installed_package_fails_the_cell(
         '@rn-forge/ng peerDependencies["@x/core"] still uses workspace: protocol (workspace:^)'
         in captured.err
     )
-    assert "consumer: 2 of 2 cells failed: a-zone, b-zoneless" in captured.out
+    assert "consumer: 2 of 2 cells failed: a-zone, b-zoneless" in captured.err
     assert "node" not in log.read_text()
 
 
@@ -228,9 +228,9 @@ def test_a_missing_tarball_fails_before_npm(
     _workspace(tmp_path, tarball=False)
     (tmp_path / "dist/tarballs/other.tgz").write_text("")
     monkeypatch.chdir(tmp_path)
-    assert cli.main(["consumer", "libs/ng"]) == 1
+    assert cli.main(["consumer", "libs/ng"]) == 2
     assert capsys.readouterr().err == (
-        f"Expected packed tarball at {tmp_path}/dist/tarballs/rn-forge-ng-0.3.0.tgz"
+        f"kiln-devops: Expected packed tarball at {tmp_path}/dist/tarballs/rn-forge-ng-0.3.0.tgz"
         ' (found: other.tgz). Run "nx run ng:pack" first.\n'
     )
     assert not log.exists()
@@ -247,7 +247,7 @@ def test_a_missing_tarball_directory_is_named(
     (tmp_path / "tools/consumer").mkdir(parents=True)
     (tmp_path / "tools/consumer/ng-smoke.mjs").write_text("")
     monkeypatch.chdir(tmp_path)
-    assert cli.main(["consumer", "libs/ng"]) == 1
+    assert cli.main(["consumer", "libs/ng"]) == 2
     assert "(found: (missing dir))" in capsys.readouterr().err
 
 
@@ -261,7 +261,7 @@ def test_a_failing_cell_does_not_stop_the_others(
     _workspace(tmp_path)
     monkeypatch.chdir(tmp_path)
     assert cli.main(["consumer", "libs/ng"]) == 1
-    assert "consumer: 1 of 2 cells failed: a-zone" in capsys.readouterr().out
+    assert "consumer: 1 of 2 cells failed: a-zone" in capsys.readouterr().err
     assert "node b-zoneless smoke.mjs" in log.read_text()
 
 
@@ -299,7 +299,7 @@ def test_a_hook_that_is_not_mjs_raises() -> None:
         consumer.load(_library(hook="tools/consumer/ng-smoke.js"))
 
 
-def test_a_missing_hook_file_exits_1_before_npm(
+def test_a_missing_hook_file_exits_2_before_npm(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
@@ -308,7 +308,7 @@ def test_a_missing_hook_file_exits_1_before_npm(
     _workspace(tmp_path)
     (tmp_path / "tools/consumer/ng-smoke.mjs").unlink()
     monkeypatch.chdir(tmp_path)
-    assert cli.main(["consumer", "libs/ng"]) == 1
+    assert cli.main(["consumer", "libs/ng"]) == 2
     err = capsys.readouterr().err
     assert "@rn-forge/ng" in err
     assert "workspace-ci.consumer.hook" in err
@@ -408,7 +408,7 @@ def test_a_missing_peer_tarball_names_the_path_and_pack_command(
         core_tarballs=("0.3.0",),
     )
     monkeypatch.chdir(tmp_path)
-    assert cli.main(["consumer", "libs/ng"]) == 1
+    assert cli.main(["consumer", "libs/ng"]) == 2
     err = capsys.readouterr().err
     assert "dist/tarballs/rn-forge-core-0.4.0.tgz" in err
     assert "nx run core:pack" in err
@@ -445,6 +445,6 @@ def test_a_workspace_value_for_a_non_member_fails(
     log = _stubs(tmp_path, monkeypatch)
     _peer_workspace(tmp_path, {"a": {"dependencies": {"left-pad": "workspace:*"}}})
     monkeypatch.chdir(tmp_path)
-    assert cli.main(["consumer", "libs/ng"]) == 1
+    assert cli.main(["consumer", "libs/ng"]) == 2
     assert "left-pad" in capsys.readouterr().err
     assert not log.exists()

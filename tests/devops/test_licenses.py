@@ -108,7 +108,7 @@ def test_cli_exits_1_and_prints_the_denied_licences(
     argv = ["licenses", "--format", "pip-licenses", "--deny", "GPL-*"]
     monkeypatch.setattr("sys.stdin", io.StringIO(PIP))
     assert cli.main(argv) == 1
-    assert capsys.readouterr().err == f"b 2 {GPL3}\n"
+    assert capsys.readouterr().err == f"kiln-devops: b 2 {GPL3}\n"
     monkeypatch.setattr("sys.stdin", io.StringIO(CLEAN))
     assert cli.main(argv) == 0
     monkeypatch.setattr("sys.stdin", io.StringIO("not json"))

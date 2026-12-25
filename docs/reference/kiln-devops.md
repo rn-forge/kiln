@@ -32,7 +32,9 @@ subcommands load no workspace and run in any repository.
 
 They run `git` and `gh` in the current repository. Every command they run writes
 its own stdout to stderr, so a subcommand's stdout carries only the lines below.
-A command that fails ends the subcommand with that command's exit status.
+A command that fails ends the subcommand with that command's exit status. Any
+other failure exits 2 for bad input or usage and 1 when a check found a problem,
+with a message on stderr that starts with `kiln-devops: `.
 
 `release-state TAG` reads the release with
 `gh release view TAG --json isDraft --jq .isDraft` (a failure means there is no
@@ -116,8 +118,8 @@ tarball fails with the expected path and
 `Run "nx run <member dir>:pack" first.`, and a `workspace:*` key that is no
 member fails naming the key. Any other value is installed as written.
 
-It exits 0 when every cell passed, 1 when a cell failed or the tarball or matrix
-is missing, and 2 for an unknown `--cell`.
+It exits 0 when every cell passed, 1 when a cell or an Nx command failed, and 2
+for bad or missing input, including an unknown `--cell`.
 
 ## What it discovers
 

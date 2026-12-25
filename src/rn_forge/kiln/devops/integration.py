@@ -5,13 +5,12 @@ from __future__ import annotations
 import math
 import os
 import subprocess
-import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Protocol
 
-from rn_forge.kiln.devops import proc
+from rn_forge.kiln.devops import failure, proc
 from rn_forge.kiln.devops.ci import Package, Service
 
 INTERVAL = 2.0
@@ -133,8 +132,7 @@ def run(
             if not _ready(
                 package, service, runner, sleep, attempts or _retries(service)
             ):
-                print(f"{service.name} did not become ready", file=sys.stderr)
-                return 1
+                return failure.fail(f"{service.name} did not become ready")
         prefix = ["uv", "run", "--directory", package.dir, "--package", package.name]
         env = expose
         if coverage_root is None:

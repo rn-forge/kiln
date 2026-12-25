@@ -204,7 +204,7 @@ def test_dist_verify_fails(
     captured = capsys.readouterr()
     assert captured.out == ""
     assert captured.err == (
-        "Dist manifest verification failed for d:\n\n"
+        "kiln-devops: Dist manifest verification failed for d:\n\n"
         '  - missing required field "version"\n'
         '  - missing both "module" and "exports" (no entry point referenced)\n'
         '  - missing both "typings" and "exports" (no type declarations referenced)\n'
@@ -213,7 +213,7 @@ def test_dist_verify_fails(
 
 @pytest.mark.parametrize("command", ["dist-resolve", "dist-verify"])
 @pytest.mark.parametrize("content", [None, "not json"])
-def test_unreadable_manifest_exits_one(
+def test_unreadable_manifest_exits_two(
     command: str,
     content: str | None,
     tmp_path: Path,
@@ -224,7 +224,7 @@ def test_unreadable_manifest_exits_one(
     (tmp_path / "d").mkdir()
     if content is not None:
         (tmp_path / "d/package.json").write_text(content)
-    assert cli.main([command, "d"]) == 1
+    assert cli.main([command, "d"]) == 2
     err = capsys.readouterr().err
     assert len(err.strip().splitlines()) == 1
     assert "Traceback" not in err

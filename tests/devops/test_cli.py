@@ -45,10 +45,10 @@ def test_cli_exits_with_message_for_tag(
 ) -> None:
     _env(monkeypatch, "workflow_dispatch", "tag", "v1.0")
     monkeypatch.setattr("sys.argv", ["kiln-devops", "sonar-target"])
-    with pytest.raises(SystemExit) as exit_info:
-        cli.main()
-    assert "unsupported ref" in str(exit_info.value.code)
-    assert capsys.readouterr().out == ""
+    assert cli.main() == 2
+    captured = capsys.readouterr()
+    assert captured.err.startswith("kiln-devops: unsupported ref")
+    assert captured.out == ""
 
 
 def test_verify_release_without_a_tag_passes_validation() -> None:
@@ -99,7 +99,7 @@ def test_cli_adapters_prints_each_problem_to_stderr(
     assert cli.main(["adapters"]) == 1
     captured = capsys.readouterr()
     assert captured.out == ""
-    assert captured.err == "data: adapter pandas has no extra pandas\n"
+    assert captured.err == "kiln-devops: data: adapter pandas has no extra pandas\n"
 
 
 def test_prog_is_kiln_devops(capsys: pytest.CaptureFixture[str]) -> None:
@@ -644,8 +644,11 @@ def test_cli_changelog_failure_leaves_the_file(
     changelog = tmp_path / "CHANGELOG.md"
     if text is not None:
         changelog.write_bytes(text.encode("utf-8"))
-    assert cli.main(["changelog", str(changelog), "0.2.0"]) == 1
-    assert capsys.readouterr().err.startswith(f"{changelog.resolve()}: ")
+    assert cli.main(["changelog", str(changelog), "0.2.0"]) == (
+        2 if text is None else 1
+    )
+    err = capsys.readouterr().err
+    assert err.startswith(f"kiln-devops: {changelog.resolve()}: ")
     if text is not None:
         assert changelog.read_bytes() == text.encode("utf-8")
 

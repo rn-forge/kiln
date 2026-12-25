@@ -554,6 +554,12 @@ plan, Sonar gate, default-branch-only release and `ci-ok`, whatever the stack,
 planned by `kiln-devops` ([ADR-0016](../adr/ADR-0016.md),
 [ADR-0017](../adr/ADR-0017.md)). Only what runs under each `task` differs.
 
+`kiln-devops` fails one way: it exits 2 for bad input or usage and 1 when a
+check found a problem, and each message on stderr starts with `kiln-devops: `,
+after `::error::` where it is a GitHub annotation. Where it runs another tool (a
+smoke import, tests, a scan, `gh`, `git`), a failure of that tool passes its
+exit status through.
+
 `validate → sonar → release`, with the release job a matrix over the workspace
 members for `python-lib`.
 

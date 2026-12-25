@@ -5,9 +5,8 @@ from __future__ import annotations
 import os
 import shlex
 import shutil
-import sys
 
-from rn_forge.kiln.devops import proc
+from rn_forge.kiln.devops import failure, proc
 
 TESTS = ["task", "test:coverage"]
 
@@ -60,8 +59,7 @@ def run(requested: str | None, dry_run: bool) -> int:
     try:
         branch = resolve_branch(requested)
     except ValueError as error:
-        print(f"kiln-devops: {error}", file=sys.stderr)
-        return 2
+        return failure.fail(str(error), 2)
     scanner = scanner_command(branch)
     print(f"target: {branch}")
     if proc.run(
@@ -76,11 +74,9 @@ def run(requested: str | None, dry_run: bool) -> int:
         print(shlex.join(scanner))
         return 0
     if not os.environ.get("SONAR_TOKEN"):
-        print("kiln-devops: SONAR_TOKEN is not set", file=sys.stderr)
-        return 2
+        return failure.fail("SONAR_TOKEN is not set", 2)
     if shutil.which("sonar-scanner") is None:
-        print("kiln-devops: sonar-scanner is not installed", file=sys.stderr)
-        return 2
+        return failure.fail("sonar-scanner is not installed", 2)
     status = proc.run(TESTS).returncode
     if status:
         return status

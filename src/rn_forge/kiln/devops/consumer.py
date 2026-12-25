@@ -12,13 +12,12 @@ import json
 import re
 import shutil
 import subprocess
-import sys
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
 
-from rn_forge.kiln.devops import nx, package_json, proc
+from rn_forge.kiln.devops import failure, nx, package_json, proc
 
 _CELL_NAME = re.compile(r"[A-Za-z0-9._-]+")
 
@@ -156,11 +155,6 @@ def smoke_script(name: str, specifiers: list[str], preload: tuple[str, ...]) -> 
     return "\n".join(lines) + "\n"
 
 
-def _fail(message: str, code: int = 1) -> int:
-    print(message, file=sys.stderr)
-    return code
-
-
 def _check_installed(fixture: Path, name: str) -> dict[str, Any]:
     installed = package_json.read(fixture / "node_modules" / name)
     for field in package_json.DEPENDENCY_FIELDS:
@@ -248,32 +242,34 @@ def run(root: Path, project_root: str, only: str | None) -> int:
     """Install the packed tarball into a fixture per cell and smoke-test each.
 
     Returns:
-        The exit code: 0 when every cell passed, 1 when one failed or the
-        tarball or matrix is missing, 2 for an unknown `--cell`.
+        The exit code: 0 when every cell passed, 1 when a cell or an Nx command
+        failed, 2 for a bad or missing input.
     """
     try:
         source = package_json.read(root / project_root)
         cells, hook = load(source)
     except (OSError, ValueError) as error:
-        return _fail(str(error))
+        return failure.fail(str(error), 2)
     if only is not None:
         cells = [c for c in cells if c.name == only]
         if not cells:
             declared = ", ".join(c.name for c in load(source)[0])
-            return _fail(f"Unknown cell {only!r}; declared cells: {declared}", 2)
+            return failure.fail(f"Unknown cell {only!r}; declared cells: {declared}", 2)
     if hook and not (root / hook).is_file():
-        return _fail(
-            f"{source['name']}: workspace-ci.consumer.hook {hook} does not exist"
+        return failure.fail(
+            f"{source['name']}: workspace-ci.consumer.hook {hook} does not exist", 2
         )
     name, version = source["name"], source["version"]
     tarballs = root / "dist" / "tarballs"
     tarball = tarballs / tarball_name(name, version)
     if not tarball.exists():
-        return _fail(_missing_tarball(tarball, project_root))
+        return failure.fail(_missing_tarball(tarball, project_root), 2)
     try:
         cells = _resolve_peers(root, cells)
-    except (ValueError, OSError, subprocess.CalledProcessError) as error:
-        return _fail(str(error))
+    except (ValueError, OSError) as error:
+        return failure.fail(str(error), 2)
+    except subprocess.CalledProcessError as error:
+        return failure.fail(str(error), 1)
     base = root / "dist" / "consumer-fixtures" / tarball.stem
     failed: list[str] = []
     for cell in cells:
@@ -281,12 +277,11 @@ def run(root: Path, project_root: str, only: str | None) -> int:
         try:
             _run_cell(root, cell, name, tarball, hook, base / cell.name)
         except (OSError, ValueError, subprocess.CalledProcessError) as error:
-            print(f"{cell.name}: {error}", file=sys.stderr)
+            failure.fail(f"{cell.name}: {error}")
             failed.append(cell.name)
     if failed:
-        print(
+        return failure.fail(
             f"consumer: {len(failed)} of {len(cells)} cells failed: {', '.join(failed)}"
         )
-        return 1
     print(f"consumer: {len(cells)} cells passed")
     return 0

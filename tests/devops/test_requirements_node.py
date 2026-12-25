@@ -117,7 +117,7 @@ def test_cli_reads_the_group_from_nx_json(
     _stdin(monkeypatch, members)
     code = cli.main(["requirements", "--stack", "node", "--root", str(independent)])
     assert code == 1
-    assert "workspace:* publishes as an exact pin" in capsys.readouterr().out
+    assert "workspace:* publishes as an exact pin" in capsys.readouterr().err
 
 
 def test_cli_exit_code_follows_the_node_findings(
@@ -133,4 +133,4 @@ def test_cli_exit_code_follows_the_node_findings(
     _stdin(monkeypatch, bad)
     root = _nx(tmp_path / "independent-root", "independent")
     assert cli.main(["requirements", "--stack", "node", "--root", str(root)]) == 1
-    assert "workspace:* publishes as an exact pin" in capsys.readouterr().out
+    assert "workspace:* publishes as an exact pin" in capsys.readouterr().err

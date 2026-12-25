@@ -29,8 +29,8 @@ def calls(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> list[list[str]]:
 def test_bump_rejects_an_unknown_bump(
     calls: list[list[str]], capsys: pytest.CaptureFixture[str]
 ) -> None:
-    assert cli.main(["bump", "CHANGELOG.md", "huge"]) == 1
-    assert capsys.readouterr().err == "::error::pass patch, minor, major or x.y.z\n"
+    assert cli.main(["bump", "CHANGELOG.md", "huge"]) == 2
+    assert capsys.readouterr().err == "kiln-devops: pass patch, minor, major or x.y.z\n"
     assert calls == []
 
 
@@ -68,7 +68,7 @@ def test_bump_requires_an_unreleased_section_when_the_changelog_exists(
     (tmp_path / "CHANGELOG.md").write_text("# Changelog\n", encoding="utf-8")
     assert cli.main(["bump", "CHANGELOG.md", "patch"]) == 1
     assert capsys.readouterr().err == (
-        "no heading for version Unreleased in the changelog\n"
+        "kiln-devops: no heading for version Unreleased in the changelog\n"
     )
     assert calls == []
 

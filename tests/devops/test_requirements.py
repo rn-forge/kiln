@@ -92,4 +92,4 @@ def test_cli_exit_code_follows_the_findings(
     (tmp_path / "bad").mkdir()
     _workspace(tmp_path / "bad", '"b"')
     assert cli.main(["requirements", "--root", str(tmp_path / "bad")]) == 1
-    assert capsys.readouterr().out == "a -> b: no lower bound\n"
+    assert capsys.readouterr().err == "kiln-devops: a -> b: no lower bound\n"

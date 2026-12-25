@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import os
 import shutil
-import sys
 import tempfile
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from rn_forge.kiln.devops import failure
 from rn_forge.kiln.devops.integration import Runner
 
 PYPI_ATTEMPTS = 10
@@ -94,9 +94,8 @@ def run(
             if not status:
                 break
         else:
-            print(
-                f"{requirement(spec)} is not installable after {attempts} attempt(s)",
-                file=sys.stderr,
+            failure.fail(
+                f"{requirement(spec)} is not installable after {attempts} attempt(s)"
             )
         if status:
             return status

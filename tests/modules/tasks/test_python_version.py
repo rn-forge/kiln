@@ -146,7 +146,7 @@ def test_an_exact_version_is_passed_through(tool_cell: Path, tmp_path: Path) -> 
 def test_an_unknown_bump_is_refused(tool_cell: Path, tmp_path: Path) -> None:
     result = _runner(tool_cell, tmp_path, "CHANGELOG.md")("version", "--", "bogus")
     assert result.returncode != 0
-    assert "::error::pass patch, minor, major or x.y.z" in result.stderr
+    assert "kiln-devops: pass patch, minor, major or x.y.z" in result.stderr
     assert not any(c.startswith("uv version") for c in _calls(tmp_path))
 
 

@@ -91,7 +91,7 @@ def test_one_version_refuses_differing_versions(
     captured = capsys.readouterr()
     assert captured.out == ""
     assert captured.err == (
-        "::error::Expected one version across the publishable projects,"
+        "::error::kiln-devops: Expected one version across the publishable projects,"
         " found: 1.0.0, 2.0.0\n"
     )
 
@@ -104,7 +104,7 @@ def test_one_version_refuses_when_there_are_no_projects(
     monkeypatch.chdir(tmp_path)
     assert cli.main(["publishable", "--one-version"]) == 1
     assert capsys.readouterr().err == (
-        "::error::Expected one version across the publishable projects, found: none\n"
+        "::error::kiln-devops: Expected one version across the publishable projects, found: none\n"
     )
 
 
@@ -126,10 +126,13 @@ def test_ordered_refuses_a_cycle(
     assert cli.main(["publishable", "--ordered"]) == 1
     captured = capsys.readouterr()
     assert captured.out == ""
-    assert captured.err == "::error::dependency cycle among publishable projects\n"
+    assert (
+        captured.err
+        == "::error::kiln-devops: dependency cycle among publishable projects\n"
+    )
 
 
-def test_a_missing_package_json_exits_1(
+def test_a_missing_package_json_exits_2(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
@@ -137,5 +140,5 @@ def test_a_missing_package_json_exits_1(
     _project(tmp_path, "libs/a", "a", "1.0.0")
     (tmp_path / "libs/a/package.json").unlink()
     monkeypatch.chdir(tmp_path)
-    assert cli.main(["publishable"]) == 1
+    assert cli.main(["publishable"]) == 2
     assert capsys.readouterr().err.startswith("kiln-devops: ")

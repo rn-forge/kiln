@@ -131,3 +131,16 @@ def test_dependency_fields_are_spelled_once() -> None:
         )
     ]
     assert found == []
+
+
+def test_devops_never_calls_sys_exit() -> None:
+    found = [
+        f"{path.name}:{node.lineno}"
+        for path in sorted(DEVOPS.glob("*.py"))
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
+        if isinstance(node, ast.Attribute)
+        and node.attr == "exit"
+        and isinstance(node.value, ast.Name)
+        and node.value.id == "sys"
+    ]
+    assert found == []
