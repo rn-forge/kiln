@@ -215,6 +215,10 @@ writes nor reads. Repository-configured docs validation uses the repo's
 
 To change a managed file: change `.rn-forge/kiln/config.toml`, run `kiln apply`.
 
+kiln keeps the 10 newest backup folders under `.rn-forge/kiln/backups/`: after
+an apply succeeds, and for `kiln upgrade` only after its gate passes, it deletes
+the older ones.
+
 ### The render matrix
 
 To change what kiln renders: change its Jinja templates, which are the authored

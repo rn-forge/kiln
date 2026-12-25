@@ -6,6 +6,7 @@ engine then stages, backs up and swaps them in, and writes `state.json` last.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -15,6 +16,7 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.findings import Finding, Severity
 from rn_forge.commons.fs.documents import ConfigFormat, DocumentUtils, JsonUtils
 from rn_forge.commons.fs.hashing import ContentHash
+from rn_forge.commons.fs.paths import PathUtils
 from rn_forge.commons.fs.state import StateStore
 from rn_forge.commons.generation import (
     ApplyResult,
@@ -25,7 +27,13 @@ from rn_forge.commons.lang.types import JsonValue
 
 from rn_forge.kiln import __version__
 from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.constants import BACKUPS, CONFIG_PATH, RENDERED, STATE_PATH
+from rn_forge.kiln.constants import (
+    BACKUPS,
+    BACKUPS_KEPT,
+    CONFIG_PATH,
+    RENDERED,
+    STATE_PATH,
+)
 from rn_forge.kiln.modules.base import ModuleRegistry, StarterModule
 from rn_forge.kiln.modules.core import settle, umbrella
 from rn_forge.kiln.modules.core.config import catalog
@@ -43,6 +51,7 @@ __all__ = [
     "execute",
     "plan",
     "prepare",
+    "prune_backups",
     "record_scaffolded",
 ]
 
@@ -57,6 +66,8 @@ whole and, once sealed, restores only what kiln changed in them."""
 _NO_APPEND = frozenset({".importlinter"})
 """Files a block may not be appended to: a second `[importlinter]` section is
 a `configparser` error, so an unfenced file is refused instead."""
+
+_BACKUP_STAMP = re.compile(r"\d{8}T\d{6}Z")
 
 
 @dataclass(frozen=True)
@@ -224,8 +235,13 @@ def execute(
     dry_run: bool = False,
     finalize: Callable[[], None] | None = None,
     post: Callable[[], None] | None = None,
+    prune: bool = True,
 ) -> ApplyResult:
-    """Execute a prepared plan, with callbacks before and after the state write."""
+    """Execute a prepared plan, with callbacks before and after the state write.
+
+    After a success it prunes the backups, unless `prune` is false because the
+    caller can still roll the apply back.
+    """
     footprint = (
         None if dry_run else Footprint(root, prepared.write_paths(), derived=DERIVED)
     )
@@ -243,11 +259,33 @@ def execute(
         )
         if post is not None and not dry_run:
             post()
-        return result
     except BaseException:
         if footprint is not None:
             footprint.restore()
         raise
+    if prune and not dry_run:
+        prune_backups(root)
+    return result
+
+
+def prune_backups(root: Path) -> None:
+    """Delete all but the `BACKUPS_KEPT` newest backup folders of *root*.
+
+    A backup folder is named for the engine's UTC time stamp, so the names sort
+    oldest first. Anything else under the backups folder is left alone.
+    """
+    folder = root / BACKUPS
+    if not folder.is_dir():
+        return
+    stamped = sorted(
+        path
+        for path in folder.iterdir()
+        if _BACKUP_STAMP.fullmatch(path.name)
+        and path.is_dir()
+        and not path.is_symlink()
+    )
+    for path in stamped[:-BACKUPS_KEPT]:
+        PathUtils.delete(path)
 
 
 def prepare(

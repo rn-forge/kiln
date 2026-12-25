@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from rn_forge.kiln import archetypes, checks
+from rn_forge.kiln.constants import BACKUPS_KEPT
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -34,6 +35,10 @@ def test_the_reference_lists_the_yaml_check() -> None:
     text = _text()
     assert text.count("quality:lint:yaml") >= 2
     assert "every YAML file outside" in text
+
+
+def test_the_reference_states_the_backups_kept() -> None:
+    assert f"kiln keeps the {BACKUPS_KEPT} newest backup folders" in _text()
 
 
 def test_reference_dependency_table_matches_manifests() -> None:

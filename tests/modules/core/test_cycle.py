@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from tests.conftest import module_findings
 
+import datetime as dt
 import inspect
 import json
 import shutil
@@ -490,3 +491,61 @@ def test_footprint_restores_explicit_paths_in_full_after_the_seal(
     lock.write_text("new", encoding="utf-8")
     fp.restore()
     assert lock.read_text(encoding="utf-8") == "old"
+
+
+def _backup_dirs(root: Path) -> list[str]:
+    return sorted(path.name for path in (root / BACKUPS).iterdir() if path.is_dir())
+
+
+def _seed_backups(root: Path) -> list[Path]:
+    seeded = [root / BACKUPS / f"200001{day:02d}T000000Z" for day in range(1, 13)]
+    for folder in seeded:
+        folder.mkdir(parents=True)
+    return seeded
+
+
+def test_twelve_applies_leave_the_ten_newest_backups(
+    root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class Clock(dt.datetime):
+        ticks = 0
+
+        @classmethod
+        def now(cls, tz=None):
+            cls.ticks += 1
+            return dt.datetime(2030, 1, 1, tzinfo=tz) + dt.timedelta(seconds=cls.ticks)
+
+    # The module; `generation.apply` is the function of the same name.
+    monkeypatch.setattr(
+        sys.modules["rn_forge.commons.generation.apply"], "datetime", Clock
+    )
+    cycle.apply(root)
+    backups = root / BACKUPS
+    (backups / "notes").mkdir(parents=True)
+    (backups / "keep.txt").write_text("keep", encoding="utf-8")
+    (backups / "19990101T000000Z").write_text("a file", encoding="utf-8")
+    for _ in range(12):
+        cycle.apply(root)
+
+    assert [name for name in _backup_dirs(root) if name != "notes"] == [
+        f"20300101T0000{n:02d}Z" for n in range(4, 14)
+    ]
+    assert (backups / "notes").is_dir()
+    assert (backups / "keep.txt").is_file()
+    assert (backups / "19990101T000000Z").is_file()
+
+
+def test_a_dry_run_and_a_failed_apply_prune_no_backup(root: Path) -> None:
+    cycle.apply(root)
+    seeded = _seed_backups(root)
+
+    def boom() -> None:
+        raise RuntimeError("boom")
+
+    cycle.apply(root, dry_run=True)
+    assert all(folder.is_dir() for folder in seeded)
+    with pytest.raises(AppException, match="rolled back"):
+        cycle.apply(root, verify=boom)
+    assert all(folder.is_dir() for folder in seeded)
+    cycle.apply(root)
+    assert len(_backup_dirs(root)) == 10

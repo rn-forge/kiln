@@ -37,6 +37,7 @@ def reconcile(
     ask: bool = False,
     dry_run: bool = False,
     protect: Callable[[set[Path]], None] | None = None,
+    prune: bool = True,
 ) -> Reconciled:
     """Run the migrations, prepare, approve, execute and run the checks.
 
@@ -49,6 +50,8 @@ def reconcile(
         dry_run: Classify and report, write nothing.
         protect: Called with the paths the step is about to write, before it
             writes them, so the caller can snapshot them for recovery.
+        prune: Prune old backups after a successful apply; false when the caller
+            can still roll it back.
 
     Returns:
         The prepared plan, the epic moves and the result.
@@ -83,5 +86,6 @@ def reconcile(
         dry_run=dry_run,
         finalize=finalizer(root, prepared.config),
         post=lambda: output.fail_on_errors(root, keep=kept),
+        prune=prune,
     )
     return Reconciled(prepared, migration, result)

@@ -18,7 +18,12 @@ from rn_forge.commons.fs.documents import ConfigFormat, DocumentUtils
 from rn_forge.commons.runtime.console import OutputMode, console
 from rn_forge.commons.runtime.subprocess import Process
 
-from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH, STATE_PATH
+from rn_forge.kiln.constants import (
+    ArchetypeName,
+    BACKUPS,
+    CONFIG_PATH,
+    STATE_PATH,
+)
 from rn_forge.kiln.commands.apply import apply
 from rn_forge.kiln.commands.upgrade import upgrade
 from rn_forge.kiln.commands import output
@@ -664,3 +669,29 @@ def test_target_takes_a_changed_default_for_a_commented_key(
     text = (sparse.root / CONFIG_PATH).read_text(encoding="utf-8")
     assert f'# site_dir = "{changed_site_dir}"' in text
     assert not any(line.startswith("site_dir") for line in text.splitlines())
+
+
+def _seed_backups(root: Path) -> list[Path]:
+    seeded = [root / BACKUPS / f"200001{day:02d}T000000Z" for day in range(1, 13)]
+    for folder in seeded:
+        folder.mkdir(parents=True)
+    return seeded
+
+
+def test_a_passing_upgrade_prunes_the_backups(repo: Repo, kiln_remote_sha: str) -> None:
+    _seed_backups(repo.root)
+    upgrade(target_ref=kiln_remote_sha)
+    assert sum(path.is_dir() for path in (repo.root / BACKUPS).iterdir()) == 10
+
+
+@pytest.mark.parametrize(
+    ("force", "message"), [(False, "upgrade.failed"), (True, "upgrade.kept")]
+)
+def test_a_failed_gate_prunes_no_backup(
+    repo: Repo, kiln_remote_sha: str, force: bool, message: str
+) -> None:
+    seeded = _seed_backups(repo.root)
+    repo.exit_codes[("task", "validate")] = [1]
+    with pytest.raises(AppException, match=message):
+        upgrade(target_ref=kiln_remote_sha, force=force)
+    assert all(folder.is_dir() for folder in seeded)

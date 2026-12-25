@@ -154,6 +154,7 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
             root,
             config,
             protect=lambda paths: footprints.append(cycle.Footprint(root, paths)),
+            prune=False,
         )
         derived.seal()
         console.info("kiln ref {} → {}", old, target_ref)
@@ -182,6 +183,7 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
     # changed and the committed state has already been validated.
     if not _status(root):
         console.info("already up to date at {}; nothing to validate", target_ref)
+        cycle.prune_backups(root)
         return
 
     for move in moves:
@@ -196,6 +198,7 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
         if _task(root, verb):
             break
     else:
+        cycle.prune_backups(root)
         return
 
     if force:

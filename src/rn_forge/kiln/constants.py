@@ -7,6 +7,7 @@ from pathlib import Path
 
 __all__ = [
     "BACKUPS",
+    "BACKUPS_KEPT",
     "CONFIG_PATH",
     "DOCS_SITE_VERBS",
     "DOCS_VERBS",
@@ -43,6 +44,8 @@ UMBRELLA = Path(".rn-forge/kiln")
 CONFIG_PATH = UMBRELLA / "config.toml"
 STATE_PATH = UMBRELLA / "state.json"
 BACKUPS = UMBRELLA / "backups"
+BACKUPS_KEPT = 10
+"""How many backup folders stay after an apply succeeds."""
 RENDERED = UMBRELLA / "rendered"
 
 KILN_REPO = "https://github.com/rn-forge/kiln"
