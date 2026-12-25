@@ -17,7 +17,7 @@
 | [F30.6 — Release coupling with pykit and ngkit](F30.6-coupling-with-pykit-and-ngkit.md) | Active | release-1 | 3 New · 1 Closed |
 | [F30.7 — Every archetype has an adopter](F30.7-archetypes-have-adopters.md) | Active | release-1 | 1 New · 1 Closed |
 | [F30.8 — The composer is a layer the import contracts check](F30.8-the-composer-is-a-layer.md) | Active | release-1 | 1 New · 1 Closed |
-| [F30.9 — One undo for an apply](F30.9-one-undo-for-an-apply.md) | Active | release-1 | 1 New · 4 Closed |
+| [F30.9 — One undo for an apply](F30.9-one-undo-for-an-apply.md) | Active | release-1 | 2 New · 4 Closed |
 | [F30.10 — Migrations retire by measurement](F30.10-migrations-retire-by-measurement.md) | Closed | release-1 | 2 Closed |
 | [F30.11 — The working branch is checked](F30.11-the-working-branch-is-checked.md) | Active | release-1 | 2 Active · 1 Closed |
 | [F30.12 — One helper per job](F30.12-one-helper-per-job.md) | Closed | release-1 | 3 Closed |
@@ -82,8 +82,8 @@ share a file are built one at a time.
 1. **Decisions, compared in parallel and taken by the owner:** S30.1.1 together
    with F30.10's `kiln_ref` key, then S30.11.1, S30.7.1, S30.3.2, S30.5.1,
    S30.14.1, S30.8.1, S30.9.2 and S30.6.2.
-1. **Builds those decisions unlock:** S30.1.2 and S30.1.3; F30.10, then S30.9.5,
-   then S30.8.2, in that order, because all three rewrite
+1. **Builds those decisions unlock:** S30.1.2 and S30.1.3; F30.10, then S30.9.5
+   and S30.9.6, then S30.8.2, in that order, because they all rewrite
    `migrations/__init__.py` or `modules/core/cycle.py` and the composer's move
    is easiest to check when nothing else is in flight; S30.3.3, S30.3.4,
    S30.5.2 and S30.7.2, one at a time where they share a file; S30.14.2.
