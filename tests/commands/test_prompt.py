@@ -1,0 +1,101 @@
+"""`kiln prompt`: shipped one-time procedures."""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import zipfile
+from pathlib import Path
+
+import pytest
+
+from rn_forge.commons.exceptions import AppException
+from rn_forge.commons.runtime.console import OutputMode, console
+
+from rn_forge.kiln.commands.info import prompt
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+@pytest.fixture(autouse=True)
+def plain_console():
+    yield
+    console.set_mode(OutputMode.PLAIN)
+
+
+def test_lists_port_docs_with_its_summary(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    prompt(json=True)
+    prompts = json.loads(capsys.readouterr().out)["prompts"]
+    row = next(p for p in prompts if p["name"] == "port-docs")
+    assert row["summary"]
+
+
+def test_plain_list_names_each_prompt(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    prompt()
+    assert "port-docs" in capsys.readouterr().out
+
+
+def test_prints_a_prompt_from_any_directory(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    prompt("port-docs")
+    assert "Carrying specs and decisions" in capsys.readouterr().out
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_unknown_prompt_names_it() -> None:
+    with pytest.raises(AppException, match="nope"):
+        prompt("nope")
+
+
+def test_the_wheel_contains_the_prompts(tmp_path: Path) -> None:
+    subprocess.run(
+        ["uv", "build", "--wheel", "--out-dir", str(tmp_path)],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+    )
+    wheel = next(tmp_path.glob("*.whl"))
+    assert "rn_forge/kiln/prompts/port-docs.md" in zipfile.ZipFile(wheel).namelist()
+
+
+@pytest.mark.docs
+def test_the_runbook_is_gone_and_unlinked() -> None:
+    assert not (ROOT / "docs/runbooks/carrying-specs-and-decisions.md").exists()
+    for page in (ROOT / "docs").rglob("*.md"):
+        assert "](carrying-specs-and-decisions" not in page.read_text(encoding="utf-8")
+    assert "carrying-specs-and-decisions" not in (ROOT / "mkdocs.yml").read_text(
+        encoding="utf-8"
+    )
+
+
+def test_no_prompt_names_itself_positionally() -> None:
+    for prompt_file in (ROOT / "src/rn_forge/kiln/prompts").glob("*.md"):
+        text = prompt_file.read_text(encoding="utf-8")
+        assert not re.search(r"kiln prompt [a-z]", text), prompt_file.name
+
+
+def test_adopt_is_not_a_prompt(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    prompt(json=True)
+    names = [p["name"] for p in json.loads(capsys.readouterr().out)["prompts"]]
+    assert names == ["port-docs"]
+    with pytest.raises(
+        AppException, match="no prompt named adopt; available: port-docs"
+    ):
+        prompt("adopt")
+
+
+def test_the_prompt_file_is_gone() -> None:
+    prompts = ROOT / "src/rn_forge/kiln/prompts"
+    assert not (prompts / "adopt.md").exists()
+    assert sorted(p.name for p in prompts.glob("*.md")) == ["port-docs.md"]

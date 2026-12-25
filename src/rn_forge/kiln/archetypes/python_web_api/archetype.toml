@@ -1,0 +1,46 @@
+# The python-web-api archetype (kiln ADR-0005): a uv workspace, one API service.
+name = "python-web-api"
+description = "A uv workspace with one API service"
+modules = ["core", "python", "docs", "tasks", "cicd", "instructions"]
+settings = "WebApiSettings"
+layout = "web"
+stack = ["python"]
+python_product = true
+frontend = false
+releases = ["tag-exists", "none"]
+# kiln itself is on the list: CI reaches it only through a committed `task` entrypoint.
+forbidden_tools = [
+    "uv",
+    "pytest",
+    "ruff",
+    "pyright",
+    "mkdocs",
+    "lint-imports",
+    "kiln",
+]
+required_validate = [
+    "python:lint",
+    "kiln:doctor",
+    "python:lint:imports",
+    "ci:lint:workflows",
+    "python:lint:audit",
+    "quality:lint:markdown",
+    "quality:lint:toml",
+    "quality:lint:yaml",
+    "python:typecheck",
+    "python:test",
+]
+
+[dependencies]
+required = ["rn-forge-commons", "rn-forge-cli", "rn-forge-web"]
+allowed = [
+    "rn-forge-commons",
+    "rn-forge-cli",
+    "rn-forge-web",
+    "rn-forge-auth",
+    "rn-forge-sqlalchemy",
+    "rn-forge-data",
+]
+
+[untested]
+backend = ["django"]

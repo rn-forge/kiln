@@ -1,0 +1,382 @@
+{#- The blocks two or more CI families share. A call stands where the block's first line
+    starts: the caller writes that line's indentation, the macro writes the rest. #}
+{% macro checkout(history="") -%}
+- name: Checkout
+        uses: [[ pins["checkout"].uses ]]@[[ pins["checkout"].sha ]] # [[ pins["checkout"].version ]]
+        with:
+{% if history == "tree" %}          filter: tree:0
+{% endif %}{% if history %}          fetch-depth: 0
+{% endif %}          persist-credentials: false
+{%- endmacro %}
+
+{% macro toolchain() -%}
+- name: Set up the toolchain
+        uses: ./.github/actions/setup # zizmor: ignore[self-repository] actionlint rejects the $/ form
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+{%- endmacro %}
+
+{% macro install() -%}
+- name: Install dependencies
+        run: task setup
+{%- endmacro %}
+
+{% macro closing_comment(tools) -%}
+#
+# Every step goes through `task`; `kiln doctor`'s ci-entrypoint rule fails the
+# build if a step invokes [[ tools ]] directly. kiln runs
+# here only as the version `[kiln] ref` pins, read-only, through
+# `task validate`: it checks the tree against the committed
+# .rn-forge/kiln/state.json and never runs `kiln apply`.
+#
+# The repeated toolchain setup lives in .github/actions/setup, committed beside
+# this file. Each job checks out first: GitHub can only run a local action from
+# the checked-out tree. Every `uses:` is pinned to a commit SHA with the version
+# in a trailing comment. Pins move in kiln (core/pins.toml), not here; Dependabot
+# (.github/dependabot.yml, also generated) watches only the repository's own
+# actions and its uv dependencies.
+{%- endmacro %}
+
+{% macro on_triggers() -%}
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+{% if release == "pypi" %}  workflow_dispatch:
+    inputs:
+      testpypi:
+        type: boolean
+        default: false
+        description: Upload every package to TestPyPI; no tags or releases
+{% else %}  workflow_dispatch: {}
+{% endif %}
+{%- endmacro %}
+
+{% macro defaults() -%}
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # CI resolves the committed lock and never rewrites it. Without this a stale
+  # uv.lock passes CI against a resolution nobody committed.
+  UV_LOCKED: "1"
+{%- endmacro %}
+
+{#- The one `if` of the `sonar` job in every archetype: it scans a same-repository pull
+    request and main, never Dependabot's (no Actions secrets there). A caller may add one
+    condition through `extra`. #}
+{% macro sonar_guard(extra="") -%}
+${{ !cancelled() && {% if extra %}[[ extra ]] && {% endif %}!contains(needs.*.result, 'failure') && github.actor != 'dependabot[bot]' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name != 'pull_request' && github.ref == 'refs/heads/main')) }}
+{%- endmacro %}
+
+{% macro docs_if(plan) -%}
+${{ !cancelled() && needs.checks-ok.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') {% if plan %}&& needs.plan.outputs.docs == 'true' {% endif %}&& github.event_name == 'push' && github.ref_name == 'main' }}
+{%- endmacro %}
+
+{% macro validate_job(run) -%}
+validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      [[ checkout() ]]
+
+      [[ toolchain() ]]
+
+      [[ install() ]]
+
+      - name: Validate
+        run: [[ run ]]
+        env:
+          KILN_DOCTOR_FULL: {% if doctor_full == "every-run" %}"1"{% else %}${{ ((github.event_name == 'push' && github.ref_name == github.event.repository.default_branch) || github.event_name == 'workflow_dispatch') && '1' || '' }}{% endif %}
+{%- endmacro %}
+
+{% macro dependency_review() -%}
+# Fails a pull request that adds a dependency with a known vulnerability, from
+  # GitHub's dependency graph. Skipped on a push, which `ci-ok` treats as a pass.
+  dependency-review:
+    needs: validate
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: [[ pins["checkout"].uses ]]@[[ pins["checkout"].sha ]] # [[ pins["checkout"].version ]]
+        with:
+          persist-credentials: false
+
+      - name: Review dependency changes
+        uses: [[ pins["dependency-review"].uses ]]@[[ pins["dependency-review"].sha ]] # [[ pins["dependency-review"].version ]]
+{%- endmacro %}
+
+{% macro secret_scan() -%}
+# Scans the full git history for leaked secrets (gitleaks, `task ci:secret-scan`). A pull
+  # request from a fork cannot be scanned with this checkout, so it is skipped, which
+  # `checks-ok` treats as a pass.
+  secret-scan:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      [[ checkout("full") ]]
+
+      [[ toolchain() ]]
+
+      - name: Scan the history for secrets
+        run: task ci:secret-scan
+{%- endmacro %}
+
+{% macro umbrella() -%}
+# One GitHub release per shipped release page. Gated on the barrier and on
+  # `release` not failing, never on which packages were selected: a push that
+  # only marks a release page shipped selects none and skips `release`.
+  umbrella:
+    needs: [checks-ok, release]
+    if: ${{ !cancelled() && needs.checks-ok.result == 'success' && needs.release.result != 'failure' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: release
+      cancel-in-progress: false # never cancel a running release
+    permissions:
+      contents: write
+{% if "release-evidence" in checks %}      actions: read # download the run's security-evidence artifact
+{% endif %}    steps:
+      [[ checkout() ]]
+
+      [[ toolchain() ]]
+
+      - name: Create the umbrella releases
+        run: task ci:release:umbrella
+        env:
+          GH_TOKEN: ${{ github.token }}
+{%- endmacro %}
+
+{% macro evidence() -%}
+# The release's security evidence: each control's result on this commit,
+  # read from the run and the registry's API. A failed control does not fail
+  # this job; the job that ran it already failed.
+  evidence:
+    needs: [release, verify-release]
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      attestations: read
+    steps:
+      [[ checkout() ]]
+
+      [[ toolchain() ]]
+
+      - name: Collect the security evidence
+        run: task ci:release:evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Upload the security evidence
+        uses: [[ pins["upload-artifact"].uses ]]@[[ pins["upload-artifact"].sha ]] # [[ pins["upload-artifact"].version ]]
+        with:
+          name: security-evidence
+          path: security-evidence.json
+{%- endmacro %}
+
+{#- `flat` is a family whose scoped jobs wait on `validate` alone and skip on `docs-only`. #}
+{% macro ci_jobs(flat) -%}
+{% for job in jobs %}
+  [[ job.name ]]:
+    needs: [[ "validate" if (not job.scoped or flat) else "[validate, plan]" ]]
+{% if job.scoped or job.events | length < 3 %}    if: ${{ {% if job.scoped %}[[ "needs.validate.outputs.docs-only != 'true'" if flat else "needs.plan.outputs.packages != '[]'" ]]{% if job.events | length < 3 %} && ({% endif %}{% endif %}{% if job.events | length < 3 %}{% for event in job.events %}github.event_name == '[[ event ]]'{% if not loop.last %} || {% endif %}{% endfor %}{% if job.scoped %}){% endif %}{% endif %} }}
+{% endif %}    permissions:
+      contents: [[ job.contents ]]
+    uses: [[ job.uses ]] # zizmor: ignore[self-repository] actionlint rejects the $/ form
+{% endfor %}
+{%- endmacro %}
+
+{% macro gate_job(name, needs) -%}
+[[ name ]]:
+    needs: [[ "[" ~ needs | join(", ") ~ "]" ]]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Every job passed or was skipped
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
+{%- endmacro %}
+
+{% macro gates() -%}
+# Everything that runs before a release, as one job: `release` and `docs` wait
+  # for it, not for a list of checks. A skipped job (the fork-guarded scan, a
+  # release or deploy on a pull request) passes; a failed or cancelled one does not.
+  [[ gate_job("checks-ok", needs["checks-ok"]) ]]
+
+  # The only check branch protection requires. Job and matrix names change as
+  # the repo grows; this one does not. It adds what runs after the barrier.
+  [[ gate_job("ci-ok", needs["ci-ok"]) ]]
+{%- endmacro %}
+
+{% macro plan_jobs() -%}
+plan:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+{% for key in plan_keys %}      [[ key ]]: ${{ steps.plan.outputs.[[ key ]] }}
+{% endfor %}    steps:
+      [[ checkout("full") ]]
+
+      [[ toolchain() ]]
+
+{% if "internal-ranges" in checks %}      - name: Check internal ranges
+        run: task ci:internal-ranges
+
+{% endif %}      - name: Plan
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
+        run: task ci:plan >> "$GITHUB_OUTPUT"
+
+  test:
+    name: test (${{ matrix.name }})
+    needs: [validate, plan]
+    if: ${{ !cancelled() && needs.validate.result == 'success' && needs.plan.outputs.packages != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.packages) }}
+    steps:
+      [[ checkout() ]]
+
+      [[ toolchain() ]]
+
+      [[ install() ]]
+
+      - name: Test
+        env:
+          PACKAGE_DIR: ${{ matrix.dir }}
+          PYTEST_ARGS: ${{ needs.plan.outputs.pytest-args }}
+        run: task ci:test -- ${{ matrix.name }}
+
+      - name: Record the check
+        run: mkdir ok && touch "ok/${{ matrix.name }}.test"
+
+      - name: Upload the check marker
+        uses: [[ pins["upload-artifact"].uses ]]@[[ pins["upload-artifact"].sha ]] # [[ pins["upload-artifact"].version ]]
+        with:
+          name: ok-${{ matrix.name }}.test
+          path: ok/
+          retention-days: 1
+{% if coverage_reuse %}
+      # `upload-artifact` skips hidden files unless told otherwise, and coverage's
+      # data files are named `.coverage.<name>`.
+      - name: Upload the coverage
+        uses: [[ pins["upload-artifact"].uses ]]@[[ pins["upload-artifact"].sha ]] # [[ pins["upload-artifact"].version ]]
+        with:
+          name: coverage-${{ matrix.name }}
+          path: .coverage.*
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+{% endif %}
+  # For a package with `[tool.workspace-ci.integration.<service>]` tables: its
+  # tests again, with the service containers `task ci:integration` starts around
+  # them. A job's `services` cannot vary with the matrix leg, so the task starts
+  # them.
+  integration:
+    needs: [validate, plan]
+    if: ${{ !cancelled() && needs.validate.result == 'success' && needs.plan.outputs.integration != '[]' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_integration.yml # zizmor: ignore[self-repository] actionlint rejects the $/ form
+    with:
+      matrix: ${{ needs.plan.outputs.integration }}
+
+  # Every other job syncs everything, which hides an extra that forgets a
+  # dependency another extra brings. Each extra is installed alone, from the
+  # built wheel's metadata, into a clean venv and imported.
+  smoke:
+    needs: [validate, plan]
+    if: ${{ !cancelled() && needs.validate.result == 'success' && needs.plan.outputs.smoke != '[]' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_smoke.yml # zizmor: ignore[self-repository] actionlint rejects the $/ form
+    with:
+      matrix: ${{ needs.plan.outputs.smoke }}
+
+  # Workspace-wide pytest runs from the root `[tool.workspace-ci.suites]`.
+  suites:
+    name: suite (${{ matrix.name }})
+    needs: [validate, plan]
+    if: ${{ !cancelled() && needs.validate.result == 'success' && needs.plan.outputs.suites != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.suites) }}
+    steps:
+      [[ checkout() ]]
+
+      [[ toolchain() ]]
+
+      [[ install() ]]
+
+      - name: Run the suite
+        env:
+          SUITE_ARGS: ${{ matrix.args }}
+{% if coverage_reuse %}          SUITE_NAME: ${{ matrix.name }}
+{% endif %}        run: task ci:suites
+{% if coverage_reuse %}
+      # `upload-artifact` skips hidden files unless told otherwise, and coverage's
+      # data files are named `.coverage.<name>`.
+      - name: Upload the coverage
+        uses: [[ pins["upload-artifact"].uses ]]@[[ pins["upload-artifact"].sha ]] # [[ pins["upload-artifact"].version ]]
+        with:
+          name: coverage-suite-${{ matrix.name }}
+          path: .coverage.*
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+{% endif %}{% if sonar %}
+  sonar:
+    needs: [validate, plan, test, integration, smoke, suites]
+    # The scan runs on a same-repository pull request and on main, nowhere else.
+    # A fork's pull request cannot see SONAR_TOKEN, and SonarQube Cloud's free
+    # plan keeps no readable result for any other branch, so the quality-gate
+    # wait fails there. Validation stays required; the scan is skipped. It is also
+    # skipped when `plan` selects no package, that is, a change only to documentation.
+    if: [[ sonar_guard("needs.plan.outputs.packages != '[]'") ]]
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/_sonar.yml # zizmor: ignore[self-repository] actionlint rejects the $/ form
+{% if coverage_reuse %}    with:
+      packages: ${{ needs.plan.outputs.packages }}
+{% endif %}    secrets:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+{% endif %}
+{%- endmacro %}

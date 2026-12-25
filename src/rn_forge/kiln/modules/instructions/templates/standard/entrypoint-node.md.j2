@@ -1,0 +1,7 @@
+`task` is the only entrypoint for CI and for the gate. A workflow step, and
+everything `validate`, `lint`, `test` and `build` run, goes through `task`;
+nothing there invokes `uv`, `mkdocs`, `pnpm`, `npx`, `nx`, `ng` or `kiln`
+directly. A document may name a native command that is scoped to one
+project and that no verb covers, such as `pnpm exec nx serve <app>`,
+`pnpm exec nx g …` or `pnpm exec nx show project <name>`, where it says what
+the command is for.

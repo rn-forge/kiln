@@ -1,0 +1,229 @@
+# The one hand-authored input kiln reads (kiln ADR-0004). Edit this, then run
+# `kiln apply`. Everything else under .rn-forge/kiln/ is kiln's.
+
+# The config schema this file was written for. `kiln upgrade`
+# raises it; do not edit it by hand.
+schema_version = 1
+
+# What the repository asserts about itself.
+[repository]
+# The repository's name. It names the package and the project and is
+# written into generated files. Changing it re-renders them on `kiln apply`:
+# generated files follow the name, and seeded files keep the name they were
+# created with (the root `pyproject.toml`'s `[project].name`,
+# `<name>.code-workspace`).
+name = "kiln"
+
+# The GitHub owner (user or organisation) that holds the repository. It
+# forms the absolute URLs kiln writes: each package's `[project.urls]` and
+# the docs site's `site_url` and `repo_url`. There is no default. `kiln new`
+# takes it from `--owner`.
+owner = "rn-forge"
+
+# The repository's shape, which sets its modules, files and dependencies.
+# Changing it re-renders most generated files, and `kiln apply` does not
+# migrate the code itself.
+archetype = "python-tool"
+
+# The command line this repository exposes, read by rn-forge-cli's
+# `CliApp.from_config` and carried as written. `kiln apply` does not read it.
+[cli]
+name = "kiln"
+help = "The rn-forge repository generator, and the canon it generates against."
+default_log_level = "info"
+distribution = "rn-forge-kiln"
+
+[[cli.commands]]
+name = "doctor"
+target = "rn_forge.kiln.commands.doctor:doctor"
+
+[[cli.commands]]
+name = "new"
+target = "rn_forge.kiln.commands.new:new"
+
+[[cli.commands]]
+name = "apply"
+target = "rn_forge.kiln.commands.apply:apply"
+
+[[cli.commands]]
+name = "generate"
+target = "rn_forge.kiln.commands.generate:generate_app"
+
+[[cli.commands]]
+name = "upgrade"
+target = "rn_forge.kiln.commands.upgrade:upgrade"
+
+[[cli.commands]]
+name = "configure"
+target = "rn_forge.kiln.commands.configure:configure"
+
+[[cli.commands]]
+name = "diff"
+target = "rn_forge.kiln.commands.diff:diff"
+
+[[cli.commands]]
+name = "prompt"
+target = "rn_forge.kiln.commands.info:prompt"
+
+# The lifecycle verbs mounted under the CLI, read by rn-forge-tooling's
+# `build_tool_app` and carried as written. `kiln apply` does not read it.
+[lifecycle]
+product = "rn_forge.kiln.product:PRODUCT"
+namespace = "self"
+verbs = [
+    "install",
+    "upgrade",
+    "uninstall",
+    "cleanup",
+    "status",
+    "doctor",
+]
+
+# The one package of a `python-app` or `python-tool` repository.
+[archetype]
+# The package's dotted import module. Changing it rewrites the build
+# backend, import contracts and test and Sonar paths on `kiln apply`.
+# Default: the repository name with `-` as `_`.
+module = "rn_forge.kiln"
+
+# Repository-relative file globs allowed to import a module that pykit
+# replaces, such as one process adapter. `kiln apply` renders each into ruff's
+# per-file ignores for TID251.
+# Default: [].
+raw_imports = [
+    "src/rn_forge/kiln/devops/**",
+]
+
+# Workspace member directories, one per package. `kiln apply` renders each
+# member's `pyproject.toml`, tasks and CI entries; adding one needs
+# `kiln new` or `init` to create its files first.
+# Default: [].
+packages = []
+
+# The import module of a member whose name differs from its directory,
+# keyed by the member's path in `packages`. Changing it rewrites the member's
+# build and import-contract settings on `kiln apply`.
+# Default: {}.
+[archetype.modules]
+
+# How the repo publishes its documentation.
+[docs]
+# Where `mkdocs` builds the site. It is ignored by git and cleaned by
+# `task clean`; changing it rewrites `.gitignore`, the docs tasks and the CI
+# workflows on `kiln apply`.
+# Default: ".docs-site".
+site_dir = ".docs-site"
+
+# Settings added to the rendered `mkdocs.yml`.
+[docs.mkdocs]
+# Replaces the `site_description` in `mkdocs.yml`. Changing it rewrites
+# `mkdocs.yml` on `kiln apply`.
+# Default: the description kiln renders.
+site_description = "The rn-forge repository standard, its decisions, and the generator that renders it."
+
+# Repo-owned taskfiles the generated `Taskfile.yml` includes. Changing
+# the list rewrites `Taskfile.yml` on `kiln apply`.
+[[tasks.includes]]
+# The namespace its tasks are called under (`task <namespace>:<task>`).
+# Changing it rewrites the include in `Taskfile.yml` on `kiln apply`.
+namespace = "self"
+
+# The taskfile's path, relative to the repository root. Changing it
+# rewrites the include in `Taskfile.yml` on `kiln apply`.
+taskfile = "tasks/self.yml"
+
+# Extra tasks a root verb calls, keyed by that verb (`validate`, `test`, ...).
+# Changing it rewrites the root verb in `Taskfile.yml` on `kiln apply`.
+# Default: {}.
+[tasks.extra_refs]
+lint = [
+    "self:lint:changelog",
+]
+
+# A replacement command for an inner task, keyed by the task's name.
+# Changing it rewrites that task in `tasks/*.yml` on `kiln apply`.
+# Default: {}.
+[tasks.command_overrides]
+
+# What the generated GitHub Actions workflows run.
+[ci]
+# Whether CI runs a Sonar analysis. Turning it off removes the Sonar job and
+# its properties file on `kiln apply`.
+# Default: true.
+sonar = true
+
+# How a release is published: `tag-exists` tags the default branch, `pypi`
+# publishes a library to PyPI, `nx-dispatch` is the `node-lib` flow, `npm` is
+# the `node-lib` flow that also publishes to npm by trusted publishing, and
+# `none` has no release job. Changing it rewrites the release workflow on
+# `kiln apply`.
+# One of: "tag-exists", "pypi", "nx-dispatch", "npm", "none".
+# Default: `tag-exists`; `nx-dispatch` for `node-lib`; `none` for `docs-site`.
+release = "tag-exists"
+
+# When CI runs `kiln doctor --full`: on pushes to the default branch and on
+# dispatch, or on every run. Changing it rewrites the validate job in
+# `ci.yml` on `kiln apply`.
+# One of: "default-branch", "every-run".
+# Default: "every-run".
+# doctor_full = "every-run"
+
+# Paths Sonar skips, added to the archetype's own. Changing the list rewrites
+# the Sonar properties on `kiln apply`.
+# Default: [].
+# sonar_exclusions = []
+
+# Paths Sonar counts but does not expect to have coverage. Changing the list
+# rewrites the Sonar properties on `kiln apply`.
+# Default: [].
+# sonar_coverage_exclusions = []
+
+# Local actions the generated CI runs at its extension points.
+[ci.hooks]
+# Local composite actions the generated setup action runs as its last steps.
+# Changing the list rewrites the setup action on `kiln apply`.
+# Default: [].
+setup = [
+    "./.github/actions/setup-node",
+]
+
+# Extra jobs, each calling one reusable workflow after `validate`. Changing
+# the list rewrites `ci.yml` on `kiln apply`.
+[[ci.jobs]]
+# The job's name in `ci.yml`: kebab-case, and not a job kiln generates.
+# Changing it renames the job on `kiln apply`.
+name = "golden-render"
+
+# The called workflow: `./.github/workflows/<file>.yml`, not `ci.yml`.
+# Changing it rewrites the job in `ci.yml` on `kiln apply`.
+uses = "./.github/workflows/golden-render.yml"
+
+# The events the job runs on. Changing them rewrites the job's condition in
+# `ci.yml` on `kiln apply`.
+# One of: "pull_request", "push", "workflow_dispatch".
+# Default: ["pull_request", "push", "workflow_dispatch"].
+events = [
+    "pull_request",
+]
+
+# The job's `contents` permission; `write` for a job that creates releases.
+# Changing it rewrites the job's permissions in `ci.yml` on `kiln apply`.
+# One of: "read", "write".
+# Default: "read".
+contents = "read"
+
+# `False` keeps the job out of `ci-ok`'s `needs`.
+# Default: true.
+required = true
+
+# `True` skips the job on a change only to documentation. Not available for
+# `docs-site`.
+# Default: false.
+scoped = true
+
+# Switches for the configurable checks: a name from the check registry set to
+# a bool, or for `licenses` a table of its policy; `pip-audit` is always on and
+# takes a table only. Changing it re-renders
+# `ci.yml` and the check tasks on `kiln apply`.
+# Default: {}.
+[ci.checks]

@@ -1,0 +1,24 @@
+from rn_forge.commons.findings import Severity
+from rn_forge.tooling.install import Link, ToolHome
+
+from {{ package }}.product import PRODUCT
+
+
+def test_the_artifacts_are_the_command_and_its_completion():
+    assert PRODUCT.artifacts() == (
+        Link(
+            "bin/{{ name }}",
+            "bin/{{ name }}",
+        ),
+        Link(
+            "completions/_{{ name }}",
+            "completions/_{{ name }}",
+        ),
+    )
+
+
+def test_the_one_check_reports_the_home(tmp_path):
+    (check,) = PRODUCT.checks()
+    (finding,) = check(ToolHome("{{ name }}", tmp_path))
+    assert finding.code == "{{ name }}.home"
+    assert finding.severity is Severity.INFO

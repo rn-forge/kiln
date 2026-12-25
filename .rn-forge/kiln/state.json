@@ -1,0 +1,485 @@
+{
+  "entries": {
+    ".editorconfig": {
+      "begin_marker": null,
+      "content_hash": "41fc2fe01968498bf5583126aa66f6b1963ec7f62df623a5f6a143d262cb0458",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": ".editorconfig"
+    },
+    ".github/actions/setup/action.yml": {
+      "begin_marker": null,
+      "content_hash": "ab78f9d018e3d1390e280f9147e5037d622e3883a2ff56d5771bd91c97b8331c",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": ".github/actions/setup/action.yml"
+    },
+    ".github/dependabot.yml": {
+      "begin_marker": null,
+      "content_hash": "0d88b7ea5bc667ed8039c60a662160af497e950b7940855324fa239f817e0aed",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": ".github/dependabot.yml"
+    },
+    ".github/workflows/_docs.yml": {
+      "begin_marker": null,
+      "content_hash": "81f1cc08729628e17f772c34ab3ab8908e4d02a6b1dfcbf2ec3e55224ecc037e",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": ".github/workflows/_docs.yml"
+    },
+    ".github/workflows/_integration.yml": {
+      "begin_marker": null,
+      "content_hash": "9528b7f56a0038854f62d47631014089b61c958fb350075279c984f9af226fa2",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": ".github/workflows/_integration.yml"
+    },
+    ".github/workflows/_release.yml": {
+      "begin_marker": null,
+      "content_hash": "869a2f960f15e7688e894a99291515d24e81f0ab4264f96a73e991f503089a30",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": ".github/workflows/_release.yml"
+    },
+    ".github/workflows/_smoke.yml": {
+      "begin_marker": null,
+      "content_hash": "3062873fa2da67096de85c7ab5245e86c50d8bf6bf6449ac1627d689fb8803e6",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": ".github/workflows/_smoke.yml"
+    },
+    ".github/workflows/_sonar.yml": {
+      "begin_marker": null,
+      "content_hash": "315817b34ac5b5a3310374ffdcdd70af89430a552b23137b64371069165b4dc7",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": ".github/workflows/_sonar.yml"
+    },
+    ".github/workflows/_verify-release.yml": {
+      "begin_marker": null,
+      "content_hash": "32ec52b424e612f6c3bc4d87a6cc2a959d749bff6e19d561d1b89fa616e1ae28",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": ".github/workflows/_verify-release.yml"
+    },
+    ".github/workflows/ci.yml": {
+      "begin_marker": null,
+      "content_hash": "984d5f47b81ea03fe8d00c9de885816cc92d6dd9399b4f32b82756d265bbf21d",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": ".github/workflows/ci.yml"
+    },
+    ".gitignore#rn-forge kiln": {
+      "begin_marker": "# BEGIN rn-forge kiln",
+      "content_hash": "1d96c90030c07d0e898b19e501f3dd28e45cb3acb90668e2f7d639b92ab53095",
+      "end_marker": "# END rn-forge kiln",
+      "key_paths": null,
+      "kind": "block",
+      "path": ".gitignore"
+    },
+    ".importlinter#rn-forge kiln": {
+      "begin_marker": "# BEGIN rn-forge kiln",
+      "content_hash": "0e3a87a59cc528a38060e8640cbbeec06672290cecdc1ff02943df1fdbf5aa5c",
+      "end_marker": "# END rn-forge kiln",
+      "key_paths": null,
+      "kind": "block",
+      "path": ".importlinter"
+    },
+    ".mdformat.toml": {
+      "begin_marker": null,
+      "content_hash": null,
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "seeded",
+      "path": ".mdformat.toml"
+    },
+    ".rn-forge/kiln/standard.md": {
+      "begin_marker": null,
+      "content_hash": "adbff3678530badf1d98cdbc0cc12c793f0387cbaba8c7619c3ca75c243e6d1b",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": ".rn-forge/kiln/standard.md"
+    },
+    ".taplo.toml": {
+      "begin_marker": null,
+      "content_hash": null,
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "seeded",
+      "path": ".taplo.toml"
+    },
+    ".yamlfmt.yaml": {
+      "begin_marker": null,
+      "content_hash": null,
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "seeded",
+      "path": ".yamlfmt.yaml"
+    },
+    "AGENTS.md#rn-forge kiln": {
+      "begin_marker": "<!-- BEGIN rn-forge kiln -->",
+      "content_hash": "3b6eda41c6531a448d18b3d6a6e44041eb6e988a5517bdc3e48c42825493f5c8",
+      "end_marker": "<!-- END rn-forge kiln -->",
+      "key_paths": null,
+      "kind": "block",
+      "path": "AGENTS.md"
+    },
+    "Taskfile.yml": {
+      "begin_marker": null,
+      "content_hash": "efe0f7be704fe8c6b00eae8d7be2dbef8e3c235dc88dd907e05f33d8ddd93188",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "Taskfile.yml"
+    },
+    "docs/_areas.yml": {
+      "begin_marker": null,
+      "content_hash": null,
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "seeded",
+      "path": "docs/_areas.yml"
+    },
+    "docs/_structure.md": {
+      "begin_marker": null,
+      "content_hash": "169304a365e91da251b8502bb010bdd9fe06ab039f765139da1ec4a897fb2cd0",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "docs/_structure.md"
+    },
+    "docs/adr/_structure.md": {
+      "begin_marker": null,
+      "content_hash": "9a43648e1a3d3e6c567ce8e51320de15b57bf2dc158e3c836f34f4547ace1e6c",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "docs/adr/_structure.md"
+    },
+    "docs/adr/index.md#rn-forge kiln": {
+      "begin_marker": "<!-- BEGIN rn-forge kiln -->",
+      "content_hash": "78a9b37dffbe8186365afbccdb66fe39b403bf4d700e857df084fdbc05c08464",
+      "end_marker": "<!-- END rn-forge kiln -->",
+      "key_paths": null,
+      "kind": "block",
+      "path": "docs/adr/index.md"
+    },
+    "docs/adr/kiln/ARCH-0001.md": {
+      "begin_marker": null,
+      "content_hash": "a9312e90f2ca5e531b88db4cae6873af5e169ce457037b33bd231b8db7e51af8",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "docs/adr/kiln/ARCH-0001.md"
+    },
+    "docs/adr/kiln/ARCH-0002.md": {
+      "begin_marker": null,
+      "content_hash": "5e1dcd6ce10b58d60ab568a68c8694ec7a5cef72b62c9d542ff99a0a77b70a5d",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "docs/adr/kiln/ARCH-0002.md"
+    },
+    "docs/adr/kiln/ARCH-0006.md": {
+      "begin_marker": null,
+      "content_hash": "6f8b60213d2e6712f1ad8abe5d53e269080b6c0901856ab2a4d79c689ce495e5",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "docs/adr/kiln/ARCH-0006.md"
+    },
+    "docs/adr/kiln/index.md": {
+      "begin_marker": null,
+      "content_hash": "75129b707ef3e3b8a14ce27f2a89448559333fd1aededbacb8fb52b01ffd2681",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "docs/adr/kiln/index.md"
+    },
+    "docs/architecture/_structure.md": {
+      "begin_marker": null,
+      "content_hash": "3458f9de3439452dc35f661b3c561835a28c20156cfc4c56281c70806530b006",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "docs/architecture/_structure.md"
+    },
+    "docs/architecture/index.md": {
+      "begin_marker": null,
+      "content_hash": null,
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "seeded",
+      "path": "docs/architecture/index.md"
+    },
+    "docs/guides/_structure.md": {
+      "begin_marker": null,
+      "content_hash": "d3ea16ddeb1651ebb52accf9c2550b6a3b5944090919b78cdf26115beb04cc99",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "docs/guides/_structure.md"
+    },
+    "docs/guides/development.md": {
+      "begin_marker": null,
+      "content_hash": null,
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "seeded",
+      "path": "docs/guides/development.md"
+    },
+    "docs/guides/index.md": {
+      "begin_marker": null,
+      "content_hash": null,
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "seeded",
+      "path": "docs/guides/index.md"
+    },
+    "docs/index.md": {
+      "begin_marker": null,
+      "content_hash": null,
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "seeded",
+      "path": "docs/index.md"
+    },
+    "docs/reference/_structure.md": {
+      "begin_marker": null,
+      "content_hash": "259792ce41c9c0e5e912d4cde0c888ae725b2666026e4b4d874adf113e12fec1",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "docs/reference/_structure.md"
+    },
+    "docs/reference/index.md": {
+      "begin_marker": null,
+      "content_hash": null,
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "seeded",
+      "path": "docs/reference/index.md"
+    },
+    "docs/reference/python-api.md": {
+      "begin_marker": null,
+      "content_hash": null,
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "seeded",
+      "path": "docs/reference/python-api.md"
+    },
+    "docs/releases/_structure.md": {
+      "begin_marker": null,
+      "content_hash": "6d26e0c1ab0b026d84f4db5879f396a780c0111366adbf6e457d120cfa56fcb7",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "docs/releases/_structure.md"
+    },
+    "docs/releases/index.md": {
+      "begin_marker": null,
+      "content_hash": null,
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "seeded",
+      "path": "docs/releases/index.md"
+    },
+    "docs/runbooks/_structure.md": {
+      "begin_marker": null,
+      "content_hash": "86b0366d77fce4f16828fca50396efde3ca88bad3dc6942494042bd2092f8c44",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "docs/runbooks/_structure.md"
+    },
+    "docs/runbooks/index.md": {
+      "begin_marker": null,
+      "content_hash": null,
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "seeded",
+      "path": "docs/runbooks/index.md"
+    },
+    "docs/runbooks/recovering-from-drift.md": {
+      "begin_marker": null,
+      "content_hash": null,
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "seeded",
+      "path": "docs/runbooks/recovering-from-drift.md"
+    },
+    "docs/runbooks/releasing-repo.md": {
+      "begin_marker": null,
+      "content_hash": null,
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "seeded",
+      "path": "docs/runbooks/releasing-repo.md"
+    },
+    "docs/runbooks/releasing.md": {
+      "begin_marker": null,
+      "content_hash": "ede60a0482e2b15456db47b20a11ef2faf54ca5608ddd1697fa5cd570dfe1bf1",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "docs/runbooks/releasing.md"
+    },
+    "docs/specs/_structure.md": {
+      "begin_marker": null,
+      "content_hash": "333ad627761723bf207b63343dbc36bf3d2a98082440f686e3301c41e991ef68",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "docs/specs/_structure.md"
+    },
+    "docs/specs/epics/index.md": {
+      "begin_marker": null,
+      "content_hash": null,
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "seeded",
+      "path": "docs/specs/epics/index.md"
+    },
+    "docs/specs/ideas/index.md": {
+      "begin_marker": null,
+      "content_hash": null,
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "seeded",
+      "path": "docs/specs/ideas/index.md"
+    },
+    "docs/specs/index.md": {
+      "begin_marker": null,
+      "content_hash": null,
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "seeded",
+      "path": "docs/specs/index.md"
+    },
+    "kiln.code-workspace": {
+      "begin_marker": null,
+      "content_hash": null,
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "seeded",
+      "path": "kiln.code-workspace"
+    },
+    "mkdocs.yml": {
+      "begin_marker": null,
+      "content_hash": "00cf95762d317f357a56ddb198bdec129f0384232ec9ffe47ac98d7d35a11675",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "mkdocs.yml"
+    },
+    "sonar-project.properties": {
+      "begin_marker": null,
+      "content_hash": "c04eac82d46c311c85d074de0821da424e8ec4ec2cf8d74fc37b9f10fe532fe0",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "sonar-project.properties"
+    },
+    "src/rn_forge/kiln/cli.toml": {
+      "begin_marker": null,
+      "content_hash": "d2e7229064698a408afbae793c7ac9576ebf0f3f97d057ce781a282f81805515",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "src/rn_forge/kiln/cli.toml"
+    },
+    "tasks/ci.yml": {
+      "begin_marker": null,
+      "content_hash": "2fddd41c26599a56f1849a89037a9cc122a1029e8696d8480e5a03ce50502370",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "tasks/ci.yml"
+    },
+    "tasks/docs.yml": {
+      "begin_marker": null,
+      "content_hash": "8cf5aadf5b7b61cebb9accc3df09192423c3a139db381d237832a7f19f128c4c",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "tasks/docs.yml"
+    },
+    "tasks/kiln.yml": {
+      "begin_marker": null,
+      "content_hash": "ed9791930bd34363f74ee6625a5122c75d3d75c7d0f5b3701d89fb7fda7f8a5a",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "tasks/kiln.yml"
+    },
+    "tasks/python.yml": {
+      "begin_marker": null,
+      "content_hash": "395b0ee784fc0142d7b89c28a5d61b62d2833d768bdcf32a96e9bc184c8a45ae",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "tasks/python.yml"
+    },
+    "tasks/quality.yml": {
+      "begin_marker": null,
+      "content_hash": "398b7bf2db233908339a612831858c51d3252a0c1fe4f33856166ac6377bc606",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "tasks/quality.yml"
+    },
+    "tasks/self.yml": {
+      "begin_marker": null,
+      "content_hash": null,
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "seeded",
+      "path": "tasks/self.yml"
+    },
+    "tasks/sonar.yml": {
+      "begin_marker": null,
+      "content_hash": "f49c2fd14f0ec98d0c8b9c6a7519b9c2864b1b29034d2a3e007252335bd4b432",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "tasks/sonar.yml"
+    },
+    "tasks/workspace.yml": {
+      "begin_marker": null,
+      "content_hash": "7de45918a1dba02df193088840c2aa58a16e6a3698d3f8f6ae670b490e4312f0",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "tasks/workspace.yml"
+    }
+  },
+  "metadata": {
+    "config_hash": "96075316c22783eb5d02ea334720d99122a94c67d6ab7e4d5e3f360956a05fed",
+    "kiln_ref": "feature/v1",
+    "migrations": [
+      "block_entries",
+      "derived_fences",
+      "epic_ranges",
+      "flat_archetype",
+      "legacy_tree",
+      "lifecycle_flag",
+      "no_package_tooling",
+      "release_ranges",
+      "sparse_config",
+      "unused_keys"
+    ]
+  },
+  "schema_version": "1"
+}

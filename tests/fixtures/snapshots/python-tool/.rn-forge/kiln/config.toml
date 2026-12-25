@@ -1,0 +1,155 @@
+# The one hand-authored input kiln reads (kiln ADR-0004). Edit this, then run
+# `kiln apply`. Everything else under .rn-forge/kiln/ is kiln's.
+
+# The config schema this file was written for. `kiln upgrade`
+# raises it; do not edit it by hand.
+schema_version = 1
+
+# What the repository asserts about itself.
+[repository]
+# The repository's name. It names the package and the project and is
+# written into generated files. Changing it re-renders them on `kiln apply`:
+# generated files follow the name, and seeded files keep the name they were
+# created with (the root `pyproject.toml`'s `[project].name`,
+# `<name>.code-workspace`).
+name = "python-tool"
+
+# The GitHub owner (user or organisation) that holds the repository. It
+# forms the absolute URLs kiln writes: each package's `[project.urls]` and
+# the docs site's `site_url` and `repo_url`. There is no default. `kiln new`
+# takes it from `--owner`.
+owner = "rn-forge"
+
+# The repository's shape, which sets its modules, files and dependencies.
+# Changing it re-renders most generated files, and `kiln apply` does not
+# migrate the code itself.
+archetype = "python-tool"
+
+# The kiln this repository pins. Absent until the first kiln release.
+[kiln]
+# The kiln this repository runs: a full 40-character commit SHA, which
+# `kiln upgrade` writes for a branch or a tag. A release tag, `v<version>`, is
+# also accepted. `kiln apply` pins the dev dependency, the `uvx` commands and
+# the CI install to it. A branch name is refused.
+ref = "0000000000000000000000000000000000000000"
+
+# The branch or release tag `ref`'s commit was taken from, which
+# `kiln upgrade` follows when given no ref. Only with a SHA `ref`.
+# Default: none.
+track = "feature/v1"
+
+# The command line this repository exposes, read by rn-forge-cli's
+# `CliApp.from_config` and carried as written. `kiln apply` does not read it.
+[cli]
+name = "python-tool"
+help = "The python-tool command line."
+distribution = "python-tool"
+
+[[cli.commands]]
+name = "hello"
+target = "python_tool.commands.hello:hello"
+
+# The lifecycle verbs mounted under the CLI, read by rn-forge-tooling's
+# `build_tool_app` and carried as written. `kiln apply` does not read it.
+[lifecycle]
+product = "python_tool.product:PRODUCT"
+
+# The one package of a `python-app` or `python-tool` repository.
+[archetype]
+# The package's dotted import module. Changing it rewrites the build
+# backend, import contracts and test and Sonar paths on `kiln apply`.
+# Default: the repository name with `-` as `_`.
+# module = "python_tool"
+
+# Repository-relative file globs allowed to import a module that pykit
+# replaces, such as one process adapter. `kiln apply` renders each into ruff's
+# per-file ignores for TID251.
+# Default: [].
+# raw_imports = []
+
+# Workspace member directories, one per package. `kiln apply` renders each
+# member's `pyproject.toml`, tasks and CI entries; adding one needs
+# `kiln new` or `init` to create its files first.
+# Default: [].
+# packages = []
+
+# The import module of a member whose name differs from its directory,
+# keyed by the member's path in `packages`. Changing it rewrites the member's
+# build and import-contract settings on `kiln apply`.
+# Default: {}.
+# [archetype.modules]
+
+# How the repo publishes its documentation.
+[docs]
+# Where `mkdocs` builds the site. It is ignored by git and cleaned by
+# `task clean`; changing it rewrites `.gitignore`, the docs tasks and the CI
+# workflows on `kiln apply`.
+# Default: ".docs-site".
+# site_dir = ".docs-site"
+
+# What the repo adds to the generated task surface.
+[tasks]
+# Repo-owned taskfiles the generated `Taskfile.yml` includes. Changing
+# the list rewrites `Taskfile.yml` on `kiln apply`.
+# includes = []
+
+# Extra tasks a root verb calls, keyed by that verb (`validate`, `test`, ...).
+# Changing it rewrites the root verb in `Taskfile.yml` on `kiln apply`.
+# Default: {}.
+# [tasks.extra_refs]
+
+# A replacement command for an inner task, keyed by the task's name.
+# Changing it rewrites that task in `tasks/*.yml` on `kiln apply`.
+# Default: {}.
+# [tasks.command_overrides]
+
+# What the generated GitHub Actions workflows run.
+[ci]
+# Whether CI runs a Sonar analysis. Turning it off removes the Sonar job and
+# its properties file on `kiln apply`.
+# Default: true.
+# sonar = true
+
+# How a release is published: `tag-exists` tags the default branch, `pypi`
+# publishes a library to PyPI, `nx-dispatch` is the `node-lib` flow, `npm` is
+# the `node-lib` flow that also publishes to npm by trusted publishing, and
+# `none` has no release job. Changing it rewrites the release workflow on
+# `kiln apply`.
+# One of: "tag-exists", "pypi", "nx-dispatch", "npm", "none".
+# Default: `tag-exists`; `nx-dispatch` for `node-lib`; `none` for `docs-site`.
+# release = "tag-exists"
+
+# When CI runs `kiln doctor --full`: on pushes to the default branch and on
+# dispatch, or on every run. Changing it rewrites the validate job in
+# `ci.yml` on `kiln apply`.
+# One of: "default-branch", "every-run".
+# Default: "every-run".
+# doctor_full = "every-run"
+
+# Paths Sonar skips, added to the archetype's own. Changing the list rewrites
+# the Sonar properties on `kiln apply`.
+# Default: [].
+# sonar_exclusions = []
+
+# Paths Sonar counts but does not expect to have coverage. Changing the list
+# rewrites the Sonar properties on `kiln apply`.
+# Default: [].
+# sonar_coverage_exclusions = []
+
+# Extra jobs, each calling one reusable workflow after `validate`. Changing
+# the list rewrites `ci.yml` on `kiln apply`.
+# jobs = []
+
+# Local actions the generated CI runs at its extension points.
+[ci.hooks]
+# Local composite actions the generated setup action runs as its last steps.
+# Changing the list rewrites the setup action on `kiln apply`.
+# Default: [].
+# setup = []
+
+# Switches for the configurable checks: a name from the check registry set to
+# a bool, or for `licenses` a table of its policy; `pip-audit` is always on and
+# takes a table only. Changing it re-renders
+# `ci.yml` and the check tasks on `kiln apply`.
+# Default: {}.
+# [ci.checks]

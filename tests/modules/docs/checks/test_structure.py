@@ -1,0 +1,82 @@
+"""`docs-structure` holds a repo's docs tree to kiln's policy.
+
+The mechanism is covered in `tests/modules/docs/test_docs.py`; this proves the
+check reaches it, and that kiln's own docs pass the policy kiln ships.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from tests.conftest import run_check
+
+from rn_forge.kiln import checks
+from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.modules.docs.checks import site, structure
+from rn_forge.kiln.constants import ArchetypeName
+
+ROOT = Path(__file__).resolve().parents[4]
+
+
+def test_kiln_docs_pass_the_policy() -> None:
+    assert [str(f) for f in run_check(structure.NAME, ROOT)] == []
+
+
+def test_an_include_area_needs_no_directory(tmp_path: Path) -> None:
+    from rn_forge.kiln.modules.docs.areas import Area
+    from rn_forge.kiln.modules.docs.structure import _check_areas
+
+    areas = [Area(key="packages", title="Packages", nav="include")]
+    assert _check_areas(areas, tmp_path) == []
+
+
+def _excluding_repo(repo, old: str = "", new: str = "", underscore: str = "") -> Path:
+    return repo(
+        archetype=ArchetypeName.PYTHON_APP,
+        **{
+            "mkdocs.yml": "site_name: root\nexclude_docs: |\n  _*\n  plans/archive/\n",
+            "docs/_areas.yml": "areas:\n  - key: packages\n    nav: include\n",
+            "docs/index.md": "# Root\n",
+            "docs/plans/new.md": f"# New\n\n{new}",
+            "docs/plans/archive/old.md": f"# Old\n\n{old}",
+            "docs/plans/archive/other.md": f"# Other\n\n{underscore}",
+        },
+    )
+
+
+def _site_codes(root: Path) -> list[str]:
+    return [
+        f.code for f in run_check(site.NAME, root) if f.code.startswith("docs.broken")
+    ]
+
+
+def _structure_codes(root: Path) -> list[str]:
+    return [
+        f.code
+        for f in run_check(structure.NAME, root)
+        if f.code == "docs.underscore-referenced"
+    ]
+
+
+def test_a_broken_link_in_an_excluded_page_is_not_reported(repo) -> None:
+    assert _site_codes(_excluding_repo(repo, old="[x](gone.md)\n")) == []
+
+
+def test_the_same_link_in_a_shipping_page_is_broken(repo) -> None:
+    root = _excluding_repo(repo, new="[x](gone.md)\n")
+    assert _site_codes(root) == ["docs.broken-link"]
+
+
+def test_an_excluded_page_may_link_an_underscore_page(repo) -> None:
+    root = _excluding_repo(repo, underscore="[x](_inc.md)\n")
+    assert _structure_codes(root) == []
+    (root / "docs/plans/new.md").write_text("[x](_inc.md)\n", encoding="utf-8")
+    (root / "docs/plans/_inc.md").write_text("# Inc\n", encoding="utf-8")
+    assert _structure_codes(root) == ["docs.underscore-referenced"]
+
+
+def test_a_missing_mkdocs_yml_is_a_finding_not_a_crash(tmp_path: Path) -> None:
+    from rn_forge.kiln.modules.docs.site import check_site
+
+    (tmp_path / "docs").mkdir()
+    assert [f.code for f in check_site(tmp_path)] == ["docs.missing-config"]

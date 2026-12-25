@@ -1,0 +1,5 @@
+**Dependabot and releases.** Dependabot pull requests open against `main` and
+are never merged there, because `main` publishes. A release branch absorbs them
+before the cut, as the rendered `docs/runbooks/releasing.md` says. A security
+update is the exception: it ships in a patch release of its own, not held for
+the next cut.

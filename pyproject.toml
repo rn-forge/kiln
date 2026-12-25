@@ -1,0 +1,203 @@
+[project]
+name = "rn-forge-kiln"
+version = "0.1.0"
+description = "The rn-forge repository generator and its canon: archetypes, golden repos, and the standard every repo is held to."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Rohit Narayanan", email = "rohit.nn@gmail.com" }]
+requires-python = ">=3.14"
+keywords = ["generator", "repository", "standards", "scaffolding", "cli"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Build Tools",
+]
+# rn-forge libraries resolve from PyPI by range (ADR-0018).
+dependencies = [
+    "rn-forge-commons[pydantic,markdown,templates,prompts]>=0.10.8,<0.11",
+    "rn-forge-cli>=0.2.7,<0.3",
+    "rn-forge-tooling>=0.5.3,<0.6",
+    "packaging>=24",
+    # The docs checks read `exclude_docs` the way MkDocs does, with its matcher.
+    "pathspec>=1.1",
+]
+
+[project.scripts]
+kiln = "rn_forge.kiln.main:app"
+kiln-devops = "rn_forge.kiln.devops.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/rn-forge/kiln"
+Documentation = "https://rn-forge.github.io/kiln/"
+Repository = "https://github.com/rn-forge/kiln"
+Issues = "https://github.com/rn-forge/kiln/issues"
+
+[build-system]
+requires = ["uv_build>=0.11.28,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "rn_forge.kiln"
+namespace = true
+source-exclude = ["**/.DS_Store"]
+
+[tool.pyright]
+typeCheckingMode = "strict"
+# The golden repos are fixtures: complete repos with their own pyright and ruff
+# settings, checked by their own `task validate`. Type-checking them from here
+# would hold them to this repo's configuration instead of their archetype's,
+# which is the opposite of what they are for.
+exclude = ["tests/fixtures", ".venv"]
+ignore = ["tests"]
+reportMissingTypeStubs = false
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+# importlib mode keeps same-named test modules in different directories from
+# colliding, and needs no __init__.py in tests/. `-n auto` runs one worker per
+# core, and a fixture with `scope="session"` is built once per worker.
+addopts = "-ra --import-mode=importlib -n auto"
+testpaths = ["tests"]
+# Same reason: a golden repo's tests are run by that repo's own `task test`.
+norecursedirs = ["fixtures"]
+markers = [
+    "requires_task: needs `task` on PATH",
+    "requires_pnpm: needs `pnpm` on PATH (a missing pnpm fails in CI)",
+    "requires_tool: needs another binary on PATH (actionlint, zizmor, jq, node, git, bash, taplo, uv)",
+    "network: reaches PyPI or the npm registry",
+    "docs: reads this repository's own docs/, mkdocs.yml or top-level Markdown",
+]
+
+[tool.workspace-ci.suites]
+docs = ["-m", "docs"]
+
+[tool.ruff]
+extend-exclude = ["tests/fixtures"]
+
+[tool.ruff.lint]
+extend-select = ["TID251"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ALL"]
+"src/rn_forge/kiln/devops/**" = ["TID251"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."shutil.rmtree"]
+msg = "use rn_forge.commons.fs.paths.PathUtils.delete (rn-forge-commons >= 0.1.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."shutil.which"]
+msg = "use rn_forge.commons.runtime.commands.SubprocessRunner.which (rn-forge-commons >= 0.10.5)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."subprocess.run"]
+msg = "use rn_forge.commons.runtime.commands.SubprocessRunner.run (rn-forge-commons >= 0.10.5)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."subprocess.check_output"]
+msg = "use rn_forge.commons.runtime.commands.SubprocessRunner.run (rn-forge-commons >= 0.10.5)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."subprocess.call"]
+msg = "use rn_forge.commons.runtime.commands.SubprocessRunner.stream (rn-forge-commons >= 0.10.5)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."subprocess.check_call"]
+msg = "use rn_forge.commons.runtime.commands.SubprocessRunner.stream (rn-forge-commons >= 0.10.5)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."json.loads"]
+msg = "use rn_forge.commons.fs.documents.JsonUtils.load (rn-forge-commons >= 0.1.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."json.dumps"]
+msg = "use rn_forge.commons.fs.documents.JsonUtils.serialize (rn-forge-commons >= 0.1.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."tomllib.loads"]
+msg = "use rn_forge.commons.fs.documents.DocumentUtils.loads (rn-forge-commons >= 0.5.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."tomllib.load"]
+msg = "use rn_forge.commons.fs.documents.DocumentUtils.read (rn-forge-commons >= 0.5.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."tomlkit.load"]
+msg = "use rn_forge.commons.fs.documents.DocumentUtils.read_document (rn-forge-commons >= 0.5.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."tomlkit.dump"]
+msg = "use rn_forge.commons.fs.documents.DocumentUtils.write_document (rn-forge-commons >= 0.5.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."tomlkit.dumps"]
+msg = "use rn_forge.commons.fs.documents.DocumentUtils.serialize_document (rn-forge-commons >= 0.10.1)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."ruamel.yaml.YAML"]
+msg = "use rn_forge.commons.fs.documents.YamlUtils.load (rn-forge-commons >= 0.1.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api.yaml]
+msg = "use rn_forge.commons.fs.documents.YamlUtils (rn-forge-commons >= 0.5.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api.ruamel]
+msg = "use rn_forge.commons.fs.documents.YamlUtils (rn-forge-commons >= 0.5.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api.tomlkit]
+msg = "use rn_forge.commons.fs.documents.DocumentUtils (rn-forge-commons >= 0.5.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api.markdown]
+msg = "use rn_forge.commons.text.markdown.MarkdownUtils (rn-forge-commons >= 0.7.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api.markdown_it]
+msg = "use rn_forge.commons.text.markdown.MarkdownUtils (rn-forge-commons >= 0.7.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."rich.markup.escape"]
+msg = "use rn_forge.commons.runtime.console.AppConsole.escape (rn-forge-commons >= 0.10.5)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."rich.console.Console"]
+msg = "use rn_forge.commons.runtime.console.AppConsole (rn-forge-commons >= 0.5.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."verboselogs.VerboseLogger"]
+msg = "use rn_forge.commons.logging.logger.AppLogger (rn-forge-commons >= 0.1.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."verboselogs.install"]
+msg = "use rn_forge.commons.logging.logger.AppLogger.initialize (rn-forge-commons >= 0.1.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."dacite.from_dict"]
+msg = "use rn_forge.commons.lang.dataclasses.DataclassMixin.from_dict (rn-forge-commons >= 0.1.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."structlog.get_logger"]
+msg = "use rn_forge.commons.logging.structlog.StructLogger (rn-forge-commons >= 0.5.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."httpx.AsyncClient"]
+msg = "use rn_forge.commons.integration.resilience.ResilientAsyncHttpClient (rn-forge-commons >= 0.5.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."pydantic_settings.BaseSettings"]
+msg = "use rn_forge.commons.lang.settings.EnvSettings (rn-forge-commons >= 0.10.2)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api.questionary]
+msg = "use rn_forge.commons.runtime.console.AppConsole.select (rn-forge-commons >= 0.10.8)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."typer.Option"]
+msg = "use rn_forge.cli.params.Option (rn-forge-cli >= 0.2.3)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."typer.Argument"]
+msg = "use rn_forge.cli.params.Argument (rn-forge-cli >= 0.2.3)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."typer.Typer"]
+msg = "use rn_forge.cli.app.CliGroup (rn-forge-cli >= 0.2.3)"
+
+[dependency-groups]
+dev = [
+    "actionlint-py>=1.7.12.25",
+    "google-yamlfmt>=0.21.0",
+    "import-linter>=2.3",
+    "pip-audit>=2.10.1",
+    "pip-licenses>=5.5.5",
+    "pyright>=1.1.411",
+    "pytest>=9.1.1",
+    "pytest-cov>=7.1.0",
+    "pytest-xdist>=3.8.0",
+    "ruff>=0.15.21",
+    "taplo>=0.9.3",
+    "zizmor>=1.31.1",
+]
+docs = [
+    "mdformat>=1.0.0",
+    "mdformat-front-matters>=2.0.0",
+    "mdformat-gfm>=0.4",
+    "mdformat-mkdocs>=5.3.0",
+    "mkdocs-material>=9.6",
+    "mkdocstrings[python]>=0.30",
+]

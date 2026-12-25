@@ -1,0 +1,11 @@
+The archetype specification supplies its component-library set. For
+`python-tool` that is all three python libraries — `rn-forge-commons` for
+runtime-neutral mechanisms, `rn-forge-cli` for the process and command-line
+shape, and `rn-forge-tooling` for the machinery of a program that installs
+itself, owns files in someone else's repo, or renders templates. All three are
+runtime dependencies: a tool's development layer *is* its runtime.
+
+A `python-app` repo takes the first two and stops there. A repo takes the
+highest layer it actually needs, and the checker's required list is what makes
+that a rule rather than a preference.
+
