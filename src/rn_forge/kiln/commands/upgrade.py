@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, NoReturn
 
 from rn_forge.cli import Argument
 from rn_forge.commons.exceptions import AppException
@@ -14,6 +14,7 @@ from rn_forge.commons.runtime.console import console
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.commands import output
 from rn_forge.kiln.commands.reconcile import reconcile
+from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.constants import CONFIG_PATH, KILN_GIT
 from rn_forge.kiln.modules.core import cycle, kiln_ref, process, umbrella
 from rn_forge.kiln.modules.core.config.manager import ConfigManager
@@ -133,55 +134,57 @@ def _lock_node(root: Path) -> None:
         )
 
 
-def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -> None:
-    if _status(root):
-        raise AppException(
-            "upgrade.dirty: the working tree has uncommitted or untracked changes "
-            "— commit or stash them, so a failed upgrade can be restored"
-        )
-
-    footprint = cycle.Footprint(root)
+def _pin(
+    root: Path,
+    target_ref: str,
+    target_track: str | None,
+    footprint: cycle.Footprint,
+) -> str:
+    """Hold the config, move the `[kiln]` pin, and return the previous ref."""
     footprint.add({Path(CONFIG_PATH)})
-    old = kiln_ref.write_pin(root / CONFIG_PATH, target_ref, target_track)
-    try:
-        config = ConfigManager().load(root, allow_schema_upgrade=True)
-        moves = ranges.plan(config, root)
-        node_moves = node_ranges.plan(root)
-        footprint.add(
-            {Path(move.path) for move in [*moves, *node_moves]}
-            | {Path("pyproject.toml"), Path("uv.lock"), Path("pnpm-lock.yaml")}
-        )
-        reconciled = reconcile(root, config, footprint=footprint, prune=False)
-        console.info("kiln ref {} → {}", old, target_ref)
-        rows = output.change_rows(reconciled.result.changes)
-        output.emit_rows({"root": str(root), "artifacts": rows}, rows)
-        for move in moves:
-            breaking = " (breaking range)" if move.breaking else ""
-            console.info("{}: {} → {}{}", move.path, move.old, move.new, breaking)
-        for move in node_moves:
-            breaking = " (breaking range)" if move.breaking else ""
-            old = move.old or "(added)"
-            console.info(
-                "{} {}: {} → {}{}", move.path, move.name, old, move.new, breaking
-            )
-        ranges.write(root, moves)
-        # A raised floor makes more of the replacement map apply.
-        footprint.add(bans.reconcile(root, config, write=False))
-        bans.reconcile(root, config)
-        node_ranges.write(root, node_moves)
-        if node_moves:
-            _lock_node(root)
-    except BaseException:
-        footprint.restore()
-        raise
+    return kiln_ref.write_pin(root / CONFIG_PATH, target_ref, target_track)
 
-    # The tree was clean before the apply, so a clean tree now means nothing
-    # changed and the committed state has already been validated.
-    if not _status(root):
-        console.info("already up to date at {}; nothing to validate", target_ref)
-        cycle.prune_backups(root)
-        return
 
+def _plan_moves(
+    root: Path, config: KilnConfig, footprint: cycle.Footprint
+) -> tuple[list[ranges.Move], list[node_ranges.Move]]:
+    """Plan the Python and node range moves, and hold their files and locks."""
+    moves = ranges.plan(config, root)
+    node_moves = node_ranges.plan(root)
+    footprint.add(
+        {Path(move.path) for move in [*moves, *node_moves]}
+        | {Path("pyproject.toml"), Path("uv.lock"), Path("pnpm-lock.yaml")}
+    )
+    return moves, node_moves
+
+
+def _write_moves(
+    root: Path,
+    config: KilnConfig,
+    moves: list[ranges.Move],
+    node_moves: list[node_ranges.Move],
+    footprint: cycle.Footprint,
+) -> None:
+    """Report and write the range moves, then the bans and the node lock."""
+    for move in moves:
+        breaking = " (breaking range)" if move.breaking else ""
+        console.info("{}: {} → {}{}", move.path, move.old, move.new, breaking)
+    for move in node_moves:
+        breaking = " (breaking range)" if move.breaking else ""
+        old = move.old or "(added)"
+        console.info("{} {}: {} → {}{}", move.path, move.name, old, move.new, breaking)
+    ranges.write(root, moves)
+    # A raised floor makes more of the replacement map apply.
+    footprint.add(bans.reconcile(root, config, write=False))
+    bans.reconcile(root, config)
+    node_ranges.write(root, node_moves)
+    if node_moves:
+        _lock_node(root)
+
+
+def _print_release_notes(
+    moves: list[ranges.Move], node_moves: list[node_ranges.Move]
+) -> None:
     for move in moves:
         console.info("{}:", move.name)
         console.print(ranges.release_notes(move), markup=False)
@@ -189,21 +192,18 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
         console.info("ngkit:")
         console.print(notes, markup=False)
 
+
+def _gate(root: Path) -> str:
+    """Run the upgraded repository's gate; the verb that failed, or `""`."""
     # `task format` re-wraps what the epic relink lengthened before the gate.
     for verb in ("setup", "format", "validate"):
         if _task(root, verb):
-            break
-    else:
-        cycle.prune_backups(root)
-        return
+            return verb
+    return ""
 
-    if force:
-        raise AppException(
-            "upgrade.kept: task {} failed; the upgrade is kept because of --force "
-            "— fix what it reports",
-            verb,
-        )
 
+def _roll_back(root: Path, footprint: cycle.Footprint, verb: str) -> NoReturn:
+    """Undo an upgrade whose gate failed at *verb*, and report it."""
     footprint.restore()
     recovery = (
         "; recovery task setup also failed — run it again"
@@ -219,3 +219,45 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
         recovery,
         residual,
     )
+
+
+def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -> None:
+    if _status(root):
+        raise AppException(
+            "upgrade.dirty: the working tree has uncommitted or untracked changes "
+            "— commit or stash them, so a failed upgrade can be restored"
+        )
+
+    footprint = cycle.Footprint(root)
+    old = _pin(root, target_ref, target_track, footprint)
+    try:
+        config = ConfigManager().load(root, allow_schema_upgrade=True)
+        moves, node_moves = _plan_moves(root, config, footprint)
+        reconciled = reconcile(root, config, footprint=footprint, prune=False)
+        console.info("kiln ref {} → {}", old, target_ref)
+        rows = output.change_rows(reconciled.result.changes)
+        output.emit_rows({"root": str(root), "artifacts": rows}, rows)
+        _write_moves(root, config, moves, node_moves, footprint)
+    except BaseException:
+        footprint.restore()
+        raise
+
+    # The tree was clean before the apply, so a clean tree now means nothing
+    # changed and the committed state has already been validated.
+    if not _status(root):
+        console.info("already up to date at {}; nothing to validate", target_ref)
+        cycle.prune_backups(root)
+        return
+
+    _print_release_notes(moves, node_moves)
+    verb = _gate(root)
+    if not verb:
+        cycle.prune_backups(root)
+        return
+    if force:
+        raise AppException(
+            "upgrade.kept: task {} failed; the upgrade is kept because of --force "
+            "— fix what it reports",
+            verb,
+        )
+    _roll_back(root, footprint, verb)
