@@ -10,10 +10,10 @@ from pathlib import Path
 import pytest
 from tests.conftest import LIB_PACKAGES, write_config
 
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core import cycle
-from rn_forge.kiln.modules.tasks import surface
+from rn_forge.kiln.composition import cycle
+from rn_forge.kiln.modules.tasks import TASKS, surface
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 CELLS = (
     (ArchetypeName.PYTHON_APP, ""),
@@ -55,7 +55,13 @@ def test_surface_is_what_task_lists(
     listed = {
         (entry["name"], entry["desc"]) for entry in json.loads(result.stdout)["tasks"]
     }
-    public = surface.public_tasks(KilnConfig.load(root))
+    public = surface.public_tasks(load_config(root))
     assert {(t.name, t.desc) for t in public} == listed
     assert [t.name for t in public] == sorted(t.name for t in public)
     assert any(t.name.startswith("ci:") for t in public)
+
+
+def test_the_tasks_module_lists_the_public_surface(tmp_path: Path) -> None:
+    config = load_config(_root(tmp_path, *CELLS[0]))
+
+    assert TASKS.public_tasks(config) == surface.public_tasks(config)

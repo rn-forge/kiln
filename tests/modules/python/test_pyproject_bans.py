@@ -16,6 +16,7 @@ from rn_forge.kiln.commands.apply import apply
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.python import bans, replacements
 from rn_forge.kiln.modules.python.replacements import Replacement
+from rn_forge.kiln.composition.manager import load as load_config
 
 RMTREE = Replacement(
     "shutil.rmtree",
@@ -176,7 +177,7 @@ def _workspace(root: Path, members: dict[str, str]) -> KilnConfig:
             'dependencies = ["rn-forge-commons>=0.11.0"]\n',
             encoding="utf-8",
         )
-    return KilnConfig.load(root)
+    return load_config(root)
 
 
 @pytest.fixture
@@ -300,7 +301,7 @@ def test_kiln_renders_its_own_bans(tmp_path: Path) -> None:
             del ignores[glob]
     DocumentUtils.write_document(tmp_path / "pyproject.toml", document)
 
-    config = KilnConfig.load(tmp_path)
+    config = load_config(tmp_path)
     assert bans.reconcile(tmp_path, config)
 
     rendered = DocumentUtils.read(tmp_path / "pyproject.toml")

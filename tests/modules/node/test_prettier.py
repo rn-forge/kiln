@@ -12,8 +12,7 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import YamlUtils
 from rn_forge.commons.generation import Artifact, ArtifactKind
 
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.node import NODE
 from rn_forge.kiln.modules.node.angular import (
     PRETTIER,
@@ -24,6 +23,7 @@ from rn_forge.kiln.modules.node.prettier import PRETTIERIGNORE_BLOCK
 from rn_forge.kiln.modules.node.scaffold import format_node
 from rn_forge.kiln.modules.tasks import TASKS
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH, STATE_PATH
+from rn_forge.kiln.composition.manager import load as load_config
 
 NODE_ARCHETYPES = (ArchetypeName.NODE_LIB, ArchetypeName.PYTHON_WEB_APP)
 PYTHON_ARCHETYPES = (
@@ -85,7 +85,7 @@ def _root(
 
 
 def _artifacts(root: Path) -> dict[str, Artifact]:
-    return {a.path: a for a in NODE.artifacts(KilnConfig.load(root), root)}
+    return {a.path: a for a in NODE.artifacts(load_config(root), root)}
 
 
 def _patterns(artifact: Artifact) -> list[str]:
@@ -205,7 +205,7 @@ def _ignored(path: str, patterns: list[str]) -> bool:
 
 
 def _node_tasks(root: Path) -> dict[str, dict]:
-    rendered = {a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)}
+    rendered = {a.path: a.content for a in TASKS.artifacts(load_config(root), root)}
     return {
         "node": YamlUtils.load(rendered["tasks/node.yml"])["tasks"],
         "root": YamlUtils.load(rendered["Taskfile.yml"])["tasks"],
@@ -244,7 +244,7 @@ def test_prettier_leaves_yaml_to_the_other_formatter(
 
 def test_python_archetypes_are_unchanged(tmp_path: Path) -> None:
     root = _root(tmp_path, ArchetypeName.PYTHON_TOOL)
-    rendered = {a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)}
+    rendered = {a.path: a.content for a in TASKS.artifacts(load_config(root), root)}
     root_tasks = YamlUtils.load(rendered["Taskfile.yml"])["tasks"]
     assert "Prettier" not in root_tasks["lint"]["desc"]
     assert "Prettier" not in root_tasks["format"]["desc"]
@@ -265,7 +265,7 @@ def test_command_overrides_replace_prettier(tmp_path: Path, name: str) -> None:
     config = py / CONFIG_PATH.as_posix()
     config.write_text(config.read_text("utf-8") + extra, encoding="utf-8")
     with pytest.raises(AppException, match=name):
-        TASKS.artifacts(KilnConfig.load(py), py)
+        TASKS.artifacts(load_config(py), py)
 
 
 def test_the_scaffold_adds_prettier(tmp_path: Path) -> None:

@@ -5,11 +5,10 @@ import pytest
 import re
 from pathlib import Path
 from rn_forge.commons.exceptions import AppException
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core.pins import load_pins
 from rn_forge.kiln.modules.cicd.checks import pins as pins_check
 from rn_forge.kiln.modules.cicd.config import GENERATED_JOBS
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from tests.modules.cicd import workflows
 from tests.modules.cicd.support import (
     CALL,
@@ -20,6 +19,7 @@ from tests.modules.cicd.support import (
     _with_ci,
 )
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 def _review_jobs(root: Path) -> dict[str, dict[str, object]]:
@@ -55,7 +55,7 @@ def test_dependency_review_is_pinned(tmp_path: Path) -> None:
     for archetype, extra in SECURITY_CELLS:
         root = _cell_root(tmp_path / archetype, archetype, extra)
         cycle.apply(root)
-        assert pins_check.check(KilnConfig.load(root), root) == [], archetype
+        assert pins_check.check(load_config(root), root) == [], archetype
 
 
 @pytest.mark.parametrize(("archetype", "extra"), SECURITY_CELLS)
@@ -71,4 +71,4 @@ def test_declared_jobs_cannot_take_the_name(tmp_path: Path) -> None:
     extra = f'\n[[ci.jobs]]\nname = "dependency-review"\nuses = "{CALL}"\n'
     root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), extra)
     with pytest.raises(AppException):
-        KilnConfig.load(root)
+        load_config(root)

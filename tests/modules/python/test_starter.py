@@ -21,6 +21,8 @@ from rn_forge.kiln.modules.base import StarterModule
 from rn_forge.kiln.modules.python import PYTHON, starter
 from rn_forge.kiln.modules.core.names import module_name
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
+from rn_forge.kiln.composition.tooling import root_groups
 
 TOOL_PATHS = {
     "src/python_tool/main.py",
@@ -34,7 +36,7 @@ TOOL_PATHS = {
 
 def _config(root: Path, archetype: str, **kwargs: Any) -> KilnConfig:
     kwargs.setdefault("name", "demo")
-    return KilnConfig.load(write_config(root, archetype, **kwargs))
+    return load_config(write_config(root, archetype, **kwargs))
 
 
 def _fresh(root: Path, package: str, *names: str) -> None:
@@ -269,7 +271,7 @@ def test_httpx_is_a_dev_dependency(tmp_path: Path) -> None:
     raw = tmp_path.parent / f"{tmp_path.name}-raw"
     raw.mkdir()
     scaffold.scaffold_backend(raw, config)
-    scaffold.reconcile_backend(raw, tmp_path, config)
+    scaffold.reconcile_backend(raw, tmp_path, config, root_groups(config))
     document = tomllib.loads(
         (tmp_path / "apps/api/pyproject.toml").read_text(encoding="utf-8")
     )

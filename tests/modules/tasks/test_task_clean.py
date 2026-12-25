@@ -8,9 +8,8 @@ from collections.abc import Callable
 from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import YamlUtils
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.constants import ArchetypeName
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.tasks import TASKS
 from tests.conftest import git, requires, write_config
 from tests.modules.tasks.support import (
@@ -22,6 +21,7 @@ from tests.modules.tasks.support import (
     _run_task,
     _web_root,
 )
+from rn_forge.kiln.composition.manager import load as load_config
 
 KEYS = ("workspace:clean", "docs:clean", "node:clean", "python:clean")
 FILES = {
@@ -56,7 +56,7 @@ def test_root_clean_runs_extra_refs_first_and_python_last(
     tmp_path: Path, archetype: str, extra: str
 ) -> None:
     root = _render_cell(tmp_path, archetype, extra)
-    rendered = {a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)}
+    rendered = {a.path: a.content for a in TASKS.artifacts(load_config(root), root)}
     cmds = YamlUtils.load(rendered["Taskfile.yml"])["tasks"]["clean"]["cmds"]
     node = "node:clean" in {c["task"] for c in cmds if "task" in c}
     refs = [c["task"] for c in cmds if "task" in c]
@@ -99,7 +99,7 @@ def test_a_node_clean_override_is_refused_without_node(tmp_path: Path) -> None:
         extra='\n[tasks]\n[tasks.command_overrides]\n"node:clean" = "echo hi"\n',
     )
     with pytest.raises(AppException, match="node:clean") as err:
-        TASKS.artifacts(KilnConfig.load(root), root)
+        TASKS.artifacts(load_config(root), root)
     assert "python:clean" in str(err.value)
 
 
@@ -127,7 +127,7 @@ def test_clean_removes_everything_regenerable_in_a_python_lib(
     git(root, "commit", "-q", "-m", "init")
     assert _run_task(root, "setup").returncode == 0
     assert _run_task(root, "build").returncode == 0
-    site = KilnConfig.load(root).docs_site_dir
+    site = load_config(root).docs_site_dir
     for name in (".tmp", ".pytest_cache", ".ruff_cache", ".import_linter_cache", site):
         (root / name).mkdir(parents=True, exist_ok=True)
         (root / name / "x").write_text("x", encoding="utf-8")
@@ -177,7 +177,7 @@ def test_clean_without_an_answer_removes_nothing(tmp_path: Path) -> None:
 
 def test_clean_asks_before_it_removes(tmp_path: Path) -> None:
     root = _root(tmp_path)
-    rendered = {a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)}
+    rendered = {a.path: a.content for a in TASKS.artifacts(load_config(root), root)}
     tasks = YamlUtils.load(rendered["Taskfile.yml"])["tasks"]
     assert tasks["clean"]["prompt"] == PROMPT
     assert [n for n, t in tasks.items() if "prompt" in t] == ["clean"]

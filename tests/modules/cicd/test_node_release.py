@@ -6,9 +6,8 @@ from rn_forge.commons.exceptions import AppException
 from pathlib import Path
 from rn_forge.commons.fs.documents import YamlUtils
 from rn_forge.kiln import checks
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core.pins import load_pins
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.tasks import TASKS
 from tests.conftest import LIB_PACKAGES, write_config
 from tests.modules.cicd.support import (
@@ -20,6 +19,7 @@ from tests.modules.cicd.support import (
     _root,
 )
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 def test_package_job_matches_ngkit(tmp_path: Path) -> None:
@@ -77,14 +77,14 @@ def test_nx_dispatch_is_node_libs_default(tmp_path: Path) -> None:
 def test_nx_dispatch_is_refused_elsewhere(tmp_path: Path, archetype: str) -> None:
     root = _root(tmp_path, archetype, release="nx-dispatch")
     with pytest.raises(AppException, match=r"ci\.release"):
-        KilnConfig.load(root)
+        load_config(root)
 
 
 @pytest.mark.parametrize("release", ["tag-exists", "pypi"])
 def test_node_lib_refuses_the_other_modes(tmp_path: Path, release: str) -> None:
     root = _root(tmp_path, ArchetypeName.NODE_LIB, release=release)
     with pytest.raises(AppException, match=r"ci\.release"):
-        KilnConfig.load(root)
+        load_config(root)
 
 
 def test_release_none_renders_no_release_yml_and_no_release_tasks(
@@ -96,7 +96,7 @@ def test_release_none_renders_no_release_yml_and_no_release_tasks(
     jobs = YamlUtils.load(rendered[CI_YML])["jobs"]
     assert "release" not in jobs
     assert "release" not in jobs["ci-ok"]["needs"]
-    config = KilnConfig.load(root)
+    config = load_config(root)
     tasks = {a.path: a.content for a in TASKS.artifacts(config, root)}["tasks/ci.yml"]
     assert "release:" not in tasks
     assert "published-install" not in tasks
@@ -203,7 +203,7 @@ def test_npm_release_needs_node_lib(tmp_path: Path, group: str) -> None:
     with pytest.raises(
         AppException, match=r"ci\.release = 'npm' is not available for python-lib"
     ):
-        KilnConfig.load(root)
+        load_config(root)
 
 
 @pytest.mark.parametrize("release", ["nx-dispatch", "npm"])

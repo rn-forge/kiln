@@ -21,11 +21,12 @@ from rn_forge.commons.fs.state import StateStore
 from rn_forge.kiln.constants import BACKUPS, RENDERED, STATE_PATH
 from rn_forge.kiln import checks
 from rn_forge.kiln.modules.core.checks import generated, pin
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core import CORE, cycle, umbrella
-from rn_forge.kiln.modules.core.cycle import CycleRefused
+from rn_forge.kiln.modules.core import CORE, umbrella
+from rn_forge.kiln.composition import cycle
+from rn_forge.kiln.composition.cycle import CycleRefused
 from rn_forge.kiln.modules.docs import generate
 from rn_forge.kiln.modules.python import PYTHON
+from rn_forge.kiln.composition.manager import load as load_config
 
 CONFIG = 'schema_version = 1\n\n[repository]\nname = "demo"\nowner = "rn-forge"\narchetype = "python-app"\n'
 STATE = Path(STATE_PATH.as_posix())
@@ -251,7 +252,7 @@ def test_a_freshly_applied_repo_passes_the_generated_check(
     root: Path, home: Path
 ) -> None:
     cycle.apply(root)
-    assert generated.check(KilnConfig.load(root), root) == []
+    assert generated.check(load_config(root), root) == []
 
 
 def test_a_second_apply_is_unchanged_and_leaves_state_byte_identical(
@@ -372,12 +373,10 @@ def test_core_checks_report_what_doctor_only_generated_reports(
     (root / ".editorconfig").write_text("root = false\n", encoding="utf-8")
     (root / ".gitignore").write_text("", encoding="utf-8")
 
-    from_doctor = [
-        str(finding) for finding in generated.check(KilnConfig.load(root), root)
-    ]
+    from_doctor = [str(finding) for finding in generated.check(load_config(root), root)]
     from_core = [
         str(finding)
-        for finding in module_findings("core", KilnConfig.load(root), root)
+        for finding in module_findings("core", load_config(root), root)
         if not finding.code.startswith(("kiln.pin", "config-comments"))
     ]
     assert len(from_doctor) == 2

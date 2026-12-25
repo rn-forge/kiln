@@ -4,9 +4,8 @@ from __future__ import annotations
 import pytest
 from pathlib import Path
 from rn_forge.commons.fs.documents import YamlUtils
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.commons.exceptions import AppException
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from tests.conftest import requires
 from tests.modules.tasks.support import (
     ARCHETYPES,
@@ -18,6 +17,7 @@ from tests.modules.tasks.support import (
     _web_root,
 )
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 @pytest.mark.parametrize(
@@ -142,7 +142,7 @@ def test_single_package_test_passes_args_to_pytest(tmp_path: Path) -> None:
         "fastapi",
         extra='frontend = "angular"',
     )
-    config = KilnConfig.load(web)
+    config = load_config(web)
     assert _python_test_cmds(web) == [
         f"uv run --directory {config.settings.api_dir} --package {config.name}-api "
         "pytest -q {{.CLI_ARGS}}"
@@ -198,4 +198,4 @@ def test_release_namespace_is_reserved(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     with pytest.raises(AppException, match=r"tasks\.includes\.0\.namespace"):
-        KilnConfig.load(root)
+        load_config(root)

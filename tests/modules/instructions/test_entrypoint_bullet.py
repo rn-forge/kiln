@@ -12,6 +12,8 @@ from rn_forge.kiln import archetypes
 from rn_forge.kiln.config import KilnConfig, root_verbs
 from rn_forge.kiln.modules.instructions.artifacts import render
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
+from rn_forge.kiln.modules.tasks import TASKS
 
 CASES = list(archetypes.shipped())
 
@@ -28,8 +30,10 @@ def _bullet(root: Path, archetype: str) -> tuple[KilnConfig, str]:
         backend="fastapi" if archetype.startswith("python-web") else None,
         frontend="angular" if archetype == ArchetypeName.PYTHON_WEB_APP else None,
     )
-    config = KilnConfig.load(root)
-    block = next(a for a in render(config) if a.path == "AGENTS.md").content
+    config = load_config(root)
+    block = next(
+        a for a in render(config, TASKS.public_tasks) if a.path == "AGENTS.md"
+    ).content
     lines = block.splitlines()
     start = next(i for i, line in enumerate(lines) if "**Entrypoint:**" in line)
     end = start + 1

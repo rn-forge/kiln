@@ -6,10 +6,10 @@ from collections.abc import Callable
 from pathlib import Path
 
 from rn_forge.commons.fs.documents import YamlUtils
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.tasks.config import root_verbs
+from rn_forge.kiln.config import root_verbs
 from tests.conftest import write_config
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 VERBS = ["setup", "sync", "validate", "lint", "format", "build", "clean"]
 
@@ -24,15 +24,15 @@ def _steps(task: dict[str, object]) -> list[str]:
 
 def test_root_verbs_for_a_docs_site_are_the_six(tmp_path: Path) -> None:
     write_config(tmp_path, ArchetypeName.DOCS_SITE, sonar=False, release="none")
-    assert list(root_verbs(KilnConfig.load(tmp_path))) == VERBS
+    assert list(root_verbs(load_config(tmp_path))) == VERBS
 
 
 def test_root_verbs_for_a_web_app_add_dev(tmp_path: Path) -> None:
     write_config(
         tmp_path, ArchetypeName.PYTHON_WEB_APP, backend="fastapi", frontend="angular"
     )
-    assert root_verbs(KilnConfig.load(tmp_path))[-1] == "dev"
-    assert "typecheck" in root_verbs(KilnConfig.load(tmp_path))
+    assert root_verbs(load_config(tmp_path))[-1] == "dev"
+    assert "typecheck" in root_verbs(load_config(tmp_path))
 
 
 def test_a_docs_site_taskfile_has_only_the_six_verbs(

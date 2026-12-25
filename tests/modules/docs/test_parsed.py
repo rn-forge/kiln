@@ -7,10 +7,10 @@ from pathlib import Path
 import pytest
 
 from rn_forge.commons.text.markdown import MarkdownUtils
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.docs import parsed
 from rn_forge.kiln.modules.docs.checks import derived, structure
 from rn_forge.kiln.modules.docs.site import check_site
+from rn_forge.kiln.composition.manager import load as load_config
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -81,7 +81,7 @@ def test_the_docs_checks_parse_each_page_once(
     links: list[str] = []
     _recording("headings", headings, monkeypatch)
     _recording("links", links, monkeypatch)
-    config = KilnConfig.load(ROOT)
+    config = load_config(ROOT)
     assert structure.check(config, ROOT) == []
     assert check_site(ROOT) == []
     assert derived.check(config, ROOT) == []

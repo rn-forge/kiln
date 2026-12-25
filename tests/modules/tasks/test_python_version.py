@@ -19,9 +19,9 @@ import pytest
 from tests.conftest import LIB_PACKAGES, git, requires, write_config
 from tests.modules.tasks.support import fake_uvx
 
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 pytestmark = requires("task", "git", "bash")
 
@@ -190,7 +190,7 @@ def test_a_workspace_refuses_an_unknown_package(lib_cell: Path, tmp_path: Path) 
 
 
 def test_a_web_bump_uses_the_api_package(web_cell: Path, tmp_path: Path) -> None:
-    config = KilnConfig.load(web_cell)
+    config = load_config(web_cell)
     changelog = f"{config.settings.api_dir}/CHANGELOG.md"
     result = _runner(web_cell, tmp_path, changelog)("version", "--", "minor")
     assert result.returncode == 0, result.stderr

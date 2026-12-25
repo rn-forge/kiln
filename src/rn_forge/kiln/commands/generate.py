@@ -10,10 +10,10 @@ from rn_forge.commons.runtime.console import console
 
 from rn_forge.kiln.commands import output
 from rn_forge.kiln.commands.packages import add_package
+from rn_forge.kiln.composition.manager import ConfigManager
 from rn_forge.kiln.config import api_settings, docs_members
 from rn_forge.kiln.constants import CONFIG_PATH
 from rn_forge.kiln.modules.core import umbrella
-from rn_forge.kiln.modules.core.config.manager import ConfigManager
 from rn_forge.kiln.modules.docs import generate as docs_generator
 
 __all__ = ["docs_generate", "generate_app", "generate_package"]

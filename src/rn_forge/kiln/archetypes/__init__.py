@@ -1,16 +1,15 @@
 """What each archetype is: its modules, its dependency set, and its gate.
 
 Each shipped archetype is a directory here holding an `archetype.toml`. A
-repo's `config.toml` selects one by name; the docs
-profile and the API backend then adjust what the manifest states.
+repo's `config.toml` selects one by name; `rn_forge.kiln.config` then adjusts
+what the manifest states from the repo's settings.
 """
 
 from __future__ import annotations
 
 import functools
 from importlib.resources import files
-from pathlib import Path
-from typing import TYPE_CHECKING, Literal
+from typing import Literal
 
 from pydantic import Field
 from rn_forge.commons.exceptions import AppException
@@ -20,19 +19,13 @@ from rn_forge.commons.lang.models import StrictModel
 from rn_forge.kiln.constants import KILN_GIT
 from rn_forge.kiln.utils import versions
 
-if TYPE_CHECKING:
-    from rn_forge.kiln.config import KilnConfig
-
 __all__ = [
     "KILN_REF",
     "RN_FORGE_PREFIX",
     "RN_FORGE_TAGS",
     "Archetype",
     "Dependencies",
-    "for_config",
-    "is_virtual_root",
     "load",
-    "pyproject_paths",
     "requirement",
     "shipped",
 ]
@@ -65,9 +58,6 @@ def kiln_command(ref: str, script: str = "kiln") -> str:
 
 
 _MANIFEST = "archetype.toml"
-_TOOLING = "rn-forge-tooling"
-
-_MKDOCS_VALIDATE = ("docs:build",)
 
 
 class Dependencies(StrictModel):
@@ -142,46 +132,6 @@ def load(name: str) -> Archetype:
     return Archetype.parse(document, source=f"archetype {name!r}")
 
 
-def for_config(config: KilnConfig) -> Archetype:
-    """The archetype *config* names, adjusted by its settings.
-
-    A `python-tool` adds `rn-forge-tooling` to the dependency set,
-    the API's `backend` (a web archetype only) adds `rn-forge-<backend>`, and
-    the docs gate and an enabled licences check add their tasks to
-    `required_validate`.
-
-    Raises:
-        AppException: The config names an archetype this kiln does not ship.
-    """
-    archetype = load(config.archetype)
-    required = list(archetype.dependencies.required)
-    allowed = list(archetype.dependencies.allowed)
-    # config.py imports this package, so a module-level import cycles.
-    from rn_forge.kiln.config import api_settings
-
-    api = api_settings(config)
-    if api is not None and api.backend:
-        framework = f"{RN_FORGE_PREFIX}{api.backend}"
-        required += [framework] if framework not in required else []
-        allowed += [framework] if framework not in allowed else []
-    if config.lifecycle:
-        required += [_TOOLING] if _TOOLING not in required else []
-        allowed += [_TOOLING] if _TOOLING not in allowed else []
-
-    required_validate = list(archetype.required_validate)
-    required_validate += _MKDOCS_VALIDATE
-    if config.licenses_enabled:
-        stack = "node" if archetype.layout == "node" else "python"
-        required_validate.append(f"{stack}:lint:licenses")
-
-    return archetype.model_copy(
-        update={
-            "dependencies": Dependencies(required=required, allowed=allowed),
-            "required_validate": required_validate,
-        }
-    )
-
-
 def requirement(distribution: str) -> str:
     """The version range pykit's *distribution* resolves to from PyPI.
 
@@ -190,18 +140,3 @@ def requirement(distribution: str) -> str:
     """
     version = RN_FORGE_TAGS[distribution].rpartition("-v")[2]
     return f"{distribution}>={version},<{versions.ceiling(version)}"
-
-
-def pyproject_paths(config: KilnConfig) -> tuple[Path, ...]:
-    """Every `pyproject.toml` in the repo: the root, plus each workspace member."""
-    from rn_forge.kiln.config import members
-
-    return (
-        Path("pyproject.toml"),
-        *(Path(p) / "pyproject.toml" for p in members(config)),
-    )
-
-
-def is_virtual_root(config: KilnConfig) -> bool:
-    """Whether the root `pyproject.toml` is a virtual workspace root with no `[project]`."""
-    return config.manifest.layout != "single"

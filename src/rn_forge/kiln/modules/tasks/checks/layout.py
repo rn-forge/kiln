@@ -19,8 +19,7 @@ from pathlib import Path
 from rn_forge.commons.findings import Finding, Severity
 from rn_forge.commons.fs.documents import YamlUtils
 
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.tasks.config import root_verbs
+from rn_forge.kiln.config import KilnConfig, root_verbs
 from rn_forge.kiln.modules.tasks.taskfile import task_refs, task_specs
 
 __all__ = ["CODE", "NAME", "check"]

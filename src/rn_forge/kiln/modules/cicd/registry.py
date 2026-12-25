@@ -5,12 +5,16 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
+from typing import TYPE_CHECKING
 
 from rn_forge.commons.lang.models import StrictModel
 
 from rn_forge.kiln.archetypes import Archetype, load
 from rn_forge.kiln.constants import ArchetypeName
-from rn_forge.kiln.modules.cicd.config import AuditPolicy, CiConfig, LicensePolicy
+from rn_forge.kiln.modules.cicd.policies import AuditPolicy, LicensePolicy
+
+if TYPE_CHECKING:
+    from rn_forge.kiln.modules.cicd.config import CiConfig
 
 __all__ = [
     "CHECKS",

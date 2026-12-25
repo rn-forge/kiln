@@ -18,6 +18,7 @@ from rn_forge.commons.lang.collections import DictUtils
 from rn_forge.commons.runtime.console import console
 
 from rn_forge.kiln import archetypes
+from rn_forge.kiln.composition.registry import builtin
 from rn_forge.kiln.config import (
     SECTION_OWNERS,
     ConfigDocument,
@@ -25,11 +26,11 @@ from rn_forge.kiln.config import (
     settings_model,
 )
 from rn_forge.kiln.constants import CONFIG_PATH
+from rn_forge.kiln.migrations.conversions import convert
 from rn_forge.kiln.modules.base import KilnModule, ModuleRegistry
 from rn_forge.kiln.modules.core.config.schema import SCHEMA_VERSION, RepositoryConfig
-from rn_forge.kiln.modules.registry import builtin
 
-__all__ = ["ConfigManager", "read_start"]
+__all__ = ["ConfigManager", "load", "read_start"]
 
 
 def _toml(value: bool | str) -> str:
@@ -112,10 +113,7 @@ class ConfigManager:
                 cannot take, or fails the schema — in which case
                 every failing key is named by its dotted path.
         """
-        # The migrations package imports this module, so a module-level import cycles.
-        from rn_forge.kiln import migrations
-
-        document = migrations.convert(document)
+        document = convert(document)
         declared = document.get("schema_version")
         if isinstance(declared, int) and declared != SCHEMA_VERSION:
             if declared > SCHEMA_VERSION:
@@ -178,12 +176,9 @@ class ConfigManager:
         Raises:
             AppException: The result is invalid.
         """
-        # The migrations package imports this module, so a module-level import cycles.
-        from rn_forge.kiln import migrations
-
         layers: list[tuple[str, Mapping[str, Any]]] = []
         if start is not None:
-            layers.append(("start", migrations.convert(start)))
+            layers.append(("start", convert(start)))
         layers.append(("flags", flags))
         merged = DictUtils.merge_layers(("defaults", self._defaults(layers)), *layers)
         config = self.validate(merged.config, source="the resolved config")
@@ -219,6 +214,16 @@ class ConfigManager:
             by_alias=True, exclude_none=True, mode="json"
         )
         return defaults
+
+
+def load(root: Path) -> KilnConfig:
+    """Read and validate *root*'s committed config with this kiln's modules.
+
+    Raises:
+        AppException: The file is missing, unparseable, from a newer kiln,
+            or invalid — naming every failing key by its dotted path.
+    """
+    return ConfigManager().load(root)
 
 
 def read_start(config: str) -> dict[str, Any]:

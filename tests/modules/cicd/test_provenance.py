@@ -7,10 +7,9 @@ import subprocess
 from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import YamlUtils
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core.pins import load_pins
 from rn_forge.kiln.modules.cicd.checks import pins as pins_check
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from tests.conftest import requires
 from tests.modules.cicd.support import (
     ARCHETYPES,
@@ -34,6 +33,7 @@ from tests.modules.cicd.support import (
     _with_ci,
 )
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 SUBJECTS = "dist/*.whl\ndist/*.tar.gz\ndist/*.cdx.json\n"
@@ -124,7 +124,7 @@ def test_attest_is_pinned(tmp_path: Path) -> None:
     for archetype, extra in SECURITY_CELLS:
         root = _cell_root(tmp_path / archetype, archetype, extra)
         cycle.apply(root)
-        assert pins_check.check(KilnConfig.load(root), root) == [], archetype
+        assert pins_check.check(load_config(root), root) == [], archetype
 
 
 @pytest.mark.parametrize(("archetype", "extra"), SECURITY_CELLS)
@@ -196,7 +196,7 @@ def test_bad_value_is_refused(tmp_path: Path) -> None:
         _root(tmp_path, ArchetypeName.PYTHON_TOOL), 'doctor_full = "always"\n'
     )
     with pytest.raises(AppException, match=r"ci\.doctor_full"):
-        KilnConfig.load(root)
+        load_config(root)
 
 
 @requires("actionlint")
@@ -263,7 +263,7 @@ def test_release_steps_pass_testpypi(tmp_path: Path) -> None:
 def test_pypi_needs_a_workspace(tmp_path: Path) -> None:
     root = _pypi_root(tmp_path, ArchetypeName.PYTHON_TOOL)
     with pytest.raises(AppException, match=r"ci\.release"):
-        KilnConfig.load(root)
+        load_config(root)
 
 
 @pytest.mark.parametrize("sonar", [True, False])
@@ -294,4 +294,4 @@ def test_bad_contents_is_refused(tmp_path: Path) -> None:
     extra = f'\n[[ci.jobs]]\nname = "extra"\nuses = "{CALL}"\ncontents = "admin"\n'
     root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), extra)
     with pytest.raises(AppException):
-        KilnConfig.load(root)
+        load_config(root)

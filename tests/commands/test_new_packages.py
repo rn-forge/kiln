@@ -13,12 +13,12 @@ from rn_forge.commons.runtime.console import OutputMode, console
 from rn_forge.kiln import checks
 from rn_forge.kiln.commands.generate import generate_package
 from rn_forge.kiln.commands.new import new
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core.config import catalog
+from rn_forge.kiln.composition import catalog
 from rn_forge.kiln.modules.python import scaffold as python_scaffold
 from tests.conftest import new_repo, requires
 from typing import Any
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 @pytest.fixture(autouse=True)
@@ -73,7 +73,7 @@ def test_new_with_two_packages_makes_both_members(tmp_path: Path) -> None:
         "tool"
     ]["uv"]["workspace"]["members"]
     assert listed == ["packages/alpha", "packages/beta"]
-    assert members(KilnConfig.load(target)) == ("packages/alpha", "packages/beta")
+    assert members(load_config(target)) == ("packages/alpha", "packages/beta")
 
 
 def test_modules_come_from_the_config(tmp_path: Path) -> None:
@@ -124,7 +124,7 @@ def test_same_result_as_generate_package(
 def _commented_form(root: Path) -> tuple[str, str]:
     """The committed `config.toml` and what `catalog.render` makes of its parse."""
     written = (root / CONFIG_PATH.as_posix()).read_text(encoding="utf-8")
-    return written, catalog.render(KilnConfig.load(root), header=catalog.CONFIG_HEADER)
+    return written, catalog.render(load_config(root), header=catalog.CONFIG_HEADER)
 
 
 def test_generate_package_writes_the_commented_form(

@@ -6,8 +6,7 @@ import re
 from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import YamlUtils
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.tasks import TASKS
 from tests.modules.tasks.support import (
     ARCHETYPES,

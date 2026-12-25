@@ -42,7 +42,13 @@ from rn_forge.commons.lang.collections import DictUtils, ListUtils
 
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.archetypes import RN_FORGE_PREFIX
-from rn_forge.kiln.config import KilnConfig, members
+from rn_forge.kiln.config import (
+    KilnConfig,
+    for_config,
+    is_virtual_root,
+    members,
+    pyproject_paths,
+)
 from rn_forge.kiln.modules.core.tooling import distribution
 from rn_forge.kiln.modules.python import replacements
 from rn_forge.kiln.utils import versions
@@ -289,13 +295,13 @@ def _declares_index(document: dict[str, object]) -> bool:
 
 def check(config: KilnConfig, root: Path) -> list[Finding]:
     """Hold every `pyproject.toml` in the repo to the archetype's contract."""
-    archetype = archetypes.for_config(config)
+    archetype = for_config(config)
     member_names = workspace_members(config, root)
     declared: set[str] = set()
     root_document: dict[str, object] = {}
     findings: list[Finding] = []
 
-    for relative in archetypes.pyproject_paths(config):
+    for relative in pyproject_paths(config):
         label = relative.as_posix()
         path = root / relative
         if not path.exists():
@@ -311,7 +317,7 @@ def check(config: KilnConfig, root: Path) -> list[Finding]:
             root_document = document
         declared.update(distribution(r) for r in runtime_dependencies(document))
 
-    if archetypes.is_virtual_root(config) and "project" in root_document:
+    if is_virtual_root(config) and "project" in root_document:
         findings.append(
             Finding(
                 f"{CODE}.root-project",

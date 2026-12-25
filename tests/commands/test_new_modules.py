@@ -10,7 +10,7 @@ from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import OutputMode, console
 from rn_forge.kiln import checks
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from tests.conftest import new_repo
 from typing import Any
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH

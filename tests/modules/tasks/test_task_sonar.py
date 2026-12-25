@@ -7,8 +7,7 @@ import subprocess
 from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import YamlUtils
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.tasks import TASKS
 from tests.conftest import requires
 from tests.modules.tasks.support import (
@@ -21,6 +20,7 @@ from tests.modules.tasks.support import (
     _secrets_root,
 )
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 def _reports_run(
@@ -175,7 +175,7 @@ def test_old_key_refused(tmp_path: Path) -> None:
     with pytest.raises(
         AppException, match=r"tasks.audit moved to \[ci.checks\] pip-audit"
     ):
-        KilnConfig.load(root)
+        load_config(root)
 
 
 def test_ignored_ids_render(tmp_path: Path) -> None:
@@ -198,9 +198,7 @@ def test_workspace_test_tolerates_no_tests(tmp_path: Path) -> None:
         (ArchetypeName.PYTHON_APP, False),
     ):
         root = _root(tmp_path / archetype, archetype)
-        rendered = {
-            a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)
-        }
+        rendered = {a.path: a.content for a in TASKS.artifacts(load_config(root), root)}
         tasks = YamlUtils.load(rendered["tasks/python.yml"])["tasks"]
         for task in ("test", "test:coverage"):
             text = "\n".join(

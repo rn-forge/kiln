@@ -3,7 +3,7 @@
 from __future__ import annotations
 from pathlib import Path
 from rn_forge.kiln.constants import ArchetypeName, KILN_GIT
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from tests.conftest import write_config
 from tests.modules.tasks.support import _load, _root
 

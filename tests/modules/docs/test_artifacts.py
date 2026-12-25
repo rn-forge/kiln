@@ -25,8 +25,7 @@ from rn_forge.commons.fs.documents import YamlUtils
 from rn_forge.commons.fs.hashing import ContentHash
 from rn_forge.commons.generation import Action, ArtifactKind
 
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.core.checks import generated
 from rn_forge.kiln.modules.core.derived import managed_digest
 from rn_forge.kiln.modules.docs import DOCS, generate
@@ -38,6 +37,7 @@ from rn_forge.kiln.modules.instructions.scaffold import (
     scaffold as instructions_scaffold,
 )
 from rn_forge.kiln.constants import ArchetypeName, STATE_PATH
+from rn_forge.kiln.composition.manager import load as load_config
 
 ARCHETYPES = (
     ArchetypeName.PYTHON_APP,
@@ -99,7 +99,7 @@ def _new(
     root = _root(tmp_path, archetype)
     if origin:
         _origin(root, origin)
-    config = KilnConfig.load(root)
+    config = load_config(root)
     instructions_scaffold(root, config)
     scaffold_adr_index(root, config)
     cycle.apply(root)
@@ -110,7 +110,7 @@ def _new(
 
 
 def _codes(root: Path) -> list[str]:
-    return sorted(f.code for f in module_findings("docs", KilnConfig.load(root), root))
+    return sorted(f.code for f in module_findings("docs", load_config(root), root))
 
 
 @pytest.mark.parametrize("archetype", ARCHETYPES)
@@ -118,7 +118,7 @@ def test_renders_exactly_the_module_s_template_inventory_row(
     tmp_path: Path, archetype: str
 ) -> None:
     root = _root(tmp_path, archetype)
-    artifacts = DOCS.artifacts(KilnConfig.load(root), root)
+    artifacts = DOCS.artifacts(load_config(root), root)
     assert [(a.key, a.kind) for a in artifacts] == [
         ("mkdocs.yml", ArtifactKind.MANAGED),
         *((path, _kind(path)) for path in _seeds(archetype)),
@@ -257,7 +257,7 @@ def test_an_edited_areas_yml_survives_and_is_what_the_check_reads(
     assert _actions(root, tmp_path)["docs/_areas.yml"] is Action.SKIP
     cycle.apply(root)
     assert areas.read_text(encoding="utf-8") == edited
-    findings = module_findings("docs", KilnConfig.load(root), root)
+    findings = module_findings("docs", load_config(root), root)
     assert any(
         f.code == "docs.missing-area" and Path(f.path or "").name == "notes"
         for f in findings
@@ -290,7 +290,7 @@ def test_the_only_docs_block_is_kiln_s_adr_block(
     root = _root(tmp_path, archetype)
     blocks = [
         a.key
-        for a in DOCS.artifacts(KilnConfig.load(root), root)
+        for a in DOCS.artifacts(load_config(root), root)
         if a.kind is ArtifactKind.BLOCK
     ]
     assert blocks == [f"{ADR_INDEX}#rn-forge kiln"]
@@ -301,7 +301,7 @@ def test_structure_files_are_managed_and_indexes_and_areas_are_seeded(
     tmp_path: Path, archetype: str
 ) -> None:
     root = _root(tmp_path, archetype)
-    kinds = {a.key: a.kind for a in DOCS.artifacts(KilnConfig.load(root), root)}
+    kinds = {a.key: a.kind for a in DOCS.artifacts(load_config(root), root)}
     seeds = _seeds(archetype)
     structures = [path for path in seeds if path.endswith("/_structure.md")]
     assert len(structures) == (7 if archetype == ArchetypeName.PYTHON_LIB else 8)
@@ -317,7 +317,7 @@ def test_structure_files_carry_kiln_s_provenance_header(
     tmp_path: Path, archetype: str
 ) -> None:
     root = _root(tmp_path, archetype)
-    for artifact in DOCS.artifacts(KilnConfig.load(root), root):
+    for artifact in DOCS.artifacts(load_config(root), root):
         first = artifact.content.splitlines()[0]
         if artifact.key == "mkdocs.yml":
             assert re.fullmatch(
@@ -357,7 +357,7 @@ def _config_root(
 
 
 def _rendered_mkdocs(root: Path) -> str:
-    artifacts = {a.key: a for a in DOCS.artifacts(KilnConfig.load(root), root)}
+    artifacts = {a.key: a for a in DOCS.artifacts(load_config(root), root)}
     return artifacts["mkdocs.yml"].content
 
 
@@ -412,7 +412,7 @@ def test_python_lib_adds_the_packages_area_and_the_package_docs_section(
 ) -> None:
     def rendered(archetype: str) -> dict[str, str]:
         root = _config_root(tmp_path / archetype, archetype)
-        return {a.key: a.content for a in DOCS.artifacts(KilnConfig.load(root), root)}
+        return {a.key: a.content for a in DOCS.artifacts(load_config(root), root)}
 
     lib, tool = rendered(ArchetypeName.PYTHON_LIB), rendered(ArchetypeName.PYTHON_TOOL)
     assert "key: packages" not in lib["docs/_areas.yml"]
@@ -426,7 +426,7 @@ def test_python_lib_seeds_no_reference_area_and_the_others_keep_it(
 ) -> None:
     def keys(archetype: str) -> set[str]:
         root = _config_root(tmp_path / archetype, archetype)
-        return {a.key for a in DOCS.artifacts(KilnConfig.load(root), root)}
+        return {a.key for a in DOCS.artifacts(load_config(root), root)}
 
     assert not {
         k for k in keys(ArchetypeName.PYTHON_LIB) if k.startswith("docs/reference/")
@@ -452,7 +452,7 @@ def _seed_root(tmp_path: Path, archetype: str) -> Path:
 
 def _rendered(tmp_path: Path, archetype: str) -> dict[str, str]:
     root = _seed_root(tmp_path / archetype, archetype)
-    return {a.key: a.content for a in DOCS.artifacts(KilnConfig.load(root), root)}
+    return {a.key: a.content for a in DOCS.artifacts(load_config(root), root)}
 
 
 @pytest.mark.parametrize(
@@ -460,7 +460,7 @@ def _rendered(tmp_path: Path, archetype: str) -> dict[str, str]:
 )
 def test_app_and_tool_seed_the_three_pages(tmp_path: Path, archetype: str) -> None:
     root = _seed_root(tmp_path, archetype)
-    artifacts = {a.key: a for a in DOCS.artifacts(KilnConfig.load(root), root)}
+    artifacts = {a.key: a for a in DOCS.artifacts(load_config(root), root)}
     for path in (DEV, DRIFT, PY_API):
         assert artifacts[path].kind is ArtifactKind.SEEDED, path
     assert artifacts[PY_API].content == "# Python API\n\n::: demo\n"
@@ -468,7 +468,7 @@ def test_app_and_tool_seed_the_three_pages(tmp_path: Path, archetype: str) -> No
 
 def test_the_module_is_the_name_with_underscores(tmp_path: Path) -> None:
     root = write_config(tmp_path, ArchetypeName.PYTHON_TOOL, name="my-demo-tool")
-    artifacts = {a.key: a for a in DOCS.artifacts(KilnConfig.load(root), root)}
+    artifacts = {a.key: a for a in DOCS.artifacts(load_config(root), root)}
     assert artifacts[PY_API].content == "# Python API\n\n::: my_demo_tool\n"
 
 
@@ -477,7 +477,7 @@ def test_the_module_is_the_name_with_underscores(tmp_path: Path) -> None:
 )
 def test_lib_and_web_seed_two_pages(tmp_path: Path, archetype: str) -> None:
     root = _seed_root(tmp_path, archetype)
-    artifacts = {a.key: a for a in DOCS.artifacts(KilnConfig.load(root), root)}
+    artifacts = {a.key: a for a in DOCS.artifacts(load_config(root), root)}
     for path in (DEV, DRIFT):
         assert artifacts[path].kind is ArtifactKind.SEEDED, path
     assert PY_API not in artifacts
@@ -506,7 +506,7 @@ def test_indexes_link_the_pages(tmp_path: Path, archetype: str) -> None:
 @pytest.mark.parametrize("archetype", ARCHETYPES)
 def test_seeds_the_ideas_index_not_ideas_md(tmp_path: Path, archetype: str) -> None:
     root = _root(tmp_path, archetype)
-    kinds = {a.key: a.kind for a in DOCS.artifacts(KilnConfig.load(root), root)}
+    kinds = {a.key: a.kind for a in DOCS.artifacts(load_config(root), root)}
     assert kinds["docs/specs/ideas/index.md"] is ArtifactKind.SEEDED
     assert "docs/specs/ideas.md" not in kinds
 
@@ -521,7 +521,7 @@ def _entry(root: Path, key: str) -> dict[str, object]:
 
 
 def _generated(root: Path) -> list[str]:
-    return [f.code for f in generated.check(KilnConfig.load(root), root)]
+    return [f.code for f in generated.check(load_config(root), root)]
 
 
 def _new_with(
@@ -628,7 +628,7 @@ def test_unknown_mkdocs_key_is_refused(tmp_path: Path) -> None:
             tmp_path / key[:3], ArchetypeName.PYTHON_TOOL, f"\n[docs.mkdocs]\n{key}\n"
         )
         with pytest.raises(AppException):
-            KilnConfig.load(root)
+            load_config(root)
 
     allowed = (
         'plugins = ["a"]\nmarkdown_extensions = ["b"]\ntheme = { c = "d" }\n'
@@ -638,12 +638,12 @@ def test_unknown_mkdocs_key_is_refused(tmp_path: Path) -> None:
     root = _config_root(
         tmp_path / "ok", ArchetypeName.PYTHON_TOOL, f"\n[docs.mkdocs]\n{allowed}"
     )
-    KilnConfig.load(root)
+    load_config(root)
 
 
 def test_site_dir_only_when_given(tmp_path: Path) -> None:
     root = _config_root(tmp_path, ArchetypeName.PYTHON_LIB, packages=LIB_PACKAGES)
-    rendered = {a.key: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)}
+    rendered = {a.key: a.content for a in TASKS.artifacts(load_config(root), root)}
     docs = rendered["tasks/docs.yml"]
 
     assert (
@@ -658,14 +658,14 @@ def test_nav_still_derived(tmp_path: Path) -> None:
     root = _new(tmp_path)
     (root / "docs" / "guides" / "setup.md").write_text("# Setup\n", encoding="utf-8")
 
-    rendered = {a.key: a.content for a in DOCS.artifacts(KilnConfig.load(root), root)}
+    rendered = {a.key: a.content for a in DOCS.artifacts(load_config(root), root)}
     assert "guides/setup.md" in (NAV_BLOCK.extract(rendered["mkdocs.yml"]) or "")
     assert "docs.nav-stale" in _codes(root)
 
     generate.generate(root)
     assert _codes(root) == []
     assert NAV_BLOCK.extract(_mkdocs_text(root)) == NAV_BLOCK.extract(
-        {a.key: a.content for a in DOCS.artifacts(KilnConfig.load(root), root)}[
+        {a.key: a.content for a in DOCS.artifacts(load_config(root), root)}[
             "mkdocs.yml"
         ]
     )
@@ -681,7 +681,7 @@ def test_add_page_cycle(tmp_path: Path, archetype: str) -> None:
     )
 
     packages = (
-        members(KilnConfig.load(root)) if archetype == ArchetypeName.PYTHON_LIB else ()
+        members(load_config(root)) if archetype == ArchetypeName.PYTHON_LIB else ()
     )
     generate.generate(root, packages)
     assert _generated(root) == []
@@ -816,7 +816,7 @@ def test_release_structure_page_states_the_dependabot_exit_criterion(
     tmp_path: Path, archetype: str
 ) -> None:
     root = _root(tmp_path, archetype)
-    page = {a.key: a.content for a in DOCS.artifacts(KilnConfig.load(root), root)}[
+    page = {a.key: a.content for a in DOCS.artifacts(load_config(root), root)}[
         "docs/releases/_structure.md"
     ]
     text = " ".join(page.split())
@@ -830,7 +830,7 @@ def test_releases_structure_names_the_evidence_page_when_recorded(
 ) -> None:
     tail = "\n[ci.checks]\nrelease-evidence = true\n" if on else ""
     root = _config_root(tmp_path, ArchetypeName.PYTHON_TOOL, tail)
-    rendered = {a.key: a.content for a in DOCS.artifacts(KilnConfig.load(root), root)}
+    rendered = {a.key: a.content for a in DOCS.artifacts(load_config(root), root)}
     text = " ".join(rendered["docs/releases/_structure.md"].split())
     for phrase in (
         "`R<a>-R<b>/release-<n>/security.md`",
@@ -856,12 +856,12 @@ def _release_pages(
         packages=LIB_PACKAGES if archetype == ArchetypeName.PYTHON_LIB else None,
         **kwargs,
     )
-    return {a.key: a.content for a in DOCS.artifacts(KilnConfig.load(root), root)}
+    return {a.key: a.content for a in DOCS.artifacts(load_config(root), root)}
 
 
 def test_releasing_is_managed_and_the_companion_is_seeded(tmp_path: Path) -> None:
     root = _root(tmp_path)
-    kinds = {a.key: a.kind for a in DOCS.artifacts(KilnConfig.load(root), root)}
+    kinds = {a.key: a.kind for a in DOCS.artifacts(load_config(root), root)}
     assert kinds[RELEASING] is ArtifactKind.MANAGED
     assert kinds[RELEASING_REPO] is ArtifactKind.SEEDED
 

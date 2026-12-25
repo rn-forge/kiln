@@ -1,4 +1,4 @@
-"""The `core` module: the `.rn-forge/kiln/` umbrella, the config manager and the apply cycle."""
+"""The `core` module: the `.rn-forge/kiln/` umbrella and the files every repository gets."""
 
 from __future__ import annotations
 

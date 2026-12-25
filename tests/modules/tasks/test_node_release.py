@@ -20,10 +20,10 @@ from tests.conftest import git, requires, write_config
 from tests.modules.tasks.support import fake_uvx
 from rn_forge.commons.fs.documents import YamlUtils
 
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.tasks import TASKS
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 pytestmark = requires("task", "git", "bash", "node")
 
@@ -175,7 +175,7 @@ def _outputs(tmp_path: Path) -> dict[str, str]:
 
 
 def _tasks(cell: Path) -> dict[str, dict[str, object]]:
-    rendered = {a.path: a.content for a in TASKS.artifacts(KilnConfig.load(cell), cell)}
+    rendered = {a.path: a.content for a in TASKS.artifacts(load_config(cell), cell)}
     return YamlUtils.load(rendered["tasks/ci.yml"])["tasks"]
 
 
@@ -410,7 +410,7 @@ def test_notes_come_from_kiln_devops(run: Run, repo: Path, tmp_path: Path) -> No
 
 
 def test_descriptions(cell: Path) -> None:
-    rendered = {a.path: a.content for a in TASKS.artifacts(KilnConfig.load(cell), cell)}
+    rendered = {a.path: a.content for a in TASKS.artifacts(load_config(cell), cell)}
     node = YamlUtils.load(rendered["tasks/node.yml"])["tasks"]["version"]["desc"]
     root = YamlUtils.load(rendered["Taskfile.yml"])["tasks"]["version"]["desc"]
     assert "CHANGELOG.md" in node

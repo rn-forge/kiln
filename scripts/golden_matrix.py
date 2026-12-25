@@ -247,9 +247,9 @@ def snapshot_files(cell: Cell) -> dict[str, bytes]:
     imported here, at call time, so the other commands never load them.
     """
     from rn_forge.kiln.commands.new import resolve_config
-    from rn_forge.kiln.config import KilnConfig
-    from rn_forge.kiln.modules.core import cycle, kiln_ref
-    from rn_forge.kiln.modules.core.config import catalog
+    from rn_forge.kiln.composition import catalog, cycle
+    from rn_forge.kiln.composition.manager import load as load_config
+    from rn_forge.kiln.modules.core import kiln_ref
     from rn_forge.kiln.modules.docs import generate as docs_generator
     from rn_forge.kiln.modules.docs.scaffold import scaffold_adr_index
     from rn_forge.kiln.modules.instructions import scaffold as instructions_scaffold
@@ -277,8 +277,8 @@ def snapshot_files(cell: Cell) -> dict[str, bytes]:
         instructions_scaffold.scaffold(workspace, bare)
         scaffold_adr_index(workspace, bare)
         cycle.apply(workspace, starters="")
-        bans.reconcile(workspace, KilnConfig.load(workspace))
-        packages = docs_members(KilnConfig.load(workspace))
+        bans.reconcile(workspace, load_config(workspace))
+        packages = docs_members(load_config(workspace))
         docs_generator.generate(
             workspace,
             packages,

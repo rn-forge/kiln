@@ -14,10 +14,14 @@ from typing import Literal
 
 from rn_forge.commons.findings import Finding
 
-from rn_forge.kiln import archetypes
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.composition import comments
+from rn_forge.kiln.composition.manager import load as load_config
+from rn_forge.kiln.config import (
+    KilnConfig,
+    for_config,
+)
 from rn_forge.kiln.modules.cicd.checks import entrypoint, hooks, pins
-from rn_forge.kiln.modules.core.checks import comments, generated, pin
+from rn_forge.kiln.modules.core.checks import generated, pin
 from rn_forge.kiln.modules.docs.checks import derived, evidence, site, structure
 from rn_forge.kiln.modules.node.checks import nx_version
 from rn_forge.kiln.modules.python.checks import (
@@ -88,8 +92,8 @@ def run(
     """
     selected: Sequence[Check] = [c for c in CHECKS if scope is None or c.scope == scope]
 
-    config = KilnConfig.load(root)
-    modules = archetypes.for_config(config).modules
+    config = load_config(root)
+    modules = for_config(config).modules
     unlisted = len(modules)
     ordered = sorted(
         selected,

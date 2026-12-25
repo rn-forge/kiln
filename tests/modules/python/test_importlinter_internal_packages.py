@@ -11,6 +11,7 @@ from rn_forge.commons.generation import Artifact
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.python import PYTHON
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 def _importlinter(config: KilnConfig, root: Path) -> list[Artifact]:
@@ -60,7 +61,7 @@ def _config(
         frontend="angular" if archetype == ArchetypeName.PYTHON_WEB_APP else None,
         packages=packages,
     )
-    return KilnConfig.load(root)
+    return load_config(root)
 
 
 def _render(root: Path, packages: list[str] | None = PACKAGES) -> str:
@@ -183,7 +184,7 @@ def _app_render(
     root: Path, archetype: str, packages: list[str] | None = APP_PACKAGES
 ) -> str:
     write_config(root, archetype, name="demo", packages=packages)
-    config = KilnConfig.load(root)
+    config = load_config(root)
     [artifact] = _importlinter(config, root)
     assert artifact.block is not None
     return artifact.block.render("", artifact.content)

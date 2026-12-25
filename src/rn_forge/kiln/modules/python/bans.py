@@ -8,8 +8,12 @@ from typing import Any
 from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.lang.collections import DictUtils
 
-from rn_forge.kiln import archetypes
-from rn_forge.kiln.config import KilnConfig, members, raw_imports
+from rn_forge.kiln.config import (
+    KilnConfig,
+    members,
+    pyproject_paths,
+    raw_imports,
+)
 from rn_forge.kiln.modules.core.tooling import distribution
 from rn_forge.kiln.modules.python import replacements
 from rn_forge.kiln.modules.python.checks.rn_forge_deps import declared_floors
@@ -29,7 +33,7 @@ def reconcile(root: Path, config: KilnConfig, *, write: bool = True) -> list[Pat
     entries = replacements.load_map()
     paths = [
         relative
-        for relative in archetypes.pyproject_paths(config)
+        for relative in pyproject_paths(config)
         if (root / relative).exists()
         and not (
             config.manifest.layout == "workspace" and relative != Path("pyproject.toml")
@@ -70,7 +74,7 @@ def _floors(
     root: Path, config: KilnConfig, relative: Path, workspace_root: bool
 ) -> dict[str, str]:
     """The declared floors of *relative*, merged with every member's at a workspace root."""
-    sources = archetypes.pyproject_paths(config) if workspace_root else (relative,)
+    sources = pyproject_paths(config) if workspace_root else (relative,)
     floors: dict[str, str] = {}
     for source in sources:
         if not (root / source).exists():

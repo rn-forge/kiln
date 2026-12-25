@@ -11,9 +11,9 @@ from pathlib import Path
 import pytest
 from tests.conftest import write_config
 
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.instructions.scaffold import scaffold
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 ARCHETYPES = (
     ArchetypeName.PYTHON_APP,
@@ -51,7 +51,7 @@ def _root(tmp_path: Path) -> Path:
 
 def test_scaffold_writes_only_the_readme(tmp_path: Path) -> None:
     root = _root(tmp_path)
-    scaffold(root, KilnConfig.load(root))
+    scaffold(root, load_config(root))
     assert (root / "README.md").read_text(encoding="utf-8") == README
     assert not (root / "AGENTS.md").exists()
     assert not (root / "CLAUDE.md").exists()
@@ -61,7 +61,7 @@ def test_scaffold_never_overwrites_a_present_body(tmp_path: Path) -> None:
     root = _root(tmp_path)
     for name in ("README.md", "CLAUDE.md", "AGENTS.md"):
         (root / name).write_text("mine\n", encoding="utf-8")
-    scaffold(root, KilnConfig.load(root))
+    scaffold(root, load_config(root))
     for name in ("README.md", "CLAUDE.md", "AGENTS.md"):
         assert (root / name).read_text(encoding="utf-8") == "mine\n"
 
@@ -81,7 +81,7 @@ def test_readme_is_mdformat_clean(
 ) -> None:
     """Formatted under the `.mdformat.toml` a rendered repo carries."""
     root = _root(tmp_path)
-    scaffold(root, KilnConfig.load(root))
+    scaffold(root, load_config(root))
     (root / ".mdformat.toml").write_bytes(
         (rendered(ArchetypeName.PYTHON_APP) / ".mdformat.toml").read_bytes()
     )
@@ -144,7 +144,7 @@ def test_web_readme_names_the_api_path_and_is_mdformat_clean(
     config = tmp_path / ".rn-forge" / "kiln" / "config.toml"
     config.parent.mkdir(parents=True)
     config.write_text(WEB_CONFIG.format(name=name, extra=extra), encoding="utf-8")
-    scaffold(tmp_path, KilnConfig.load(tmp_path))
+    scaffold(tmp_path, load_config(tmp_path))
 
     readme = (tmp_path / "README.md").read_text(encoding="utf-8")
     assert f"`{app_path}`" in readme
@@ -171,7 +171,7 @@ def test_fastapi_readme_shows_the_standard_module(
     config = tmp_path / ".rn-forge" / "kiln" / "config.toml"
     config.parent.mkdir(parents=True)
     config.write_text(WEB_CONFIG.format(name="demo", extra=""), encoding="utf-8")
-    scaffold(tmp_path, KilnConfig.load(tmp_path))
+    scaffold(tmp_path, load_config(tmp_path))
 
     readme = (tmp_path / "README.md").read_text(encoding="utf-8")
     assert FASTAPI_MODULE in readme
@@ -195,7 +195,7 @@ def test_django_readme_has_no_fastapi_module(
         ),
         encoding="utf-8",
     )
-    scaffold(tmp_path, KilnConfig.load(tmp_path))
+    scaffold(tmp_path, load_config(tmp_path))
 
     readme = (tmp_path / "README.md").read_text(encoding="utf-8")
     assert "## Running the API" in readme
@@ -206,7 +206,7 @@ def test_django_readme_has_no_fastapi_module(
 
 def test_non_web_readme_has_no_api_section(tmp_path: Path) -> None:
     root = _root(tmp_path)
-    scaffold(root, KilnConfig.load(root))
+    scaffold(root, load_config(root))
     assert "api:dev" not in (root / "README.md").read_text(encoding="utf-8")
 
 

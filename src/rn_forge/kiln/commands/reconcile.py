@@ -12,11 +12,12 @@ from rn_forge.commons.generation import Action, ApplyResult
 from rn_forge.commons.runtime.console import console
 from rn_forge.tooling.cli.approval import approve_blocking
 
-from rn_forge.kiln import migrations
 from rn_forge.kiln.commands import output
 from rn_forge.kiln.commands.finalize import finalizer
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.migrations import runner
+from rn_forge.kiln.migrations.base import Migrated
 
 __all__ = ["Reconciled", "reconcile"]
 
@@ -40,7 +41,7 @@ class Reconciled:
     """What one reconcile did: the prepared plan, the epic moves and the result."""
 
     prepared: cycle.Prepared
-    migration: migrations.Migrated
+    migration: Migrated
     result: ApplyResult
 
 
@@ -80,7 +81,7 @@ def reconcile(
     """
     held = footprint if footprint is not None else cycle.Footprint(root)
     try:
-        migration = migrations.run(root, config, dry_run=dry_run, footprint=held)
+        migration = runner.run(root, config, dry_run=dry_run, footprint=held)
         render = functools.partial(
             _render,
             force=force,
@@ -101,7 +102,7 @@ def reconcile(
                 ignore=shutil.ignore_patterns(*_NOT_COPIED),
                 ignore_dangling_symlinks=True,
             )
-            return render(copy, config, migrations.run(copy, config))
+            return render(copy, config, runner.run(copy, config))
     except BaseException:
         held.restore()
         raise
@@ -110,7 +111,7 @@ def reconcile(
 def _render(
     root: Path,
     config: KilnConfig,
-    migration: migrations.Migrated,
+    migration: Migrated,
     *,
     force: tuple[str, ...],
     force_all: bool,
@@ -127,7 +128,7 @@ def _render(
     for path in migration.commented:
         console.info("commented {} (kiln's default)", path)
     config = migration.config or config
-    prepared = cycle.prepare(root, config=config, force=force, taken=migrations.IDS)
+    prepared = cycle.prepare(root, config=config, force=force, taken=runner.IDS)
     prepared = dataclasses.replace(
         prepared,
         plan=approve_blocking(

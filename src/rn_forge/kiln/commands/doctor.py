@@ -12,7 +12,7 @@ from rn_forge.commons.runtime.console import console
 
 from rn_forge.kiln import checks
 from rn_forge.kiln.commands import output
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 
 __all__ = ["doctor", "full"]
 

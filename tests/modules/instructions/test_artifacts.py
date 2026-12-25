@@ -5,7 +5,10 @@ Also proves the five properties every concern module owes.
 
 from __future__ import annotations
 
-from rn_forge.kiln.config import members
+from rn_forge.kiln.config import (
+    members,
+    for_config,
+)
 
 import re
 import subprocess
@@ -17,14 +20,17 @@ from tests.conftest import LIB_PACKAGES, actions as _actions, write_config
 from rn_forge.commons.generation import Action, ArtifactKind
 
 from rn_forge.kiln import checks
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.docs import DOCS, generate
-from rn_forge.kiln.modules.instructions import INSTRUCTIONS
+from rn_forge.kiln.modules.base import PublicTask
+from rn_forge.kiln.modules.instructions import InstructionsModule
 from rn_forge.kiln.modules.instructions.artifacts import KILN_BLOCK, md_cell
 from rn_forge.kiln.modules.instructions.scaffold import scaffold
-from rn_forge.kiln.modules.tasks import surface
+from rn_forge.kiln.modules.tasks import TASKS, surface
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
+from rn_forge.kiln.composition.manager import load as load_config
+
+INSTRUCTIONS = InstructionsModule(TASKS.public_tasks)
 
 ARCHETYPES = (
     ArchetypeName.PYTHON_APP,
@@ -67,7 +73,7 @@ def _new(
 ) -> Path:
     """Scaffold and apply into an empty directory, as `kiln new` will."""
     root = _root(tmp_path, archetype, **kwargs)
-    config = KilnConfig.load(root)
+    config = load_config(root)
     scaffold(root, config)
     cycle.apply(root)
     generate.generate(
@@ -77,9 +83,7 @@ def _new(
 
 
 def _rendered(root: Path) -> dict[str, str]:
-    return {
-        a.key: a.content for a in INSTRUCTIONS.artifacts(KilnConfig.load(root), root)
-    }
+    return {a.key: a.content for a in INSTRUCTIONS.artifacts(load_config(root), root)}
 
 
 @pytest.mark.parametrize("archetype", ARCHETYPES)
@@ -87,7 +91,7 @@ def test_renders_exactly_the_module_s_template_inventory_rows(
     tmp_path: Path, archetype: str
 ) -> None:
     root = _root(tmp_path, archetype)
-    artifacts = INSTRUCTIONS.artifacts(KilnConfig.load(root), root)
+    artifacts = INSTRUCTIONS.artifacts(load_config(root), root)
     assert [(a.key, a.kind) for a in artifacts] == [
         (BLOCK_KEY, ArtifactKind.BLOCK),
         (STANDARD, ArtifactKind.MANAGED),
@@ -138,7 +142,7 @@ def test_old_seeded_bodies_survive_apply_and_only_the_block_is_reconciled(
         (root / name).write_text(text, encoding="utf-8")
 
     assert _actions(root, tmp_path)[BLOCK_KEY] is Action.UNCHANGED
-    scaffold(root, KilnConfig.load(root))
+    scaffold(root, load_config(root))
     cycle.apply(root)
     for name, text in written.items():
         assert (root / name).read_text(encoding="utf-8") == text, name
@@ -185,7 +189,7 @@ def test_turning_sonar_off_updates_only_the_block_and_standard(
 
 def test_the_block_is_an_agents_md_artifact(tmp_path: Path) -> None:
     root = _root(tmp_path)
-    artifacts = {a.key: a for a in INSTRUCTIONS.artifacts(KilnConfig.load(root), root)}
+    artifacts = {a.key: a for a in INSTRUCTIONS.artifacts(load_config(root), root)}
     assert "AGENTS.md#rn-forge kiln" in artifacts
     assert not [key for key in artifacts if key.startswith("CLAUDE.md")]
     block = artifacts["AGENTS.md#rn-forge kiln"]
@@ -246,7 +250,7 @@ def test_docs_structure_passes_with_no_hand_written_claude_md(
     tmp_path: Path, archetype: str
 ) -> None:
     root = _new(tmp_path, archetype)
-    config = KilnConfig.load(root)
+    config = load_config(root)
     codes = [
         f.code
         for check in checks.CHECKS
@@ -406,7 +410,7 @@ def test_the_scaffolded_bodies_are_mdformat_clean(tmp_path: Path, name: str) -> 
         f'schema_version = 1\n\n[repository]\nname = "{name}"\nowner = "rn-forge"\narchetype = "python-tool"\n',
         encoding="utf-8",
     )
-    scaffold(root, KilnConfig.load(root))
+    scaffold(root, load_config(root))
 
     result = _mdformat_check(root)
 
@@ -540,7 +544,7 @@ def test_node_lib_claude_block_names_the_node_tools(tmp_path: Path) -> None:
     for tool in ("pytest", "ruff", "pyright"):
         assert tool not in entry
     named = set(re.findall(r"`([a-z-]+)`", entry)) - {"task"}
-    forbidden = set(archetypes.for_config(KilnConfig.load(root)).forbidden_tools)
+    forbidden = set(for_config(load_config(root)).forbidden_tools)
     assert named == forbidden
 
 
@@ -705,7 +709,7 @@ def test_block_names_the_task(tmp_path: Path) -> None:
     assert "`task kiln:apply`" in block
     body = re.sub(r"<!--.*?-->", "", block)  # the provenance header stays as is
     assert re.search(r"(?<!task )(?<!:)kiln apply", body) is None
-    drift = {a.key: a for a in DOCS.artifacts(KilnConfig.load(root), root)}[
+    drift = {a.key: a for a in DOCS.artifacts(load_config(root), root)}[
         "docs/runbooks/recovering-from-drift.md"
     ].content
     assert "task kiln:apply" in drift
@@ -798,7 +802,7 @@ def test_developer_table(tmp_path: Path, archetype: str, frontend: str) -> None:
     root = _surface_root(tmp_path, archetype, frontend)
     standard = _rendered(root)[STANDARD]
     developer, _ = _tables(standard)
-    public = surface.public_tasks(KilnConfig.load(root))
+    public = surface.public_tasks(load_config(root))
     rows = [t for t in public if not t.name.startswith("ci:")]
     assert rows
     for t in rows:
@@ -812,7 +816,7 @@ def test_ci_table_lists_ci_tasks(tmp_path: Path, archetype: str, frontend: str) 
     root = _surface_root(tmp_path, archetype, frontend)
     standard = _rendered(root)[STANDARD]
     developer, ci = _tables(standard)
-    public = surface.public_tasks(KilnConfig.load(root))
+    public = surface.public_tasks(load_config(root))
     rows = [t for t in public if t.name.startswith("ci:")]
     assert rows
     for t in rows:
@@ -859,7 +863,6 @@ def test_a_custom_web_dir_names_the_web_project_everywhere(
     tmp_path: Path,
 ) -> None:
     from rn_forge.kiln.modules.cicd import CICD
-    from rn_forge.kiln.modules.tasks import TASKS
 
     write_config(
         tmp_path,
@@ -870,7 +873,7 @@ def test_a_custom_web_dir_names_the_web_project_everywhere(
         sonar=True,
         tail='web_dir = "apps/portal"\n',
     )
-    config = KilnConfig.load(tmp_path)
+    config = load_config(tmp_path)
 
     def by_path(module: object) -> dict[str, str]:
         return {a.path: a.content for a in module.artifacts(config, tmp_path)}  # type: ignore[attr-defined]
@@ -989,3 +992,12 @@ def test_node_lib_standard_names_the_stamped_heading(tmp_path: Path) -> None:
         standard = _squash(_rendered(tmp_path / name)[STANDARD])
         assert "## [x.y.z] - YYYY-MM-DD" in standard
         assert "the new version's heading" not in standard
+
+
+def test_standard_tabulates_the_tasks_it_is_given(tmp_path: Path) -> None:
+    root = _root(tmp_path)
+    module = InstructionsModule(lambda _: [PublicTask("only-task", "The only one.")])
+
+    standard = {a.key: a.content for a in module.artifacts(load_config(root), root)}
+
+    assert "| `task only-task` | The only one. |" in standard[STANDARD]

@@ -27,6 +27,8 @@ from rn_forge.commons.generation import (
 from rn_forge.commons.lang.types import JsonValue
 
 from rn_forge.kiln.archetypes import KILN_REF
+from rn_forge.kiln.composition import catalog
+from rn_forge.kiln.composition.manager import ConfigManager
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.constants import (
     BACKUPS,
@@ -37,8 +39,6 @@ from rn_forge.kiln.constants import (
 )
 from rn_forge.kiln.modules.base import ModuleRegistry, StarterModule
 from rn_forge.kiln.modules.core import settle, umbrella
-from rn_forge.kiln.modules.core.config import catalog
-from rn_forge.kiln.modules.core.config.manager import ConfigManager
 from rn_forge.kiln.modules.core.process import run
 
 __all__ = [

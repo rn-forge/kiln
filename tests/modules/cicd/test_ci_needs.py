@@ -6,7 +6,6 @@ from pathlib import Path
 
 import pytest
 
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.cicd.artifacts import job_needs
 from tests.modules.cicd import workflows
 from tests.modules.cicd.support import (
@@ -17,6 +16,7 @@ from tests.modules.cicd.support import (
 )
 from tests.modules.cicd.test_umbrella import _umbrella_root
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 _JOBS = '\n[[ci.jobs]]\nname = "golden"\nuses = "./.github/workflows/golden.yml"\n'
 
@@ -58,7 +58,7 @@ CASES = (
 @pytest.mark.parametrize("name", CASES)
 def test_job_needs_matches_the_rendered_workflow(tmp_path: Path, name: str) -> None:
     root = _case(tmp_path, name)
-    config = KilnConfig.load(root)
+    config = load_config(root)
     expected = job_needs(config, config.ci_checks)
     rendered = workflows.jobs(_rendered(root))
     assert expected

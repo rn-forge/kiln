@@ -9,6 +9,7 @@ from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.core.coverage import reuses_coverage, reuses_node_coverage
 from tests.conftest import LIB_PACKAGES, write_config
+from rn_forge.kiln.composition.manager import load as load_config
 
 PYTHON = [
     ArchetypeName.PYTHON_LIB,
@@ -38,7 +39,7 @@ def _config(root: Path, archetype: str, override: str | None = None) -> KilnConf
         sonar=False if archetype == ArchetypeName.DOCS_SITE else None,
         tail=tail,
     )
-    return KilnConfig.load(root)
+    return load_config(root)
 
 
 @pytest.mark.parametrize("archetype", PYTHON)

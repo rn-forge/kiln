@@ -6,12 +6,12 @@ import re
 from pathlib import Path
 
 import pytest
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.tasks.artifacts import _context, render  # pyright: ignore[reportPrivateUsage]
-from rn_forge.kiln.modules.tasks.config import root_verbs
+from rn_forge.kiln.config import root_verbs
 from rn_forge.kiln.modules.tasks.verbs import root_tasks
 from tests.conftest import LIB_PACKAGES, write_config
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 CELLS: list[tuple[str, dict[str, object]]] = [
     (ArchetypeName.PYTHON_APP, {}),
@@ -29,7 +29,7 @@ def test_root_tasks_name_exactly_the_root_verbs(
     tmp_path: Path, archetype: str, extra: dict[str, object]
 ) -> None:
     write_config(tmp_path, archetype, name="demo", **extra)  # type: ignore[arg-type]
-    config = KilnConfig.load(tmp_path)
+    config = load_config(tmp_path)
     manifest = config.manifest
     node = bool(manifest.frontend) or manifest.layout == "node"
     context = _context(config, node=node)
@@ -54,7 +54,7 @@ def test_header_lists_the_forbidden_tools(
     tmp_path: Path, archetype: str, extra: dict[str, object]
 ) -> None:
     write_config(tmp_path, archetype, name="demo", **extra)  # type: ignore[arg-type]
-    config = KilnConfig.load(tmp_path)
+    config = load_config(tmp_path)
     taskfile = next(a for a in render(config) if a.path == "Taskfile.yml")
     header = taskfile.content.split("\n# This file holds wrappers only", 1)[0]
     text = " ".join(re.sub(r"^# ?", "", line) for line in header.splitlines()[3:])

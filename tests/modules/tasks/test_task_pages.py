@@ -4,11 +4,11 @@ from __future__ import annotations
 import os
 import subprocess
 from pathlib import Path
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.tasks import TASKS
 from tests.conftest import requires
 from tests.modules.tasks.support import _ci_tasks, _node_lib_root
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 @requires("task")
@@ -47,7 +47,7 @@ def test_docs_site_runs_both_commands_with_no_environment(
 def test_node_lib_has_no_docs_affected_task(tmp_path: Path) -> None:
     root = _node_lib_root(tmp_path)
     assert "docs:affected" not in _ci_tasks(root)["tasks"]  # type: ignore[operator]
-    rendered = {a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)}
+    rendered = {a.path: a.content for a in TASKS.artifacts(load_config(root), root)}
     text = rendered["tasks/ci.yml"]
     assert "BUILD" not in text
     assert "docs:affected" not in text

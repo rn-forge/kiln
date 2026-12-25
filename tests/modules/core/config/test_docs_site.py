@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from rn_forge.commons.exceptions import AppException
 
-from rn_forge.kiln.modules.core.config.manager import ConfigManager
+from rn_forge.kiln.composition.manager import ConfigManager
 from tests.conftest import write_config
 from rn_forge.kiln.constants import ArchetypeName
 

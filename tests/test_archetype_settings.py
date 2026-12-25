@@ -7,7 +7,6 @@ from pathlib import Path
 import pytest
 from rn_forge.commons.lang.models import ModelValidationError
 from rn_forge.kiln.config import (
-    KilnConfig,
     api_module,
     api_package,
     api_settings,
@@ -26,6 +25,7 @@ from rn_forge.kiln.modules.node.config import NodeReleasePart, WebPart
 from rn_forge.kiln.modules.python.config import ApiPart
 from tests.conftest import write_config
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 DERIVED = [
     (ArchetypeName.PYTHON_APP, {}, ((), (), None, None, None, "demo")),
@@ -90,7 +90,7 @@ def test_derived_values_per_archetype(
     expected: tuple[object, ...],
 ) -> None:
     write_config(tmp_path, archetype, name="demo", **extra)  # type: ignore[arg-type]
-    config = KilnConfig.load(tmp_path)
+    config = load_config(tmp_path)
     assert (
         members(config),
         docs_members(config),
@@ -110,8 +110,8 @@ def test_part_is_the_settings_or_none(tmp_path: Path) -> None:
         frontend="angular",
     )
     write_config(tmp_path / "lib", ArchetypeName.NODE_LIB, name="demo")
-    app = KilnConfig.load(tmp_path / "app")
-    lib = KilnConfig.load(tmp_path / "lib")
+    app = load_config(tmp_path / "app")
+    lib = load_config(tmp_path / "lib")
     assert part(app, ApiPart) is app.settings
     assert part(app, WebPart) is app.settings
     assert part(app, NodeReleasePart) is None
@@ -128,7 +128,7 @@ def test_member_module_reads_the_modules_table(tmp_path: Path) -> None:
         packages=["packages/rn-forge-commons"],
         tail='\n[archetype.modules]\n"packages/rn-forge-commons" = "rn_forge.commons"\n',
     )
-    config = KilnConfig.load(tmp_path)
+    config = load_config(tmp_path)
     assert member_module(config, "packages/rn-forge-commons") == "rn_forge.commons"
     assert member_module(config, "packages/x-y") == "x_y"
 
@@ -142,8 +142,8 @@ def test_named_accessors_match_the_part(tmp_path: Path) -> None:
         frontend="angular",
     )
     write_config(tmp_path / "app", ArchetypeName.PYTHON_APP, name="demo")
-    web = KilnConfig.load(tmp_path / "web")
-    app = KilnConfig.load(tmp_path / "app")
+    web = load_config(tmp_path / "web")
+    app = load_config(tmp_path / "app")
     assert api_settings(web) is web.settings
     assert web_settings(web) is web.settings
     assert api_settings(app) is None
@@ -163,7 +163,7 @@ def test_a_web_member_module_reads_the_modules_table(tmp_path: Path) -> None:
         packages=["packages/render-engine", "packages/x-y"],
         tail='\n[archetype.modules]\n"packages/render-engine" = "video.render"\n',
     )
-    config = KilnConfig.load(tmp_path)
+    config = load_config(tmp_path)
     assert member_module(config, "packages/render-engine") == "video.render"
     assert member_module(config, "packages/x-y") == "x_y"
 
@@ -188,7 +188,7 @@ def test_an_application_package_must_live_under_packages(
 ) -> None:
     write_config(tmp_path, archetype, name="demo", packages=[entry], **extra)
     with pytest.raises(ModelValidationError) as raised:
-        KilnConfig.load(tmp_path)
+        load_config(tmp_path)
     assert repr(entry) in raised.value.message
     assert "packages/<kebab-name>" in raised.value.message
 
@@ -201,7 +201,7 @@ def test_a_web_package_is_not_the_api_dir(tmp_path: Path) -> None:
         tail='\n[archetype]\napi_dir = "packages/api"\npackages = ["packages/api"]\n',
     )
     with pytest.raises(ModelValidationError) as raised:
-        KilnConfig.load(tmp_path)
+        load_config(tmp_path)
     assert "is the API member's api_dir" in raised.value.message
 
 
@@ -209,4 +209,4 @@ def test_a_lib_package_path_is_not_checked(tmp_path: Path) -> None:
     write_config(
         tmp_path, ArchetypeName.PYTHON_LIB, name="demo", packages=["libs/alpha"]
     )
-    assert members(KilnConfig.load(tmp_path)) == ("libs/alpha",)
+    assert members(load_config(tmp_path)) == ("libs/alpha",)

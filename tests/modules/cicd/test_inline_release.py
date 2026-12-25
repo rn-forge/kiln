@@ -9,9 +9,9 @@ import pytest
 from tests.conftest import LIB_PACKAGES, write_config
 from rn_forge.commons.fs.documents import YamlUtils
 
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.cicd import CICD
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 DEFAULT_RELEASE = {
     ArchetypeName.PYTHON_LIB: "pypi",
@@ -50,7 +50,7 @@ def _render(
         packages=LIB_PACKAGES if archetype == ArchetypeName.PYTHON_LIB else None,
         frontend="angular" if archetype == ArchetypeName.PYTHON_WEB_APP else None,
     )
-    loaded = KilnConfig.load(root)
+    loaded = load_config(root)
     return {a.path: a.content for a in CICD.artifacts(loaded, root)}
 
 

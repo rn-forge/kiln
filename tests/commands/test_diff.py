@@ -21,7 +21,7 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import OutputMode, console
 
 from rn_forge.kiln.commands.diff import diff
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.constants import ArchetypeName
 
 

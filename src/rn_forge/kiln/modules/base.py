@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, NamedTuple, Protocol, runtime_checkable
 
 from rn_forge.commons.exceptions import AppException
 
@@ -21,7 +21,7 @@ if TYPE_CHECKING:
     from rn_forge.kiln.archetypes import Archetype
     from rn_forge.kiln.config import KilnConfig
 
-__all__ = ["KilnModule", "ModuleRegistry", "Option", "StarterModule"]
+__all__ = ["KilnModule", "ModuleRegistry", "Option", "PublicTask", "StarterModule"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,6 +37,13 @@ class Option:
     flag: str
     key: str
     help: str
+
+
+class PublicTask(NamedTuple):
+    """One task `task --list` shows."""
+
+    name: str
+    desc: str
 
 
 class KilnModule(Protocol):

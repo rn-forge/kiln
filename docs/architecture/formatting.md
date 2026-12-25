@@ -95,7 +95,7 @@ do.
 
 Two guards cover the seeded and written config: the seeded `.mdformat.toml` and
 `.taplo.toml` are taplo-clean, and `kiln new`'s `config.toml` and
-`pyproject.toml` are taplo-clean (`tests/modules/core/test_cycle.py`,
+`pyproject.toml` are taplo-clean (`tests/composition/test_cycle.py`,
 `tests/commands/test_new_packages.py`). Instruction blocks are rendered already
 mdformat-clean.
 

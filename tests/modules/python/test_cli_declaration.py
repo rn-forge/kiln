@@ -10,9 +10,10 @@ from rn_forge.commons.generation import Artifact, ArtifactKind
 
 from rn_forge.kiln import checks
 from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.python import artifacts
 from rn_forge.kiln.constants import CONFIG_PATH, ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -55,7 +56,7 @@ def _declarations(config: KilnConfig) -> list[Artifact]:
 def test_a_lifecycle_repository_gets_a_packaged_cli_declaration(
     tmp_path: Path,
 ) -> None:
-    config = KilnConfig.load(
+    config = load_config(
         write_config(
             tmp_path,
             ArchetypeName.PYTHON_TOOL,
@@ -75,15 +76,13 @@ def test_a_lifecycle_repository_gets_a_packaged_cli_declaration(
 
 
 def test_a_repository_without_lifecycle_gets_none(tmp_path: Path) -> None:
-    config = KilnConfig.load(
-        write_config(tmp_path, ArchetypeName.PYTHON_APP, name="demo")
-    )
+    config = load_config(write_config(tmp_path, ArchetypeName.PYTHON_APP, name="demo"))
 
     assert _declarations(config) == []
 
 
 def test_kilns_own_cli_declaration_is_rendered() -> None:
-    config = KilnConfig.load(ROOT)
+    config = load_config(ROOT)
 
     [declaration] = _declarations(config)
 
@@ -92,7 +91,7 @@ def test_kilns_own_cli_declaration_is_rendered() -> None:
 
 
 def _extended(tmp_path: Path) -> KilnConfig:
-    return KilnConfig.load(
+    return load_config(
         write_config(
             tmp_path,
             ArchetypeName.PYTHON_TOOL,

@@ -11,15 +11,15 @@ from tests.conftest import INSTALLED_COMMIT, run_check
 
 from rn_forge.kiln.constants import CONFIG_PATH
 from rn_forge.kiln import __version__
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core import kiln_ref
 from rn_forge.kiln.modules.core.checks import pin
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 def run(root: Path, extra: str = "") -> list:
     path = root / CONFIG_PATH
     path.write_text(path.read_text(encoding="utf-8") + extra, encoding="utf-8")
-    return pin.check(KilnConfig.load(root), root)
+    return pin.check(load_config(root), root)
 
 
 def test_matching_tag_is_clean(repo) -> None:

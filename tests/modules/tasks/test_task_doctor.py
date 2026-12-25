@@ -6,8 +6,7 @@ import re
 from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.kiln import archetypes
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.tasks import TASKS
 from tests.conftest import module_findings, requires
 from tests.modules.tasks.support import (
@@ -22,6 +21,7 @@ from tests.modules.tasks.support import (
     _unmarked,
 )
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 LINT_ORDER = [
@@ -313,7 +313,7 @@ def test_an_extra_ref_to_an_unknown_namespace_is_refused_at_load(
 ) -> None:
     root = _root(tmp_path, extra='\n[tasks.extra_refs]\nvalidate = ["nowhere:build"]\n')
     with pytest.raises(AppException, match=r"tasks\.extra_refs\.validate"):
-        KilnConfig.load(root)
+        load_config(root)
 
 
 def test_an_extra_ref_to_a_declared_include_loads(tmp_path: Path) -> None:
@@ -324,4 +324,4 @@ def test_an_extra_ref_to_a_declared_include_loads(tmp_path: Path) -> None:
             '[tasks.extra_refs]\nvalidate = ["own:go"]\n'
         ),
     )
-    assert KilnConfig.load(root).tasks.extra_refs == {"validate": ["own:go"]}
+    assert load_config(root).tasks.extra_refs == {"validate": ["own:go"]}

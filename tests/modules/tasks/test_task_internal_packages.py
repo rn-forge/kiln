@@ -6,11 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from rn_forge.kiln.config import KilnConfig, api_package
+from rn_forge.kiln.config import api_package
 from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.tasks import TASKS
 from tests.conftest import write_config
 from tests.modules.tasks.test_task_archetypes import _ruff_commands, _run_commands
+from rn_forge.kiln.composition.manager import load as load_config
 
 PACKAGES = ["packages/render-engine", "packages/compositor"]
 WEB_ARCHETYPES = (ArchetypeName.PYTHON_WEB_APP, ArchetypeName.PYTHON_WEB_API)
@@ -82,7 +83,7 @@ def test_coverage_writes_one_data_file_per_member_then_combines(
     assert len(data) == 3
     assert all("coverage run --branch " in c for c in data)
     assert [c.split(".coverage.")[1].split('"')[0] for c in data] == [
-        api_package(KilnConfig.load(root)),
+        api_package(load_config(root)),
         "render-engine",
         "compositor",
     ]
@@ -96,7 +97,7 @@ def test_coverage_writes_one_data_file_per_member_then_combines(
 @pytest.mark.parametrize("archetype", WEB_ARCHETYPES)
 def test_ruff_runs_in_each_package(tmp_path: Path, archetype: str) -> None:
     root = _root(tmp_path, archetype)
-    api = tmp_path / KilnConfig.load(root).settings.api_dir  # type: ignore[union-attr]
+    api = tmp_path / load_config(root).settings.api_dir  # type: ignore[union-attr]
     files = {
         api / "src/demo_api/__init__.py": "",
         tmp_path
@@ -117,9 +118,9 @@ def test_ruff_runs_in_each_package(tmp_path: Path, archetype: str) -> None:
 @pytest.mark.parametrize("archetype", WEB_ARCHETYPES)
 def test_no_packages_renders_today_s_tasks(tmp_path: Path, archetype: str) -> None:
     def tasks(root: Path) -> str:
-        return {
-            a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)
-        }["tasks/python.yml"]
+        return {a.path: a.content for a in TASKS.artifacts(load_config(root), root)}[
+            "tasks/python.yml"
+        ]
 
     empty = _root(tmp_path / "a", archetype, [])
     absent = _root(tmp_path / "b", archetype, None)
@@ -208,9 +209,9 @@ def test_app_ruff_runs_in_each_package(tmp_path: Path, archetype: str) -> None:
 @pytest.mark.parametrize("archetype", APP_ARCHETYPES)
 def test_app_no_packages_renders_today_s_tasks(tmp_path: Path, archetype: str) -> None:
     def tasks(root: Path) -> str:
-        return {
-            a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)
-        }["tasks/python.yml"]
+        return {a.path: a.content for a in TASKS.artifacts(load_config(root), root)}[
+            "tasks/python.yml"
+        ]
 
     empty = _app_root(tmp_path / "a", archetype, [])
     absent = _app_root(tmp_path / "b", archetype, None)

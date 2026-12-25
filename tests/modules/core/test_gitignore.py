@@ -13,10 +13,11 @@ from pathlib import Path
 import pytest
 from tests.conftest import write_config
 
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core import cycle, gitignore
+from rn_forge.kiln.modules.core import gitignore
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.core.artifacts import GITIGNORE_BLOCK, render
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH, STATE_PATH
+from rn_forge.kiln.composition.manager import load as load_config
 
 SCAFFOLD = Path(__file__).resolve().parents[2] / "fixtures" / "scaffold"
 UV_BODY = (SCAFFOLD / "uv" / ".gitignore").read_text(encoding="utf-8")
@@ -24,7 +25,7 @@ NX_BODY = (SCAFFOLD / "nx-angular" / ".gitignore").read_text(encoding="utf-8")
 
 
 def _kiln_body(root: Path) -> str:
-    (artifact,) = [a for a in render(KilnConfig.load(root)) if a.path == ".gitignore"]
+    (artifact,) = [a for a in render(load_config(root)) if a.path == ".gitignore"]
     return artifact.content
 
 

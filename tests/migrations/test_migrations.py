@@ -13,11 +13,17 @@ from tests.conftest import write_config
 
 from rn_forge.kiln import migrations
 from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.migrations import Migrated
+from rn_forge.kiln.migrations.base import Migrated
 from rn_forge.kiln.migrations.base import Context, Writes
-from rn_forge.kiln.modules.core import cycle, umbrella
+from rn_forge.kiln.modules.core import umbrella
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.docs import generate
 from rn_forge.kiln.constants import STATE_PATH
+from rn_forge.kiln.composition.manager import load as load_config
+from rn_forge.kiln.migrations import (
+    runner,
+    conversions,
+)
 
 reconcile_module = importlib.import_module("rn_forge.kiln.commands.reconcile")
 
@@ -51,7 +57,7 @@ def _repo(tmp_path: Path) -> tuple[Path, KilnConfig]:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
     subprocess.run(["git", "init", "-q"], cwd=root, check=True)
-    return root, KilnConfig.load(root)
+    return root, load_config(root)
 
 
 MIGRATIONS_DIR = Path(migrations.__file__).parent
@@ -75,21 +81,22 @@ def _stubs(
 
 
 def test_the_registry_holds_every_migration_module() -> None:
-    names = [module.__name__.rpartition(".")[2] for module in migrations.MIGRATIONS]
+    names = [module.__name__.rpartition(".")[2] for module in runner.MIGRATIONS]
     on_disk = {
         path.stem
         for path in MIGRATIONS_DIR.glob("*.py")
-        if path.stem not in {"__init__", "base", "relocate"}
+        if path.stem not in {"__init__", "base", "conversions", "relocate", "runner"}
     }
     assert len(names) == len(set(names))
-    conversions = {
-        module.__name__.rpartition(".")[2] for module in migrations.DOCUMENT_CONVERSIONS
+    converted = {
+        module.__name__.rpartition(".")[2]
+        for module in conversions.DOCUMENT_CONVERSIONS
     }
-    assert set(names) | conversions == on_disk
-    for module in (*migrations.MIGRATIONS, *migrations.DOCUMENT_CONVERSIONS):
+    assert set(names) | converted == on_disk
+    for module in (*runner.MIGRATIONS, *conversions.DOCUMENT_CONVERSIONS):
         assert module.__doc__
         assert "remove" in module.__doc__.lower()
-    for module in migrations.MIGRATIONS:
+    for module in runner.MIGRATIONS:
         assert callable(getattr(module, "writes", None)), module.__name__
 
 
@@ -98,12 +105,12 @@ def test_run_holds_each_migrations_writes_before_running_it(
 ) -> None:
     root = tmp_path / "repo"
     write_config(root)
-    config = KilnConfig.load(root)
+    config = load_config(root)
     seen: list[tuple[str, bool | str]] = []
-    monkeypatch.setattr(migrations, "MIGRATIONS", _stubs(seen))
+    monkeypatch.setattr(runner, "MIGRATIONS", _stubs(seen))
     footprint = cycle.Footprint(root)
 
-    done = migrations.run(root, config, home=tmp_path / "home", footprint=footprint)
+    done = runner.run(root, config, home=tmp_path / "home", footprint=footprint)
 
     assert seen == [
         ("writes", "one"),
@@ -120,13 +127,11 @@ def test_a_dry_run_writes_nothing(
 ) -> None:
     root = tmp_path / "repo"
     write_config(root)
-    config = KilnConfig.load(root)
+    config = load_config(root)
     seen: list[tuple[str, bool | str]] = []
-    monkeypatch.setattr(migrations, "MIGRATIONS", _stubs(seen))
+    monkeypatch.setattr(runner, "MIGRATIONS", _stubs(seen))
     footprint = cycle.Footprint(root)
-    migrations.run(
-        root, config, home=tmp_path / "home", dry_run=True, footprint=footprint
-    )
+    runner.run(root, config, home=tmp_path / "home", dry_run=True, footprint=footprint)
     assert seen == [("one", True), ("two", True)]
     assert footprint.paths == set()
 
@@ -137,15 +142,15 @@ def test_reconcile_runs_the_migrations_once_before_planning(
     root, config = _repo(tmp_path)
     calls: list[str] = []
 
-    def run(*args: object, **kwargs: object) -> migrations.Migrated:
+    def run(*args: object, **kwargs: object) -> Migrated:
         calls.append("run")
-        return migrations.Migrated()
+        return Migrated()
 
     def prepare(*args: object, **kwargs: object) -> object:
         calls.append("prepare")
         raise StopIteration
 
-    monkeypatch.setattr(reconcile_module.migrations, "run", run)
+    monkeypatch.setattr(reconcile_module.runner, "run", run)
     monkeypatch.setattr(reconcile_module.cycle, "prepare", prepare)
     with pytest.raises(StopIteration):
         reconcile_module.reconcile(root, config)
@@ -164,7 +169,7 @@ def test_migration_code_lives_only_in_the_migrations_package() -> None:
 
 @pytest.mark.parametrize(
     "module",
-    [*migrations.MIGRATIONS, *migrations.DOCUMENT_CONVERSIONS],
+    [*runner.MIGRATIONS, *conversions.DOCUMENT_CONVERSIONS],
     ids=lambda module: module.__name__.rsplit(".", 1)[-1],
 )
 def test_each_migration_retires_on_the_ledger(module: types.ModuleType) -> None:

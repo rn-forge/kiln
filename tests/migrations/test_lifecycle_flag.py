@@ -7,9 +7,9 @@ from pathlib import Path
 import pytest
 
 from rn_forge.commons.exceptions import AppException
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
 from rn_forge.kiln.migrations import lifecycle_flag
+from rn_forge.kiln.composition.manager import load as load_config
 
 HEAD = """
 schema_version = 1
@@ -39,7 +39,7 @@ def test_python_app_with_lifecycle_becomes_python_tool(tmp_path: Path) -> None:
         '\n[archetype]\nmodule = "x.y"\n',
     )
 
-    config = KilnConfig.load(root)
+    config = load_config(root)
 
     assert config.archetype == ArchetypeName.PYTHON_TOOL
     assert config.lifecycle is True
@@ -55,7 +55,7 @@ def test_an_old_named_table_moves_with_it(tmp_path: Path) -> None:
         '\n[archetype.python-app]\nmodule = "x.y"\n',
     )
 
-    config = KilnConfig.load(root)
+    config = load_config(root)
 
     assert config.archetype == ArchetypeName.PYTHON_TOOL
     assert config.document.archetype.module == "x.y"
@@ -77,4 +77,4 @@ def test_lifecycle_true_elsewhere_is_refused(tmp_path: Path) -> None:
     root = _write(tmp_path, ArchetypeName.PYTHON_LIB, "lifecycle = true")
 
     with pytest.raises(AppException, match=r"repository\.lifecycle"):
-        KilnConfig.load(root)
+        load_config(root)

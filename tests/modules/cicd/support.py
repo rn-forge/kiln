@@ -3,12 +3,12 @@
 from __future__ import annotations
 from pathlib import Path
 from rn_forge.commons.fs.documents import YamlUtils
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.cicd import CICD
 from rn_forge.kiln.modules.tasks import TASKS
 from tests.conftest import module_findings, LIB_PACKAGES, write_config
 from tests.modules.cicd import workflows
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 ARCHETYPES = (
@@ -53,11 +53,11 @@ def _root(
 
 
 def _rendered(root: Path) -> dict[str, str]:
-    return {a.path: a.content for a in CICD.artifacts(KilnConfig.load(root), root)}
+    return {a.path: a.content for a in CICD.artifacts(load_config(root), root)}
 
 
 def _codes(root: Path) -> list[str]:
-    return sorted(f.code for f in module_findings("cicd", KilnConfig.load(root), root))
+    return sorted(f.code for f in module_findings("cicd", load_config(root), root))
 
 
 WEB_CONFIG = """
@@ -138,7 +138,7 @@ def _lib_jobs(tmp_path: Path, **kwargs: object) -> dict[str, dict[str, object]]:
 def _ci_tasks_text_of(root: Path) -> dict[str, object]:
     from rn_forge.kiln.modules.tasks import TASKS
 
-    rendered = {a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)}
+    rendered = {a.path: a.content for a in TASKS.artifacts(load_config(root), root)}
     return YamlUtils.load(rendered["tasks/ci.yml"])
 
 

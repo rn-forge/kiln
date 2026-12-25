@@ -26,6 +26,7 @@ import typer.main
 from rn_forge.commons.findings import Finding
 from rn_forge.commons.generation import Action
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 if TYPE_CHECKING:
     from rn_forge.kiln.config import KilnConfig
@@ -100,9 +101,9 @@ def write_config(
 def canonical_config(root: Path) -> Path:
     """Re-render *root*'s kiln config as kiln writes it, and return *root*."""
     from rn_forge.kiln.config import KilnConfig
-    from rn_forge.kiln.modules.core.config import catalog
+    from rn_forge.kiln.composition import catalog
 
-    catalog.write(root, KilnConfig.load(root))
+    catalog.write(root, load_config(root))
     return root
 
 
@@ -218,7 +219,7 @@ def shared_build(
 def _render(parent: Path, archetype: str) -> Path:
     """Run `kiln new` for `archetype` in `parent` and return the new root."""
     from rn_forge.kiln.commands.generate import generate_package
-    from rn_forge.kiln.modules.core import cycle
+    from rn_forge.kiln.composition import cycle
 
     with pytest.MonkeyPatch.context() as patch:
         patch.chdir(parent)
@@ -562,7 +563,7 @@ def snapshot(*roots: Path) -> dict[str, bytes]:
 
 def actions(root: Path, tmp_path: Path) -> dict[str, Action]:
     """The action `cycle.plan` takes for each key of *root*."""
-    from rn_forge.kiln.modules.core import cycle
+    from rn_forge.kiln.composition import cycle
 
     return {change.key: change.action for change in cycle.plan(root).changes}
 
@@ -573,7 +574,7 @@ def run_check(name: str, root: Path) -> list[Finding]:
     from rn_forge.kiln.config import KilnConfig
 
     registered = {check.name: check for check in checks.CHECKS}
-    return registered[name].run(KilnConfig.load(root), root)
+    return registered[name].run(load_config(root), root)
 
 
 def module_findings(module: str, config: KilnConfig, root: Path) -> list[Finding]:

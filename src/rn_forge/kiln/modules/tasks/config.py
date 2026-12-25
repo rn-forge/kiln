@@ -2,29 +2,18 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from pydantic import Field, field_validator, model_validator
 
-from rn_forge.kiln.constants import DOCS_SITE_VERBS, ROOT_VERBS, WEB_APP_VERBS
+from rn_forge.kiln.constants import ROOT_VERBS, WEB_APP_VERBS
 from rn_forge.kiln.modules.core.config.schema import ConfigModel
-
-if TYPE_CHECKING:
-    from rn_forge.kiln.config import KilnConfig
 
 __all__ = [
     "GENERATED_NAMESPACES",
     "TaskInclude",
     "TasksConfig",
-    "root_verbs",
 ]
-
-
-def root_verbs(config: KilnConfig) -> tuple[str, ...]:
-    """The root verbs *config*'s archetype renders and requires."""
-    if config.manifest.layout == "docs":
-        return DOCS_SITE_VERBS
-    return ROOT_VERBS + (WEB_APP_VERBS if config.manifest.frontend else ())
 
 
 GENERATED_NAMESPACES = frozenset(

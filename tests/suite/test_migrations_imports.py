@@ -1,4 +1,4 @@
-"""A migration is reached only through the migrations package's `run`."""
+"""A migration is reached only through `runner.run` and `conversions.convert`."""
 
 from __future__ import annotations
 
@@ -11,13 +11,15 @@ PACKAGE = "rn_forge.kiln.migrations"
 PACKAGE_DIR = Path("src/rn_forge/kiln/migrations")
 TESTS_DIR = Path("tests/migrations")
 SHARED_TESTS = {"test_migrations.py", "support.py"}
+PUBLIC = {"base", "conversions", "runner"}
+"""The package's modules that are not migrations and may be imported from outside."""
 
 
 def _modules(root: Path) -> set[str]:
     return {
         path.stem
         for path in (root / PACKAGE_DIR).glob("*.py")
-        if path.stem not in {"__init__", "base", "relocate"}
+        if path.stem not in PUBLIC | {"__init__", "relocate"}
     }
 
 
@@ -51,7 +53,7 @@ def _violations(files: Iterable[Path], *, root: Path = ROOT) -> list[str]:
                 continue
             banned = modules - {relative.stem.removeprefix("test_")}
         else:
-            banned = modules | {"base"}
+            banned = modules
         lines.update(
             f"{relative.as_posix()}:{line}: {PACKAGE}.{part}"
             for line, part in _imported(path)
@@ -84,21 +86,22 @@ def test_an_outside_import_of_a_migration_module_is_reported(tmp_path: Path) -> 
             "src/rn_forge/kiln/commands/x.py",
             f"from {PACKAGE} import epic_ranges\n",
         ),
-        _write(tmp_path, "scripts/y.py", f"import {PACKAGE}.base\n"),
+        _write(tmp_path, "scripts/y.py", f"import {PACKAGE}.a\n"),
     ]
     assert _violations(files, root=tmp_path) == [
-        f"scripts/y.py:1: {PACKAGE}.base",
+        f"scripts/y.py:1: {PACKAGE}.a",
         f"src/rn_forge/kiln/commands/x.py:1: {PACKAGE}.epic_ranges",
     ]
 
 
-def test_the_package_and_its_public_names_may_be_imported(tmp_path: Path) -> None:
+def test_the_package_and_its_public_modules_may_be_imported(tmp_path: Path) -> None:
     _layout(tmp_path)
     path = _write(
         tmp_path,
         "src/rn_forge/kiln/commands/x.py",
-        f"from rn_forge.kiln import migrations\nimport {PACKAGE}\n"
-        f"from {PACKAGE} import run, Migrated\n",
+        f"from {PACKAGE} import runner\n"
+        f"from {PACKAGE}.base import Migrated\n"
+        f"from {PACKAGE}.conversions import convert\n",
     )
     assert _violations([path], root=tmp_path) == []
 

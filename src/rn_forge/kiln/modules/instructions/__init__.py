@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -12,14 +12,18 @@ if TYPE_CHECKING:
     from rn_forge.commons.generation import Artifact
 
     from rn_forge.kiln.config import KilnConfig
+    from rn_forge.kiln.modules.base import PublicTask
 
-__all__ = ["INSTRUCTIONS", "InstructionsModule"]
+__all__ = ["InstructionsModule"]
 
 
 class InstructionsModule:
     """The `instructions` module."""
 
     name = "instructions"
+
+    def __init__(self, public_tasks: Callable[[KilnConfig], list[PublicTask]]) -> None:
+        self._public_tasks = public_tasks
 
     def options(self) -> Sequence[Option]:
         """The `kiln new` flags this module adds."""
@@ -31,12 +35,9 @@ class InstructionsModule:
         # Imported here so importing a module object never loads jinja2.
         from rn_forge.kiln.modules.instructions import artifacts
 
-        return artifacts.render(config)
+        return artifacts.render(config, self._public_tasks)
 
     def tool_dependencies(self, config: KilnConfig) -> Mapping[str, Sequence[str]]:
         """The root `pyproject.toml` dependency groups this module needs."""
         del config
         return {}
-
-
-INSTRUCTIONS = InstructionsModule()

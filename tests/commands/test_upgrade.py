@@ -26,18 +26,19 @@ from rn_forge.kiln.constants import (
 )
 from rn_forge.kiln.commands.apply import apply
 from rn_forge.kiln.commands.upgrade import upgrade
-from rn_forge.kiln import migrations
 from rn_forge.kiln.commands import output
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.main import app
-from rn_forge.kiln.modules.core import cycle, process
-from rn_forge.kiln.modules.core.config.manager import ConfigManager
-from rn_forge.kiln.modules.core.config import catalog
-from rn_forge.kiln.modules.core.config.catalog import set_paths
+from rn_forge.kiln.modules.core import process
+from rn_forge.kiln.composition import cycle
+from rn_forge.kiln.composition.manager import ConfigManager
+from rn_forge.kiln.composition import catalog
+from rn_forge.kiln.composition.catalog import set_paths
 from rn_forge.kiln.modules.python import bans
 from rn_forge.kiln.utils import ranges as utils_ranges
 
 from tests.conftest import git
+from rn_forge.kiln.composition.manager import load as load_config
+from rn_forge.kiln.migrations import runner
 
 STATE = STATE_PATH
 OLD_RANGE = "rn-forge-commons>=0.9.0,<0.10"
@@ -266,7 +267,7 @@ def test_target_rewrites_the_bans_a_raised_floor_unlocks(
     repo: Repo, kiln_remote_sha: str
 ) -> None:
     def observe_bans() -> None:
-        assert bans.reconcile(repo.root, KilnConfig.load(repo.root), write=False) == []
+        assert bans.reconcile(repo.root, load_config(repo.root), write=False) == []
 
     repo.before_validate = observe_bans
     upgrade(target_ref=kiln_remote_sha)
@@ -387,7 +388,7 @@ def test_target_runs_each_migration_once(
     repo: Repo, kiln_remote_sha: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     counts: dict[str, int] = {}
-    for module in migrations.MIGRATIONS:
+    for module in runner.MIGRATIONS:
         name = module.__name__
         counts[name] = 0
 
@@ -706,9 +707,9 @@ def test_target_keeps_a_hand_set_key_then_apply_dry_run_is_clean(
 
 
 def test_target_keeps_the_active_keys(sparse: Repo, kiln_remote_sha: str) -> None:
-    before = set_paths(KilnConfig.load(sparse.root).document)
+    before = set_paths(load_config(sparse.root).document)
     upgrade(target_ref=kiln_remote_sha)
-    after = set_paths(KilnConfig.load(sparse.root).document)
+    after = set_paths(load_config(sparse.root).document)
     pin = {"kiln.ref", "kiln.track"}
     assert after - pin == before - pin
 

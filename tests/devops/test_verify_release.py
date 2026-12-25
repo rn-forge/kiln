@@ -9,6 +9,7 @@ import pytest
 
 from rn_forge.kiln.devops import cli, verify_release
 from rn_forge.kiln.devops.verify_release import Spec
+from rn_forge.kiln.migrations import runner
 
 
 class Runner:

@@ -5,7 +5,7 @@ import os
 import pytest
 import subprocess
 from pathlib import Path
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from tests.conftest import git, requires, write_config
 from tests.modules.tasks.support import (
     ARCHETYPES,

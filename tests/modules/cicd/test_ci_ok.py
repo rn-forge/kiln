@@ -8,11 +8,11 @@ from pathlib import Path
 import pytest
 from rn_forge.commons.fs.documents import YamlUtils
 
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.cicd import CICD, registry
 from rn_forge.kiln.modules.cicd.config import CiJob
 from tests.modules.cicd.support import _root
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 CALL = "./.github/workflows/call.yml"
 ARCHETYPES = (
@@ -47,7 +47,7 @@ def _write(
 
 
 def _ci(root: Path) -> str:
-    config = KilnConfig.load(root)
+    config = load_config(root)
     return {a.path: a.content for a in CICD.artifacts(config, root)}[
         ".github/workflows/ci.yml"
     ]

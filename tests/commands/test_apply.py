@@ -29,10 +29,10 @@ from tests.conftest import new_repo, snapshot
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH, STATE_PATH
 from rn_forge.kiln import archetypes, checks
 from rn_forge.kiln.commands.apply import apply
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core.config import catalog
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import catalog
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.instructions.artifacts import KILN_BLOCK
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 @pytest.fixture
@@ -330,12 +330,12 @@ def _stale_release_comment(root: Path) -> str:
 
 
 def test_apply_rewrites_stale_config_comments(repo: Path) -> None:
-    before = KilnConfig.load(repo).document.model_dump()
+    before = load_config(repo).document.model_dump()
     _stale_release_comment(repo)
 
     apply()
 
-    config = KilnConfig.load(repo)
+    config = load_config(repo)
     assert (repo / CONFIG_PATH).read_text(encoding="utf-8") == catalog.render(
         config, header=catalog.CONFIG_HEADER
     )
@@ -529,7 +529,7 @@ def _without_ledger(repo: Path) -> None:
 
 def test_apply_records_the_migrations_and_the_pin(repo: Path) -> None:
     _without_ledger(repo)
-    pin = KilnConfig.load(repo).kiln_pin
+    pin = load_config(repo).kiln_pin
     assert pin is not None
 
     for _ in range(2):

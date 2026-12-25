@@ -12,10 +12,10 @@ from tests.conftest import LIB_PACKAGES, write_config
 from tests.modules.cicd import workflows
 
 from rn_forge.commons.fs.documents import YamlUtils
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.cicd import CICD
 from rn_forge.kiln.modules.tasks import TASKS
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 def _config(root: Path, archetype: str, release: str, **kwargs: Any) -> Path:
@@ -36,7 +36,7 @@ def _render(tmp_path: Path, archetype: str) -> dict[str, str]:
     root = tmp_path / archetype
     release = "nx-dispatch" if archetype == ArchetypeName.NODE_LIB else "tag-exists"
     _config(root, archetype, release)
-    loaded = KilnConfig.load(root)
+    loaded = load_config(root)
     files = {a.path: a.content for a in CICD.artifacts(loaded, root)}
     files.update({a.path: a.content for a in TASKS.artifacts(loaded, root)})
     return files
@@ -155,7 +155,7 @@ STAGES = ("plan", "test", "integration", "smoke", "suites")
 def _render_single(tmp_path: Path, archetype: str, extra: str = "") -> dict[str, str]:
     root = tmp_path / archetype
     _config(root, archetype, "tag-exists", tail=extra)
-    loaded = KilnConfig.load(root)
+    loaded = load_config(root)
     files = {a.path: a.content for a in CICD.artifacts(loaded, root)}
     files.update({a.path: a.content for a in TASKS.artifacts(loaded, root)})
     return files
@@ -239,7 +239,7 @@ def test_suites_are_declared(tmp_path: Path, archetype: str) -> None:
 def _lib_files(tmp_path: Path, release: str) -> dict[str, str]:
     root = tmp_path / f"lib-{release}"
     _config(root, ArchetypeName.PYTHON_LIB, release)
-    loaded = KilnConfig.load(root)
+    loaded = load_config(root)
     files = {a.path: a.content for a in CICD.artifacts(loaded, root)}
     files.update({a.path: a.content for a in TASKS.artifacts(loaded, root)})
     return files
@@ -293,7 +293,7 @@ def test_no_verify_release_when_release_is_none(tmp_path: Path) -> None:
     assert "verify-release" not in workflows.jobs(_lib_files(tmp_path, "none"))
     root = tmp_path / "single-none"
     _config(root, ArchetypeName.PYTHON_TOOL, "none")
-    loaded = KilnConfig.load(root)
+    loaded = load_config(root)
     files = {a.path: a.content for a in CICD.artifacts(loaded, root)}
     jobs = workflows.jobs(files)
     assert "verify-release" not in jobs
@@ -319,7 +319,7 @@ RELEASE_TASKS = (
 def _node(tmp_path: Path, release: str = "npm") -> dict[str, str]:
     root = tmp_path / f"node-{release}"
     _config(root, ArchetypeName.NODE_LIB, release)
-    loaded = KilnConfig.load(root)
+    loaded = load_config(root)
     files = {a.path: a.content for a in CICD.artifacts(loaded, root)}
     files.update({a.path: a.content for a in TASKS.artifacts(loaded, root)})
     return files
@@ -470,7 +470,7 @@ def _docs_render(
         sonar=sonar,
         tail=extra,
     )
-    loaded = KilnConfig.load(root)
+    loaded = load_config(root)
     files = {a.path: a.content for a in CICD.artifacts(loaded, root)}
     files.update({a.path: a.content for a in TASKS.artifacts(loaded, root)})
     return files

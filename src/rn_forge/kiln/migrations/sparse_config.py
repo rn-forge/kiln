@@ -16,10 +16,11 @@ from typing import Any, cast
 from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.lang.collections import DictUtils
 
+from rn_forge.kiln.composition import catalog
+from rn_forge.kiln.composition.manager import ConfigManager
 from rn_forge.kiln.constants import CONFIG_PATH, STATE_PATH
 from rn_forge.kiln.migrations.base import Context, Migrated, Writes
-from rn_forge.kiln.modules.core.config import catalog
-from rn_forge.kiln.modules.core.config.manager import ConfigManager
+from rn_forge.kiln.migrations.conversions import convert
 
 __all__ = ["migrate", "writes"]
 
@@ -34,9 +35,6 @@ def writes(context: Context) -> Writes:
 
 def migrate(context: Context) -> Migrated:
     """Comment out each recorded default key the repository left unchanged."""
-    # The package's __init__ imports this module, so a module-level import cycles.
-    from rn_forge.kiln import migrations
-
     state_path = context.root / STATE_PATH
     if not state_path.is_file():
         return Migrated()
@@ -51,7 +49,7 @@ def migrate(context: Context) -> Migrated:
         for path, entry in provenance.items()
         if isinstance(entry, dict)
     }
-    committed = migrations.convert(DocumentUtils.read(context.root / CONFIG_PATH))
+    committed = convert(DocumentUtils.read(context.root / CONFIG_PATH))
     defaults = {
         spec.path: spec.default
         for spec in catalog.for_archetype(context.config.archetype)

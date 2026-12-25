@@ -13,10 +13,11 @@ import pytest
 
 from rn_forge.commons.runtime.console import OutputMode, console
 from rn_forge.kiln.commands.new import new
-from rn_forge.kiln.config import KilnConfig, members
+from rn_forge.kiln.config import members
 from rn_forge.kiln.constants import ArchetypeName
 from tests.conftest import requires
 from tests.modules.tasks.support import _run_task
+from rn_forge.kiln.composition.manager import load as load_config
 
 LAYER = """\
 [archetype.python-web-api]
@@ -96,7 +97,7 @@ def test_the_api_depends_on_each_package(built: Path) -> None:
     expected = ["apps/api", "packages/render-engine", "packages/compositor"]
     root = _toml(built / "pyproject.toml")
     assert root["tool"]["uv"]["workspace"]["members"] == expected
-    assert members(KilnConfig.load(built)) == tuple(expected)
+    assert members(load_config(built)) == tuple(expected)
 
 
 def test_the_api_member_is_unchanged_by_packages(built: Path, tmp_path: Path) -> None:

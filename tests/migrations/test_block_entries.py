@@ -9,10 +9,13 @@ from rn_forge.commons.generation import Action, ArtifactKind, StateEntry
 from tests.migrations.support import context
 
 from rn_forge.kiln.constants import ArchetypeName, STATE_PATH
-from rn_forge.kiln import migrations
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.migrations import block_entries
-from rn_forge.kiln.modules.core import cycle, umbrella
+from rn_forge.kiln.migrations import (
+    block_entries,
+    runner,
+)
+from rn_forge.kiln.modules.core import umbrella
+from rn_forge.kiln.composition import cycle
+from rn_forge.kiln.composition.manager import load as load_config
 
 IMPORTLINTER_KEY = ".importlinter#rn-forge kiln"
 
@@ -84,7 +87,7 @@ def test_fenced_file_with_old_state_converts_under_force(repo, tmp_path: Path) -
     entries[".importlinter"] = _entry(".importlinter", ArtifactKind.MANAGED)
     store.replace_all(entries)
 
-    migrations.run(root, KilnConfig.load(root), home=tmp_path / "home")
+    runner.run(root, load_config(root), home=tmp_path / "home")
     by_key = {change.key: change.action for change in cycle.plan(root).changes}
     assert by_key[IMPORTLINTER_KEY] is Action.CONFLICT
     assert ".importlinter" not in by_key

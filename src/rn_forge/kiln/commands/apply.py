@@ -9,7 +9,7 @@ from rn_forge.commons.exceptions import AppException
 
 from rn_forge.kiln.commands import ask, output
 from rn_forge.kiln.commands.reconcile import reconcile
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.composition.manager import load as load_config
 from rn_forge.kiln.modules.core import umbrella
 from rn_forge.kiln.modules.core.checks import pin
 
@@ -49,7 +49,7 @@ def apply(
     force_values = tuple(force or ())
 
     _refuse_other_kiln(root)
-    config = KilnConfig.load(root)
+    config = load_config(root)
     reconciled = reconcile(
         root,
         config,
@@ -73,7 +73,7 @@ def apply(
 
 def _refuse_other_kiln(root: Path) -> None:
     """Refuse to render when `[kiln] ref` pins a kiln other than the running one."""
-    config = KilnConfig.load(root)
+    config = load_config(root)
     for finding in pin.check(config, root):
         if finding.code == pin.MISMATCH:
             assert config.kiln_pin is not None

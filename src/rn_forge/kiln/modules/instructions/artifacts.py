@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 from rn_forge.commons.fs.blocks import ManagedBlock
@@ -26,6 +27,7 @@ from rn_forge.kiln.config import (
     web_settings,
 )
 from rn_forge.kiln.constants import DOCS_VERBS, UMBRELLA, WEB_APP_VERBS
+from rn_forge.kiln.modules.base import PublicTask
 from rn_forge.kiln.modules.core.architecture import records_for
 
 __all__ = ["KILN_BLOCK", "context", "md_cell", "render"]
@@ -254,21 +256,18 @@ def _api_paragraph(config: KilnConfig) -> str:
 
 
 def context(config: KilnConfig) -> dict[str, object]:
-    """The template context every `instructions` template renders with."""
+    """The template context every `instructions` template renders with, without the task tables."""
     manifest = config.manifest
     api = api_settings(config)
     web_ui = web_settings(config)
     web_dir = web_ui.web_dir if web_ui else None
     backend = backend_row(config)
     frontend = frontend_row(config)
-    public = config.public_tasks()
     return {
         "archetype_bullet": _archetype_bullet(config),
         "entrypoint_bullet": _entrypoint_bullet(config),
         "frontend_bullet": _frontend_bullet(config),
         "api_paragraph": _api_paragraph(config),
-        "developer_tasks": [t for t in public if not t.name.startswith("ci:")],
-        "ci_tasks": [t for t in public if t.name.startswith("ci:")],
         "ci_matrix": config.ci_matrix(),
         "security_controls": config.security_controls(),
         "archetype_part": _archetype_part(config),
@@ -304,11 +303,20 @@ def context(config: KilnConfig) -> dict[str, object]:
     }
 
 
-def render(config: KilnConfig) -> list[Artifact]:
-    """Render the kiln block in `AGENTS.md` and `.rn-forge/kiln/standard.md`."""
+def render(
+    config: KilnConfig, public_tasks: Callable[[KilnConfig], list[PublicTask]]
+) -> list[Artifact]:
+    """Render the kiln block in `AGENTS.md` and `.rn-forge/kiln/standard.md`.
+
+    *public_tasks* lists the tasks `standard.md` tabulates.
+    """
     engine = TemplateEngine.cached(package=_PACKAGE)
     engine.environment.filters["md_cell"] = md_cell
-    values = context(config)
+    public = public_tasks(config)
+    values = context(config) | {
+        "developer_tasks": [t for t in public if not t.name.startswith("ci:")],
+        "ci_tasks": [t for t in public if t.name.startswith("ci:")],
+    }
     artifacts = render_artifacts(
         engine,
         values,

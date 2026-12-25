@@ -79,17 +79,18 @@ modules =
 ; that.
 ;
 ; The third contract keeps a concern module off its siblings: it imports
-; `core` and kiln's composition layer, never another concern module.
-; `rn_forge.kiln.config` and `rn_forge.kiln.modules.registry` import every
-; module, so their edges into the modules are ignored — a path through the
-; composer is not a sibling dependency. Those two are the only ignores: when a
-; module needs a fact from a sibling, make it a `KilnConfig` member instead.
+; `core` and `rn_forge.kiln.config`, never another concern module.
+; `rn_forge.kiln.config` reads every module's schema, so its edges into the
+; modules are ignored — a path through it is not a sibling dependency. That is
+; the only ignore: when a module needs a fact from a sibling, make it a
+; `rn_forge.kiln.config` helper, or have the composer pass it in.
 
 [importlinter:contract:render-free-checks]
 name = the render-free checks import no rendering
 type = forbidden
 source_modules =
     rn_forge.kiln.checks
+    rn_forge.kiln.composition.comments
     rn_forge.kiln.modules.core.checks
     rn_forge.kiln.modules.node.checks
     rn_forge.kiln.modules.python.checks
@@ -111,9 +112,8 @@ modules =
     rn_forge.kiln.modules.cicd
     rn_forge.kiln.modules.instructions
     rn_forge.kiln.modules.node
-ignore_imports =
+ignored_imports =
     rn_forge.kiln.config -> rn_forge.kiln.modules.**
-    rn_forge.kiln.modules.registry -> rn_forge.kiln.modules.**
 
 ; The fifth and sixth contracts are kiln ADR-0017's: the CI planner,
 ; `rn_forge.kiln.devops`, keeps its core (`ci`) free of the uv and GitHub
@@ -137,8 +137,71 @@ source_modules =
     rn_forge.kiln.archetypes
     rn_forge.kiln.checks
     rn_forge.kiln.commands
+    rn_forge.kiln.composition
     rn_forge.kiln.config
     rn_forge.kiln.main
+    rn_forge.kiln.migrations
     rn_forge.kiln.modules
 forbidden_modules =
     rn_forge.kiln.devops
+
+; The last two contracts are kiln ADR-0030's: the composer sits above the
+; concern modules, and `rn_forge.kiln.config` below them. `config` reads each
+; module's config schema and static tables, the one edge that points up; those
+; edges are listed one by one, and the second contract keeps what they reach
+; from importing back.
+[importlinter:contract:composer-is-a-layer]
+name = kiln's composer sits above the concern modules, and config below them
+type = layers
+containers =
+    rn_forge.kiln
+layers =
+    main
+    commands
+    composition : checks : migrations
+    modules
+    config
+    archetypes
+    constants : utils : product
+exhaustive = True
+exhaustive_ignores =
+    devops
+ignored_imports =
+    rn_forge.kiln.config -> rn_forge.kiln.modules.cicd.config
+    rn_forge.kiln.config -> rn_forge.kiln.modules.cicd.controls
+    rn_forge.kiln.config -> rn_forge.kiln.modules.cicd.registry
+    rn_forge.kiln.config -> rn_forge.kiln.modules.core.config.schema
+    rn_forge.kiln.config -> rn_forge.kiln.modules.core.names
+    rn_forge.kiln.config -> rn_forge.kiln.modules.docs.config
+    rn_forge.kiln.config -> rn_forge.kiln.modules.node.angular
+    rn_forge.kiln.config -> rn_forge.kiln.modules.node.config
+    rn_forge.kiln.config -> rn_forge.kiln.modules.node.frontends
+    rn_forge.kiln.config -> rn_forge.kiln.modules.python.backends
+    rn_forge.kiln.config -> rn_forge.kiln.modules.python.config
+    rn_forge.kiln.config -> rn_forge.kiln.modules.tasks.config
+
+[importlinter:contract:config-reads-only-leaves]
+name = what rn_forge.kiln.config reads imports nothing from config or above
+type = forbidden
+source_modules =
+    rn_forge.kiln.modules.cicd.config
+    rn_forge.kiln.modules.cicd.controls
+    rn_forge.kiln.modules.cicd.policies
+    rn_forge.kiln.modules.cicd.registry
+    rn_forge.kiln.modules.core.config.schema
+    rn_forge.kiln.modules.core.kiln_ref
+    rn_forge.kiln.modules.core.names
+    rn_forge.kiln.modules.core.process
+    rn_forge.kiln.modules.docs.config
+    rn_forge.kiln.modules.node.angular
+    rn_forge.kiln.modules.node.config
+    rn_forge.kiln.modules.node.frontends
+    rn_forge.kiln.modules.python.backends
+    rn_forge.kiln.modules.python.config
+    rn_forge.kiln.modules.tasks.config
+forbidden_modules =
+    rn_forge.kiln.checks
+    rn_forge.kiln.commands
+    rn_forge.kiln.composition
+    rn_forge.kiln.config
+    rn_forge.kiln.migrations

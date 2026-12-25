@@ -23,12 +23,15 @@ from rn_forge.kiln.config import (
     api_package,
     api_settings,
     backend_row,
+    for_config,
     internal_packages,
+    is_virtual_root,
     member_module,
     package_module,
+    pyproject_paths,
 )
 from rn_forge.kiln.modules.core.names import module_name
-from rn_forge.kiln.modules.core.tooling import distribution, root_groups
+from rn_forge.kiln.modules.core.tooling import distribution
 from rn_forge.kiln.modules.core.versions import PYTHON_VERSION
 
 __all__ = [
@@ -89,21 +92,34 @@ class _Target:
         return self.role == "workspace-root"
 
 
-def reconcile_pyprojects(root: Path, config: KilnConfig) -> None:
-    """Reconcile every `pyproject.toml` the archetype expects under *root*."""
-    for relative in archetypes.pyproject_paths(config):
-        reconcile_pyproject(root, config, relative)
+def reconcile_pyprojects(
+    root: Path, config: KilnConfig, groups: Mapping[str, Sequence[str]]
+) -> None:
+    """Reconcile every `pyproject.toml` the archetype expects under *root*.
+
+    *groups* are the root's dependency groups, by group name.
+    """
+    for relative in pyproject_paths(config):
+        reconcile_pyproject(root, config, relative, groups)
 
 
-def reconcile_pyproject(root: Path, config: KilnConfig, relative: Path) -> None:
-    """Reconcile the `pyproject.toml` at *relative* under *root*."""
+def reconcile_pyproject(
+    root: Path,
+    config: KilnConfig,
+    relative: Path,
+    groups: Mapping[str, Sequence[str]],
+) -> None:
+    """Reconcile the `pyproject.toml` at *relative* under *root*.
+
+    *groups* are the root's dependency groups, by group name.
+    """
     workspace = config.manifest.layout == "workspace"
     web = config.manifest.layout == "web"
     scripted = config.manifest.layout == "single"
     path = root / relative
     is_root = path.parent == root
     is_member = not is_root
-    is_workspace_root = archetypes.is_virtual_root(config) and is_root
+    is_workspace_root = is_virtual_root(config) and is_root
     directory = path.parent.relative_to(root).as_posix()
     name = _member_name(config, path, root, directory, web=web, is_member=is_member)
     internal = is_member and _is_internal(config, directory)
@@ -125,7 +141,7 @@ def reconcile_pyproject(root: Path, config: KilnConfig, relative: Path) -> None:
             if is_workspace_root or internal
             else _dependencies(config, name),
             lib=workspace,
-            groups=root_groups(config),
+            groups=groups,
             extra_dev=_extra_dev(config, directory, web=web, is_member=is_member),
         )
     )
@@ -155,7 +171,7 @@ def drop_root_project(root: Path, config: KilnConfig, *, write: bool = True) -> 
 
     With `write=False` it answers the same and writes nothing.
     """
-    if not archetypes.is_virtual_root(config):
+    if not is_virtual_root(config):
         return False
     removed = _remove_project(root / "pyproject.toml", write=write)
     if removed and write:
@@ -173,7 +189,7 @@ def pin_ruff_target(root: Path, config: KilnConfig, *, write: bool = True) -> bo
     path = root / "pyproject.toml"
     if (
         not config.manifest.python_product
-        or not archetypes.is_virtual_root(config)
+        or not is_virtual_root(config)
         or not path.exists()
     ):
         return False
@@ -203,7 +219,7 @@ def _remove_project(path: Path, *, write: bool = True) -> bool:
 
 
 def _dependencies(config: KilnConfig, name: str) -> tuple[str, ...]:
-    required = archetypes.for_config(config).dependencies.required
+    required = for_config(config).dependencies.required
     return tuple(
         archetypes.requirement(d)
         for d in required

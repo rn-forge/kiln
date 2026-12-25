@@ -3,7 +3,7 @@
 from __future__ import annotations
 from pathlib import Path
 from rn_forge.commons.fs.documents import YamlUtils
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from tests.modules.tasks.support import (
     AUDIT_REF,
     _node_lib_root,

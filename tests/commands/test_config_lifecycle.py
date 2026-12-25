@@ -14,7 +14,7 @@ import pytest
 
 from rn_forge.commons.runtime.console import OutputMode, console
 
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.constants import ArchetypeName
 
 CONFIG_PATH = Path(".rn-forge") / "kiln" / "config.toml"

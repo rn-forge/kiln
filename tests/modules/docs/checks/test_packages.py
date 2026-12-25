@@ -9,13 +9,13 @@ import pytest
 from tests.conftest import run_check
 
 from rn_forge.kiln import checks
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.devops.notes import stamp_unreleased
 from rn_forge.kiln.modules.docs.checks import site, structure
 from rn_forge.kiln.modules.docs.mkdocs import read_mkdocs
 from rn_forge.kiln.modules.docs.packages import check_packages
 from rn_forge.kiln.modules.docs.pages import nav_pages
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 PKG = "packages/alpha"
 TABLE = '\n[archetype.python-lib]\npackages = ["packages/alpha"]\n'
@@ -50,7 +50,7 @@ def _lib(repo, **overrides: str | None) -> Path:
 
 
 def _codes(root: Path) -> list[str]:
-    return [f.code for f in check_packages(root, KilnConfig.load(root))]
+    return [f.code for f in check_packages(root, load_config(root))]
 
 
 def test_a_well_formed_package_reports_nothing(repo) -> None:
@@ -126,7 +126,7 @@ def test_the_rendered_python_lib_reports_none(
     rendered: Callable[[str], Path],
 ) -> None:
     root = rendered(ArchetypeName.PYTHON_LIB)
-    assert check_packages(root, KilnConfig.load(root)) == []
+    assert check_packages(root, load_config(root)) == []
 
 
 def test_an_app_package_with_docs_is_not_allowed(repo) -> None:
@@ -137,7 +137,7 @@ def test_an_app_package_with_docs_is_not_allowed(repo) -> None:
             "packages__core__docs__index.md".replace("__", "/"): "# Core\n",
         },
     )
-    findings = check_packages(root, KilnConfig.load(root))
+    findings = check_packages(root, load_config(root))
     assert [f.code for f in findings] == ["docs.package-docs-not-allowed"]
     assert findings[0].message == (
         "package docs sites are python-lib only (kiln ADR-0008); "
@@ -153,7 +153,7 @@ def test_an_app_package_without_docs_is_fine(repo) -> None:
             "packages/core/pyproject.toml": "[project]\nname = 'core'\n",
         },
     )
-    assert check_packages(root, KilnConfig.load(root)) == []
+    assert check_packages(root, load_config(root)) == []
 
 
 def test_mkdocs_tags_do_not_stop_the_read(tmp_path: Path) -> None:

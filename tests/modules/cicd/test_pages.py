@@ -5,7 +5,7 @@ import pytest
 import subprocess
 from pathlib import Path
 from rn_forge.kiln.modules.core.pins import load_pins
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from tests.conftest import requires
 from tests.modules.cicd.support import (
     CI_YML,

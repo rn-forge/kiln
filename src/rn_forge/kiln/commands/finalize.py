@@ -5,8 +5,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.config import KilnConfig, docs_members
-from rn_forge.kiln.modules.core import cycle
 from rn_forge.kiln.modules.docs import generate
 from rn_forge.kiln.modules.python import bans
 from rn_forge.kiln.modules.python.pyproject import drop_root_project, pin_ruff_target

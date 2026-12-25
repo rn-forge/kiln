@@ -8,10 +8,11 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.constants import ArchetypeName
-from rn_forge.kiln.modules.cicd.config import CiConfig, LicensePolicy
+from rn_forge.kiln.modules.cicd.config import CiConfig
+from rn_forge.kiln.modules.cicd.policies import LicensePolicy
 from tests.modules.cicd.support import _root
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 def _load(checks: dict[str, Any]) -> CiConfig:
@@ -70,4 +71,4 @@ def test_table_only(value: bool) -> None:
 def test_doctor_full_defaults_to_every_run(tmp_path: Path) -> None:
     root = _root(tmp_path, ArchetypeName.PYTHON_TOOL)
 
-    assert KilnConfig.load(root).ci.doctor_full == "every-run"
+    assert load_config(root).ci.doctor_full == "every-run"

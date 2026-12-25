@@ -13,8 +13,9 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import console
 
 from rn_forge.kiln.commands import output
-from rn_forge.kiln.modules.core import cycle, umbrella
-from rn_forge.kiln.modules.core.inventory import KINDS, inventory
+from rn_forge.kiln.composition import cycle
+from rn_forge.kiln.composition.inventory import KINDS, inventory
+from rn_forge.kiln.modules.core import umbrella
 
 __all__ = ["diff"]
 

@@ -6,10 +6,9 @@ import re
 import subprocess
 from pathlib import Path
 from rn_forge.commons.exceptions import AppException
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core.pins import load_pins
 from rn_forge.kiln.modules.cicd.config import GENERATED_JOBS
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from tests.conftest import requires, write_config
 from tests.modules.cicd import workflows
 from tests.modules.cicd.support import (
@@ -27,6 +26,7 @@ from tests.modules.cicd.support import (
     _with_ci,
 )
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 PLAN_KEYS = (
@@ -180,7 +180,7 @@ def test_integration_is_generated(tmp_path: Path) -> None:
     extra = f'\n[[ci.jobs]]\nname = "integration"\nuses = "{CALL}"\n'
     root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_LIB), extra)
     with pytest.raises(AppException):
-        KilnConfig.load(root)
+        load_config(root)
 
 
 def test_attest_step(tmp_path: Path) -> None:

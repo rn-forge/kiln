@@ -14,7 +14,7 @@ from rn_forge.commons.runtime.console import OutputMode, console
 
 from rn_forge.kiln.commands.apply import apply
 from rn_forge.kiln.commands.doctor import doctor
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 
 from tests.conftest import snapshot
 from rn_forge.kiln.constants import ArchetypeName

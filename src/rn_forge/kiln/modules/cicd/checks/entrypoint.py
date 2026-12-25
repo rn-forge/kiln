@@ -15,8 +15,10 @@ from pathlib import Path
 
 from rn_forge.commons.findings import Finding, Severity
 
-from rn_forge.kiln import archetypes
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.config import (
+    KilnConfig,
+    for_config,
+)
 from rn_forge.kiln.modules.core.steps import step_commands
 
 __all__ = ["CODE", "NAME", "check"]
@@ -73,7 +75,7 @@ def _check_file(
 
 def check(config: KilnConfig, root: Path) -> list[Finding]:
     """Scan every CI definition for a directly invoked tool."""
-    archetype = archetypes.for_config(config)
+    archetype = for_config(config)
     pattern = _invocation_pattern(tuple(archetype.forbidden_tools))
     exempt = frozenset(archetype.entrypoint_exempt)
 

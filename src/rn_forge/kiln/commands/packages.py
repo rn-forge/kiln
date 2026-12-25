@@ -7,11 +7,10 @@ from pathlib import Path
 from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.generation import ApplyResult
 
+from rn_forge.kiln.composition import catalog, cycle, tooling
+from rn_forge.kiln.composition.manager import ConfigManager
 from rn_forge.kiln.config import docs_members, internal_packages, members
 from rn_forge.kiln.constants import CONFIG_PATH
-from rn_forge.kiln.modules.core import cycle
-from rn_forge.kiln.modules.core.config import catalog
-from rn_forge.kiln.modules.core.config.manager import ConfigManager
 from rn_forge.kiln.modules.core.names import module_name
 from rn_forge.kiln.modules.docs import generate as docs_generator
 from rn_forge.kiln.modules.docs import scaffold as docs_scaffold
@@ -43,9 +42,18 @@ def add_package(root: Path, name: str, module: str | None) -> ApplyResult:
     config = ConfigManager().load(root)
     catalog.write(root, config)
     if internal:
-        python_scaffold.add_internal_package(root, config, name)
+        python_scaffold.add_internal_package(
+            root, config, name, tooling.root_groups(config)
+        )
     else:
-        python_scaffold.add_package(root, config, name, config.owner, config.name)
+        python_scaffold.add_package(
+            root,
+            config,
+            name,
+            config.owner,
+            config.name,
+            tooling.root_groups(config),
+        )
         docs_scaffold.add_package(root, config, name)
     result = cycle.apply(root)
     bans.reconcile(root, config)

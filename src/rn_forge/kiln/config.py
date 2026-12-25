@@ -1,20 +1,21 @@
 """The committed `.rn-forge/kiln/config.toml`, validated.
 
-`KilnConfig` is what every module's artifacts and checks read. Loading one goes
-through the config manager, so the file is validated against this kiln's
-schema every time it is read.
+`KilnConfig` is what every module's artifacts and checks read.
+`rn_forge.kiln.composition.manager.load` reads one, validating the file
+against this kiln's schema every time.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from pydantic import Field, SerializeAsAny, ValidationInfo, field_validator
 
 from rn_forge.kiln import archetypes
-from rn_forge.kiln.archetypes import Archetype
+from rn_forge.kiln.archetypes import RN_FORGE_PREFIX, Archetype, Dependencies
+from rn_forge.kiln.constants import DOCS_SITE_VERBS, ROOT_VERBS, WEB_APP_VERBS
 from rn_forge.kiln.modules.cicd import controls, registry
 from rn_forge.kiln.modules.cicd.config import CiConfig, resolve_release
 from rn_forge.kiln.modules.core.config.schema import (
@@ -39,10 +40,7 @@ from rn_forge.kiln.modules.python.config import (
     RawImportsPart,
     WebApiSettings,
 )
-from rn_forge.kiln.modules.tasks.config import TasksConfig, root_verbs
-
-if TYPE_CHECKING:
-    from rn_forge.kiln.modules.tasks.surface import PublicTask
+from rn_forge.kiln.modules.tasks.config import TasksConfig
 
 __all__ = [
     "SECTION_OWNERS",
@@ -55,13 +53,16 @@ __all__ = [
     "api_settings",
     "backend_row",
     "docs_members",
+    "for_config",
     "frontend_row",
     "import_contracts",
     "internal_packages",
+    "is_virtual_root",
     "member_module",
     "members",
     "package_module",
     "part",
+    "pyproject_paths",
     "raw_imports",
     "release_group",
     "root_verbs",
@@ -69,6 +70,11 @@ __all__ = [
     "web_project",
     "web_settings",
 ]
+
+
+_TOOLING = "rn-forge-tooling"
+
+_MKDOCS_VALIDATE = ("docs:build",)
 
 
 class WebAppSettings(ApiPart, WebPart, InternalPackagesPart):
@@ -135,19 +141,6 @@ class KilnConfig:
     """A validated config: the composed document, and typed reads of it."""
 
     document: ConfigDocument
-
-    @classmethod
-    def load(cls, root: Path) -> KilnConfig:
-        """Read and validate *root*'s config.
-
-        Raises:
-            AppException: The file is missing, unparseable, from a newer kiln,
-                or invalid — naming every failing key by its dotted path.
-        """
-        # The manager composes module schemas, and modules import this class.
-        from rn_forge.kiln.modules.core.config.manager import ConfigManager
-
-        return ConfigManager().load(root)
 
     @property
     def archetype(self) -> str:
@@ -230,13 +223,6 @@ class KilnConfig:
     def security_controls(self) -> str:
         """The security control catalog for this archetype."""
         return controls.render_catalog(self.archetype)
-
-    def public_tasks(self) -> list[PublicTask]:
-        """Every task the repository's task files expose."""
-        # tasks.surface imports this class, so a module-level import cycles.
-        from rn_forge.kiln.modules.tasks.surface import public_tasks
-
-        return public_tasks(self)
 
     def to_document(self) -> dict[str, Any]:
         """The config as a TOML-ready mapping, defaults included."""
@@ -346,3 +332,60 @@ def release_group(config: KilnConfig) -> str:
     """`independent` when a `node-lib` releases each project on its own, else `fixed`."""
     release = part(config, NodeReleasePart)
     return release.release_group if release is not None else "fixed"
+
+
+def root_verbs(config: KilnConfig) -> tuple[str, ...]:
+    """The root verbs *config*'s archetype renders and requires."""
+    if config.manifest.layout == "docs":
+        return DOCS_SITE_VERBS
+    return ROOT_VERBS + (WEB_APP_VERBS if config.manifest.frontend else ())
+
+
+def for_config(config: KilnConfig) -> Archetype:
+    """The archetype *config* names, adjusted by its settings.
+
+    A `python-tool` adds `rn-forge-tooling` to the dependency set,
+    the API's `backend` (a web archetype only) adds `rn-forge-<backend>`, and
+    the docs gate and an enabled licences check add their tasks to
+    `required_validate`.
+
+    Raises:
+        AppException: The config names an archetype this kiln does not ship.
+    """
+    archetype = archetypes.load(config.archetype)
+    required = list(archetype.dependencies.required)
+    allowed = list(archetype.dependencies.allowed)
+    api = api_settings(config)
+    if api is not None and api.backend:
+        framework = f"{RN_FORGE_PREFIX}{api.backend}"
+        required += [framework] if framework not in required else []
+        allowed += [framework] if framework not in allowed else []
+    if config.lifecycle:
+        required += [_TOOLING] if _TOOLING not in required else []
+        allowed += [_TOOLING] if _TOOLING not in allowed else []
+
+    required_validate = list(archetype.required_validate)
+    required_validate += _MKDOCS_VALIDATE
+    if config.licenses_enabled:
+        stack = "node" if archetype.layout == "node" else "python"
+        required_validate.append(f"{stack}:lint:licenses")
+
+    return archetype.model_copy(
+        update={
+            "dependencies": Dependencies(required=required, allowed=allowed),
+            "required_validate": required_validate,
+        }
+    )
+
+
+def pyproject_paths(config: KilnConfig) -> tuple[Path, ...]:
+    """Every `pyproject.toml` in the repo: the root, plus each workspace member."""
+    return (
+        Path("pyproject.toml"),
+        *(Path(p) / "pyproject.toml" for p in members(config)),
+    )
+
+
+def is_virtual_root(config: KilnConfig) -> bool:
+    """Whether the root `pyproject.toml` is a virtual workspace root with no `[project]`."""
+    return config.manifest.layout != "single"

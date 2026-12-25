@@ -3,10 +3,10 @@
 from __future__ import annotations
 import pytest
 from pathlib import Path
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from tests.modules.tasks.support import _load, _root
 from rn_forge.kiln.constants import ArchetypeName, BACKUPS, CONFIG_PATH, RENDERED
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 WEB_ROOTS = """
@@ -99,7 +99,7 @@ def test_clean_removes_the_scratch_root(tmp_path: Path) -> None:
     cmds = _load(root, "tasks/workspace.yml")["tasks"]["clean"]["cmds"]
     assert any(c.startswith("rm -rf ") and ".tmp" in c.split() for c in cmds)
     docs = _load(root, "tasks/docs.yml")["tasks"]["clean"]["cmds"]
-    site_dir = KilnConfig.load(root).docs_site_dir
+    site_dir = load_config(root).docs_site_dir
     assert any(c.startswith("rm -rf ") and site_dir in c.split() for c in docs)
 
     custom = _root(

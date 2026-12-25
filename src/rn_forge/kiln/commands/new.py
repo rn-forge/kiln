@@ -11,13 +11,16 @@ from rn_forge.commons.fs.documents import ConfigFormat, DocumentUtils
 from rn_forge.commons.lang.collections import DictUtils
 from rn_forge.commons.runtime.console import console
 
-from rn_forge.kiln import archetypes, migrations
+from rn_forge.kiln import archetypes
 from rn_forge.kiln.commands import ask, output
 from rn_forge.kiln.commands.packages import add_package
+from rn_forge.kiln.composition import catalog, cycle, tooling
+from rn_forge.kiln.composition.manager import ConfigManager, read_start
+from rn_forge.kiln.composition.manager import load as load_config
+from rn_forge.kiln.composition.registry import builtin
 from rn_forge.kiln.config import KilnConfig, docs_members, internal_packages
-from rn_forge.kiln.modules.core import cycle, kiln_ref, tooling
-from rn_forge.kiln.modules.core.config import catalog
-from rn_forge.kiln.modules.core.config.manager import ConfigManager, read_start
+from rn_forge.kiln.migrations import runner
+from rn_forge.kiln.modules.core import kiln_ref
 from rn_forge.kiln.modules.core.names import module_name
 from rn_forge.kiln.modules.core.process import run
 from rn_forge.kiln.modules.docs import generate as docs_generator
@@ -27,7 +30,6 @@ from rn_forge.kiln.modules.node import scaffold as node_scaffold
 from rn_forge.kiln.modules.python import bans
 from rn_forge.kiln.modules.python import scaffold as python_scaffold
 from rn_forge.kiln.modules.python import starter as python_starter
-from rn_forge.kiln.modules.registry import builtin
 
 __all__ = ["FLAG_NAMES", "STAGING", "flag_layer", "new", "resolve_config"]
 
@@ -143,7 +145,9 @@ def new(
     if resolved.manifest.python_product:
         raw_backend = workspace.parent / "backend"
         python_scaffold.scaffold_backend(raw_backend, bare)
-        python_scaffold.reconcile_backend(raw_backend, workspace, bare)
+        python_scaffold.reconcile_backend(
+            raw_backend, workspace, bare, tooling.root_groups(bare)
+        )
     else:
         tooling.write_root(workspace, bare)
     frontend_workspace = node_scaffold.scaffold_node(
@@ -154,11 +158,11 @@ def new(
     instructions_scaffold.scaffold(workspace, bare)
     scaffold_adr_index(workspace, bare)
 
-    result = cycle.apply(workspace, starters="", taken=migrations.IDS)
+    result = cycle.apply(workspace, starters="", taken=runner.IDS)
     for member in members:
         add_package(workspace, Path(member).name, declared.get(member))
-    bans.reconcile(workspace, KilnConfig.load(workspace))
-    packages = docs_members(KilnConfig.load(workspace))
+    bans.reconcile(workspace, load_config(workspace))
+    packages = docs_members(load_config(workspace))
     docs_generator.generate(
         workspace,
         packages,

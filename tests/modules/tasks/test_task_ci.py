@@ -10,8 +10,7 @@ from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import YamlUtils
 from rn_forge.kiln import archetypes
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.tasks import TASKS
 from rn_forge.kiln.modules.tasks.config import GENERATED_NAMESPACES
 from tests.modules.tasks.support import (
@@ -32,6 +31,7 @@ from tests.modules.tasks.support import (
     _unmarked,
 )
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 CI_LINT_CHECKS = {
@@ -72,7 +72,7 @@ def test_every_archetype_renders_ci_yml(
     tmp_path: Path, archetype: str, extra: str
 ) -> None:
     root = _ci_root(tmp_path, archetype, extra)
-    rendered = {a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)}
+    rendered = {a.path: a.content for a in TASKS.artifacts(load_config(root), root)}
     assert "tasks/ci.yml" in rendered
     assert YamlUtils.load(rendered["Taskfile.yml"])["includes"]["ci"] == "tasks/ci.yml"
 
@@ -82,7 +82,7 @@ def _include_namespaces(tmp_path: Path, archetype: str, extra: str) -> set[str]:
         root = _node_lib_root(tmp_path)
     else:
         root = _ci_root(tmp_path, archetype, extra)
-    rendered = {a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)}
+    rendered = {a.path: a.content for a in TASKS.artifacts(load_config(root), root)}
     return set(YamlUtils.load(rendered["Taskfile.yml"])["includes"])
 
 
@@ -103,7 +103,7 @@ def test_every_reserved_namespace_is_rendered_somewhere(tmp_path: Path) -> None:
         ArchetypeName.PYTHON_TOOL,
         "\n[ci.checks]\nrelease-evidence = true\n",
     )
-    taskfile = TASKS.artifacts(KilnConfig.load(root), root)
+    taskfile = TASKS.artifacts(load_config(root), root)
     rendered |= set(
         YamlUtils.load(next(a.content for a in taskfile if a.path == "Taskfile.yml"))[
             "includes"
@@ -194,7 +194,7 @@ def test_an_include_cannot_take_a_generated_namespace(
         encoding="utf-8",
     )
     with pytest.raises(AppException, match=r"tasks\.includes\.0\.namespace"):
-        KilnConfig.load(root)
+        load_config(root)
 
 
 def test_node_yml_holds_the_toolchain(tmp_path: Path) -> None:
@@ -207,7 +207,7 @@ def test_node_yml_holds_the_toolchain(tmp_path: Path) -> None:
         assert tasks[name]["desc"].strip()
         if name != "test":
             assert tasks[name]["cmds"] == cmds
-    paths = [a.path for a in TASKS.artifacts(KilnConfig.load(root), root)]
+    paths = [a.path for a in TASKS.artifacts(load_config(root), root)]
     assert paths.index("tasks/node.yml") == paths.index("tasks/web.yml") + 1
     assert _load(root, "Taskfile.yml")["includes"]["node"] == "tasks/node.yml"
 
@@ -260,7 +260,7 @@ def test_only_python_web_app_renders_node_yml(
     tmp_path: Path, archetype: str, extra: str
 ) -> None:
     root = _ci_root(tmp_path, archetype, extra)
-    rendered = {a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)}
+    rendered = {a.path: a.content for a in TASKS.artifacts(load_config(root), root)}
     assert "tasks/node.yml" not in rendered
     assert "node" not in YamlUtils.load(rendered["Taskfile.yml"])["includes"]
 
@@ -284,7 +284,7 @@ def test_node_lint_is_unknown_on_python_tool(tmp_path: Path) -> None:
         extra='\n[tasks]\n[tasks.command_overrides]\n"node:lint" = "echo hi"\n',
     )
     with pytest.raises(AppException, match="node:lint"):
-        TASKS.artifacts(KilnConfig.load(root), root)
+        TASKS.artifacts(load_config(root), root)
 
 
 def test_node_yml_adds_typecheck_and_e2e_for_node_lib(
@@ -476,7 +476,7 @@ def test_single_member_ci_test_does_not_forward_cli_args(
     tmp_path: Path, archetype: str, extra: str
 ) -> None:
     root = _ci_root(tmp_path, archetype, extra)
-    rendered = {a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)}
+    rendered = {a.path: a.content for a in TASKS.artifacts(load_config(root), root)}
     test = YamlUtils.load(rendered["tasks/ci.yml"])["tasks"]["test"]
     if archetype == ArchetypeName.PYTHON_LIB:
         assert all("vars" not in c for c in test["cmds"] if isinstance(c, dict))

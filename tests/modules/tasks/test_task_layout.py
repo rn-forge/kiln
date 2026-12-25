@@ -11,9 +11,8 @@ from pathlib import Path
 import pytest
 from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.kiln.constants import ArchetypeName, ROOT_VERBS, STATE_PATH, WEB_APP_VERBS
-from rn_forge.kiln import archetypes
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.config import for_config
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.core.steps import step_commands
 from rn_forge.kiln.modules.tasks.taskfile import include_map, task_refs, task_specs
 from tests.modules.tasks import graph as taskgraph
@@ -25,6 +24,7 @@ from tests.modules.tasks.support import (
     _load,
     _node_lib_root,
 )
+from rn_forge.kiln.composition.manager import load as load_config
 
 REACH_CELLS = [
     *RENDER_CELLS,
@@ -139,10 +139,10 @@ def test_every_required_validate_task_is_reachable_from_validate(
     tmp_path: Path, archetype: str, extra: str
 ) -> None:
     root = _applied(tmp_path, archetype, extra)
-    config = KilnConfig.load(root)
+    config = load_config(root)
     graph, namespaces = taskgraph.load_graph(root)
     reachable = taskgraph.reachable_from("validate", graph, namespaces)
-    required = set(archetypes.for_config(config).required_validate)
+    required = set(for_config(config).required_validate)
     assert required <= reachable, required - reachable
 
 

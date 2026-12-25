@@ -6,10 +6,9 @@ import subprocess
 from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import YamlUtils
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.cicd.checks import hooks as hooks_check, pins as pins_check
 from rn_forge.kiln.modules.cicd.config import GENERATED_JOBS
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from tests.conftest import requires
 from tests.modules.cicd.support import (
     ARCHETYPES,
@@ -23,6 +22,7 @@ from tests.modules.cicd.support import (
     _with_ci,
 )
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 UMBRELLA = "\n[ci.checks]\numbrella-release = true\n"
@@ -137,7 +137,7 @@ def test_web_app_still_renders_node_steps(tmp_path: Path) -> None:
 def test_node_key_is_refused(tmp_path: Path) -> None:
     root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), "node = true\n")
     with pytest.raises(AppException):
-        KilnConfig.load(root)
+        load_config(root)
 
 
 @pytest.mark.parametrize(
@@ -157,14 +157,14 @@ def test_bad_hook_paths_are_refused(tmp_path: Path, path: str) -> None:
         f'\n[ci.hooks]\nsetup = ["{path}"]\n',
     )
     with pytest.raises(AppException):
-        KilnConfig.load(root)
+        load_config(root)
 
 
 def test_duplicate_hooks_are_refused(tmp_path: Path) -> None:
     extra = '\n[ci.hooks]\nsetup = ["./.github/actions/a", "./.github/actions/a"]\n'
     root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), extra)
     with pytest.raises(AppException):
-        KilnConfig.load(root)
+        load_config(root)
 
 
 def test_declared_job_renders_as_a_call(tmp_path: Path) -> None:
@@ -216,14 +216,14 @@ def test_bad_uses_is_refused(tmp_path: Path, uses: str) -> None:
     extra = f'\n[[ci.jobs]]\nname = "extra"\nuses = "{uses}"\n'
     root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), extra)
     with pytest.raises(AppException):
-        KilnConfig.load(root)
+        load_config(root)
 
 
 def test_task_key_is_refused(tmp_path: Path) -> None:
     extra = f'\n[[ci.jobs]]\nname = "extra"\nuses = "{CALL}"\ntask = "validate"\n'
     root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), extra)
     with pytest.raises(AppException):
-        KilnConfig.load(root)
+        load_config(root)
 
 
 @pytest.mark.parametrize(
@@ -245,14 +245,14 @@ def test_job_name_collision_is_refused(tmp_path: Path, name: str) -> None:
     extra = f'\n[[ci.jobs]]\nname = "{name}"\nuses = "{CALL}"\n'
     root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), extra)
     with pytest.raises(AppException):
-        KilnConfig.load(root)
+        load_config(root)
 
 
 def test_duplicate_declared_names_are_refused(tmp_path: Path) -> None:
     extra = f'\n[[ci.jobs]]\nname = "a"\nuses = "{CALL}"\n' * 2
     root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_TOOL), extra)
     with pytest.raises(AppException):
-        KilnConfig.load(root)
+        load_config(root)
 
 
 @requires("actionlint")
@@ -305,5 +305,5 @@ def test_every_cell_passes_ci_pins_and_ci_hooks(
     else:
         root = _root(tmp_path, archetype)
     cycle.apply(root)
-    assert pins_check.check(KilnConfig.load(root), root) == []
-    assert hooks_check.check(KilnConfig.load(root), root) == []
+    assert pins_check.check(load_config(root), root) == []
+    assert hooks_check.check(load_config(root), root) == []

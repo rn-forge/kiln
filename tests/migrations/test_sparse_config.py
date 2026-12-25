@@ -10,11 +10,12 @@ from typing import Any
 import pytest
 from tests.conftest import write_config
 
-from rn_forge.kiln import migrations
 from rn_forge.kiln.commands.apply import apply
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.constants import CONFIG_PATH, STATE_PATH
-from rn_forge.kiln.modules.core.config import catalog
+from rn_forge.kiln.composition import catalog
+from rn_forge.kiln.composition.manager import load as load_config
+from rn_forge.kiln.migrations import runner
+from rn_forge.kiln.migrations.base import Migrated
 
 FIXTURES = Path(__file__).parent.parent / "fixtures" / "migrations" / "sparse_config"
 KEY = "docs.site_dir"
@@ -45,8 +46,8 @@ def _tree(root: Path) -> dict[Path, bytes]:
     }
 
 
-def _run(root: Path, tmp_path: Path) -> migrations.Migrated:
-    return migrations.run(root, KilnConfig.load(root), home=tmp_path / "home")
+def _run(root: Path, tmp_path: Path) -> Migrated:
+    return runner.run(root, load_config(root), home=tmp_path / "home")
 
 
 def test_an_unchanged_default_is_commented(tmp_path: Path) -> None:
@@ -138,7 +139,7 @@ def test_the_adopter_configs_become_sparse(tmp_path: Path, repo: str) -> None:
     (root / CONFIG_PATH.parent).mkdir(parents=True)
     shutil.copy(FIXTURES / repo / "config.toml", root / CONFIG_PATH)
     shutil.copy(FIXTURES / repo / "state.json", root / STATE_PATH)
-    migration = migrations.run(root, KilnConfig.load(root), home=tmp_path / "home")
+    migration = runner.run(root, load_config(root), home=tmp_path / "home")
     assert list(migration.commented) == COMMENTED[repo]
     assert migration.config is not None
     kept = catalog.set_paths(migration.config.document)

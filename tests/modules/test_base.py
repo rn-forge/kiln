@@ -11,9 +11,9 @@ import pytest
 
 from rn_forge.commons.exceptions import AppException
 
-from rn_forge.kiln.modules import registry
+from rn_forge.kiln.composition import registry
 from rn_forge.kiln.modules.base import KilnModule, ModuleRegistry, Option
-from rn_forge.kiln.modules.registry import builtin
+from rn_forge.kiln.composition.registry import builtin
 
 PYRIGHT = Path(sys.executable).parent / "pyright"
 

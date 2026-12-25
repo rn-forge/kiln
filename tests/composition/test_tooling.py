@@ -9,24 +9,22 @@ from pathlib import Path
 import pytest
 from tests.conftest import write_config
 
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.cicd.config import CICD_TOOLS
 from rn_forge.kiln.modules.core import CORE
-from rn_forge.kiln.modules.core.tooling import (
-    CORE_TOOLS,
-    distribution,
-    root_groups,
-    write_root,
-)
+from rn_forge.kiln.modules.core.tooling import CORE_TOOLS, distribution
+from rn_forge.kiln.composition.tooling import root_groups, write_root
 from rn_forge.kiln.modules.core.versions import PYTHON_VERSION
 from rn_forge.kiln.modules.cicd import CICD
 from rn_forge.kiln.modules.docs import DOCS
-from rn_forge.kiln.modules.instructions import INSTRUCTIONS
+from rn_forge.kiln.modules.instructions import InstructionsModule
 from rn_forge.kiln.modules.node import NODE
 from rn_forge.kiln.modules.python import PYTHON
 from rn_forge.kiln.modules.python.pyproject import PYTHON_TOOLS
 from rn_forge.kiln.modules.tasks import TASKS
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
+
+INSTRUCTIONS = InstructionsModule(TASKS.public_tasks)
 
 DEV = [
     "actionlint-py>=1.7",
@@ -83,7 +81,7 @@ def test_root_groups_match_todays_lists(
     tmp_path: Path, archetype: str, extra: dict[str, object]
 ) -> None:
     write_config(tmp_path, archetype, name="demo", **extra)  # type: ignore[arg-type]
-    config = KilnConfig.load(tmp_path)
+    config = load_config(tmp_path)
     assert root_groups(config) == _expected(archetype)
 
 
@@ -91,7 +89,7 @@ def test_each_module_contributes_only_its_tools(tmp_path: Path) -> None:
     write_config(
         tmp_path, ArchetypeName.PYTHON_LIB, name="demo", packages=["packages/a"]
     )
-    config = KilnConfig.load(tmp_path)
+    config = load_config(tmp_path)
     assert CORE.tool_dependencies(config) == {
         "dev": ["google-yamlfmt>=0.21.0", "taplo>=0.9"]
     }
@@ -128,7 +126,7 @@ def test_each_module_contributes_only_its_tools(tmp_path: Path) -> None:
 
 def test_no_entry_is_listed_twice(tmp_path: Path) -> None:
     write_config(tmp_path, ArchetypeName.PYTHON_APP, name="demo")
-    config = KilnConfig.load(tmp_path)
+    config = load_config(tmp_path)
     entries = [
         entry
         for module in (CORE, PYTHON, NODE, DOCS, TASKS, CICD, INSTRUCTIONS)
@@ -150,7 +148,7 @@ def _version_key(version: str) -> tuple[int, ...]:
 
 def test_floors_match_the_lock() -> None:
     lock = tomllib.loads(
-        (Path(__file__).parents[3] / "uv.lock").read_text(encoding="utf-8")
+        (Path(__file__).parents[2] / "uv.lock").read_text(encoding="utf-8")
     )
     locked = {package["name"]: package["version"] for package in lock["package"]}
     for entry in [*CORE_TOOLS, *CICD_TOOLS, *PYTHON_TOOLS]:
@@ -192,7 +190,7 @@ def test_write_root_writes_the_tooling_root(
     tmp_path: Path, archetype: str, extra: dict[str, object]
 ) -> None:
     write_config(tmp_path, archetype, name="demo", **extra)  # type: ignore[arg-type]
-    config = KilnConfig.load(tmp_path)
+    config = load_config(tmp_path)
     write_root(tmp_path, config)
     document = tomllib.loads((tmp_path / "pyproject.toml").read_text(encoding="utf-8"))
     groups = root_groups(config)
@@ -215,7 +213,7 @@ def test_a_tooling_root_has_no_python_tools(
     write_config(tmp_path, archetype, name="demo", **extra)  # type: ignore[arg-type]
     names = {
         distribution(entry)
-        for entries in root_groups(KilnConfig.load(tmp_path)).values()
+        for entries in root_groups(load_config(tmp_path)).values()
         for entry in entries
     }
     assert not names & {

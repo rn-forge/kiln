@@ -5,7 +5,7 @@ import json
 import pytest
 from pathlib import Path
 from rn_forge.commons.fs.documents import YamlUtils
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from typing import cast
 from tests.modules.tasks.support import (
     SIX_ARCHETYPES,

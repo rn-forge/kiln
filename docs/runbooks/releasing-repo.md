@@ -24,8 +24,9 @@ gh api 'repos/<owner>/<repo>/contents/.rn-forge/kiln/state.json' \
 - A repository you cannot read counts as not listing the ID.
 - `legacy_tree` also refuses an old tree under `$RNF_HOME/kiln/`, which no
   `state.json` shows: check each machine that runs kiln as well.
-- To remove it, delete the module, its entry in `migrations/__init__.py` and its
-  test. The ID stays in each `state.json` that recorded it.
+- To remove it, delete the module, its entry in `migrations/runner.py` or
+  `migrations/conversions.py`, and its test. The ID stays in each `state.json`
+  that recorded it.
 
 ## After the release
 

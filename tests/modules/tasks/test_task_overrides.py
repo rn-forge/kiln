@@ -5,12 +5,12 @@ import re
 from pathlib import Path
 import pytest
 from rn_forge.commons.exceptions import AppException
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.tasks import TASKS, artifacts
 from tests.conftest import requires
 from tests.modules.tasks.support import _load, _root, _run_task
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 TEMPLATES = Path(artifacts.__file__).parent / "templates" / "tasks"
 
@@ -96,4 +96,4 @@ def test_a_retired_override_key_is_refused(tmp_path: Path, key: str) -> None:
         extra=f'\n[tasks]\n[tasks.command_overrides]\n"{key}" = "echo hi"\n',
     )
     with pytest.raises(AppException, match=re.escape(key)):
-        TASKS.artifacts(KilnConfig.load(root), root)
+        TASKS.artifacts(load_config(root), root)

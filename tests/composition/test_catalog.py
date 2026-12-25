@@ -9,12 +9,13 @@ import pytest
 
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core.config import catalog
-from rn_forge.kiln.modules.core.config.manager import ConfigManager
+from rn_forge.kiln.composition import catalog
+from rn_forge.kiln.composition.manager import ConfigManager
 from rn_forge.kiln.modules.core.config.schema import RootConfig
 from tests.conftest import write_config
 from tests.test_config_owners import CELLS
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 CONFIG = Path(".rn-forge") / "kiln" / "config.toml"
 
@@ -139,7 +140,7 @@ def test_catalog_config_round_trips_through_load(tmp_path: Path) -> None:
     )
     first = _written(tmp_path, config)
 
-    loaded = KilnConfig.load(tmp_path)
+    loaded = load_config(tmp_path)
 
     assert catalog.set_paths(loaded.document) == catalog.set_paths(config.document)
     assert loaded.document.model_dump() == config.document.model_dump()
@@ -174,7 +175,7 @@ def test_render_puts_a_tables_scalars_first_whatever_the_key_order() -> None:
 
 
 def _render(root: Path) -> str:
-    return catalog.render(KilnConfig.load(root), header=catalog.CONFIG_HEADER)
+    return catalog.render(load_config(root), header=catalog.CONFIG_HEADER)
 
 
 def test_set_paths_names_leaves_not_tables(tmp_path: Path) -> None:
@@ -186,7 +187,7 @@ def test_set_paths_names_leaves_not_tables(tmp_path: Path) -> None:
         ),
     )
 
-    paths = catalog.set_paths(KilnConfig.load(tmp_path).document)
+    paths = catalog.set_paths(load_config(tmp_path).document)
 
     assert "tasks.extra_refs" in paths
     assert paths.isdisjoint({"docs", "docs.site_dir", "tasks.extra_refs.test"})
@@ -222,12 +223,12 @@ def test_a_sparse_render_round_trips(
 ) -> None:
     del expected
     root = write_config(tmp_path, archetype, name="demo", **extra)  # type: ignore[arg-type]
-    loaded = KilnConfig.load(root)
+    loaded = load_config(root)
     (root / CONFIG).write_text(
         catalog.render(loaded, header=catalog.CONFIG_HEADER), encoding="utf-8"
     )
 
-    again = KilnConfig.load(root)
+    again = load_config(root)
 
     assert again.document.model_dump() == loaded.document.model_dump()
     assert catalog.set_paths(again.document) == catalog.set_paths(loaded.document)
@@ -238,7 +239,7 @@ def test_a_commented_key_follows_a_changed_default(
 ) -> None:
     root = write_config(tmp_path)
 
-    assert KilnConfig.load(root).docs_site_dir == changed_site_dir
+    assert load_config(root).docs_site_dir == changed_site_dir
     assert f'# site_dir = "{changed_site_dir}"' in _render(root)
 
 

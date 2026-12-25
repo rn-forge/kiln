@@ -16,9 +16,11 @@ from rn_forge.kiln.modules.base import StarterModule
 from rn_forge.kiln.modules.node import NODE
 from rn_forge.kiln.modules.node.angular import NGKIT_RANGE, add_ngkit
 from rn_forge.kiln.modules.node.scaffold import reconcile_node
-from rn_forge.kiln.modules.core.tooling import write_root
+from rn_forge.kiln.composition.tooling import write_root
 from rn_forge.kiln.modules.python.scaffold import reconcile_backend, scaffold_backend
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
+from rn_forge.kiln.composition.tooling import root_groups
 
 
 def scaffold(root: Path, config: KilnConfig) -> None:
@@ -30,7 +32,7 @@ def scaffold(root: Path, config: KilnConfig) -> None:
     raw = root.parent / f"{root.name}-raw"
     raw.mkdir()
     scaffold_backend(raw, config)
-    reconcile_backend(raw, root, config)
+    reconcile_backend(raw, root, config, root_groups(config))
 
 
 FIXTURE = Path(__file__).parents[2] / "fixtures" / "scaffold" / "nx-angular"
@@ -57,7 +59,7 @@ def _config(
     path.write_text(
         WEB_CONFIG.format(archetype=archetype, extra=extra), encoding="utf-8"
     )
-    return KilnConfig.load(root)
+    return load_config(root)
 
 
 def _starter(config: KilnConfig, root: Path) -> tuple[Artifact, ...]:

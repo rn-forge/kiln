@@ -17,8 +17,8 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import OutputMode, console
 from rn_forge.kiln import archetypes, checks
 from rn_forge.kiln.commands.new import FLAG_NAMES, flag_layer
-from rn_forge.kiln.modules.core.config.manager import ConfigManager
-from rn_forge.kiln.modules.registry import builtin
+from rn_forge.kiln.composition.manager import ConfigManager
+from rn_forge.kiln.composition.registry import builtin
 from tests.conftest import new_repo, requires
 from typing import Any
 from tests.commands.new_support import _last_json

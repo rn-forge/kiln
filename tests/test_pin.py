@@ -12,12 +12,13 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import OutputMode, console
 
 from rn_forge.kiln.commands.upgrade import upgrade
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.main import app
-from rn_forge.kiln.modules.core import cycle, kiln_ref
+from rn_forge.kiln.modules.core import kiln_ref
+from rn_forge.kiln.composition import cycle
 
 from tests.conftest import git, write_config
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
+from rn_forge.kiln.composition.manager import load as load_config
 
 CONFIG = Path(CONFIG_PATH.as_posix())
 
@@ -169,10 +170,10 @@ def test_a_branch_ref_repository_migrates(root: Path, kiln_remote_sha: str) -> N
     path = root / CONFIG
     path.write_text(path.read_text() + '\n[kiln]\nref = "feature/v1"\n')
     with pytest.raises(AppException):
-        KilnConfig.load(root)
+        load_config(root)
     upgrade("feature/v1", pin_only=True)
     assert _kiln(root) == {"ref": kiln_remote_sha, "track": "feature/v1"}
-    KilnConfig.load(root)
+    load_config(root)
 
 
 def test_show_prints_the_ref(

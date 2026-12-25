@@ -23,11 +23,11 @@ from rn_forge.kiln.commands.apply import apply
 from rn_forge.kiln.commands.doctor import doctor
 from rn_forge.kiln.commands import output
 from rn_forge.kiln.commands.doctor import full as doctor_full
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.core.checks.generated import digest
 from rn_forge.kiln.modules.python import bans
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 @pytest.fixture
@@ -153,7 +153,7 @@ def _break_quality(root: Path) -> None:
         lambda text: re.sub(r'\s*"rn-forge-commons[^"]*",?', "", text),
     )
     # The bans follow the declared floors; keep the ownership scope clean.
-    bans.reconcile(root, KilnConfig.load(root))
+    bans.reconcile(root, load_config(root))
 
 
 def _break_pin(root: Path) -> None:

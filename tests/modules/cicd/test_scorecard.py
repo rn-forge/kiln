@@ -5,7 +5,6 @@ import pytest
 from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import YamlUtils
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core.pins import load_pins
 from rn_forge.kiln.modules.cicd.config import GENERATED_JOBS
 from tests.modules.cicd.support import (
@@ -19,6 +18,7 @@ from tests.modules.cicd.support import (
     _with_ci,
 )
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 SCORECARD = ".github/workflows/scorecard.yml"
@@ -91,7 +91,7 @@ def test_generated_job_name(tmp_path: Path) -> None:
     extra = f'\n[[ci.jobs]]\nname = "scorecard"\nuses = "{CALL}"\n'
     root = _with_ci(_root(tmp_path, ArchetypeName.PYTHON_LIB), extra)
     with pytest.raises(AppException):
-        KilnConfig.load(root)
+        load_config(root)
 
 
 def _actions_entry(root: Path) -> dict[str, object]:

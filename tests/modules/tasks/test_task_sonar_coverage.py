@@ -8,9 +8,9 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
-from rn_forge.kiln.config import KilnConfig, api_package, internal_packages
+from rn_forge.kiln.config import api_package, internal_packages
 from rn_forge.kiln.constants import ArchetypeName
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from tests.conftest import requires, write_config
 from tests.modules.tasks.support import (
     ARCHETYPES,
@@ -21,6 +21,7 @@ from tests.modules.tasks.support import (
     _run_task,
     _web_root,
 )
+from rn_forge.kiln.composition.manager import load as load_config
 
 PYTHON = [
     *ARCHETYPES,
@@ -51,7 +52,7 @@ def test_single_and_web_test_legs_write_a_named_data_file(tmp_path: Path) -> Non
         name="demo",
         packages=["packages/core"],
     )
-    config = KilnConfig.load(root)
+    config = load_config(root)
     (cmd,) = _ci_tasks(root)["tasks"]["test"]["cmds"]  # type: ignore[index]
     (core,) = internal_packages(config)
     assert FILE in cmd
@@ -66,7 +67,7 @@ def test_single_and_web_test_legs_write_a_named_data_file(tmp_path: Path) -> Non
         "fastapi",
         extra='packages = ["packages/core"]',
     )
-    config = KilnConfig.load(web)
+    config = load_config(web)
     cmds = _ci_tasks(web)["tasks"]["test"]["cmds"]  # type: ignore[index]
     text = "\n".join(cmds)
     assert "combine" not in text

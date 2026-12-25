@@ -34,7 +34,7 @@ def test_subprocess_only_in_the_process_helper() -> None:
     helper = MODULES / "core" / "process.py"
     importers: list[str] = []
     executors: list[str] = []
-    for path in _python_files(MODULES, COMMANDS):
+    for path in _python_files(MODULES, COMMANDS, KILN / "composition"):
         text = path.read_text(encoding="utf-8")
         for node in ast.walk(ast.parse(text)):
             if isinstance(node, ast.Import) and any(

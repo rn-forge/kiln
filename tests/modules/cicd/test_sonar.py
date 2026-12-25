@@ -5,7 +5,6 @@ import pytest
 import subprocess
 from pathlib import Path
 from rn_forge.commons.lang.models import ModelValidationError
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core.pins import load_pins
 from tests.modules.cicd.test_ci_ok import _jobs, _write
 from tests.modules.cicd.support import (
@@ -17,6 +16,7 @@ from tests.modules.cicd.support import (
 )
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
 from tests.conftest import write_config
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 SONAR_PROPERTIES = "sonar-project.properties"
@@ -197,10 +197,10 @@ def test_ci_config_accepts_both_lists_under_every_archetype(
             archetype,
             'sonar_exclusions = ["a/**"]\nsonar_coverage_exclusions = ["b/**"]\n',
         )
-        ci = KilnConfig.load(root).document.ci
+        ci = load_config(root).document.ci
         assert ci.sonar_exclusions == ["a/**"]
         assert ci.sonar_coverage_exclusions == ["b/**"]
-        plain = KilnConfig.load(_sonar_root(tmp_path / f"{archetype}-plain", archetype))
+        plain = load_config(_sonar_root(tmp_path / f"{archetype}-plain", archetype))
         assert plain.document.ci.sonar_exclusions == []
         assert plain.document.ci.sonar_coverage_exclusions == []
 
@@ -210,7 +210,7 @@ def test_ci_config_accepts_both_lists_under_every_archetype(
 def test_a_bad_entry_is_refused(tmp_path: Path, key: str, entry: str) -> None:
     root = _sonar_root(tmp_path, ArchetypeName.NODE_LIB, f"{key} = [{entry}]\n")
     with pytest.raises(ModelValidationError) as caught:
-        KilnConfig.load(root)
+        load_config(root)
     assert {(error.path, error.kind) for error in caught.value.errors} == {
         (f"ci.{key}", "value_error")
     }

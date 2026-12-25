@@ -15,7 +15,7 @@ from tests.conftest import snapshot
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
 from rn_forge.kiln.commands.configure import configure
 from rn_forge.kiln.commands.doctor import doctor
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 
 WRITE = "Write config.toml and apply?"
 

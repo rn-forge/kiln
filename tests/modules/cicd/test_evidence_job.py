@@ -7,7 +7,7 @@ import subprocess
 from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.kiln.modules.cicd import controls
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from tests.conftest import requires
 from tests.modules.cicd.support import (
     ARCHETYPES,

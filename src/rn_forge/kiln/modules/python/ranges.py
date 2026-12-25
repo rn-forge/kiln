@@ -10,7 +10,10 @@ from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.lang.collections import DictUtils
 
 from rn_forge.kiln import archetypes
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.config import (
+    KilnConfig,
+    pyproject_paths,
+)
 from rn_forge.kiln.constants import PYKIT_RAW
 from rn_forge.kiln.modules.core.tooling import distribution
 from rn_forge.kiln.modules.python.checks.rn_forge_deps import (
@@ -63,7 +66,7 @@ def plan(config: KilnConfig, root: Path) -> list[Move]:
     """Find all requirements below kiln's pin table in the repository."""
     members = workspace_members(config, root)
     moves: list[Move] = []
-    for relative in archetypes.pyproject_paths(config):
+    for relative in pyproject_paths(config):
         path = root / relative
         if path.exists():
             for entries in _arrays(DocumentUtils.read(path)):

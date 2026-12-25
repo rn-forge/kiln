@@ -19,10 +19,10 @@ from rn_forge.commons.findings import Severity
 from rn_forge.kiln.constants import ArchetypeName, PYKIT_GIT
 from rn_forge.kiln import archetypes, checks
 from rn_forge.kiln.commands.doctor import doctor
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.python import bans, replacements
 from rn_forge.kiln.modules.python.checks import rn_forge_deps
 from rn_forge.kiln.modules.python.replacements import Replacement
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 def pinned(distribution: str) -> str:
@@ -571,7 +571,7 @@ def test_behind_does_not_fail_doctor(rendered_copy: Callable[..., Path]) -> None
         ),
         encoding="utf-8",
     )
-    bans.reconcile(root, KilnConfig.load(root))
+    bans.reconcile(root, load_config(root))
 
     doctor([root])
     assert [(f.code, f.severity) for f in checks.run(root)] == [

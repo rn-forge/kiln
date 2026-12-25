@@ -16,16 +16,19 @@ from rn_forge.commons.generation import Action, Artifact, Change
 from rn_forge.kiln.modules.base import ModuleRegistry
 from rn_forge.kiln.modules.cicd import CICD
 from rn_forge.kiln.modules.core import CORE
-from rn_forge.kiln.modules.core import cycle, derived
+from rn_forge.kiln.modules.core import derived
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.core.derived import DERIVED, NAV_BLOCK, managed_digest
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.docs import DocsModule, generate
 from rn_forge.kiln.modules.docs.nav import build_nav
-from rn_forge.kiln.modules.instructions import INSTRUCTIONS
+from rn_forge.kiln.modules.instructions import InstructionsModule
 from rn_forge.kiln.modules.node import NODE
 from rn_forge.kiln.modules.python import PYTHON
-from rn_forge.kiln.modules.registry import builtin
+from rn_forge.kiln.composition.registry import builtin
 from rn_forge.kiln.modules.tasks import TASKS
+
+INSTRUCTIONS = InstructionsModule(TASKS.public_tasks)
 
 CONFIG = (
     'schema_version = 1\n\n[repository]\nname = "demo"\nowner = "rn-forge"\narchetype = "python-tool"\n'
@@ -181,7 +184,7 @@ def _calls(path: Path) -> list[tuple[str, int]]:
 
 
 def test_one_classifier() -> None:
-    cycle_py = SRC / "rn_forge" / "kiln" / "modules" / "core" / "cycle.py"
+    cycle_py = SRC / "rn_forge" / "kiln" / "composition" / "cycle.py"
     callers = {
         path: calls
         for path in sorted((SRC / "rn_forge" / "kiln").rglob("*.py"))

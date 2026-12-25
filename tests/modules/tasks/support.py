@@ -8,11 +8,11 @@ import sys
 from collections.abc import Mapping
 from pathlib import Path
 from rn_forge.commons.fs.documents import YamlUtils
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.tasks import TASKS
 from tests.conftest import module_findings, LIB_PACKAGES, git, write_config
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 ARCHETYPES = (
@@ -37,7 +37,7 @@ def _root(
 
 
 def _codes(root: Path) -> list[str]:
-    return sorted(f.code for f in module_findings("tasks", KilnConfig.load(root), root))
+    return sorted(f.code for f in module_findings("tasks", load_config(root), root))
 
 
 def _run_task(
@@ -100,13 +100,13 @@ def _web_root(tmp_path: Path, archetype: str, backend: str, extra: str = "") -> 
 
 
 def _ci_tasks(root: Path) -> dict[str, object]:
-    rendered = {a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)}
+    rendered = {a.path: a.content for a in TASKS.artifacts(load_config(root), root)}
     return YamlUtils.load(rendered["tasks/ci.yml"])
 
 
 def _root_vars(root: Path) -> dict[str, str]:
     """The root Taskfile's `vars:`, which every included file inherits."""
-    rendered = {a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)}
+    rendered = {a.path: a.content for a in TASKS.artifacts(load_config(root), root)}
     return YamlUtils.load(rendered["Taskfile.yml"])["vars"]
 
 

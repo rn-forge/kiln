@@ -11,8 +11,7 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import YamlUtils
 from rn_forge.kiln.constants import ArchetypeName, ROOT_VERBS
 from rn_forge.kiln import archetypes
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.tasks import TASKS
 from tests.conftest import module_findings, git, requires
 from tests.modules.tasks.support import (
@@ -31,6 +30,7 @@ from tests.modules.tasks.support import (
     _run_task,
     _ci_root,
 )
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 def test_node_yml_is_byte_identical_in_both_cells(tmp_path: Path) -> None:
@@ -158,7 +158,7 @@ def test_a_python_tool_still_refuses_the_node_keys(tmp_path: Path) -> None:
         extra='\n[tasks]\n[tasks.command_overrides]\n"node:typecheck" = "echo hi"\n',
     )
     with pytest.raises(AppException, match="node:typecheck"):
-        TASKS.artifacts(KilnConfig.load(root), root)
+        TASKS.artifacts(load_config(root), root)
 
 
 PYTHON_TASKS = (
@@ -314,7 +314,7 @@ def test_old_keys_are_refused(tmp_path: Path, old: str) -> None:
         extra=f'\n[tasks]\n[tasks.command_overrides]\n"{old}" = "echo hi"\n',
     )
     with pytest.raises(AppException, match=re.escape(old)):
-        TASKS.artifacts(KilnConfig.load(root), root)
+        TASKS.artifacts(load_config(root), root)
 
 
 @pytest.mark.parametrize(
@@ -564,7 +564,7 @@ def test_extra_refs_run_in_root_validate_order(tmp_path: Path) -> None:
 
 
 def _load_from_render(root: Path) -> dict[str, object]:
-    rendered = {a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)}
+    rendered = {a.path: a.content for a in TASKS.artifacts(load_config(root), root)}
     return YamlUtils.load(rendered["Taskfile.yml"])
 
 
@@ -602,7 +602,7 @@ def test_ten_root_verbs(tmp_path: Path, archetype: str) -> None:
     } == set(ROOT_VERBS)
     assert not [
         f
-        for f in module_findings("tasks", KilnConfig.load(root), root)
+        for f in module_findings("tasks", load_config(root), root)
         if f.code.startswith("taskgraph")
     ]
 

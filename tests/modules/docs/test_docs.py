@@ -11,7 +11,6 @@ from rn_forge.commons.findings import Severity
 from rn_forge.commons.fs.blocks import ManagedBlock
 from rn_forge.commons.text.markdown import MarkdownUtils
 
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.docs import DOCS
 from rn_forge.kiln.modules.docs.areas import Area, load_areas
 from rn_forge.kiln.modules.docs.nav import (
@@ -24,6 +23,7 @@ from rn_forge.kiln.modules.docs.pages import kebab_findings, shipping_pages
 from rn_forge.kiln.modules.docs.policy import INSTRUCTION_BLOCK, INSTRUCTION_FILES
 from rn_forge.kiln.modules.docs.site import check_site
 from rn_forge.kiln.modules.docs.structure import check_structure
+from rn_forge.kiln.composition.manager import load as load_config
 
 AREAS = """\
 areas:
@@ -750,7 +750,7 @@ def test_areas_seed_header_says_kiln_derives_the_nav(tmp_path):
     )
     text = next(
         a.content
-        for a in DOCS.artifacts(KilnConfig.load(root), root)
+        for a in DOCS.artifacts(load_config(root), root)
         if a.key == "docs/_areas.yml"
     )
     assert "nav additions go here; kiln derives the rest" in text

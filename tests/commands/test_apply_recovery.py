@@ -14,7 +14,6 @@ from rn_forge.commons.runtime.console import OutputMode, console
 
 from tests.conftest import git
 
-from rn_forge.kiln import migrations
 from rn_forge.kiln.commands import output
 from rn_forge.kiln.commands.apply import apply
 from rn_forge.kiln.constants import (
@@ -24,8 +23,9 @@ from rn_forge.kiln.constants import (
     STATE_PATH,
     ArchetypeName,
 )
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.docs import generate
+from rn_forge.kiln.migrations import runner
 
 EPICS = "docs/specs/epics"
 MOVES = {
@@ -179,7 +179,7 @@ def test_a_failed_apply_restores_the_tree(
         raise AppException("boom")
 
     if where == "migration":
-        monkeypatch.setattr(migrations.MIGRATIONS[-1], "migrate", boom)
+        monkeypatch.setattr(runner.MIGRATIONS[-1], "migrate", boom)
     elif where == "finalize":
         real = generate.generate
 

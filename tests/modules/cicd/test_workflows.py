@@ -10,9 +10,8 @@ import subprocess
 from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.generation import Action, ArtifactKind
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.cicd import CICD
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from tests.conftest import actions as _actions, requires
 from tests.modules.cicd import workflows
 from tests.modules.cicd.support import (
@@ -25,6 +24,7 @@ from tests.modules.cicd.support import (
     _web_root,
 )
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 def _keys(archetype: str, keys: tuple[str, ...] = CI_KEYS) -> tuple[str, ...]:
@@ -39,7 +39,7 @@ def test_renders_exactly_the_module_s_template_inventory_rows(
     tmp_path: Path, archetype: str
 ) -> None:
     root = _root(tmp_path, archetype)
-    artifacts = CICD.artifacts(KilnConfig.load(root), root)
+    artifacts = CICD.artifacts(load_config(root), root)
     assert [(a.path, a.kind) for a in artifacts] == [
         (path, ArtifactKind.MANAGED) for path in _keys(archetype)
     ]

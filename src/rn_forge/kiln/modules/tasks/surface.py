@@ -3,23 +3,16 @@
 from __future__ import annotations
 
 from pathlib import PurePosixPath
-from typing import NamedTuple
 
 from rn_forge.commons.fs.documents import YamlUtils
 from rn_forge.commons.lang.collections import DictUtils
 
 from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.modules.base import PublicTask
 from rn_forge.kiln.modules.tasks import artifacts
 from rn_forge.kiln.modules.tasks.taskfile import include_map, task_specs
 
-__all__ = ["PublicTask", "public_tasks"]
-
-
-class PublicTask(NamedTuple):
-    """One task `task --list` shows."""
-
-    name: str
-    desc: str
+__all__ = ["public_tasks"]
 
 
 def _content(content: str | bytes) -> str:

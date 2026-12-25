@@ -12,8 +12,7 @@ from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import YamlUtils
 from rn_forge.kiln import archetypes
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.tasks import TASKS
 from tests.conftest import git, module_findings, requires
 from tests.modules.tasks.support import (
@@ -31,6 +30,7 @@ from tests.modules.tasks.support import (
     _web_root,
 )
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 # `uv run [--directory D --package P] X` becomes "run X in D"; `test -d` and the
@@ -40,7 +40,7 @@ _UV_SHIM = 'uv() { shift; if [ "$1" = --directory ]; then d=$2; shift 2; fi; if 
 
 def _ruff_commands(root: Path, task: str, item: str = "packages/alpha") -> list[str]:
     """The rendered `python:<task>` commands, workspace loops expanded for *item*."""
-    rendered = {a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)}
+    rendered = {a.path: a.content for a in TASKS.artifacts(load_config(root), root)}
     cmds = YamlUtils.load(rendered["tasks/python.yml"])["tasks"][task]["cmds"]
     return [
         (c["cmd"] if isinstance(c, dict) else c)
@@ -73,7 +73,7 @@ def _quality_root(tmp_path: Path, archetype: str) -> tuple[Path, Path]:
             'frontend = "angular"' if archetype == ArchetypeName.PYTHON_WEB_APP else ""
         )
         root = _web_root(tmp_path, archetype, "fastapi", extra=extra)
-        pkg = tmp_path / KilnConfig.load(root).settings.api_dir
+        pkg = tmp_path / load_config(root).settings.api_dir
     (pkg / "src").mkdir(parents=True)
     (pkg / "src" / "ok.py").write_text("x = 1\n", encoding="utf-8")
     return root, pkg
@@ -179,7 +179,7 @@ def test_a_workflow_calling_pnpm_directly_fails_ci_entrypoint(
         "      - name: Bad\n        run: pnpm install\n",
     )
     workflow.write_text(text, encoding="utf-8")
-    findings = entrypoint.check(KilnConfig.load(root), root)
+    findings = entrypoint.check(load_config(root), root)
     assert any(f.code == entrypoint.CODE for f in findings)
 
 
@@ -200,11 +200,11 @@ def test_backend_flag_changes_only_api_yml_and_the_client_wiring(
     )
     django_artifacts = {
         a.path: a.content
-        for a in TASKS.artifacts(KilnConfig.load(django_root), django_root)
+        for a in TASKS.artifacts(load_config(django_root), django_root)
     }
     fastapi_artifacts = {
         a.path: a.content
-        for a in TASKS.artifacts(KilnConfig.load(fastapi_root), fastapi_root)
+        for a in TASKS.artifacts(load_config(fastapi_root), fastapi_root)
     }
     assert set(django_artifacts) == set(fastapi_artifacts)
     differing = {
@@ -264,7 +264,7 @@ def _docs_build_cmds(tmp_path: Path, archetype: str, packages: list[str]) -> lis
         quoted = ", ".join(f'"packages/{p}"' for p in packages)
         text += f'\n[archetype."{archetype}"]\npackages = [{quoted}]\n'
     config.write_text(text, encoding="utf-8")
-    rendered = {a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)}
+    rendered = {a.path: a.content for a in TASKS.artifacts(load_config(root), root)}
     return YamlUtils.load(rendered["tasks/docs.yml"])["tasks"]["build"]["cmds"]
 
 
@@ -311,7 +311,7 @@ def _quality_tasks(tmp_path: Path, packages: bool) -> dict[str, list[object]]:
     text = config.read_text(encoding="utf-8")
     if not packages:
         config.write_text(text.split("[archetype")[0], encoding="utf-8")
-    rendered = {a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)}
+    rendered = {a.path: a.content for a in TASKS.artifacts(load_config(root), root)}
     tasks = YamlUtils.load(rendered["tasks/python.yml"])["tasks"]
     return {name: tasks[name]["cmds"] for name in QUALITY_PER_PACKAGE}
 
@@ -362,9 +362,7 @@ def test_lint_runs_full_only_when_asked(
 def test_ci_yml_is_rendered_for_every_archetype(tmp_path: Path) -> None:
     for archetype in ARCHETYPES:
         root = _root(tmp_path / archetype, archetype)
-        rendered = {
-            a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)
-        }
+        rendered = {a.path: a.content for a in TASKS.artifacts(load_config(root), root)}
         taskfile = YamlUtils.load(rendered["Taskfile.yml"])
         assert "tasks/ci.yml" in rendered, archetype
         assert taskfile["includes"]["ci"] == "tasks/ci.yml", archetype
@@ -538,7 +536,7 @@ def test_ci_tasks_take_the_directory_from_package_dir(
 def test_quality_loops_use_the_configured_paths(tmp_path: Path) -> None:
     rendered = {
         a.path: a.content
-        for a in TASKS.artifacts(KilnConfig.load(_libs_root(tmp_path)), tmp_path)
+        for a in TASKS.artifacts(load_config(_libs_root(tmp_path)), tmp_path)
     }
     python = YamlUtils.load(rendered["tasks/python.yml"])
     assert python["vars"]["PACKAGE_DIRS"] == "libs/alpha"
@@ -567,7 +565,7 @@ def test_the_libs_fixture_renders_and_validates(tmp_path: Path) -> None:
 def test_packages_dir_layout_renders_as_before(tmp_path: Path) -> None:
     root = _root(tmp_path, ArchetypeName.PYTHON_LIB)
     cmds = YamlUtils.load(
-        {a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)}[
+        {a.path: a.content for a in TASKS.artifacts(load_config(root), root)}[
             "tasks/python.yml"
         ]
     )["tasks"]["typecheck"]["cmds"]
@@ -614,7 +612,7 @@ def test_an_unknown_override_key_is_still_refused(tmp_path: Path) -> None:
         extra='\n[tasks]\n[tasks.command_overrides]\nbogus = "echo hi"\n',
     )
     with pytest.raises(AppException, match="bogus"):
-        TASKS.artifacts(KilnConfig.load(root), root)
+        TASKS.artifacts(load_config(root), root)
 
 
 KILN_REF = {"task": "kiln:doctor"}
@@ -675,12 +673,12 @@ CLIENT_DESC = "Regenerate the frontend's API client from the API's OpenAPI docum
 
 
 def _web_tasks(root: Path) -> dict[str, dict]:
-    rendered = {a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)}
+    rendered = {a.path: a.content for a in TASKS.artifacts(load_config(root), root)}
     return YamlUtils.load(rendered["tasks/web.yml"])["tasks"]
 
 
 def _root_lint_steps(root: Path) -> list[str]:
-    rendered = {a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)}
+    rendered = {a.path: a.content for a in TASKS.artifacts(load_config(root), root)}
     cmds = YamlUtils.load(rendered["Taskfile.yml"])["tasks"]["lint"]["cmds"]
     return [c["task"] for c in _unmarked(cmds)]
 
@@ -700,7 +698,7 @@ def test_web_app_renders_the_client_task(tmp_path: Path) -> None:
     assert tasks["client"]["desc"] == CLIENT_DESC
 
     api = _web_root(tmp_path / "api", ArchetypeName.PYTHON_WEB_API, "fastapi")
-    paths = [a.path for a in TASKS.artifacts(KilnConfig.load(api), api)]
+    paths = [a.path for a in TASKS.artifacts(load_config(api), api)]
     assert "tasks/web.yml" not in paths
 
     django = _web_root(
@@ -714,7 +712,7 @@ def test_web_app_renders_the_client_task(tmp_path: Path) -> None:
 
 def test_the_client_task_writes_the_schema_then_the_client(tmp_path: Path) -> None:
     root = _fastapi_app(tmp_path)
-    config = KilnConfig.load(root)
+    config = load_config(root)
     cmds = _web_tasks(root)["client"]["cmds"]
     assert len(cmds) == 3
     assert cmds[0] == f"mkdir -p {config.settings.web_dir}/src/app/api"
@@ -733,7 +731,7 @@ def test_validate_checks_the_client_is_current(tmp_path: Path) -> None:
     assert check["internal"] is True
     assert check["cmds"][0] == {"task": "client"}
     shell = check["cmds"][1]
-    web_dir = KilnConfig.load(root).settings.web_dir
+    web_dir = load_config(root).settings.web_dir
     assert "git rev-parse -q --verify HEAD" in shell
     assert f"git status --porcelain -- {web_dir}/src/app/api/" in shell
     assert (
@@ -755,7 +753,7 @@ def test_client_check_fails_on_a_stale_client_and_passes_before_the_first_commit
     tmp_path: Path,
 ) -> None:
     root = _fastapi_app(tmp_path / "rendered")
-    web_dir = KilnConfig.load(root).settings.web_dir
+    web_dir = load_config(root).settings.web_dir
     cmds = _web_tasks(root)["client:check"]["cmds"]
     assert len(cmds) == 2
     assert cmds[0] == {"task": "client"}

@@ -52,6 +52,8 @@ def test_the_file_holds_exactly_the_named_contracts() -> None:
         "devops-core-has-no-adapter",
         "kiln-never-imports-devops",
         "commands-are-independent",
+        "composer-is-a-layer",
+        "config-reads-only-leaves",
     }
 
 
@@ -96,8 +98,10 @@ def test_devops_contracts_exist() -> None:
             "archetypes",
             "checks",
             "commands",
+            "composition",
             "config",
             "main",
+            "migrations",
             "modules",
         )
     ]

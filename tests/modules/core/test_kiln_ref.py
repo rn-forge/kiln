@@ -9,11 +9,12 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core import kiln_ref
 from tests.conftest import write_config
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 def _load(tmp_path: Path, body: str) -> KilnConfig:
     write_config(tmp_path, tail=f"\n[kiln]\n{body}\n")
-    return KilnConfig.load(tmp_path)
+    return load_config(tmp_path)
 
 
 def test_config_accepts_a_tag_or_a_sha(tmp_path: Path, kiln_remote_sha: str) -> None:

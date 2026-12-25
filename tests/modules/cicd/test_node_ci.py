@@ -10,9 +10,8 @@ from pathlib import Path
 from rn_forge.commons.fs.documents import YamlUtils
 from rn_forge.commons.lang.models import ModelValidationError
 from rn_forge.kiln import checks
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core.pins import load_pins
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.tasks import TASKS
 from tests.modules.cicd import workflows
 from tests.modules.cicd.support import (
@@ -29,6 +28,7 @@ from tests.modules.cicd.support import (
 )
 from rn_forge.kiln.constants import ArchetypeName
 from tests.conftest import write_config
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 RETIRED_HELPERS = tuple(
@@ -440,11 +440,11 @@ def test_web_app_config_has_no_nx_cloud(
 ) -> None:
     root = _web_root(tmp_path, ArchetypeName.PYTHON_WEB_APP, extra="nx_cloud = false")
     with pytest.raises(ModelValidationError) as caught:
-        KilnConfig.load(root)
+        load_config(root)
     kinds = {error.path: error.kind for error in caught.value.errors}
     assert kinds["archetype.nx_cloud"] == "extra_forbidden"
 
-    document = KilnConfig.load(rendered(ArchetypeName.PYTHON_WEB_APP)).to_document()
+    document = load_config(rendered(ArchetypeName.PYTHON_WEB_APP)).to_document()
     assert "nx_cloud" not in document["archetype"]
 
 
@@ -481,7 +481,7 @@ def _node_lib_files(tmp_path: Path, override: str | None = None) -> dict[str, st
     files = _rendered(root)
     files["tasks/ci.yml"] = next(
         a.content
-        for a in TASKS.artifacts(KilnConfig.load(root), root)
+        for a in TASKS.artifacts(load_config(root), root)
         if a.path == "tasks/ci.yml"
     )
     return files
@@ -559,7 +559,7 @@ def test_python_and_docs_site_render_no_node_coverage(tmp_path: Path) -> None:
         assert all("coverage-node" not in text for text in files.values()), archetype
         tasks = next(
             a.content
-            for a in TASKS.artifacts(KilnConfig.load(root), root)
+            for a in TASKS.artifacts(load_config(root), root)
             if a.path == "tasks/ci.yml"
         )
         assert "sonar:test" not in YamlUtils.load(tasks)["tasks"], archetype

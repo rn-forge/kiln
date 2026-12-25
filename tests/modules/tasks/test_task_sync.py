@@ -7,9 +7,8 @@ import pytest
 from pathlib import Path
 from collections.abc import Callable
 from rn_forge.commons.fs.documents import YamlUtils
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.constants import ArchetypeName
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.tasks import TASKS
 from tests.conftest import git, requires, write_config
 from tests.modules.tasks.support import (
@@ -22,6 +21,7 @@ from tests.modules.tasks.support import (
     _run_task,
     _web_root,
 )
+from rn_forge.kiln.composition.manager import load as load_config
 
 EXTRA = (
     "\n[tasks]\n"
@@ -42,7 +42,7 @@ def _render_cell(tmp_path: Path, archetype: str, extra: str, refs: str = "") -> 
 
 
 def _root_tasks(root: Path) -> dict:
-    rendered = {a.path: a.content for a in TASKS.artifacts(KilnConfig.load(root), root)}
+    rendered = {a.path: a.content for a in TASKS.artifacts(load_config(root), root)}
     return YamlUtils.load(rendered["Taskfile.yml"])["tasks"]
 
 

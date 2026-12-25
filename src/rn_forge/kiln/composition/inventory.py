@@ -8,8 +8,8 @@ from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import DocumentUtils
 
+from rn_forge.kiln.composition.cycle import SCAFFOLDED_KEY
 from rn_forge.kiln.constants import STATE_PATH, UMBRELLA
-from rn_forge.kiln.modules.core.cycle import SCAFFOLDED_KEY
 from rn_forge.kiln.modules.core.process import run
 
 __all__ = ["KINDS", "Row", "inventory"]

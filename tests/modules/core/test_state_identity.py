@@ -41,7 +41,7 @@ def test_state_json_is_named_once() -> None:
 
 def test_one_state_schema_version() -> None:
     assert umbrella.STATE_SCHEMA_VERSION == "1"
-    for path in (CORE / "cycle.py", CORE / "checks" / "generated.py"):
+    for path in (SRC / "composition" / "cycle.py", CORE / "checks" / "generated.py"):
         for line in path.read_text(encoding="utf-8").splitlines():
             assert not line.startswith(
                 ("STATE_SCHEMA_VERSION =", "SCHEMA_VERSION =")

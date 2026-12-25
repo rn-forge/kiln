@@ -7,9 +7,9 @@ from pathlib import Path
 import pytest
 from tests.conftest import LIB_PACKAGES, write_config
 
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core.architecture import RECORDS, records_for
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 CLI = '\n[cli]\nname = "demo"\n\n[[cli.commands]]\nname = "hello"\ntarget = "demo.commands.hello:hello"\n'
 
@@ -29,7 +29,7 @@ def _ids(
         packages=LIB_PACKAGES if archetype == ArchetypeName.PYTHON_LIB else None,
         tail=tail,
     )
-    return [record.id for record in records_for(KilnConfig.load(root))]
+    return [record.id for record in records_for(load_config(root))]
 
 
 @pytest.mark.parametrize(

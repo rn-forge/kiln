@@ -9,6 +9,7 @@ from __future__ import annotations
 import dataclasses
 import re
 import shutil
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 from rn_forge.commons.exceptions import AppException
@@ -134,7 +135,12 @@ def package_preflight(
 
 
 def add_package(
-    root: Path, config: KilnConfig, name: str, owner: str, repo: str
+    root: Path,
+    config: KilnConfig,
+    name: str,
+    owner: str,
+    repo: str,
+    groups: Mapping[str, Sequence[str]],
 ) -> None:
     """Add the `python-lib` member `packages/<name>` to the repository at *root*.
 
@@ -148,6 +154,7 @@ def add_package(
         name: The package's distribution name.
         owner: The GitHub owner, the config's `repository.owner`.
         repo: The GitHub repository, the config's name.
+        groups: The root's dependency groups, by group name.
 
     Raises:
         AppException: `uv` is not on `PATH`, or exits non-zero.
@@ -157,7 +164,7 @@ def add_package(
     member.mkdir(parents=True, exist_ok=True)
     module = member_module(config, relative)
     uv_init(member, name=name, bare=False, member=True, lib=True, module=module)
-    reconcile_pyproject(root, config, Path(relative) / "pyproject.toml")
+    reconcile_pyproject(root, config, Path(relative) / "pyproject.toml", groups)
     join_workspace(root / "pyproject.toml", relative, name)
     remote = f"https://github.com/{owner}/{repo}"
     DocumentUtils.update(
@@ -176,22 +183,30 @@ def add_package(
     tidy(member / "pyproject.toml")
 
 
-def reconcile_backend(raw: Path, workspace: Path, config: KilnConfig) -> None:
+def reconcile_backend(
+    raw: Path,
+    workspace: Path,
+    config: KilnConfig,
+    groups: Mapping[str, Sequence[str]],
+) -> None:
     """Copy *raw* into *workspace*, then reconcile its `pyproject.toml` files.
 
     *raw* is left untouched: the reconcile only ever rewrites the copy.
+    *groups* are the root's dependency groups, by group name.
     """
     shutil.copytree(raw, workspace, symlinks=True, dirs_exist_ok=True)
-    _reconcile_tree(workspace, config)
+    _reconcile_tree(workspace, config, groups)
 
 
-def _reconcile_tree(root: Path, config: KilnConfig) -> None:
+def _reconcile_tree(
+    root: Path, config: KilnConfig, groups: Mapping[str, Sequence[str]]
+) -> None:
     path = root / gitignore.GITIGNORE
     if path.is_file():
         body = path.read_text(encoding="utf-8")
         path.unlink()
         gitignore.append(root, body, "uv")
-    reconcile_pyprojects(root, config)
+    reconcile_pyprojects(root, config, groups)
 
 
 def declared_modules(config: KilnConfig) -> dict[str, str]:
@@ -230,12 +245,18 @@ def without_members(config: KilnConfig) -> KilnConfig:
     return dataclasses.replace(config, document=bare)
 
 
-def add_internal_package(root: Path, config: KilnConfig, name: str) -> None:
+def add_internal_package(
+    root: Path,
+    config: KilnConfig,
+    name: str,
+    groups: Mapping[str, Sequence[str]],
+) -> None:
     """Add the internal package `packages/<name>` to the web or single-package repository at *root*.
 
     Runs `uv init` and the reconcile for the package alone, sets its version to
     `0.0.0`, then lists it in the root's workspace members and in the API's
-    dependencies and sources.
+    dependencies and sources. *groups* are the root's dependency groups, by
+    group name.
     """
     relative = f"packages/{name}"
     member = root / relative
@@ -243,6 +264,6 @@ def add_internal_package(root: Path, config: KilnConfig, name: str) -> None:
     module = member_module(config, relative)
     uv_init(member, name=name, bare=False, member=True, lib=True, module=module)
     write_sample_test(member, name, module)
-    reconcile_pyproject(root, config, Path(relative) / "pyproject.toml")
+    reconcile_pyproject(root, config, Path(relative) / "pyproject.toml", groups)
     DocumentUtils.update(member / "pyproject.toml", {"project": {"version": "0.0.0"}})
     join_internal(root, config, relative, name)

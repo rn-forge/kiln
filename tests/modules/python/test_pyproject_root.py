@@ -20,6 +20,8 @@ from rn_forge.kiln.modules.python.pyproject import (
     reconcile_pyproject,
 )
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
+from rn_forge.kiln.composition.tooling import root_groups
 
 ROOT = """[project]
 name = "repo"
@@ -42,7 +44,7 @@ PACKAGE = (ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_TOOL)
 
 def _config(root: Path, archetype: str) -> KilnConfig:
     write_config(root, archetype, **VIRTUAL.get(archetype, {}))
-    return KilnConfig.load(root)
+    return load_config(root)
 
 
 def _root(tmp_path: Path, archetype: str) -> tuple[Path, KilnConfig]:
@@ -61,7 +63,7 @@ def test_reconcile_writes_no_project_table_on_a_virtual_root(
 ) -> None:
     root, config = _root(tmp_path, archetype)
 
-    reconcile_pyproject(root, config, Path("pyproject.toml"))
+    reconcile_pyproject(root, config, Path("pyproject.toml"), root_groups(config))
 
     document = _toml(root / "pyproject.toml")
     assert "project" not in document
@@ -75,7 +77,7 @@ def test_reconcile_keeps_the_project_table_on_a_package_root(
 ) -> None:
     root, config = _root(tmp_path, archetype)
 
-    reconcile_pyproject(root, config, Path("pyproject.toml"))
+    reconcile_pyproject(root, config, Path("pyproject.toml"), root_groups(config))
 
     project = _toml(root / "pyproject.toml")["project"]
     assert project["version"] == "0.1.0"
@@ -133,7 +135,7 @@ def test_reconcile_pins_ruff_target_on_a_virtual_root(
 ) -> None:
     root, config = _root(tmp_path, archetype)
 
-    reconcile_pyproject(root, config, Path("pyproject.toml"))
+    reconcile_pyproject(root, config, Path("pyproject.toml"), root_groups(config))
 
     ruff = _toml(root / "pyproject.toml")["tool"]["ruff"]
     assert ruff["target-version"] == RUFF_TARGET
@@ -146,7 +148,7 @@ def test_reconcile_leaves_ruff_target_unset_on_a_package_root(
 ) -> None:
     root, config = _root(tmp_path, archetype)
 
-    reconcile_pyproject(root, config, Path("pyproject.toml"))
+    reconcile_pyproject(root, config, Path("pyproject.toml"), root_groups(config))
 
     assert "target-version" not in _toml(root / "pyproject.toml")["tool"]["ruff"]
 
@@ -237,3 +239,15 @@ def test_pin_ruff_target_leaves_a_no_package_root_alone(tmp_path: Path) -> None:
 
     assert pin_ruff_target(root, config) is False
     assert path.read_bytes() == before
+
+
+def test_reconcile_writes_the_groups_it_is_given(tmp_path: Path) -> None:
+    root, config = _root(tmp_path, ArchetypeName.PYTHON_WEB_APP)
+
+    reconcile_pyproject(
+        root, config, Path("pyproject.toml"), {"dev": ["only-this>=1"], "docs": []}
+    )
+
+    assert _toml(root / "pyproject.toml")["dependency-groups"]["dev"] == [
+        "only-this>=1"
+    ]

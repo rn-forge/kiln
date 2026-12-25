@@ -10,7 +10,7 @@ from pathlib import Path
 from rn_forge.commons.runtime.console import Choice, console
 
 from rn_forge.kiln import archetypes
-from rn_forge.kiln.modules.core.config import catalog
+from rn_forge.kiln.composition import catalog
 from rn_forge.kiln.modules.core.names import module_name
 
 __all__ = ["Missing", "choose", "fill", "interactive", "text"]

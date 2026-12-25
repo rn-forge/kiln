@@ -10,11 +10,10 @@ from rn_forge.commons.fs.documents import ConfigFormat, DocumentUtils
 from rn_forge.commons.lang.collections import DictUtils
 from rn_forge.commons.lang.models import ModelValidationError
 
-from rn_forge.kiln import archetypes
 from rn_forge.kiln.config import KilnConfig, WebAppSettings
-from rn_forge.kiln.modules.core.config import manager as manager_module
-from rn_forge.kiln.modules.core.config.catalog import set_paths
-from rn_forge.kiln.modules.core.config.manager import ConfigManager
+from rn_forge.kiln.composition import manager as manager_module
+from rn_forge.kiln.composition.catalog import set_paths
+from rn_forge.kiln.composition.manager import ConfigManager, load
 from rn_forge.kiln.modules.core.config.schema import SCHEMA_VERSION
 from rn_forge.kiln.modules.python.config import LibSettings
 from rn_forge.kiln.constants import ArchetypeName
@@ -298,3 +297,13 @@ def test_a_flat_flag_overrides_an_old_start_file() -> None:
     config = ConfigManager().resolve(flags=flags, start=start)
 
     assert config.settings.backend == "django"
+
+
+def test_load_reads_the_committed_config(tmp_path: Path) -> None:
+    root = write_config(
+        tmp_path,
+        f'schema_version = {SCHEMA_VERSION}\n\n[repository]\nname = "demo"\n'
+        f'owner = "rn-forge"\narchetype = "{ArchetypeName.PYTHON_APP}"\n',
+    )
+
+    assert load(root).name == "demo"

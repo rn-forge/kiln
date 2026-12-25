@@ -27,7 +27,7 @@ from rn_forge.commons.runtime.console import OutputMode, console
 from rn_forge.tooling.cli.lifecycle import build_tool_app
 
 from rn_forge.kiln.commands.doctor import doctor
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.core.config.schema import RootConfig
 
 from tests.conftest import INSTALLED_COMMIT, requires

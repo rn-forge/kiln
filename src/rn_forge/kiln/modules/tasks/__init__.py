@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from rn_forge.commons.generation import Artifact
 
     from rn_forge.kiln.config import KilnConfig
+    from rn_forge.kiln.modules.base import PublicTask
 
 __all__ = ["TASKS", "TasksModule"]
 
@@ -37,6 +38,13 @@ class TasksModule:
         """The root `pyproject.toml` dependency groups this module needs."""
         del config
         return {}
+
+    def public_tasks(self, config: KilnConfig) -> list[PublicTask]:
+        """Every task the repository's task files expose."""
+        # Imported here so importing a module object never loads jinja2.
+        from rn_forge.kiln.modules.tasks import surface
+
+        return surface.public_tasks(config)
 
 
 TASKS = TasksModule()

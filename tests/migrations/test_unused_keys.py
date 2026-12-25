@@ -10,8 +10,8 @@ from tests.conftest import write_config
 
 from rn_forge.commons.exceptions import AppException
 from rn_forge.kiln.commands.apply import apply
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
+from rn_forge.kiln.composition.manager import load as load_config
 
 DEFAULTS = [
     (ArchetypeName.PYTHON_APP, "ci.provider", '\n[ci]\nprovider = "github"\n'),
@@ -61,7 +61,7 @@ def test_a_retired_key_at_its_default_is_dropped(
 ) -> None:
     root = write_config(tmp_path, archetype, tail=tail)
 
-    config = KilnConfig.load(root)
+    config = load_config(root)
 
     assert not _present(config.document.model_dump(), key)
 
@@ -73,7 +73,7 @@ def test_a_retired_key_set_otherwise_is_refused(
     root = write_config(tmp_path, archetype, tail=tail)
 
     with pytest.raises(AppException, match=key.replace(".", r"\.")):
-        KilnConfig.load(root)
+        load_config(root)
 
 
 def test_apply_writes_a_config_without_the_retired_keys(
@@ -95,7 +95,7 @@ def test_apply_writes_a_config_without_the_retired_keys(
 def test_a_mkdocs_profile_is_dropped(tmp_path: Path) -> None:
     root = write_config(tmp_path, docs_extra='profile = "mkdocs"')
 
-    config = KilnConfig.load(root)
+    config = load_config(root)
 
     assert "profile" not in type(config.document.docs).model_fields
 
@@ -112,4 +112,4 @@ def test_another_profile_is_refused(tmp_path: Path, line: str, key: str) -> None
     root = write_config(tmp_path, docs_extra=line)
 
     with pytest.raises(AppException, match=key.replace(".", r"\.")):
-        KilnConfig.load(root)
+        load_config(root)

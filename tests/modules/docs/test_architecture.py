@@ -18,8 +18,7 @@ from tests.conftest import (
 )
 from rn_forge.commons.generation import Action, ArtifactKind
 
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.docs import DOCS, generate
 from rn_forge.kiln.modules.docs.architecture import ADR_BLOCK
 from rn_forge.kiln.modules.docs.scaffold import scaffold_adr_index
@@ -27,6 +26,7 @@ from rn_forge.kiln.modules.instructions.scaffold import (
     scaffold as instructions_scaffold,
 )
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 BLOCK_KEY = "docs/adr/index.md#rn-forge kiln"
 RECORD_PAGES = {
@@ -51,7 +51,7 @@ def _root(
 
 
 def _artifacts(root: Path) -> dict[str, object]:
-    return {a.key: a for a in DOCS.artifacts(KilnConfig.load(root), root)}
+    return {a.key: a for a in DOCS.artifacts(load_config(root), root)}
 
 
 def _new(
@@ -72,7 +72,7 @@ def _new(
             frontend=frontend,
             tail=tail,
         )
-    config = KilnConfig.load(root)
+    config = load_config(root)
     instructions_scaffold(root, config)
     scaffold_adr_index(root, config)
     cycle.apply(root)
@@ -86,9 +86,7 @@ def _new(
 def test_renders_the_records_for_each_python_cell(
     tmp_path: Path, archetype: str
 ) -> None:
-    artifacts = list(
-        DOCS.artifacts(KilnConfig.load(_root(tmp_path, archetype)), tmp_path)
-    )
+    artifacts = list(DOCS.artifacts(load_config(_root(tmp_path, archetype)), tmp_path))
     expected = [
         (BLOCK_KEY, ArtifactKind.BLOCK),
         *(
@@ -109,7 +107,7 @@ def test_renders_the_records_for_each_python_cell(
 
 def test_a_scaffolded_index_and_kiln_s_block_plan_as_insert(tmp_path: Path) -> None:
     root = _root(tmp_path)
-    scaffold_adr_index(root, KilnConfig.load(root))
+    scaffold_adr_index(root, load_config(root))
     body = (root / "docs/adr/index.md").read_text(encoding="utf-8")
     assert _actions(root, tmp_path)[BLOCK_KEY] is Action.INSERT
 
@@ -127,13 +125,13 @@ def test_scaffold_adr_index_leaves_an_existing_index_alone(tmp_path: Path) -> No
     index = root / "docs/adr/index.md"
     index.parent.mkdir(parents=True)
     index.write_text("Mine.\n", encoding="utf-8")
-    scaffold_adr_index(root, KilnConfig.load(root))
+    scaffold_adr_index(root, load_config(root))
     assert index.read_text(encoding="utf-8") == "Mine.\n"
 
 
 def test_scaffold_adr_index_does_nothing_without_records(tmp_path: Path) -> None:
     root = _root(tmp_path, ArchetypeName.NODE_LIB)
-    scaffold_adr_index(root, KilnConfig.load(root))
+    scaffold_adr_index(root, load_config(root))
     assert not (root / "docs").exists()
 
 
@@ -177,7 +175,7 @@ def test_the_rendered_files_are_mdformat_clean(tmp_path: Path, archetype: str) -
 @pytest.mark.parametrize("archetype", sorted(RECORD_PAGES))
 def test_docs_checks_pass_with_the_records(tmp_path: Path, archetype: str) -> None:
     root = _new(tmp_path, archetype)
-    codes = [f.code for f in module_findings("docs", KilnConfig.load(root), root)]
+    codes = [f.code for f in module_findings("docs", load_config(root), root)]
     assert "docs.orphan-page" not in codes
     assert "docs.broken-link" not in codes
 
@@ -212,7 +210,7 @@ def test_the_web_records_are_mdformat_clean_and_linked(
         cwd=out,
     )
     assert result.returncode == 0, result.stdout + result.stderr
-    codes = [f.code for f in module_findings("docs", KilnConfig.load(root), root)]
+    codes = [f.code for f in module_findings("docs", load_config(root), root)]
     assert "docs.orphan-page" not in codes
     assert "docs.broken-link" not in codes
 
@@ -246,7 +244,7 @@ def test_the_commands_record_is_mdformat_clean_and_linked(tmp_path: Path) -> Non
         cwd=out,
     )
     assert result.returncode == 0, result.stdout + result.stderr
-    codes = [f.code for f in module_findings("docs", KilnConfig.load(root), root)]
+    codes = [f.code for f in module_findings("docs", load_config(root), root)]
     assert "docs.orphan-page" not in codes
     assert "docs.broken-link" not in codes
 

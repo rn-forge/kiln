@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from rn_forge.kiln.config import KilnConfig
+from rn_forge.kiln.composition.manager import load as load_config
 
 BASE = """
 schema_version = 1
@@ -32,4 +32,4 @@ def test_docs_site_dir_follows_the_docs_setting(
     config = tmp_path / ".rn-forge" / "kiln" / "config.toml"
     config.parent.mkdir(parents=True)
     config.write_text(BASE + docs, encoding="utf-8")
-    assert KilnConfig.load(tmp_path).docs_site_dir == expected
+    assert load_config(tmp_path).docs_site_dir == expected

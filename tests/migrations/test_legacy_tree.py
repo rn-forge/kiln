@@ -9,7 +9,7 @@ import pytest
 from tests.migrations.support import context
 
 from rn_forge.kiln.migrations import legacy_tree
-from rn_forge.kiln.modules.core.cycle import CycleRefused
+from rn_forge.kiln.composition.cycle import CycleRefused
 
 
 def _snapshot(root: Path) -> dict[str, bytes]:

@@ -12,8 +12,7 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import YamlUtils
 from rn_forge.commons.generation import Action, ArtifactKind
 from rn_forge.kiln import archetypes
-from rn_forge.kiln.config import KilnConfig
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.tasks import TASKS
 from tests.conftest import actions as _actions
 from tests.modules.tasks import graph
@@ -29,6 +28,7 @@ from tests.modules.tasks.support import (
     _unmarked,
 )
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 TASK_KEYS = (
@@ -57,7 +57,7 @@ def test_renders_exactly_the_module_s_template_inventory_rows(
     tmp_path: Path, archetype: str
 ) -> None:
     root = _root(tmp_path, archetype)
-    artifacts = TASKS.artifacts(KilnConfig.load(root), root)
+    artifacts = TASKS.artifacts(load_config(root), root)
     assert [(a.path, a.kind) for a in artifacts] == [
         (path, ArtifactKind.MANAGED) for path in (*TASK_KEYS, CI_KEY, SONAR_KEY)
     ]
@@ -65,7 +65,7 @@ def test_renders_exactly_the_module_s_template_inventory_rows(
 
 def test_one_seeded_artifact_per_include(tmp_path: Path) -> None:
     root = _root(tmp_path, extra=INCLUDE_EXTRA)
-    artifacts = TASKS.artifacts(KilnConfig.load(root), root)
+    artifacts = TASKS.artifacts(load_config(root), root)
     assert [a.path for a in artifacts] == [
         *TASK_KEYS,
         CI_KEY,
@@ -390,7 +390,7 @@ def test_an_unknown_extra_ref_key_fails_config_load(tmp_path: Path) -> None:
         extra='\n[tasks]\n[tasks.extra_refs]\nbogus = ["workspace:clean"]\n',
     )
     with pytest.raises(AppException) as excinfo:
-        KilnConfig.load(root)
+        load_config(root)
     assert "tasks.extra_refs.bogus" in str(excinfo.value)
 
 
@@ -402,10 +402,9 @@ def test_a_command_override_replaces_only_that_task_s_cmds(
         tmp_path / "overridden",
         extra=('\n[tasks]\n[tasks.command_overrides]\n"python:test" = "echo hi"\n'),
     )
-    before = {a.path: a.content for a in TASKS.artifacts(KilnConfig.load(plain), plain)}
+    before = {a.path: a.content for a in TASKS.artifacts(load_config(plain), plain)}
     after = {
-        a.path: a.content
-        for a in TASKS.artifacts(KilnConfig.load(overridden), overridden)
+        a.path: a.content for a in TASKS.artifacts(load_config(overridden), overridden)
     }
     assert 'cmds:\n      - "echo hi"\n' in after["tasks/python.yml"]
     for path in (
@@ -422,6 +421,6 @@ def test_an_unknown_override_key_raises_naming_it(tmp_path: Path) -> None:
         tmp_path,
         extra='\n[tasks]\n[tasks.command_overrides]\nbogus = "echo hi"\n',
     )
-    config = KilnConfig.load(root)
+    config = load_config(root)
     with pytest.raises(AppException, match="bogus"):
         TASKS.artifacts(config, root)

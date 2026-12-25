@@ -8,9 +8,8 @@ from pathlib import Path
 from tests.conftest import run_check
 
 from rn_forge.kiln import checks
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.cicd.checks import pins
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from tests.modules.cicd.support import _root
 from rn_forge.kiln.constants import ArchetypeName
 

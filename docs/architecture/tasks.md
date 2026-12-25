@@ -119,7 +119,7 @@ removes from it.
 | `python-web-app` | the Python list, plus `node:lint`, `node:typecheck`, `node:test` |
 | `node-lib` | `kiln:doctor`, `ci:lint:workflows`, `quality:lint:markdown`, `quality:lint:toml`, `quality:lint:yaml`, `node:lint`, `node:lint:audit`, `node:typecheck`, `node:test` |
 
-`archetypes.for_config` then adds `docs:build`, and the licences task
+`config.for_config` then adds `docs:build`, and the licences task
 (`python:lint:licenses`, or `node:lint:licenses` for `node-lib`) when the
 `licenses` check is on. A concern module may not import a sibling, so
 `for_config` learns the licences switch from `KilnConfig.licenses_enabled`,

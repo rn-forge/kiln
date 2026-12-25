@@ -10,10 +10,10 @@ from tests.conftest import LIB_PACKAGES, write_config
 from tests.modules.cicd import workflows
 
 from rn_forge.commons.fs.documents import YamlUtils
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.cicd import CICD
 from rn_forge.kiln.modules.cicd.checks import entrypoint, hooks, pins
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 ALL_ARCHETYPES = (
@@ -65,7 +65,7 @@ def _render(tmp_path: Path, archetype: str) -> tuple[Path, dict[str, str]]:
         packages=LIB_PACKAGES if archetype == ArchetypeName.PYTHON_LIB else None,
         frontend="angular" if archetype == ArchetypeName.PYTHON_WEB_APP else None,
     )
-    loaded = KilnConfig.load(root)
+    loaded = load_config(root)
     return root, {a.path: a.content for a in CICD.artifacts(loaded, root)}
 
 
@@ -180,7 +180,7 @@ def test_declared_job_cannot_take_the_name(tmp_path: Path, archetype: str) -> No
             target = root / path
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(content, encoding="utf-8")
-    config = KilnConfig.load(root)
+    config = load_config(root)
     for check in (pins, entrypoint, hooks):
         assert check.check(config, root) == [], check.__name__
 
@@ -192,5 +192,5 @@ def test_declared_job_cannot_take_the_name(tmp_path: Path, archetype: str) -> No
     config_file.write_text(
         config_file.read_text(encoding="utf-8") + declared, encoding="utf-8"
     )
-    findings = hooks.check(KilnConfig.load(root), root)
+    findings = hooks.check(load_config(root), root)
     assert [f.code for f in findings] == ["ci.hook-reserved"] * len(STAGES)

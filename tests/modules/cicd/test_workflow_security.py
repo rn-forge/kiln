@@ -11,11 +11,10 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import YamlUtils
 from rn_forge.commons.generation import Action, ArtifactKind
 from rn_forge.kiln import checks
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.cicd import CICD
 from rn_forge.kiln.modules.cicd.checks import pins
 from rn_forge.kiln.modules.core.pins import load_pins
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.docs import generate
 from tests.conftest import actions as _actions, requires
 from tests.modules.cicd import workflows
@@ -37,6 +36,7 @@ from tests.modules.cicd.support import (
     _with_ci,
 )
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 def _checkouts(root: Path) -> list[tuple[str, str, dict[str, object]]]:
@@ -191,7 +191,7 @@ def test_dependabot_is_a_managed_row(
     tmp_path: Path, archetype: str, extra: str
 ) -> None:
     root = _cell_root(tmp_path, archetype, extra)
-    artifacts = {a.path: a for a in CICD.artifacts(KilnConfig.load(root), root)}
+    artifacts = {a.path: a for a in CICD.artifacts(load_config(root), root)}
     assert artifacts[DEPENDABOT].kind is ArtifactKind.MANAGED
     assert DEPENDABOT in CI_KEYS
 
@@ -286,7 +286,7 @@ def test_the_file_passes_the_checks(
                 "name: x\nruns:\n  using: composite\n  steps: []\n", encoding="utf-8"
             )
     cycle.apply(root)
-    config = KilnConfig.load(root)  # fills the nav `mkdocs.yml` is rendered with
+    config = load_config(root)  # fills the nav `mkdocs.yml` is rendered with
     generate.generate(
         root, members(config) if archetype == ArchetypeName.PYTHON_LIB else ()
     )

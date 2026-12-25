@@ -14,8 +14,8 @@ from tests.conftest import write_config
 from rn_forge.kiln.commands.apply import apply
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
 from rn_forge.kiln.migrations import flat_archetype
-from rn_forge.kiln.modules.core.config import catalog
-from rn_forge.kiln.modules.core.config.manager import ConfigManager
+from rn_forge.kiln.composition import catalog
+from rn_forge.kiln.composition.manager import ConfigManager
 
 FIXTURES = Path(__file__).parent.parent / "fixtures" / "migrations" / "sparse_config"
 

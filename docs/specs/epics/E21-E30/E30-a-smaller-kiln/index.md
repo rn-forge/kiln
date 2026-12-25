@@ -16,7 +16,7 @@
 | [F30.5 — The work-item model's boundary](F30.5-the-work-item-model-boundary.md) | Active | release-1 | 1 New · 1 Closed |
 | [F30.6 — Release coupling with pykit and ngkit](F30.6-coupling-with-pykit-and-ngkit.md) | Active | release-1 | 3 New · 1 Closed |
 | [F30.7 — Every archetype has an adopter](F30.7-archetypes-have-adopters.md) | Active | release-1 | 1 New · 1 Closed |
-| [F30.8 — The composer is a layer the import contracts check](F30.8-the-composer-is-a-layer.md) | Active | release-1 | 1 Active · 1 Closed |
+| [F30.8 — The composer is a layer the import contracts check](F30.8-the-composer-is-a-layer.md) | Closed | release-1 | 2 Closed |
 | [F30.9 — One undo for an apply](F30.9-one-undo-for-an-apply.md) | Closed | release-1 | 6 Closed |
 | [F30.10 — Migrations retire by measurement](F30.10-migrations-retire-by-measurement.md) | Closed | release-1 | 2 Closed |
 | [F30.11 — The working branch is checked](F30.11-the-working-branch-is-checked.md) | Closed | release-1 | 3 Closed |
@@ -141,7 +141,6 @@ discuss whether another consumer will need those APIs. What is left:
 
 | Story | Waits on |
 | -- | -- |
-| S30.8.2 | Nothing; needs a brief |
 | S30.3.4, S30.5.2, S30.7.2 | Nothing; each needs a brief |
 | S30.6.3, S30.6.4 | Nothing, F30.1 being closed; each needs a brief |
 | S30.6.2 | The owner, on its open question |

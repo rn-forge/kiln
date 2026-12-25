@@ -3,7 +3,7 @@
 from __future__ import annotations
 import pytest
 from pathlib import Path
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from tests.modules.tasks.support import (
     _load,
     _node_lib_root,

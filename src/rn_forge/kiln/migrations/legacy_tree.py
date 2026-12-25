@@ -14,9 +14,9 @@ from pathlib import Path
 from rn_forge.commons.findings import Finding, Severity
 from rn_forge.commons.fs.documents import DocumentError, DocumentUtils
 
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.constants import STATE_PATH, UMBRELLA
 from rn_forge.kiln.migrations.base import Context, Migrated, Writes
-from rn_forge.kiln.modules.core import cycle
 
 __all__ = ["LEGACY_CODE", "migrate", "writes"]
 

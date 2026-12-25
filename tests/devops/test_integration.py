@@ -10,6 +10,7 @@ import pytest
 
 from rn_forge.kiln.devops import cli, integration, uv
 from rn_forge.kiln.devops.ci import Package, Service
+from rn_forge.kiln.migrations import runner
 
 
 class Runner:

@@ -17,10 +17,10 @@ from rn_forge.commons.runtime.console import Choice, console
 
 from rn_forge.kiln.commands import ask, output
 from rn_forge.kiln.commands.finalize import finalizer
+from rn_forge.kiln.composition import catalog, cycle
+from rn_forge.kiln.composition.manager import ConfigManager
 from rn_forge.kiln.constants import CONFIG_PATH
-from rn_forge.kiln.modules.core import cycle, umbrella
-from rn_forge.kiln.modules.core.config import catalog
-from rn_forge.kiln.modules.core.config.manager import ConfigManager
+from rn_forge.kiln.modules.core import umbrella
 
 __all__ = ["configure"]
 

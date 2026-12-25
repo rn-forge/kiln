@@ -34,10 +34,10 @@ from rn_forge.kiln import main
 from rn_forge.kiln.commands.apply import apply
 from rn_forge.kiln.commands.generate import generate_app, generate_package
 from rn_forge.kiln.commands.new import new
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.docs.nav import NAV_BLOCK
 from rn_forge.kiln.modules.docs.scaffold import PACKAGE_SEEDS
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH, STATE_PATH
+from rn_forge.kiln.composition.manager import load as load_config
 
 HTTPS = "https://github.com/rn-forge/golden-lib"
 
@@ -181,7 +181,7 @@ def test_root_pyproject_workspace_sources_and_groups_are_pinned(
     generated: Path,
 ) -> None:
     packages = ["golden-alpha", "golden-beta"]
-    assert members(KilnConfig.load(generated)) == tuple(
+    assert members(load_config(generated)) == tuple(
         f"packages/{package}" for package in packages
     )
     ours = _toml(generated / "pyproject.toml")
@@ -350,9 +350,7 @@ def test_generate_package_with_a_module(tmp_path: Path) -> None:
     )
     config = _toml(root / CONFIG_PATH.as_posix())
     assert config["archetype"]["modules"] == {"packages/rn-forge-cli": "rn_forge.cli"}
-    assert (
-        member_module(KilnConfig.load(root), "packages/rn-forge-cli") == "rn_forge.cli"
-    )
+    assert member_module(load_config(root), "packages/rn-forge-cli") == "rn_forge.cli"
     importlinter = (root / ".importlinter").read_text(encoding="utf-8")
     assert "    rn_forge.cli\n" in importlinter
 

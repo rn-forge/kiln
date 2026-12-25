@@ -29,7 +29,7 @@ from rn_forge.kiln.modules.node.angular import (
     VITEST_COVERAGE,
     scaffold_angular,
 )
-from rn_forge.kiln.modules.registry import builtin
+from rn_forge.kiln.composition.registry import builtin
 from rn_forge.kiln.modules.python.artifacts import render
 from rn_forge.kiln.modules.node.scaffold import (
     _RELEASE_TARGET_DEFAULTS,
@@ -37,9 +37,11 @@ from rn_forge.kiln.modules.node.scaffold import (
     reconcile_node,
     scaffold_node,
 )
-from rn_forge.kiln.modules.core.tooling import write_root
+from rn_forge.kiln.composition.tooling import write_root
 from rn_forge.kiln.modules.python.scaffold import reconcile_backend, scaffold_backend
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
+from rn_forge.kiln.composition.tooling import root_groups
 
 
 def scaffold(root: Path, config: KilnConfig) -> None:
@@ -51,7 +53,7 @@ def scaffold(root: Path, config: KilnConfig) -> None:
     raw = root.parent / f"{root.name}-raw"
     raw.mkdir()
     scaffold_backend(raw, config)
-    reconcile_backend(raw, root, config)
+    reconcile_backend(raw, root, config, root_groups(config))
 
 
 FIXTURE = Path(__file__).parents[2] / "fixtures" / "scaffold" / "nx-angular"
@@ -69,7 +71,7 @@ def _root(tmp_path: Path, *, extra: str = "", frontend: str = "angular") -> Path
         frontend=frontend,
         tail=f"{extra}\n" if extra else "",
     )
-    scaffold(root, KilnConfig.load(root))
+    scaffold(root, load_config(root))
     return root
 
 
@@ -108,7 +110,7 @@ def test_angular_scaffold_has_its_own_git_boundary(tmp_path: Path) -> None:
 def test_reconcile_moves_fixture_into_root(tmp_path: Path) -> None:
     root = _root(tmp_path)
     workspace = _workspace(tmp_path)
-    config = KilnConfig.load(root)
+    config = load_config(root)
 
     reconcile_node(root, workspace, config)
 
@@ -123,7 +125,7 @@ def test_reconcile_drops_scaffolder_readme(tmp_path: Path) -> None:
     workspace = _workspace(tmp_path)
     assert (workspace / "README.md").is_file()
 
-    reconcile_node(root, workspace, KilnConfig.load(root))
+    reconcile_node(root, workspace, load_config(root))
 
     assert not (root / "README.md").exists()
 
@@ -132,7 +134,7 @@ def test_reconcile_appends_scaffolder_gitignore(tmp_path: Path) -> None:
     root = _root(tmp_path)
     workspace = _workspace(tmp_path)
     fixture_gitignore = (workspace / ".gitignore").read_text(encoding="utf-8")
-    config = KilnConfig.load(root)
+    config = load_config(root)
 
     reconcile_node(root, workspace, config)
 
@@ -148,7 +150,7 @@ def test_reconcile_composes_uv_then_nx_once(tmp_path: Path) -> None:
     workspace = _workspace(tmp_path)
     nx_body = (workspace / ".gitignore").read_text(encoding="utf-8")
 
-    reconcile_node(root, workspace, KilnConfig.load(root))
+    reconcile_node(root, workspace, load_config(root))
 
     assert uv_body == "## uv ##\n" + UV_FIXTURE.read_text(encoding="utf-8")
     assert (root / ".gitignore").read_text(encoding="utf-8") == (
@@ -161,7 +163,7 @@ def test_reconcile_renames_web_dir_and_rewrites_project_json(
 ) -> None:
     root = _root(tmp_path, extra='web_dir = "apps/frontend"')
     workspace = _workspace(tmp_path)
-    config = KilnConfig.load(root)
+    config = load_config(root)
 
     reconcile_node(root, workspace, config)
 
@@ -175,7 +177,7 @@ def test_a_custom_web_dir_leaves_no_scaffold_path(tmp_path: Path) -> None:
     root = _root(tmp_path, extra='web_dir = "apps/portal"')
     workspace = _workspace(tmp_path)
 
-    reconcile_node(root, workspace, KilnConfig.load(root))
+    reconcile_node(root, workspace, load_config(root))
 
     text = (root / "apps" / "portal" / "project.json").read_text(encoding="utf-8")
     project = DocumentUtils.read(root / "apps" / "portal" / "project.json")
@@ -190,7 +192,7 @@ def test_reconcile_refuses_a_root_that_already_holds_readme(
     root = _root(tmp_path)
     (root / "README.md").write_text("existing\n", encoding="utf-8")
     workspace = _workspace(tmp_path)
-    config = KilnConfig.load(root)
+    config = load_config(root)
 
     with pytest.raises(AppException, match="README.md"):
         reconcile_node(root, workspace, config)
@@ -198,7 +200,7 @@ def test_reconcile_refuses_a_root_that_already_holds_readme(
 
 def test_no_kiln_artifact_lies_under_web_dir(tmp_path: Path) -> None:
     root = _root(tmp_path)
-    config = KilnConfig.load(root)
+    config = load_config(root)
 
     for artifact in render(config):
         assert not artifact.key.startswith("apps/web")
@@ -208,7 +210,7 @@ def test_dispatch_rejects_a_frontend_with_no_scaffolder(
     tmp_path: Path,
 ) -> None:
     root = _root(tmp_path, frontend="react")
-    config = KilnConfig.load(root)
+    config = load_config(root)
 
     with mock.patch("rn_forge.commons.runtime.subprocess.Process.execute") as run:
         with pytest.raises(AppException, match="react"):
@@ -233,7 +235,7 @@ def test_reconcile_node_leaves_the_raw_tree_untouched(
     root = _root(tmp_path, extra='web_dir = "apps/frontend"')
     workspace = _workspace(tmp_path)
     before = {p: p.read_bytes() for p in sorted(workspace.rglob("*")) if p.is_file()}
-    config = KilnConfig.load(root)
+    config = load_config(root)
 
     reconcile_node(root, workspace, config)
 
@@ -261,7 +263,7 @@ def _lib_root(tmp_path: Path) -> Path:
     config = root / ".rn-forge" / "kiln" / "config.toml"
     config.parent.mkdir(parents=True)
     config.write_text(LIB_CONFIG, encoding="utf-8")
-    scaffold(root, KilnConfig.load(root))
+    scaffold(root, load_config(root))
     return root
 
 
@@ -285,7 +287,7 @@ def _scaffold_calls(root: Path, raw: Path) -> tuple[Path | None, list[mock.call]
     (raw / "workspace").mkdir()
     (raw / "workspace" / "package.json").write_text("{}\n", encoding="utf-8")
     with mock.patch("rn_forge.commons.runtime.subprocess.Process.execute") as run:
-        workspace = scaffold_node(raw, KilnConfig.load(root))
+        workspace = scaffold_node(raw, load_config(root))
     return workspace, run.call_args_list
 
 
@@ -372,7 +374,7 @@ def _reconciled(tmp_path: Path, *, lib: bool) -> tuple[Path, KilnConfig]:
     workspace = _workspace(tmp_path)
     if lib:
         shutil.rmtree(workspace / "apps")
-    config = KilnConfig.load(root)
+    config = load_config(root)
     reconcile_node(root, workspace, config)
     return root, config
 
@@ -406,10 +408,10 @@ def test_an_independent_node_lib_has_no_root_changelog(tmp_path: Path) -> None:
         LIB_CONFIG + '\n[archetype.node-lib]\nrelease_group = "independent"\n',
         encoding="utf-8",
     )
-    scaffold(root, KilnConfig.load(root))
+    scaffold(root, load_config(root))
     workspace = _workspace(tmp_path)
     shutil.rmtree(workspace / "apps")
-    reconcile_node(root, workspace, KilnConfig.load(root))
+    reconcile_node(root, workspace, load_config(root))
 
     assert not (root / "CHANGELOG.md").exists()
 
@@ -419,7 +421,7 @@ def test_an_existing_changelog_is_left_alone(tmp_path: Path) -> None:
     (root / "CHANGELOG.md").write_text("# Changelog\n\nmine\n", encoding="utf-8")
     workspace = _workspace(tmp_path)
     shutil.rmtree(workspace / "apps")
-    reconcile_node(root, workspace, KilnConfig.load(root))
+    reconcile_node(root, workspace, load_config(root))
 
     assert (root / "CHANGELOG.md").read_text(encoding="utf-8") == (
         "# Changelog\n\nmine\n"
@@ -462,7 +464,7 @@ def test_scaffold_node_pins_pnpm_before_the_last_lockfile_write(
     with mock.patch(
         "rn_forge.commons.runtime.subprocess.Process.execute", side_effect=run
     ):
-        scaffold_node(raw, KilnConfig.load(root))
+        scaffold_node(raw, load_config(root))
 
     assert seen["package"] == {"packageManager": "pnpm@12.15.0"}
 
@@ -486,7 +488,7 @@ def test_reconcile_node_folds_the_workspace_and_writes_nvmrc(
     root = _lib_root(tmp_path)
     workspace = _workspace(tmp_path)
     shutil.rmtree(workspace / "apps")
-    config = KilnConfig.load(root)
+    config = load_config(root)
 
     reconcile_node(root, workspace, config)
 
@@ -500,7 +502,7 @@ def test_reconcile_node_folds_the_workspace_and_writes_nvmrc(
 def test_reconcile_node_writes_no_angular_starter(tmp_path: Path) -> None:
     root = _lib_root(tmp_path)
     workspace = _workspace(tmp_path)
-    config = KilnConfig.load(root)
+    config = load_config(root)
     project = workspace / "apps" / "web" / "project.json"
     before = project.read_bytes()
 
@@ -512,7 +514,7 @@ def test_reconcile_node_writes_no_angular_starter(tmp_path: Path) -> None:
 
 def test_root_pyproject_is_bare_with_docs_tooling(tmp_path: Path) -> None:
     root = _lib_root(tmp_path)
-    config = KilnConfig.load(root)
+    config = load_config(root)
 
     document = DocumentUtils.read(root / "pyproject.toml")
     assert "build-system" not in document
@@ -578,7 +580,7 @@ def test_reconcile_node_keeps_what_nx_json_already_holds(
     }
     DocumentUtils.write(workspace / "nx.json", nx)
 
-    reconcile_node(root, workspace, KilnConfig.load(root))
+    reconcile_node(root, workspace, load_config(root))
 
     defaults = DocumentUtils.read(root / "nx.json")["targetDefaults"]
     assert defaults["@angular/build:unit-test"]["options"] == {
@@ -656,10 +658,10 @@ def test_an_independent_lib_seeds_the_independent_release_block(
         LIB_CONFIG + '\n[archetype.node-lib]\nrelease_group = "independent"\n',
         encoding="utf-8",
     )
-    scaffold(root, KilnConfig.load(root))
+    scaffold(root, load_config(root))
     workspace = _workspace(tmp_path)
     shutil.rmtree(workspace / "apps")
-    reconcile_node(root, workspace, KilnConfig.load(root))
+    reconcile_node(root, workspace, load_config(root))
 
     assert DocumentUtils.read(root / "nx.json")["release"] == RELEASE_INDEPENDENT
 
@@ -691,7 +693,7 @@ def test_reconcile_node_keeps_a_release_nx_json_already_holds(
     nx["targetDefaults"]["verify-consumer"] = {"cache": True}
     DocumentUtils.write(workspace / "nx.json", nx)
 
-    reconcile_node(root, workspace, KilnConfig.load(root))
+    reconcile_node(root, workspace, load_config(root))
 
     written = DocumentUtils.read(root / "nx.json")
     assert written["release"] == mine
@@ -840,19 +842,19 @@ def test_reconcile_refuses_an_eslint_config_without_the_anchor(
     )
 
     with pytest.raises(AppException, match="eslint.config.mjs"):
-        reconcile_node(root, workspace, KilnConfig.load(root))
+        reconcile_node(root, workspace, load_config(root))
 
 
 def test_generate_client_runs_the_client_task(tmp_path: Path) -> None:
     workspace = tmp_path / "workspace"
     workspace.mkdir()
     with mock.patch("rn_forge.kiln.modules.node.scaffold.run") as run:
-        generate_client(workspace, KilnConfig.load(_root(tmp_path)))
+        generate_client(workspace, load_config(_root(tmp_path)))
 
     run.assert_called_once()
     assert run.call_args.args == ("web-client", "task", "web:client")
     assert run.call_args.kwargs["cwd"] == workspace
 
     with mock.patch("rn_forge.kiln.modules.node.scaffold.run") as run:
-        generate_client(workspace, KilnConfig.load(_django_root(tmp_path)))
+        generate_client(workspace, load_config(_django_root(tmp_path)))
     run.assert_not_called()

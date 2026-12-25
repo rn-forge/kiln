@@ -1,1 +1,1 @@
-"""The config manager: the composed schema and the loading of `config.toml`."""
+"""The `[repository]` schema every module's config builds on."""

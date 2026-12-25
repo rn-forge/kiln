@@ -8,9 +8,8 @@ from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import YamlUtils
 from rn_forge.kiln import archetypes
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.cicd.config import CiConfig
-from rn_forge.kiln.modules.core import cycle
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.tasks import TASKS
 from rn_forge.kiln.modules.tasks.artifacts import render
 from tests.modules.tasks.support import (
@@ -26,6 +25,7 @@ from tests.modules.tasks.support import (
     _web_root,
 )
 from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.composition.manager import load as load_config
 
 
 AUDIT_PREFIX = (
@@ -145,7 +145,7 @@ def test_ignore_entries_become_flags(tmp_path: Path) -> None:
 def test_ignore_entries_need_id_and_reason(tmp_path: Path, entry: str) -> None:
     root = _root(tmp_path, extra=f"\n[[ci.checks.pip-audit.ignore]]\n{entry}\n")
     with pytest.raises(AppException):
-        KilnConfig.load(root)
+        load_config(root)
 
 
 def test_an_id_with_shell_characters_is_refused(tmp_path: Path) -> None:
@@ -154,7 +154,7 @@ def test_an_id_with_shell_characters_is_refused(tmp_path: Path) -> None:
         extra='\n[[ci.checks.pip-audit.ignore]]\nid = "x; rm"\nreason = "why"\n',
     )
     with pytest.raises(AppException):
-        KilnConfig.load(root)
+        load_config(root)
 
 
 def test_the_default_config_has_an_empty_list() -> None:
@@ -169,7 +169,7 @@ def test_command_override_is_refused(tmp_path: Path) -> None:
         ),
     )
     with pytest.raises(AppException, match="python:lint:audit: unknown task"):
-        TASKS.artifacts(KilnConfig.load(root), root)
+        TASKS.artifacts(load_config(root), root)
 
 
 @pytest.mark.parametrize(
@@ -194,7 +194,7 @@ def test_audit_override_is_refused(tmp_path: Path) -> None:
         extra='\n[tasks]\n[tasks.command_overrides]\n"python:lint:audit" = "true"\n',
     )
     with pytest.raises(AppException) as raised:
-        render(KilnConfig.load(root))
+        render(load_config(root))
     assert "tasks.command_overrides.python:lint:audit: unknown task" in str(
         raised.value
     )
@@ -223,7 +223,7 @@ def test_no_guarded_check_is_overridable(
     else:
         root = _root(tmp_path, archetype, extra=bad)
     with pytest.raises(AppException) as raised:
-        render(KilnConfig.load(root))
+        render(load_config(root))
     listed = str(raised.value).split("this archetype renders", 1)[1]
     names = {n.strip() for n in listed.split(",")}
     assert names.isdisjoint(GUARDED)

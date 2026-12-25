@@ -8,10 +8,11 @@ from tests.conftest import write_config
 from rn_forge.commons.exceptions import AppException
 
 from rn_forge.kiln import archetypes
-from rn_forge.kiln.config import KilnConfig, WebAppSettings, settings_model
+from rn_forge.kiln.config import WebAppSettings, settings_model, for_config
 from rn_forge.kiln.modules.core.config.schema import ArchetypeSettings
 from rn_forge.kiln.modules.python import bans
-from rn_forge.kiln.modules.registry import builtin
+from rn_forge.kiln.composition.registry import builtin
+from rn_forge.kiln.composition.manager import load as load_config
 
 PYTHON_ARCHETYPES = [
     "python-app",
@@ -108,7 +109,7 @@ def test_a_manifest_naming_an_unregistered_module_is_refused_by_name() -> None:
 @pytest.mark.parametrize("name", ["python_tool", "python_app"])
 def test_an_archetype_name_with_underscores_is_refused(repo, name) -> None:
     with pytest.raises(AppException, match="Unknown archetype"):
-        KilnConfig.load(repo(archetype=name))
+        load_config(repo(archetype=name))
 
 
 def test_an_unknown_archetype_is_refused_naming_what_ships() -> None:
@@ -117,19 +118,19 @@ def test_an_unknown_archetype_is_refused_naming_what_ships() -> None:
 
 
 def test_lifecycle_and_mkdocs_adjust_the_manifest(repo) -> None:
-    archetype = archetypes.for_config(KilnConfig.load(repo(archetype="python-tool")))
+    archetype = for_config(load_config(repo(archetype="python-tool")))
     assert "rn-forge-tooling" in archetype.dependencies.required
     assert "docs:build" in archetype.required_validate
 
 
 def test_python_tool_implies_lifecycle(repo) -> None:
-    tool = KilnConfig.load(repo(archetype="python-tool"))
+    tool = load_config(repo(archetype="python-tool"))
     assert tool.lifecycle is True
-    assert "rn-forge-tooling" in archetypes.for_config(tool).dependencies.required
+    assert "rn-forge-tooling" in for_config(tool).dependencies.required
 
 
 def test_python_app_without_lifecycle_stays_false(repo) -> None:
-    assert KilnConfig.load(repo(archetype="python-app")).lifecycle is False
+    assert load_config(repo(archetype="python-app")).lifecycle is False
 
 
 @pytest.mark.parametrize(
@@ -146,8 +147,8 @@ def test_for_config_required_is_commons_cli_web_then_framework(
 ) -> None:
     """for_config's required set is commons, cli, web, framework, in order;
     allowed adds auth, sqlalchemy and data."""
-    config = KilnConfig.load(_web_root(tmp_path, archetype, backend, frontend))
-    resolved = archetypes.for_config(config)
+    config = load_config(_web_root(tmp_path, archetype, backend, frontend))
+    resolved = for_config(config)
     assert resolved.dependencies.required == [
         "rn-forge-commons",
         "rn-forge-cli",
@@ -165,8 +166,8 @@ def test_for_config_required_is_commons_cli_web_then_framework(
 def test_a_web_archetype_without_lifecycle_carries_no_tooling(
     tmp_path,
 ) -> None:
-    config = KilnConfig.load(_web_root(tmp_path, "python-web-api", "fastapi"))
-    resolved = archetypes.for_config(config)
+    config = load_config(_web_root(tmp_path, "python-web-api", "fastapi"))
+    resolved = for_config(config)
     assert "rn-forge-tooling" not in resolved.dependencies.required
     assert "rn-forge-tooling" not in resolved.dependencies.allowed
 
@@ -179,7 +180,7 @@ def test_an_unsupported_backend_is_rejected_naming_the_key(
 
     root = _web_root(tmp_path, archetype, "flask")
     with pytest.raises(ModelValidationError, match=r"archetype\..*\.backend"):
-        KilnConfig.load(root)
+        load_config(root)
 
 
 def test_an_unsupported_frontend_is_rejected_naming_the_key(tmp_path) -> None:
@@ -187,7 +188,7 @@ def test_an_unsupported_frontend_is_rejected_naming_the_key(tmp_path) -> None:
 
     root = _web_root(tmp_path, "python-web-app", "django", "vue")
     with pytest.raises(ModelValidationError, match=r"archetype\..*\.frontend"):
-        KilnConfig.load(root)
+        load_config(root)
 
 
 def test_an_old_framework_config_key_is_rejected(tmp_path) -> None:
@@ -207,7 +208,7 @@ def test_an_old_framework_config_key_is_rejected(tmp_path) -> None:
         encoding="utf-8",
     )
     with pytest.raises(ModelValidationError, match="framework"):
-        KilnConfig.load(root)
+        load_config(root)
 
 
 def test_a_web_app_table_under_a_python_app_config_is_rejected(
@@ -227,7 +228,7 @@ def test_a_web_app_table_under_a_python_app_config_is_rejected(
         encoding="utf-8",
     )
     with pytest.raises(AppException, match=r"archetype\.python-web-app"):
-        KilnConfig.load(root)
+        load_config(root)
 
 
 def test_requirement_is_a_range() -> None:
@@ -334,7 +335,7 @@ def test_required_validate_names_the_docs_tasks(tmp_path, name: str) -> None:
     config = tmp_path / ".rn-forge" / "kiln" / "config.toml"
     config.parent.mkdir(parents=True, exist_ok=True)
     config.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    required = archetypes.for_config(KilnConfig.load(tmp_path)).required_validate
+    required = for_config(load_config(tmp_path)).required_validate
     assert "docs:build" in required
     assert not [t for t in required if t.startswith(("docs:lint", "quality:lint:docs"))]
 
@@ -355,7 +356,7 @@ def _gate(tmp_path, archetype: str, extra: str = "") -> list[str]:
     config = tmp_path / ".rn-forge" / "kiln" / "config.toml"
     config.parent.mkdir(parents=True, exist_ok=True)
     config.write_text("\n".join(lines) + "\n" + extra, encoding="utf-8")
-    return archetypes.for_config(KilnConfig.load(tmp_path)).required_validate
+    return for_config(load_config(tmp_path)).required_validate
 
 
 def test_licences_in_the_gate(tmp_path) -> None:
@@ -475,6 +476,6 @@ def test_bans_leave_a_tooling_root_alone(tmp_path) -> None:
         encoding="utf-8",
     )
     before = path.read_text(encoding="utf-8")
-    assert bans.reconcile(tmp_path, KilnConfig.load(tmp_path)) == []
-    assert bans.reconcile(tmp_path, KilnConfig.load(tmp_path), write=False) == []
+    assert bans.reconcile(tmp_path, load_config(tmp_path)) == []
+    assert bans.reconcile(tmp_path, load_config(tmp_path), write=False) == []
     assert path.read_text(encoding="utf-8") == before

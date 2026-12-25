@@ -9,10 +9,10 @@ from typing import Any
 import pytest
 from tests.conftest import write_config
 
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.migrations import no_package_tooling
 from rn_forge.kiln.migrations.base import Context, Migrated
+from rn_forge.kiln.composition.manager import load as load_config
 
 OLD = """# root tooling
 [project]
@@ -78,7 +78,7 @@ def _context(
     tmp_path: Path, archetype: str = ArchetypeName.DOCS_SITE, *, dry_run: bool = False
 ) -> Context:
     root = write_config(tmp_path, archetype, sonar=False)
-    return Context(root, KilnConfig.load(root), tmp_path / "home", dry_run)
+    return Context(root, load_config(root), tmp_path / "home", dry_run)
 
 
 def _name(entry: str) -> str:
