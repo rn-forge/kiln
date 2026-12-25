@@ -19,7 +19,7 @@
 | [F30.8 — The composer is a layer the import contracts check](F30.8-the-composer-is-a-layer.md) | Active | release-1 | 1 New · 1 Closed |
 | [F30.9 — One undo for an apply](F30.9-one-undo-for-an-apply.md) | Closed | release-1 | 6 Closed |
 | [F30.10 — Migrations retire by measurement](F30.10-migrations-retire-by-measurement.md) | Closed | release-1 | 2 Closed |
-| [F30.11 — The working branch is checked](F30.11-the-working-branch-is-checked.md) | Active | release-1 | 1 Active · 2 Closed |
+| [F30.11 — The working branch is checked](F30.11-the-working-branch-is-checked.md) | Closed | release-1 | 3 Closed |
 | [F30.12 — One helper per job](F30.12-one-helper-per-job.md) | Closed | release-1 | 3 Closed |
 | [F30.13 — `kiln-devops` fails one way](F30.13-kiln-devops-fails-one-way.md) | Closed | release-1 | 1 Closed |
 | [F30.14 — Coverage counts branches](F30.14-coverage-counts-branches.md) | Active | release-1 | 1 New · 1 Closed |
@@ -145,5 +145,4 @@ discuss whether another consumer will need those APIs. What is left:
 | S30.3.4, S30.5.2, S30.7.2, S30.14.2 | Nothing; each needs a brief |
 | S30.6.3, S30.6.4 | Nothing, F30.1 being closed; each needs a brief |
 | S30.6.2 | The owner, on its open question |
-| S30.11.2 | Nothing: pull request #3 is green at `938b08c0`; its acceptance is to be checked |
 | S30.2.2 | S18.3.1 |
