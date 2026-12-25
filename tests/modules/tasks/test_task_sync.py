@@ -123,7 +123,10 @@ def test_an_install_override_runs_from_sync(tmp_path: Path) -> None:
     uv = bin_dir / "uv"
     uv.write_text(f"#!/bin/sh\n{PNPM_ECHO}\n", encoding="utf-8")
     uv.chmod(0o755)
-    env = {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"}
+    env = {
+        "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
+        "KILN_SKIP_PRUNE": "",
+    }
     result = _run_task(root, "sync", env=env)
     assert result.returncode == 0, result.stderr
     assert "overridden-install" in result.stdout
@@ -171,8 +174,11 @@ def test_node_sync_installs_then_resets_nx(
 @requires("task")
 @pytest.mark.network
 def test_sync_trims_a_python_lib_to_its_lock(
-    rendered_copy: Callable[..., Path],
+    rendered_copy: Callable[..., Path], monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    # A cache of its own, so the prune under test waits on nobody.
+    monkeypatch.setenv("UV_CACHE_DIR", ".uv-cache")
+    monkeypatch.setenv("KILN_SKIP_PRUNE", "")
     root = rendered_copy(ArchetypeName.PYTHON_LIB)
     assert not (root / ".venv").exists()
     result = _run_task(root, "setup")

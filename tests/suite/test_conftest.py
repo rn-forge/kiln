@@ -43,6 +43,16 @@ def test_a_shared_build_runs_without_uv_locked(
     assert "UV_LOCKED" not in seen[0]
 
 
+def test_the_session_never_prunes_the_uv_cache() -> None:
+    assert os.environ["KILN_SKIP_PRUNE"] == "1"
+    assert SESSION_ENV["KILN_SKIP_PRUNE"] == "1"
+
+
+def test_the_session_has_no_coverage_file() -> None:
+    assert "COVERAGE_FILE" not in os.environ
+    assert "COVERAGE_FILE" not in SESSION_ENV
+
+
 def _cleanup(path: Path) -> None:
     shutil.rmtree(path, ignore_errors=True)
     for suffix in (".done", ".lock"):

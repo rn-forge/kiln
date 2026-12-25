@@ -464,7 +464,13 @@ def _no_shell_leaks() -> Iterator[None]:
     """A developer's shell sets `VIRTUAL_ENV`, Nx sets `NX_WORKSPACE_ROOT_PATH` and CI
     sets `UV_LOCKED=1` for kiln's own lock; a subprocess test, and a shared build
     that restores `SESSION_ENV`, must inherit none of them, and tests that run
-    `task setup` in a repository they just wrote have no `uv.lock` yet.
+    `task setup` in a repository they just wrote have no `uv.lock` yet. Nor
+    `COVERAGE_FILE`, which CI's `ci:test` sets for the outer run: a nested
+    `coverage combine` would look for its data under that name.
+
+    `KILN_SKIP_PRUNE` is set because CI exports one absolute `UV_CACHE_DIR`: the
+    `uv run` around pytest holds that cache's lock, and a nested `task sync` would
+    wait on it to prune until uv times out.
 
     Session-scoped with its own MonkeyPatch, so a test's `monkeypatch.undo()`
     cannot bring a variable back.
@@ -473,6 +479,8 @@ def _no_shell_leaks() -> Iterator[None]:
         patch.delenv("VIRTUAL_ENV", raising=False)
         patch.delenv("NX_WORKSPACE_ROOT_PATH", raising=False)
         patch.delenv("UV_LOCKED", raising=False)
+        patch.delenv("COVERAGE_FILE", raising=False)
+        patch.setenv("KILN_SKIP_PRUNE", "1")
         SESSION_ENV.update(os.environ)
         yield
 
