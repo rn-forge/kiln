@@ -29,11 +29,14 @@ The public surface is eleven root verbs:
 setup  sync  validate  lint  format  typecheck  test  test:coverage  build  clean  version
 ```
 
-`sync` re-installs exactly what the lock files list and prunes the toolchain
-caches inside the repository; `setup` is `sync` plus the repository's own
-`extra_refs.setup` steps. `clean` removes build outputs, caches, the docs site
-and the installed environments, so it asks first (`--yes` skips the question)
-and `task setup` must run after it.
+`sync` is in every archetype. It re-installs exactly what the lock files list
+and prunes the toolchain caches inside the repository; run it after any pull or
+lock change, as often as you like. `setup` is `sync` plus the repository's own
+`extra_refs.setup` steps. `clean` removes everything the repository can
+regenerate: build outputs, tool caches, the docs site, and the installed
+environments and their caches. It asks first (`--yes` skips the question), and
+`task setup` or `task sync` restores the environments afterwards. Nothing in CI
+calls `clean`; a script that does must pass `--yes`.
 
 A `docs-site` repository has no code for four of them to act on, so it renders
 seven ([ADR-0025](../adr/ADR-0025.md)): `typecheck`, `test`, `test:coverage` and
@@ -262,6 +265,8 @@ repository gets the MkDocs docs site; MkDocs is the only docs site. The shipped
 web combinations and promotion criteria live in the
 [spec board](../specs/index.md).
 
+### Package docs sites
+
 **Docs layout per archetype** ([ADR-0008](../adr/ADR-0008.md)). Only a published
 package gets its own docs site. In `python-lib`, every package carries
 `packages/<pkg>/docs/` and `packages/<pkg>/mkdocs.yml`, built standalone with
@@ -270,16 +275,64 @@ package gets its own docs site. In `python-lib`, every package carries
 directory under `docs/` and whose nav is one `!include` entry per package. Each
 area is a top tab with its own sidebar ([ADR-0013](../adr/ADR-0013.md)); an
 area's `nav` is `children`, `index-only`, `include` or `work`, and `work` lists
-the epic list and the epics, one group per range folder of ten
-(`specs/epics/E1-E10/E<n>-<slug>/`). Release pages live in
-`releases/R<a>-R<b>/release-<n>/`, one range folder of ten each, and
-`release-0/` stays at the top ([ADR-0027](../adr/ADR-0027.md)). The root `docs/`
-holds only cross-package material. Every other Python archetype has one root
-site: its internal workspace packages have no docs of their own, and their
-reference renders in the root site. `kiln new` generates the packages a
-`python-lib`, `python-app`, `python-tool`, `python-web-api` or `python-web-app`
-config lists, and `kiln generate package` adds the rest one at a time. *Revised
-2026-11-09.*
+the epic list and the epics
+([Epic and release folders](#epic-and-release-folders)). The root `docs/` holds
+only cross-package material. Every other Python archetype has one root site: its
+internal workspace packages have no docs of their own, and their reference
+renders in the root site. `kiln new` generates the packages a `python-lib`,
+`python-app`, `python-tool`, `python-web-api` or `python-web-app` config lists,
+and `kiln generate package` adds the rest one at a time. *Revised 2026-11-09.*
+
+- A `python-lib` repository whose config lists no packages is an empty
+  workspace, and it passes its own gate.
+- A standalone strict build fails on a link that leaves the package, so a
+  package's docs stand on their own. The docs checks resolve a root link into
+  a package site the way MkDocs mounts it.
+- A published package carries a Keep a Changelog `CHANGELOG.md` with an
+  `## [Unreleased]` heading, a `docs/changelog.md` page in its nav that
+  includes it, and a README whose links are all absolute, because the README
+  is its page on an index.
+- Its `[project.urls]` has an `https` URL for `Documentation`, `Source`,
+  `Changelog` and `Issues`. They are written from `[repository] owner` and
+  `name` when the package is added. `docs-structure` checks all of this.
+
+### Epic and release folders
+
+An epic's folder is `docs/specs/epics/E<a>-E<b>/E<n>-<slug>/`, and a release's
+is `docs/releases/R<a>-R<b>/release-<n>/`. A range is the fixed block of ten
+that holds `<n>`: `E1-E10`, `E11-E20` and so on, and the same with `R`. A range
+folder's name uses a hyphen, not an en dash, so paths stay ASCII.
+
+- A range folder holds only epic folders, or only release folders. It exists
+  once it holds one, so a repository's first epic creates `E1-E10/`.
+- A path follows from the number, so it never changes after it is created,
+  whatever the state. An open epic in an older range stays there.
+- `release-0/` is the one exception: it stays at `docs/releases/release-0/`,
+  outside every range. Only kiln has a release 0. `releases/index.md` and
+  `releases/_structure.md` also stay at the top of `releases/`.
+- A release keeps its tag, `release-<n>`: the tag is the folder's name, not its
+  path.
+- The specs sidebar has one group per range, open and closed epics together,
+  collapsed unless the theme turns on `navigation.expand`, which kiln does
+  not. The releases sidebar lists the pages `releases/index.md` links and has
+  no range groups.
+- `epics/index.md` lists the epics twice: **By status** has a table per state
+  other than `Closed`, and **By number** has a table per range with every epic
+  in it.
+- `kiln doctor` fails an epic or release folder that is not in its range folder,
+  a range folder whose bounds are not a block of ten, and a `release-0/`
+  inside a range.
+- `kiln-devops`, which reads release pages to cut GitHub releases and to write
+  `security.md`, finds a release's folder through its range.
+
+**The one-time move.** When `kiln apply` finds epic folders directly under
+`epics/`, or release folders other than `release-0/` directly under `releases/`,
+it moves each into its range folder. For epics it rewrites every relative link
+and every `specs/epics/` path that pointed into the old locations. For releases
+it rewrites the Markdown links that pointed into them, and each
+`releases/release-<n>` path in a Markdown file; other files are not rewritten.
+The moves change only link targets and paths in repository-owned pages, never
+the text around them, and once no flat folder is left they do nothing.
 
 ## 3. The dependency set
 
@@ -477,6 +530,40 @@ installed kiln, no `$RNF_HOME`, no bootstrap script — proves all of this:
   for `python-lib`, every package's own site `--strict`, standalone, from the
   repository root.
 
+### Formatting
+
+One formatter owns each file type, in every archetype the type occurs in. A file
+is formatted the same way in a Python repository and in a Node one.
+
+| Type | Tool | Tasks | Archetypes |
+| -- | -- | -- | -- |
+| Python | ruff | `python:` | the Python archetypes, and the backend of `python-web-app` |
+| Markdown | mdformat | `quality:` | every archetype |
+| TOML | taplo | `quality:` | every archetype |
+| YAML | google-yamlfmt | `quality:` | every archetype |
+| TypeScript, HTML, SCSS, JSON | Prettier | `node:` | `node-lib`, and the frontend of `python-web-app` |
+
+- A type that no language toolchain owns has a uv-installed formatter and a pair
+  of internal tasks, `quality:lint:<type>` and `quality:format:<type>`, fed by
+  the same file list. The root `lint` and `format` verbs call the pair.
+- A toolchain's formatter stays in the toolchain's namespace. A type belongs to
+  one kind or the other, never both, and each tool's ignore file or config
+  lists the types it does not own.
+- YAML is formatted by google-yamlfmt in every archetype, the Node ones
+  included. Prettier does not format YAML.
+- YAML that kiln owns or writes is formatted too: workflows, `Taskfile.yml`,
+  `tasks/*.yml`, `mkdocs.yml` and the composite actions. `pnpm-lock.yaml`, and
+  anything else a package manager writes, is excluded by the formatter's
+  config (`.yamlfmt.yaml`), not by a kiln check.
+- A fresh render of every archetype is clean for Markdown, TOML and YAML, and a
+  test in kiln proves it. Otherwise `task format` could rewrite a kiln-owned
+  file that `kiln doctor` then reports as drift. The fix is always in the
+  template.
+- The Python archetypes format no JSON. A repository with hand-written JSON adds
+  its own task through `[tasks] includes`.
+- A new file type needs a formatter, a task pair, and an ignore line wherever
+  another tool would otherwise touch it.
+
 ## 6. What `kiln doctor --full` adds
 
 Exactly one question `kiln doctor` cannot ask without `--full`: whether a newer
@@ -661,6 +748,21 @@ The rules:
 - Release is idempotent: the **release**, not the tag, is the record of what
   shipped, and the tag is created by the publish step itself. A failed publish
   is therefore resumable; a tag-first design made it permanent.
+
+### The releasing runbook
+
+- kiln owns `docs/runbooks/releasing.md` whole. It renders the page for the
+  archetype and the `[ci]` release settings, regenerates it, and `task lint`
+  fails on an edit in place. It renders only where kiln generates a release.
+- The page says what the generated pipeline does. It is written once, in kiln,
+  and changes in the same commit as the pipeline: `_release.yml`,
+  `_verify-release.yml`, the `version` verb, or the evidence page, which is a
+  listed step when `release-evidence` is on.
+- A repository's own release steps, those that depend on its registry,
+  dependencies or history, go in `docs/runbooks/releasing-repo.md`. kiln seeds
+  it once, never rewrites it, and the managed page links to it.
+- A wrong or missing generic step is fixed in kiln, or goes in
+  `releasing-repo.md` when it is the repository's own.
 
 ## 9. Configuration
 

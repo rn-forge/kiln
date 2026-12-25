@@ -1,8 +1,9 @@
 # Formatting
 
-How the generated repositories are formatted, in every archetype kiln has. The
-model is [ADR-0021](../adr/ADR-0021.md), built by
-[E19](../specs/epics/E11-E20/E19-formatting-standard/index.md).
+How the generated repositories are formatted. The rules are in
+[the standard, Formatting](../reference/standard-repo.md#formatting), the choice
+is [ADR-0021](../adr/ADR-0021.md), and
+[E19](../specs/epics/E11-E20/E19-formatting-standard/index.md) built it.
 
 ## The model
 

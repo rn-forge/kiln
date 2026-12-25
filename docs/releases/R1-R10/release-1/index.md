@@ -195,6 +195,7 @@ generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
 | [F28.12 — No-package repositories carry no Python tooling, old ones included](../../../specs/epics/E21-E30/E28-release-1-reset/F28.12-no-package-docs-and-migration.md) | E28 | Closed |
 | [F29.1 — Internal packages in the web archetypes](../../../specs/epics/E21-E30/E29-internal-packages/F29.1-web-internal-packages.md) | E29 | Closed |
 | [F29.2 — Internal packages in `python-app` and `python-tool`](../../../specs/epics/E21-E30/E29-internal-packages/F29.2-app-internal-packages.md) | E29 | Closed |
+| [F30.2 — Layout rules leave the decision log](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.2-layout-rules-leave-the-decision-log.md) | E30 | Active |
 | [F30.9 — One undo for an apply](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.9-one-undo-for-an-apply.md) | E30 | Active |
 | [F30.11 — The working branch is checked](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.11-the-working-branch-is-checked.md) | E30 | Active |
 | [F30.12 — One helper per job](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.12-one-helper-per-job.md) | E30 | Closed |
