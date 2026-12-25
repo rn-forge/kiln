@@ -438,3 +438,61 @@ def test_apply_dry_run_reports_the_move_and_moves_nothing(
     ]
     assert (repo / "docs/specs/epics/E2-x/index.md").is_file()
     assert not (repo / "docs/specs/epics/E1-E10").exists()
+
+
+def _flat_release(repo: Path) -> None:
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    page = repo / "docs/releases/release-3/index.md"
+    page.parent.mkdir(parents=True, exist_ok=True)
+    page.write_text(
+        "# Release 3\n\n|  |  |\n| -- | -- |\n| **Status** | planned |\n\n"
+        "## Scope\n\n<!-- BEGIN derived scope -->\n<!-- END derived scope -->\n",
+        encoding="utf-8",
+    )
+
+
+def _flat_epic_and_release(repo: Path) -> None:
+    _flat_epic(repo)
+    _flat_release(repo)
+    page = repo / "docs/specs/epics/E2-x/index.md"
+    page.write_text(
+        _FLAT_EPIC + "\n[r](../../../releases/release-3/index.md)\n",
+        encoding="utf-8",
+    )
+
+
+@pytest.mark.parametrize(
+    "pending",
+    [_flat_epic, _flat_release, _flat_epic_and_release],
+    ids=["epic", "release", "both"],
+)
+def test_a_dry_run_reports_what_apply_then_does(
+    repo: Path,
+    capsys: pytest.CaptureFixture[str],
+    pending: Callable[[Path], None],
+) -> None:
+    pending(repo)
+    before = snapshot(repo)
+
+    apply(dry_run=True, json=True)
+    reported = _last_json(capsys)
+
+    assert snapshot(repo) == before
+    assert not list(repo.glob("docs/specs/epics/E1-E10"))
+    assert not list(repo.glob("docs/releases/R1-R10"))
+    assert reported["moves"]
+
+    apply(json=True)
+    assert reported == _last_json(capsys)
+
+
+def test_a_dry_run_writes_nothing_through_a_symlink(repo: Path) -> None:
+    _flat_epic(repo)
+    page = repo / "docs/adr/ADR-0001.md"
+    page.write_text("# a\n\n[e](../specs/epics/E2-x/index.md)\n", encoding="utf-8")
+    (repo / "notes.md").symlink_to(page)
+    before = snapshot(repo)
+
+    apply(dry_run=True)
+
+    assert snapshot(repo) == before

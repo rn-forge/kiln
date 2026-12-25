@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import dataclasses
+import functools
+import shutil
+import tempfile
 from collections.abc import Callable
 from pathlib import Path
 
@@ -17,6 +20,20 @@ from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core import cycle
 
 __all__ = ["Reconciled", "reconcile"]
+
+_NOT_COPIED = (
+    ".venv",
+    "node_modules",
+    ".nx",
+    ".uv-cache",
+    ".ruff_cache",
+    ".pytest_cache",
+    ".import_linter_cache",
+    "__pycache__",
+    "fsmonitor--daemon.ipc",
+)
+"""Names a dry run's copy of the repository leaves out: environments, caches
+and git's monitor socket, which planning reads none of."""
 
 
 @dataclasses.dataclass(frozen=True)
@@ -41,6 +58,9 @@ def reconcile(
 ) -> Reconciled:
     """Run the migrations, prepare, approve, execute and run the checks.
 
+    A dry run with a migration pending plans against a temporary copy of the
+    repository, migrated; `prepared` then refers to that deleted copy.
+
     Args:
         root: The repository root.
         config: The configuration to render.
@@ -61,6 +81,42 @@ def reconcile(
             the apply reports an error.
     """
     migration = migrations.run(root, config, dry_run=dry_run, protect=protect)
+    render = functools.partial(
+        _render,
+        force=force,
+        force_all=force_all,
+        ask=ask,
+        dry_run=dry_run,
+        protect=protect,
+        prune=prune,
+    )
+    if not (dry_run and migration.written):
+        return render(root, config, migration)
+    with tempfile.TemporaryDirectory(prefix="kiln-dry-run-") as scratch:
+        # The same folder name, in case anything renders from it.
+        copy = Path(scratch) / root.name
+        shutil.copytree(
+            root,
+            copy,
+            ignore=shutil.ignore_patterns(*_NOT_COPIED),
+            ignore_dangling_symlinks=True,
+        )
+        return render(copy, config, migrations.run(copy, config))
+
+
+def _render(
+    root: Path,
+    config: KilnConfig,
+    migration: migrations.Migrated,
+    *,
+    force: tuple[str, ...],
+    force_all: bool,
+    ask: bool,
+    dry_run: bool,
+    protect: Callable[[set[Path]], None] | None,
+    prune: bool,
+) -> Reconciled:
+    """Report *migration*, then prepare, approve, execute and check *root*."""
     for move in migration.moves:
         console.info("moved {} -> {}", move.old, move.new)
     if migration.moves:

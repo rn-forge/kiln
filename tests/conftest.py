@@ -325,11 +325,17 @@ def _local_kiln_remote(
 
 @pytest.fixture(autouse=True)
 def _cli_context() -> Iterator[typer.Context]:
-    """Push a root typer context, so a command called directly can read `CliOptions`."""
+    """Push a root typer context, so a command called directly can read `CliOptions`.
+
+    Restores the console's output mode, which `--json` sets for the whole process.
+    """
+    from rn_forge.commons.runtime.console import console
     from rn_forge.kiln.main import app
 
+    mode = console.mode
     with typer.Context(typer.main.get_command(app)) as ctx:
         yield ctx
+    console.set_mode(mode)
 
 
 SESSION_ENV: dict[str, str] = {}
