@@ -22,7 +22,7 @@
 | [F30.11 — The working branch is checked](F30.11-the-working-branch-is-checked.md) | Closed | release-1 | 3 Closed |
 | [F30.12 — One helper per job](F30.12-one-helper-per-job.md) | Closed | release-1 | 3 Closed |
 | [F30.13 — `kiln-devops` fails one way](F30.13-kiln-devops-fails-one-way.md) | Closed | release-1 | 1 Closed |
-| [F30.14 — Coverage counts branches](F30.14-coverage-counts-branches.md) | Active | release-1 | 1 Active · 1 Closed |
+| [F30.14 — Coverage counts branches](F30.14-coverage-counts-branches.md) | Closed | release-1 | 2 Closed |
 
 <!-- END derived features -->
 
@@ -142,7 +142,7 @@ discuss whether another consumer will need those APIs. What is left:
 | Story | Waits on |
 | -- | -- |
 | S30.8.2 | Nothing; needs a brief |
-| S30.3.4, S30.5.2, S30.7.2, S30.14.2 | Nothing; each needs a brief |
+| S30.3.4, S30.5.2, S30.7.2 | Nothing; each needs a brief |
 | S30.6.3, S30.6.4 | Nothing, F30.1 being closed; each needs a brief |
 | S30.6.2 | The owner, on its open question |
 | S30.2.2 | S18.3.1 |

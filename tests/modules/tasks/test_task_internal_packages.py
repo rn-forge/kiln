@@ -80,6 +80,7 @@ def test_coverage_writes_one_data_file_per_member_then_combines(
     cmds = _ruff_commands(root, "test:coverage")
     data = [c for c in cmds if "COVERAGE_FILE=" in c]
     assert len(data) == 3
+    assert all("coverage run --branch " in c for c in data)
     assert [c.split(".coverage.")[1].split('"')[0] for c in data] == [
         api_package(KilnConfig.load(root)),
         "render-engine",
@@ -183,7 +184,7 @@ def test_app_coverage_measures_each_package(tmp_path: Path, archetype: str) -> N
     root = _app_root(tmp_path, archetype)
     assert _ruff_commands(root, "test:coverage") == [
         "uv run pytest -q --cov=demo --cov=core --cov=render_engine"
-        " --cov-report=xml:coverage.xml"
+        " --cov-branch --cov-report=xml:coverage.xml"
     ]
 
 

@@ -103,7 +103,7 @@ tasks:
     cmds:
       - >-
         COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.{{.CLI_ARGS}}"
-        uv run pytest -q --cov=python_tool --cov-report=
+        uv run pytest -q --cov=python_tool --cov-branch --cov-report=
 
   integration:
     desc: "CI only: A member's tests against the service containers it declares (-- <package>)."
@@ -122,7 +122,7 @@ tasks:
     cmds:
       - |
         eval "set -- $SUITE_ARGS"
-        COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.suite.$SUITE_NAME" uv run coverage run --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest "$@"
+        COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.suite.$SUITE_NAME" uv run coverage run --branch --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest "$@"
 
   verify-release:
     desc: "CI only: Install the release from its git tag, outside the repository, and import it (-- <tag>)."

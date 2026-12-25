@@ -13,6 +13,7 @@ from tests.conftest import requires, write_config
 from tests.modules.tasks.support import _ci_root, _ci_tasks, _run_task, _web_root
 from tests.modules.tasks.test_task_sonar_coverage import (
     PYTHON,
+    _branches,
     _covered,
     _env,
     _extra,
@@ -53,6 +54,7 @@ def test_ci_suites_runs_under_coverage_over_every_source(tmp_path: Path) -> None
     lib = _ci_root(tmp_path / "lib", ArchetypeName.PYTHON_LIB)
     script = _suites(lib)
     assert DATA in script
+    assert "coverage run --branch " in script
     assert "--source packages/alpha/src,packages/beta/src " in script
     assert script.rstrip().endswith('-m pytest "$@"')
 
@@ -111,4 +113,5 @@ def test_integration_data_file_reaches_the_combined_report(tmp_path: Path) -> No
     assert result.returncode == 0, result.stdout + result.stderr
     covered = _covered(root)
     assert covered["packages/alpha/src/alpha/__init__.py"]
+    assert _branches(root) == ("1", "2")
     assert "packages/beta/src/beta/__init__.py" not in covered

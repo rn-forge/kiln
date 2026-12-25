@@ -28,7 +28,7 @@ PYTHON = [
     ArchetypeName.PYTHON_WEB_APP,
 ]
 FILE = 'COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.{{.CLI_ARGS}}"'
-RUN = '--rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest'
+RUN = '--branch --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest'
 
 
 def _extra(archetype: str) -> str:
@@ -56,6 +56,7 @@ def test_single_and_web_test_legs_write_a_named_data_file(tmp_path: Path) -> Non
     (core,) = internal_packages(config)
     assert FILE in cmd
     assert "--cov=demo" in cmd
+    assert " --cov-branch " in cmd
     assert f"--cov={core['module']}" in cmd
     assert cmd.rstrip().endswith("--cov-report=")
 
@@ -93,7 +94,7 @@ def test_sonar_coverage_task_by_layout(tmp_path: Path, archetype: str) -> None:
         for needle in (
             "jq -r '.[].dir'",
             "packages/alpha packages/beta",
-            "coverage run",
+            "coverage run --branch ",
             "|| [ $? -eq 5 ]",
         ):
             assert needle in script
@@ -192,6 +193,11 @@ def _covered(root: Path) -> dict[str, set[int]]:
     return covered
 
 
+def _branches(root: Path) -> tuple[str, str]:
+    report = ET.parse(root / "coverage.xml").getroot()
+    return report.attrib["branches-covered"], report.attrib["branches-valid"]
+
+
 @requires("task", "jq")
 def test_split_coverage_matches_one_run(tmp_path: Path) -> None:
     split = _package_root(tmp_path / "split")
@@ -227,3 +233,5 @@ def test_split_coverage_matches_one_run(tmp_path: Path) -> None:
     assert got == want
     assert "packages/alpha/src/alpha/__init__.py" in got
     assert "packages/beta/src/beta/__init__.py" in got
+    # The fixture's `branch = false` loses to the flag, in every leg.
+    assert _branches(split) == _branches(one) == ("2", "4")

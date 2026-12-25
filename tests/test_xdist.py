@@ -40,5 +40,5 @@ def test_the_test_task_is_unchanged() -> None:
     ]
     assert tasks["test"]["cmds"] == ["uv run pytest -q {{.CLI_ARGS}}"]
     assert tasks["test:coverage"]["cmds"] == [
-        "uv run pytest -q --cov=rn_forge.kiln --cov-report=xml:coverage.xml"
+        "uv run pytest -q --cov=rn_forge.kiln --cov-branch --cov-report=xml:coverage.xml"
     ]

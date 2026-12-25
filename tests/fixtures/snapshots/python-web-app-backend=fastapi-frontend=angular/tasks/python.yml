@@ -110,7 +110,7 @@ tasks:
       - >-
         COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.python-web-app-backend-fastapi-frontend-angular-api"
         uv run --directory apps/api --package python-web-app-backend-fastapi-frontend-angular-api
-        coverage run --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q
+        coverage run --branch --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q
       - uv run coverage combine
       - uv run coverage xml -o coverage.xml
 

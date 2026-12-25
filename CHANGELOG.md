@@ -16,3 +16,6 @@
   under `docs/`.
 - The Sonar job is skipped when a job it waits on is cancelled or times out, as
   it already was when one fails.
+- Every Python coverage run measures branches as well as lines, so the coverage
+  figure Sonar reports usually drops a little. A repository that overrides
+  `python:test:coverage` adds the flag to its own command.

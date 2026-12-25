@@ -133,7 +133,7 @@ def test_run_under_coverage_runs_coverage_and_names_the_data_file() -> None:
     call = next((c, e) for c, e in runner.calls if c[0] == "uv")
     assert call[0] == [
         "uv", "run", "--directory", "packages/app", "--package", "app",
-        "coverage", "run", "--rcfile", "/repo/pyproject.toml", "--source", "src",
+        "coverage", "run", "--branch", "--rcfile", "/repo/pyproject.toml", "--source", "src",
         "-m", "pytest", "-q", "-m", "x",
     ]  # fmt: skip
     assert call[1] == {

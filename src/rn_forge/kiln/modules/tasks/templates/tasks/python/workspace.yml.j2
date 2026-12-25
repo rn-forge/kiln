@@ -115,7 +115,7 @@ tasks:
         cmd: >-
           COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.{{base .ITEM}}"
           uv run --directory {{.ITEM}} --package {{base .ITEM}}
-          coverage run --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q || [ $? -eq 5 ]
+          coverage run --branch --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q || [ $? -eq 5 ]
       - uv run coverage combine
       - uv run coverage xml -o coverage.xml
 {% endif %}

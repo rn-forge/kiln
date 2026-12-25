@@ -139,7 +139,8 @@ def run(
             tests = ["pytest"]
         else:
             tests = [
-                "coverage", "run", "--rcfile", str(coverage_root / "pyproject.toml"),
+                "coverage", "run", "--branch",
+                "--rcfile", str(coverage_root / "pyproject.toml"),
                 "--source", "src", "-m", "pytest",
             ]  # fmt: skip
             data = coverage_root / f".coverage.{package.name}.integration"

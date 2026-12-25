@@ -66,7 +66,7 @@ tasks:
         selected=$(jq -r '.[].dir' <<<"$SELECTED")
         for dir in ; do
           if ! grep -qxF "$dir" <<<"$selected"; then
-            COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.${dir##*/}" uv run --directory "$dir" --package "${dir##*/}" coverage run --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q || [ $? -eq 5 ]
+            COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.${dir##*/}" uv run --directory "$dir" --package "${dir##*/}" coverage run --branch --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q || [ $? -eq 5 ]
           fi
         done
         uv run coverage combine
@@ -97,7 +97,7 @@ tasks:
       - uv run --directory "$PACKAGE_DIR" --package {{.CLI_ARGS}} pyright src
       - |
         eval "set -- $PYTEST_ARGS"
-        COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.{{.CLI_ARGS}}" uv run --directory "$PACKAGE_DIR" --package {{.CLI_ARGS}} coverage run --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q "$@"
+        COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.{{.CLI_ARGS}}" uv run --directory "$PACKAGE_DIR" --package {{.CLI_ARGS}} coverage run --branch --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q "$@"
 
   integration:
     desc: "CI only: A member's tests against the service containers it declares (-- <package>)."
@@ -116,7 +116,7 @@ tasks:
     cmds:
       - |
         eval "set -- $SUITE_ARGS"
-        COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.suite.$SUITE_NAME" uv run coverage run --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source  -m pytest "$@"
+        COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.suite.$SUITE_NAME" uv run coverage run --branch --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source  -m pytest "$@"
 
   verify-release:
     desc: "CI only: Install the release from its git tag, outside the repository, and import it."

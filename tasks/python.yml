@@ -99,7 +99,7 @@ tasks:
     desc: Run the pytest suite with an XML coverage report for Sonar.
     internal: true
     cmds:
-      - uv run pytest -q --cov=rn_forge.kiln --cov-report=xml:coverage.xml
+      - uv run pytest -q --cov=rn_forge.kiln --cov-branch --cov-report=xml:coverage.xml
 
   build:
     desc: Build the wheel and sdist into dist/.

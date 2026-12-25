@@ -402,7 +402,7 @@
     },
     "tasks/ci.yml": {
       "begin_marker": null,
-      "content_hash": "2fddd41c26599a56f1849a89037a9cc122a1029e8696d8480e5a03ce50502370",
+      "content_hash": "2ac37ce2580f2fa4d43aebbb01828bec67717fd465f774a9534ce6621f0b6f8e",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -426,7 +426,7 @@
     },
     "tasks/python.yml": {
       "begin_marker": null,
-      "content_hash": "395b0ee784fc0142d7b89c28a5d61b62d2833d768bdcf32a96e9bc184c8a45ae",
+      "content_hash": "c5657e04eb1dcff6e59557c451f14e9ca0609118248d0a4a0aed33ae0c11ca07",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
