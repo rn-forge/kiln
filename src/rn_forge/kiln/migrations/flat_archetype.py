@@ -4,9 +4,7 @@ An older kiln wrote the archetype's settings in a table named for the
 archetype. The conversion runs on the raw document before it is validated, so
 an old `config.toml` loads, and `kiln apply` writes it back flat.
 
-Remove it once every adopter has run `kiln apply` or `kiln upgrade` with a kiln
-that has it: that run writes the table flat, so the conversion finds nothing to
-do.
+Remove it once every adopter's `state.json` lists `flat_archetype`.
 """
 
 from __future__ import annotations

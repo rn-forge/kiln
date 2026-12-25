@@ -6,8 +6,7 @@ rendered before kiln stopped writing Python tooling carries `[tool.pyright]`,
 tools in its `dev` group and `mkdocstrings` in its `docs` group. This removes
 them and leaves every other table and entry.
 
-Remove it once the repositories rendered before `kiln new` stopped writing
-Python tooling into a no-package root have upgraded.
+Remove it once every adopter's `state.json` lists `no_package_tooling`.
 """
 
 from __future__ import annotations

@@ -5,8 +5,7 @@ the block conversion, and the others before it) keeps a whole-file entry in
 `state.json`; left there the plan would delete the file. Every repository that
 applied before the conversion needed this.
 
-Remove it once every adopter has run `kiln apply` since `.importlinter` became
-a block.
+Remove it once every adopter's `state.json` lists `block_entries`.
 """
 
 from __future__ import annotations

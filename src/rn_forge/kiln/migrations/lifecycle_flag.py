@@ -5,9 +5,7 @@ raw document before it is validated: `lifecycle = false` is dropped, and
 `lifecycle = true` on `python-app` becomes the `python-tool` archetype. `true` on
 any other archetype is refused.
 
-Remove it once every adopter has run `kiln apply` or `kiln upgrade` with a kiln
-that has it: that run writes the file without the key, so the conversion finds
-nothing to do.
+Remove it once every adopter's `state.json` lists `lifecycle_flag`.
 """
 
 from __future__ import annotations

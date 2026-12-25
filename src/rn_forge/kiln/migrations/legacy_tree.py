@@ -4,7 +4,7 @@ A `.rn-forge/kiln/` tree, or `$RNF_HOME/kiln/`, that declares no
 `schema_version` belongs to the predecessor and is not converted: the owner
 removes it. Every repository that ran the predecessor needed this.
 
-Remove it once no machine holds a tree from kiln's retired predecessor.
+Remove it once every adopter's `state.json` lists `legacy_tree`.
 """
 
 from __future__ import annotations

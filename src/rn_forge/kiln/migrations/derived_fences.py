@@ -5,8 +5,7 @@
 written before the file templates carried the fences needed it; now only
 `kiln apply` and `kiln upgrade` add one, and `docs:generate` reports it.
 
-Remove it once every adopter's spec pages carry their fences — the file
-templates in `docs/specs/_structure.md` already do.
+Remove it once every adopter's `state.json` lists `derived_fences`.
 """
 
 from __future__ import annotations

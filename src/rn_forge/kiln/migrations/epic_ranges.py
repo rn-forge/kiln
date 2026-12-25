@@ -4,7 +4,7 @@ Epic folders used to sit flat under `docs/specs/epics/`; they now live in
 `E<a>-E<b>/` range folders. Every repository that predates the
 ranges needed it: rn-forge/macsetup, apollo, spendlens, phototidy and twinpath.
 
-Remove it once those repositories have upgraded.
+Remove it once every adopter's `state.json` lists `epic_ranges`.
 """
 
 from __future__ import annotations

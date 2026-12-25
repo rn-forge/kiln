@@ -178,3 +178,10 @@ def test_runbook_drops_the_standard_exclude() -> None:
     # `exclude`, so the step names the file, not the key.
     assert ".mdformat.toml" in step
     assert "starts from the reference's copy" in step
+
+
+def test_kiln_s_releasing_steps_say_how_to_read_the_ledger() -> None:
+    text = (ROOT / "docs/runbooks/releasing-repo.md").read_text(encoding="utf-8")
+
+    for needle in ("### Removing a migration", "gh api", ".metadata.migrations"):
+        assert needle in text, needle

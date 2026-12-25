@@ -154,3 +154,17 @@ def test_migration_code_lives_only_in_the_migrations_package() -> None:
     assert "home" not in inspect.signature(cycle.prepare).parameters
     with pytest.raises(ModuleNotFoundError):
         importlib.import_module("rn_forge.kiln.modules.docs.work.ranges")
+
+
+@pytest.mark.parametrize(
+    "module",
+    [*migrations.MIGRATIONS, *migrations.DOCUMENT_CONVERSIONS],
+    ids=lambda module: module.__name__.rsplit(".", 1)[-1],
+)
+def test_each_migration_retires_on_the_ledger(module: types.ModuleType) -> None:
+    name = module.__name__.rsplit(".", 1)[-1]
+    prose = " ".join((module.__doc__ or "").split())
+    assert prose.endswith(
+        f"Remove it once every adopter's `state.json` lists `{name}`."
+    )
+    assert prose.count("Remove it") == 1

@@ -6,9 +6,7 @@ attributes to kiln's defaults, still holding that default and unchanged in the
 file, is deleted from the document, so the config renders it commented and it
 follows kiln from then on. Every other key stays active.
 
-Remove it once every adopter has run `kiln apply` or `kiln upgrade` with a kiln
-that has it: that run drops `config_provenance` from `state.json`, so the
-migration finds nothing to do.
+Remove it once every adopter's `state.json` lists `sparse_config`.
 """
 
 from __future__ import annotations

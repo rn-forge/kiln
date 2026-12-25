@@ -6,9 +6,7 @@ conversion runs on the raw document before it is validated, so a `config.toml`
 that still writes one at its default loads, and `kiln apply` writes it back
 without it. One set to anything else is refused.
 
-Remove it once every adopter has run `kiln apply` or `kiln upgrade` with a kiln
-that has it: that run writes the file without the keys, so the conversion finds
-nothing to do.
+Remove it once every adopter's `state.json` lists `unused_keys`.
 """
 
 from __future__ import annotations

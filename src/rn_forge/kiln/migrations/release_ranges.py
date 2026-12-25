@@ -4,7 +4,7 @@ Release folders used to sit flat under `docs/releases/`; they now live in
 `R<a>-R<b>/` range folders of ten. `release-0` stays where it is. Every
 repository that predates the ranges needs it.
 
-Remove it once the repositories with flat release folders have upgraded.
+Remove it once every adopter's `state.json` lists `release_ranges`.
 """
 
 from __future__ import annotations
