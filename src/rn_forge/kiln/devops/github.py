@@ -13,7 +13,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Any, Literal
 
-from rn_forge.kiln.devops import proc
+from rn_forge.kiln.devops import package_json, proc
 
 
 def output_lines(outputs: Mapping[str, object]) -> list[str]:
@@ -58,7 +58,7 @@ def api(path: str) -> tuple[int, Any]:
     """Return the HTTP status and JSON body of `gh api <path>`; the body is None unless 200."""
     result = proc.run(["gh", "api", path], capture=True)
     if result.returncode == 0:
-        return 200, json.loads(result.stdout)
+        return 200, package_json.parse_json(result.stdout)
     found = re.search(r"HTTP (\d{3})", result.stderr)
     return (int(found.group(1)) if found else 0), None
 
@@ -230,7 +230,7 @@ def indexed_files(host: str, name: str, version: str) -> frozenset[str]:
     url = f"https://{host}/pypi/{name}/{version}/json"
     try:
         with urllib.request.urlopen(url, timeout=30) as response:
-            body = json.loads(response.read())
+            body = package_json.parse_json(response.read())
     except urllib.error.HTTPError as error:
         if error.code == 404:
             return frozenset()
@@ -253,7 +253,7 @@ def scorecard_result(repository: str) -> dict[str, Any] | None:
     url = f"https://api.securityscorecards.dev/projects/github.com/{repository}"
     try:
         with urllib.request.urlopen(url, timeout=30) as response:
-            body: dict[str, Any] = json.loads(response.read())
+            body: dict[str, Any] = package_json.parse_json(response.read())
     except urllib.error.URLError, ValueError:
         return None
     return body

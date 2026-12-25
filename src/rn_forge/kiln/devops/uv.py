@@ -44,6 +44,16 @@ for name in modules:
 """
 
 
+def read_manifest(directory: Path) -> dict[str, Any]:
+    """Return `directory/pyproject.toml` as a table.
+
+    Raises:
+        OSError: When the file cannot be read.
+        ValueError: When it is not UTF-8 or not TOML.
+    """
+    return tomllib.loads((directory / MANIFEST).read_text(encoding="utf-8"))
+
+
 def find_root(start: Path) -> Path:
     """Return the nearest directory at or above `start` whose `pyproject.toml`
     declares `[tool.uv.workspace]`, else the nearest one with a `pyproject.toml`
@@ -55,9 +65,9 @@ def find_root(start: Path) -> Path:
     directories = (start, *start.parents)
     for directory in directories:
         manifest = directory / MANIFEST
-        if manifest.is_file() and "workspace" in tomllib.loads(
-            manifest.read_text()
-        ).get("tool", {}).get("uv", {}):
+        if manifest.is_file() and "workspace" in read_manifest(directory).get(
+            "tool", {}
+        ).get("uv", {}):
             return directory
     for directory in directories:
         if (directory / MANIFEST).is_file():
@@ -128,7 +138,7 @@ def load_workspace(root: Path) -> Workspace:
     Raises:
         ValueError: When a member declares a removed or incomplete service table.
     """
-    manifest: dict[str, Any] = tomllib.loads((root / MANIFEST).read_text())
+    manifest: dict[str, Any] = read_manifest(root)
     workspace: dict[str, Any] | None = (
         manifest.get("tool", {}).get("uv", {}).get("workspace")
     )
@@ -149,9 +159,7 @@ def load_workspace(root: Path) -> Workspace:
         else [root]
     )
     manifests = {
-        path: member
-        for path in dirs
-        if "project" in (member := tomllib.loads((path / MANIFEST).read_text()))
+        path: member for path in dirs if "project" in (member := read_manifest(path))
     }
     names = {canonicalize_name(m["project"]["name"]) for m in manifests.values()}
     packages: dict[str, Package] = {}
@@ -235,7 +243,7 @@ def check_adapters(workspace: Workspace) -> list[str]:
         if package.adapters is None:
             continue
         member = workspace.root / package.dir
-        manifest: dict[str, Any] = tomllib.loads((member / MANIFEST).read_text())
+        manifest: dict[str, Any] = read_manifest(member)
         source = member / "src" / Path(*package.module.split("."))
         modules = {
             path.stem if path.is_file() else path.name

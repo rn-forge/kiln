@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import re
 from pathlib import Path
 
 from rn_forge.kiln.devops import cli, umbrella
@@ -131,6 +132,18 @@ def test_dependency_fields_are_spelled_once() -> None:
         )
     ]
     assert found == []
+
+
+PARSERS = re.compile(r"json\.loads|tomllib\.loads")
+
+
+def test_devops_parses_json_and_toml_in_one_place_each() -> None:
+    found = {
+        path.name: count
+        for path in sorted(DEVOPS.glob("*.py"))
+        if (count := len(PARSERS.findall(path.read_text(encoding="utf-8"))))
+    }
+    assert found == {"nx.py": 1, "package_json.py": 1, "uv.py": 1}
 
 
 def test_devops_never_calls_sys_exit() -> None:

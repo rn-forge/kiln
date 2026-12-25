@@ -7,6 +7,8 @@ import json
 import re
 from typing import Any
 
+from rn_forge.kiln.devops import package_json
+
 DEFAULT_DENY = ["GPL", "GPL-*", "AGPL", "AGPL-*", "UNKNOWN"]
 
 _CLASSIFIERS = {
@@ -82,7 +84,7 @@ def run(text: str, fmt: str, deny: list[str], ignore: list[str]) -> list[str]:
         ValueError: The text is not the producer's JSON.
     """
     try:
-        packages = _packages(json.loads(text), fmt)
+        packages = _packages(package_json.parse_json(text), fmt)
     except (json.JSONDecodeError, KeyError, TypeError, AttributeError) as error:
         raise ValueError(f"not {fmt} JSON: {error}") from error
     return [

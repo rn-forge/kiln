@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 import copy
-import json
 import tempfile
 from datetime import date
 from pathlib import Path
 from typing import Any
 
-from rn_forge.kiln.devops import github, umbrella
+from rn_forge.kiln.devops import github, package_json, umbrella
 
 _REPO = "repos/{owner}/{repo}"
 _SOURCES = frozenset(
@@ -33,7 +32,7 @@ def load_controls(path: Path) -> dict[str, Any]:
         ValueError: When the file is missing, is not JSON, or names an unknown source.
     """
     try:
-        body: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+        body: dict[str, Any] = package_json.read_json(path)
         sources = {control["source"] for control in body["controls"]}
     except (OSError, ValueError, KeyError, TypeError) as error:
         raise ValueError(f"cannot read controls file {path}: {error}") from error
@@ -317,7 +316,7 @@ def render_page(
         source = Path(scratch) / "security-evidence.json"
         if not found or not source.is_file():
             raise ValueError(f"run {run} has no security-evidence artifact")
-        record = json.loads(source.read_text(encoding="utf-8"))
+        record = package_json.read_json(source)
     filled = _fill(record, today or date.today())
     page = folder / "security.md"
     page.write_text(

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -52,7 +51,7 @@ def find(root: Path) -> list[Project]:
     for rel in _walk(root, ""):
         path = root / rel / "project.json"
         try:
-            project = json.loads(path.read_text(encoding="utf-8"))
+            project = package_json.read_json(path)
             if "publishable" not in (project.get("tags") or []):
                 continue
             manifest = package_json.read(root / rel)

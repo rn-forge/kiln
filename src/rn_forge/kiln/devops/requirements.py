@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import json
-import tomllib
 from pathlib import Path
 
 from packaging.requirements import Requirement
@@ -53,11 +51,7 @@ def check(root: Path) -> list[str]:
         for package in uv.load_workspace(root).packages.values()
     }
     versions = {
-        name: Version(
-            tomllib.loads(
-                (root / package.dir / uv.MANIFEST).read_text(encoding="utf-8")
-            )["project"]["version"]
-        )
+        name: Version(uv.read_manifest(root / package.dir)["project"]["version"])
         for name, package in packages.items()
     }
     problems: list[str] = []
@@ -96,7 +90,7 @@ def release_is_fixed(root: Path) -> bool:
     path = root / "nx.json"
     if not path.is_file():
         return True
-    nx = json.loads(path.read_text(encoding="utf-8"))
+    nx = package_json.read_json(path)
     return nx.get("release", {}).get("projectsRelationship") != "independent"
 
 
