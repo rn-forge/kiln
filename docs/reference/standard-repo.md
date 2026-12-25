@@ -749,6 +749,20 @@ The rules:
   shipped, and the tag is created by the publish step itself. A failed publish
   is therefore resumable; a tag-first design made it permanent.
 
+### A long-lived working branch
+
+A rendered `ci.yml` runs on pushes and pull requests to `main` only. A working
+branch that lives longer than one change is checked by a **draft pull request**
+from it into `main`:
+
+- it is opened when the branch is, and stays a draft until the branch's work is
+  ready to land;
+- CI and Sonar then run on every push to the branch, and no extra run is added;
+- `KILN_DOCTOR_FULL` follows `[ci] doctor_full`, and a pull request is not a
+  push to the default branch;
+- Dependabot still targets `main`, so the branch's lock is updated by hand;
+- the pull request is closed when the branch's work reaches `main`.
+
 ### The releasing runbook
 
 - kiln owns `docs/runbooks/releasing.md` whole. It renders the page for the

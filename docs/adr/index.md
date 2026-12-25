@@ -40,6 +40,9 @@ it generates.
 | [0025](ADR-0025.md) | A repository with no code is the `docs-site` archetype | the archetype catalogue, and `docs-site` repositories |
 | [0026](ADR-0026.md) | `sync` trims the environments; `clean` removes everything regenerable | the root verbs of every repository kiln generates, and kiln's |
 | [0027](ADR-0027.md) | Retired: Release folders live in fixed ranges of ten, and kiln moves them there once | retired; see [the standard](../reference/standard-repo.md#epic-and-release-folders) |
+| [0028](ADR-0028.md) | A kiln release is a tag, and the pin stays a commit | kiln's releases, and the `[kiln]` pin of every generated repository |
+| [0029](ADR-0029.md) | One footprint, sized from what will be written, recovers an apply | `kiln apply`, `kiln upgrade` and every migration |
+| [0030](ADR-0030.md) | kiln's composer sits in a layer above the concern modules | kiln's own packages and import contracts |
 
 <!-- BEGIN rn-forge kiln -->
 

@@ -9,17 +9,17 @@
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F30.1 — kiln ships numbered releases](F30.1-kiln-ships-releases.md) | New | — | 2 New |
+| [F30.1 — kiln ships numbered releases](F30.1-kiln-ships-releases.md) | Active | release-1 | 2 New · 1 Closed |
 | [F30.2 — Layout rules leave the decision log](F30.2-layout-rules-leave-the-decision-log.md) | Active | release-1 | 1 New · 1 Closed |
-| [F30.3 — Override keys earn their place](F30.3-override-keys-earn-their-place.md) | New | — | 1 New · 1 Removed |
-| [F30.4 — The CI planner's boundary](F30.4-the-ci-planner-boundary.md) | New | — | 1 New |
-| [F30.5 — The work-item model's boundary](F30.5-the-work-item-model-boundary.md) | New | — | 1 New |
-| [F30.6 — Release coupling with pykit and ngkit](F30.6-coupling-with-pykit-and-ngkit.md) | New | — | 2 New |
-| [F30.7 — Every archetype has an adopter](F30.7-archetypes-have-adopters.md) | New | — | 1 New |
-| [F30.8 — The composer is a layer the import contracts check](F30.8-the-composer-is-a-layer.md) | New | — | 1 New |
-| [F30.9 — One undo for an apply](F30.9-one-undo-for-an-apply.md) | Active | release-1 | 1 New · 3 Closed |
+| [F30.3 — Override keys earn their place](F30.3-override-keys-earn-their-place.md) | Active | release-1 | 2 New · 1 Closed · 1 Removed |
+| [F30.4 — The CI planner's boundary](F30.4-the-ci-planner-boundary.md) | Closed | release-1 | 1 Closed |
+| [F30.5 — The work-item model's boundary](F30.5-the-work-item-model-boundary.md) | Active | release-1 | 1 New · 1 Closed |
+| [F30.6 — Release coupling with pykit and ngkit](F30.6-coupling-with-pykit-and-ngkit.md) | Active | release-1 | 3 New · 1 Closed |
+| [F30.7 — Every archetype has an adopter](F30.7-archetypes-have-adopters.md) | Active | release-1 | 1 New · 1 Closed |
+| [F30.8 — The composer is a layer the import contracts check](F30.8-the-composer-is-a-layer.md) | Active | release-1 | 1 New · 1 Closed |
+| [F30.9 — One undo for an apply](F30.9-one-undo-for-an-apply.md) | Active | release-1 | 1 New · 4 Closed |
 | [F30.10 — Migrations retire by measurement](F30.10-migrations-retire-by-measurement.md) | New | — | 2 New |
-| [F30.11 — The working branch is checked](F30.11-the-working-branch-is-checked.md) | Active | release-1 | 2 Active · 1 New |
+| [F30.11 — The working branch is checked](F30.11-the-working-branch-is-checked.md) | Active | release-1 | 2 Active · 1 Closed |
 | [F30.12 — One helper per job](F30.12-one-helper-per-job.md) | Closed | release-1 | 3 Closed |
 | [F30.13 — `kiln-devops` fails one way](F30.13-kiln-devops-fails-one-way.md) | Closed | release-1 | 1 Closed |
 | [F30.14 — Coverage counts branches](F30.14-coverage-counts-branches.md) | New | — | 2 New |
@@ -82,13 +82,13 @@ share a file are built one at a time.
 1. **Decisions, compared in parallel and taken by the owner:** S30.1.1 together
    with F30.10's `kiln_ref` key, then S30.11.1, S30.7.1, S30.3.2, S30.5.1,
    S30.14.1, S30.8.1, S30.9.2 and S30.6.2.
-1. **Builds those decisions unlock:** S30.1.2; F30.10, then the story S30.9.2
-   adds, then the story S30.8.1 adds, in that order, because all three rewrite
+1. **Builds those decisions unlock:** S30.1.2 and S30.1.3; F30.10, then S30.9.5,
+   then S30.8.2, in that order, because all three rewrite
    `migrations/__init__.py` or `modules/core/cycle.py` and the composer's move
-   is easiest to check when nothing else is in flight; the stories S30.7.1 and
-   S30.11.1 add; S30.14.2.
-1. **After F30.1:** S30.4.1 and S30.6.1, which both assume an adopter pins a
-   release rather than a commit, and whatever they add.
+   is easiest to check when nothing else is in flight; S30.3.3, S30.3.4,
+   S30.5.2 and S30.7.2, one at a time where they share a file; S30.14.2.
+1. **After F30.1:** S30.6.3 and S30.6.4, which assume an adopter pins a release
+   rather than a commit. Their decision, S30.6.1, and S30.4.1 are closed.
 1. **Last:** S30.2.2, after
    [S18.3.1](../../E11-E20/E18-kiln-simplification/F18.3-area-epics.md#s1831-where-current-behaviour-lives)
    says where the text cut from a record goes.
