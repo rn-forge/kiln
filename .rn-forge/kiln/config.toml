@@ -136,6 +136,9 @@ taskfile = "tasks/self.yml"
 # Changing it rewrites the root verb in `Taskfile.yml` on `kiln apply`.
 # Default: {}.
 [tasks.extra_refs]
+lint = [
+    "self:lint:changelog",
+]
 
 # A replacement command for an inner task, keyed by the task's name.
 # Changing it rewrites that task in `tasks/*.yml` on `kiln apply`.

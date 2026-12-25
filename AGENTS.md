@@ -43,7 +43,8 @@ text.
 ## Examples
 
 Changing a template: edit the template, run `task kiln:apply`, run
-`task self:snapshots:update`, then run `task lint KILN_DOCTOR_FULL=1`.
+`task self:snapshots:update`, add a line under `## [Unreleased]` in
+`CHANGELOG.md`, then run `task lint KILN_DOCTOR_FULL=1`.
 
 ## Story workflow
 

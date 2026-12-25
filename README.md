@@ -45,7 +45,8 @@ task self:golden:render && task self:golden:validate
   (`task self:snapshots:update`, then review the diff of
   `tests/fixtures/snapshots/`), per the
   [render-matrix policy](docs/reference/standard-repo.md#the-render-matrix).
-  The change commits its `task self:snapshots:update` diff.
+  The change commits its `task self:snapshots:update` diff and a line under
+  `## [Unreleased]` in `CHANGELOG.md`.
 - The policy and docs checks are `kiln doctor`, and `task docs:generate` writes
   the derived regions; no repo carries `scripts/**` for them
   ([ADR-0006](docs/adr/ADR-0006.md)).

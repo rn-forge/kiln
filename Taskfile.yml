@@ -66,32 +66,35 @@ tasks:
     desc: Every lint — Python, imports, Markdown, TOML and YAML formatting, kiln's checks (generated files, task layout, CI, dependencies, docs), workflow security, dependency vulnerabilities, dependency licences.
     cmds:
       - task: workspace:step
-        vars: {STEP: "python:lint", N: 1, OF: 9}
+        vars: {STEP: "python:lint", N: 1, OF: 10}
       - task: python:lint
       - task: workspace:step
-        vars: {STEP: "python:lint:imports", N: 2, OF: 9}
+        vars: {STEP: "python:lint:imports", N: 2, OF: 10}
       - task: python:lint:imports
       - task: workspace:step
-        vars: {STEP: "quality:lint:markdown", N: 3, OF: 9}
+        vars: {STEP: "quality:lint:markdown", N: 3, OF: 10}
       - task: quality:lint:markdown
       - task: workspace:step
-        vars: {STEP: "quality:lint:toml", N: 4, OF: 9}
+        vars: {STEP: "quality:lint:toml", N: 4, OF: 10}
       - task: quality:lint:toml
       - task: workspace:step
-        vars: {STEP: "quality:lint:yaml", N: 5, OF: 9}
+        vars: {STEP: "quality:lint:yaml", N: 5, OF: 10}
       - task: quality:lint:yaml
       - task: workspace:step
-        vars: {STEP: "kiln:doctor", N: 6, OF: 9}
+        vars: {STEP: "kiln:doctor", N: 6, OF: 10}
       - task: kiln:doctor
       - task: workspace:step
-        vars: {STEP: "ci:lint:workflows", N: 7, OF: 9}
+        vars: {STEP: "ci:lint:workflows", N: 7, OF: 10}
       - task: ci:lint:workflows
       - task: workspace:step
-        vars: {STEP: "python:lint:audit", N: 8, OF: 9}
+        vars: {STEP: "python:lint:audit", N: 8, OF: 10}
       - task: python:lint:audit
       - task: workspace:step
-        vars: {STEP: "python:lint:licenses", N: 9, OF: 9}
+        vars: {STEP: "python:lint:licenses", N: 9, OF: 10}
       - task: python:lint:licenses
+      - task: workspace:step
+        vars: {STEP: "self:lint:changelog", N: 10, OF: 10}
+      - task: self:lint:changelog
 
   format:
     desc: Format Python code, TOML, YAML and Markdown prose in place.

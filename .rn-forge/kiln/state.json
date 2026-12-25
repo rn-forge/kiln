@@ -138,7 +138,7 @@
     },
     "Taskfile.yml": {
       "begin_marker": null,
-      "content_hash": "801989708c793f18b1ac495f52a18b2fe552b9b847d2cb61f258f5f75c775d63",
+      "content_hash": "bdd690aee9659746e95e96f866cccdd36bdba94a2dced3672ed217887d03f69f",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -466,7 +466,7 @@
     }
   },
   "metadata": {
-    "config_hash": "3198b4072bcdd9e659c2b3de186dfb834abe5609bec3328398691a36ae4a5e3d",
+    "config_hash": "928ac10c18b8388cd998fed8a0479323c9c10236218588490ac997c8f9e389ba",
     "kiln_version": "0.1.0"
   },
   "schema_version": "1"
