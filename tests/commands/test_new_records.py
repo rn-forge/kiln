@@ -12,6 +12,7 @@ from rn_forge.kiln.modules.python import scaffold as python_scaffold
 from tests.conftest import new_repo
 from typing import Any
 from rn_forge.kiln.constants import ArchetypeName, STATE_PATH
+from rn_forge.kiln import migrations
 
 
 @pytest.fixture(autouse=True)
@@ -117,3 +118,11 @@ def test_new_docs_site_flags_turn_off_sonar_and_release() -> None:
     )
     assert resolved.document.ci.sonar is False
     assert resolved.document.ci.release == "none"
+
+
+def test_new_records_every_migration(rendered: Callable[[str], Path]) -> None:
+    root = rendered(ArchetypeName.PYTHON_TOOL)
+    state = json.loads((root / STATE_PATH).read_text(encoding="utf-8"))
+
+    assert state["metadata"]["migrations"] == list(migrations.IDS)
+    assert len(migrations.IDS) == 10

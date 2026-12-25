@@ -10,6 +10,7 @@ import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import cast
 
 from rn_forge.commons import generation
 from rn_forge.commons.exceptions import AppException
@@ -25,7 +26,7 @@ from rn_forge.commons.generation import (
 )
 from rn_forge.commons.lang.types import JsonValue
 
-from rn_forge.kiln import __version__
+from rn_forge.kiln.archetypes import KILN_REF
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.constants import (
     BACKUPS,
@@ -56,6 +57,8 @@ __all__ = [
 ]
 
 SCAFFOLDED_KEY = "scaffolded"
+LEDGER_KEY = "migrations"
+PIN_KEY = "kiln_ref"
 
 UNFENCED_CODE = "core.block-unfenced"
 
@@ -200,6 +203,7 @@ def apply(
     registry: ModuleRegistry | None = None,
     verify: Callable[[], None] | None = None,
     starters: str | None = None,
+    taken: Iterable[str] = (),
 ) -> ApplyResult:
     """Plan, then apply transactionally; see :func:`plan` for the arguments.
 
@@ -209,6 +213,7 @@ def apply(
             raising from it rolls the whole apply back.
         starters: The path prefix under which an absent starter file may be
             created: `""` for the whole repository, `None` for nowhere.
+        taken: Migration IDs to record as taken, beside those already recorded.
 
     Raises:
         AppException: The config is invalid, the plan has an unapproved
@@ -222,6 +227,7 @@ def apply(
             force=force,
             registry=registry,
             starters=starters,
+            taken=taken,
         ),
         dry_run=dry_run,
         finalize=verify,
@@ -295,8 +301,13 @@ def prepare(
     force: Iterable[str] = (),
     registry: ModuleRegistry | None = None,
     starters: str | None = None,
+    taken: Iterable[str] = (),
 ) -> Prepared:
-    """Classify the artifacts of the committed config or a validated candidate."""
+    """Classify the artifacts of the committed config or a validated candidate.
+
+    Args:
+        taken: Migration IDs to record as taken, beside those already recorded.
+    """
     manager = ConfigManager(registry)
     candidate = config is not None
     if config is None:
@@ -313,7 +324,7 @@ def prepare(
 
     state_path = root / STATE_PATH
     metadata: dict[str, JsonValue] = {
-        "kiln_version": __version__,
+        PIN_KEY: config.kiln_pin.ref if config.kiln_pin else KILN_REF,
         "config_hash": ContentHash.of(
             JsonUtils.serialize(
                 document,
@@ -322,6 +333,7 @@ def prepare(
             )
         ),
     }
+    ledger = set(taken)
     if state_path.is_file():
         previous = StateStore(
             state_path,
@@ -331,6 +343,10 @@ def prepare(
         scaffolded = previous.metadata.get(SCAFFOLDED_KEY)
         if scaffolded is not None:
             metadata[SCAFFOLDED_KEY] = scaffolded
+        recorded = previous.metadata.get(LEDGER_KEY)
+        if isinstance(recorded, list):
+            ledger.update(cast(list[str], recorded))
+    metadata[LEDGER_KEY] = [*sorted(ledger)]
 
     store = StateStore(
         state_path,

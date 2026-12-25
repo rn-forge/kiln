@@ -124,7 +124,7 @@ def _render(
     for path in migration.commented:
         console.info("commented {} (kiln's default)", path)
     config = migration.config or config
-    prepared = cycle.prepare(root, config=config, force=force)
+    prepared = cycle.prepare(root, config=config, force=force, taken=migrations.IDS)
     prepared = dataclasses.replace(
         prepared,
         plan=approve_blocking(

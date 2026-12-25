@@ -13,7 +13,7 @@ Backlog sections below are derived from the epic, feature and release pages by
 | Release | Status | Features |
 | -- | -- | -- |
 | [Release 2 — repositories on kiln's `main`](../releases/R1-R10/release-2/index.md) | planned | — |
-| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/R1-R10/release-1/index.md) | in progress | 9 Active · 5 New · 162 Closed |
+| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/R1-R10/release-1/index.md) | in progress | 10 Active · 5 New · 162 Closed |
 | [Release 0 — the canon and the hand-authored goldens](../releases/release-0/index.md) | shipped (2026-09-12) | — |
 
 ## Backlog
@@ -24,7 +24,7 @@ Features with no Iteration, by State and epic.
 
 | Epic | Features |
 | -- | -- |
-| [E30 — A smaller kiln](epics/E21-E30/E30-a-smaller-kiln/index.md) | [F30.10](epics/E21-E30/E30-a-smaller-kiln/F30.10-migrations-retire-by-measurement.md), [F30.14](epics/E21-E30/E30-a-smaller-kiln/F30.14-coverage-counts-branches.md) |
+| [E30 — A smaller kiln](epics/E21-E30/E30-a-smaller-kiln/index.md) | [F30.14](epics/E21-E30/E30-a-smaller-kiln/F30.14-coverage-counts-branches.md) |
 
 ### Deferred
 

@@ -106,7 +106,7 @@
     },
     ".rn-forge/kiln/standard.md": {
       "begin_marker": null,
-      "content_hash": "46c20431582313e70fc137d7a0f9ccbf7483d7b075dbf49b3e20c36aec7c1df5",
+      "content_hash": "3234deff90780b7d5e181b34b9e84947d5fdd7924fced11dad088e71a5b53191",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -467,7 +467,19 @@
   },
   "metadata": {
     "config_hash": "928ac10c18b8388cd998fed8a0479323c9c10236218588490ac997c8f9e389ba",
-    "kiln_version": "0.1.0"
+    "kiln_ref": "feature/v1",
+    "migrations": [
+      "block_entries",
+      "derived_fences",
+      "epic_ranges",
+      "flat_archetype",
+      "legacy_tree",
+      "lifecycle_flag",
+      "no_package_tooling",
+      "release_ranges",
+      "sparse_config",
+      "unused_keys"
+    ]
   },
   "schema_version": "1"
 }

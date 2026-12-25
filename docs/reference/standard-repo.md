@@ -619,7 +619,7 @@ one table.
 ```json
 {
   "schema_version": "1",
-  "metadata": { "kiln_version": "…", "config_hash": "…", "scaffolded": ["…"] },
+  "metadata": { "kiln_ref": "…", "migrations": ["…"], "config_hash": "…", "scaffolded": ["…"] },
   "entries": {
     "Taskfile.yml":      { "path": "Taskfile.yml", "kind": "managed", "content_hash": "…" },
     ".gitignore#rn-forge kiln": { "path": ".gitignore", "kind": "block",
@@ -637,6 +637,13 @@ read between its markers — and a block's key is its path and block name. It
 never contains an entry for itself. `kiln doctor`'s `generated` check reads it
 without rendering anything ([ADR-0006](../adr/ADR-0006.md)). `scaffolded` lists
 the paths `kiln new` wrote that no artifact owns; nothing checks them.
+
+`kiln_ref` is the `[kiln] ref` the repository was rendered with, or kiln's
+default branch when it pins none. `migrations` lists, sorted, the ID (module
+name) of every migration that has run or found nothing to do. `kiln apply`,
+`kiln upgrade` and `kiln new` record them; a dry run or a failed apply does not.
+`kiln configure` and `kiln generate package` keep the recorded IDs and add none.
+It only records: every migration still looks for its own work on every apply.
 
 ## 8. CI shape
 

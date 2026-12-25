@@ -20,13 +20,14 @@ from typing import Any
 import pytest
 
 from rn_forge.commons.exceptions import AppException
+from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.generation import Action
 from rn_forge.commons.runtime.console import OutputMode, console
 
 from tests.conftest import new_repo, snapshot
 
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH, STATE_PATH
-from rn_forge.kiln import checks
+from rn_forge.kiln import archetypes, checks
 from rn_forge.kiln.commands.apply import apply
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.modules.core.config import catalog
@@ -496,3 +497,92 @@ def test_a_dry_run_writes_nothing_through_a_symlink(repo: Path) -> None:
     apply(dry_run=True)
 
     assert snapshot(repo) == before
+
+
+_IDS = [
+    "block_entries",
+    "derived_fences",
+    "epic_ranges",
+    "flat_archetype",
+    "legacy_tree",
+    "lifecycle_flag",
+    "no_package_tooling",
+    "release_ranges",
+    "sparse_config",
+    "unused_keys",
+]
+
+
+def _metadata(repo: Path) -> dict[str, Any]:
+    return json.loads((repo / STATE_PATH).read_text(encoding="utf-8"))["metadata"]
+
+
+def _without_ledger(repo: Path) -> None:
+    """Make the state look as an older kiln left it."""
+    path = repo / STATE_PATH
+    state = json.loads(path.read_text(encoding="utf-8"))
+    state["metadata"].pop("migrations", None)
+    state["metadata"].pop("kiln_ref", None)
+    state["metadata"]["kiln_version"] = "0.1.0"
+    path.write_text(json.dumps(state), encoding="utf-8")
+
+
+def test_apply_records_the_migrations_and_the_pin(repo: Path) -> None:
+    _without_ledger(repo)
+    pin = KilnConfig.load(repo).kiln_pin
+    assert pin is not None
+
+    for _ in range(2):
+        apply()
+        metadata = _metadata(repo)
+        assert metadata["migrations"] == _IDS
+        assert metadata["kiln_ref"] == pin.ref
+        assert "kiln_version" not in metadata
+
+
+def test_apply_without_a_pin_records_the_default_ref(repo: Path) -> None:
+    document = DocumentUtils.read_document(repo / CONFIG_PATH)
+    del document["kiln"]
+    DocumentUtils.write_document(repo / CONFIG_PATH, document)
+
+    apply()
+
+    assert _metadata(repo)["kiln_ref"] == archetypes.KILN_REF
+
+
+def test_apply_keeps_an_id_it_does_not_know(repo: Path) -> None:
+    path = repo / STATE_PATH
+    state = json.loads(path.read_text(encoding="utf-8"))
+    state["metadata"].setdefault("migrations", []).append("gone_migration")
+    path.write_text(json.dumps(state), encoding="utf-8")
+
+    apply()
+
+    recorded = _metadata(repo)["migrations"]
+    assert "gone_migration" in recorded
+    assert recorded == sorted(recorded)
+
+
+def test_a_dry_run_leaves_the_ledger(repo: Path) -> None:
+    _without_ledger(repo)
+    before = (repo / STATE_PATH).read_bytes()
+
+    apply(dry_run=True)
+
+    assert (repo / STATE_PATH).read_bytes() == before
+
+
+def test_a_failed_apply_leaves_the_ledger(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _without_ledger(repo)
+    before = (repo / STATE_PATH).read_bytes()
+
+    def boom(*args: object, **kwargs: object) -> None:
+        raise AppException("boom")
+
+    monkeypatch.setattr("rn_forge.kiln.commands.reconcile.output.fail_on_errors", boom)
+    with pytest.raises(AppException):
+        apply()
+
+    assert (repo / STATE_PATH).read_bytes() == before

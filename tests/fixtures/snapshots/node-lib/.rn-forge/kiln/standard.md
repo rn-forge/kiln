@@ -222,10 +222,11 @@ fresh render; it does not compare repository-owned files with scaffold defaults.
 `.rn-forge/kiln/state.json` is generated and committed. It holds, per artifact,
 the repo-relative path, the kind, and a SHA-256 — of the whole file for managed
 artifacts, of the body for blocks — plus the exact fence markers for blocks, and
-a creation record for seeded files, whose presence is not enforced. It records
-`kiln_version` and `config_hash` in its metadata, and it never contains an entry
-for itself. `scaffolded` lists the paths `kiln new` wrote that no artifact owns;
-nothing checks them.
+a creation record for seeded files, whose presence is not enforced. Its metadata
+records `config_hash`, `kiln_ref` (the `[kiln] ref` it was rendered with) and
+`migrations` (the sorted IDs of the migrations that have run or found nothing to
+do), and it never contains an entry for itself. `scaffolded` lists the paths
+`kiln new` wrote that no artifact owns; nothing checks them.
 
 `kiln doctor`'s `generated` check reads it without rendering anything.
 

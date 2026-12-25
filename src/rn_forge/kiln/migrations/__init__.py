@@ -29,7 +29,15 @@ from rn_forge.kiln.migrations import (
 )
 from rn_forge.kiln.migrations.base import Context, Migrated, Move
 
-__all__ = ["DOCUMENT_CONVERSIONS", "MIGRATIONS", "Migrated", "Move", "convert", "run"]
+__all__ = [
+    "DOCUMENT_CONVERSIONS",
+    "IDS",
+    "MIGRATIONS",
+    "Migrated",
+    "Move",
+    "convert",
+    "run",
+]
 
 MIGRATIONS: tuple[ModuleType, ...] = (
     legacy_tree,
@@ -46,6 +54,14 @@ DOCUMENT_CONVERSIONS: tuple[ModuleType, ...] = (
     unused_keys,
     lifecycle_flag,
 )
+
+IDS: tuple[str, ...] = tuple(
+    sorted(
+        module.__name__.rsplit(".", 1)[-1]
+        for module in (*MIGRATIONS, *DOCUMENT_CONVERSIONS)
+    )
+)
+"""Every migration's ID, its module name: what `state.json` records as taken."""
 
 
 def convert(document: Mapping[str, Any]) -> dict[str, Any]:

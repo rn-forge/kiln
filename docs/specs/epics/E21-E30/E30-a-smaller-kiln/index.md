@@ -18,7 +18,7 @@
 | [F30.7 — Every archetype has an adopter](F30.7-archetypes-have-adopters.md) | Active | release-1 | 1 New · 1 Closed |
 | [F30.8 — The composer is a layer the import contracts check](F30.8-the-composer-is-a-layer.md) | Active | release-1 | 1 New · 1 Closed |
 | [F30.9 — One undo for an apply](F30.9-one-undo-for-an-apply.md) | Active | release-1 | 1 New · 4 Closed |
-| [F30.10 — Migrations retire by measurement](F30.10-migrations-retire-by-measurement.md) | New | — | 2 New |
+| [F30.10 — Migrations retire by measurement](F30.10-migrations-retire-by-measurement.md) | Active | release-1 | 1 New · 1 Closed |
 | [F30.11 — The working branch is checked](F30.11-the-working-branch-is-checked.md) | Active | release-1 | 2 Active · 1 Closed |
 | [F30.12 — One helper per job](F30.12-one-helper-per-job.md) | Closed | release-1 | 3 Closed |
 | [F30.13 — `kiln-devops` fails one way](F30.13-kiln-devops-fails-one-way.md) | Closed | release-1 | 1 Closed |

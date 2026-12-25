@@ -11,7 +11,7 @@ from rn_forge.commons.fs.documents import ConfigFormat, DocumentUtils
 from rn_forge.commons.lang.collections import DictUtils
 from rn_forge.commons.runtime.console import console
 
-from rn_forge.kiln import archetypes
+from rn_forge.kiln import archetypes, migrations
 from rn_forge.kiln.commands import ask, output
 from rn_forge.kiln.commands.packages import add_package
 from rn_forge.kiln.config import KilnConfig, docs_members, internal_packages
@@ -154,7 +154,7 @@ def new(
     instructions_scaffold.scaffold(workspace, bare)
     scaffold_adr_index(workspace, bare)
 
-    result = cycle.apply(workspace, starters="")
+    result = cycle.apply(workspace, starters="", taken=migrations.IDS)
     for member in members:
         add_package(workspace, Path(member).name, declared.get(member))
     bans.reconcile(workspace, KilnConfig.load(workspace))
