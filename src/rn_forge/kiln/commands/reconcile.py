@@ -6,7 +6,6 @@ import dataclasses
 import functools
 import shutil
 import tempfile
-from collections.abc import Callable
 from pathlib import Path
 
 from rn_forge.commons.generation import Action, ApplyResult
@@ -53,7 +52,7 @@ def reconcile(
     force_all: bool = False,
     ask: bool = False,
     dry_run: bool = False,
-    protect: Callable[[set[Path]], None] | None = None,
+    footprint: cycle.Footprint | None = None,
     prune: bool = True,
 ) -> Reconciled:
     """Run the migrations, prepare, approve, execute and run the checks.
@@ -68,8 +67,7 @@ def reconcile(
         force_all: Approve every blocking change.
         ask: Ask about each blocking change.
         dry_run: Classify and report, write nothing.
-        protect: Called with the paths the step is about to write, before it
-            writes them, so the caller can snapshot them for recovery.
+        footprint: A caller's footprint to add to; a failure restores it.
         prune: Prune old backups after a successful apply; false when the caller
             can still roll it back.
 
@@ -80,28 +78,33 @@ def reconcile(
         AppException: A blocking change is left unapproved, or a check after
             the apply reports an error.
     """
-    migration = migrations.run(root, config, dry_run=dry_run, protect=protect)
-    render = functools.partial(
-        _render,
-        force=force,
-        force_all=force_all,
-        ask=ask,
-        dry_run=dry_run,
-        protect=protect,
-        prune=prune,
-    )
-    if not (dry_run and migration.written):
-        return render(root, config, migration)
-    with tempfile.TemporaryDirectory(prefix="kiln-dry-run-") as scratch:
-        # The same folder name, in case anything renders from it.
-        copy = Path(scratch) / root.name
-        shutil.copytree(
-            root,
-            copy,
-            ignore=shutil.ignore_patterns(*_NOT_COPIED),
-            ignore_dangling_symlinks=True,
+    held = footprint if footprint is not None else cycle.Footprint(root)
+    try:
+        migration = migrations.run(root, config, dry_run=dry_run, footprint=held)
+        render = functools.partial(
+            _render,
+            force=force,
+            force_all=force_all,
+            ask=ask,
+            dry_run=dry_run,
+            footprint=held,
+            prune=prune,
         )
-        return render(copy, config, migrations.run(copy, config))
+        if not (dry_run and migration.written):
+            return render(root, config, migration)
+        with tempfile.TemporaryDirectory(prefix="kiln-dry-run-") as scratch:
+            # The same folder name, in case anything renders from it.
+            copy = Path(scratch) / root.name
+            shutil.copytree(
+                root,
+                copy,
+                ignore=shutil.ignore_patterns(*_NOT_COPIED),
+                ignore_dangling_symlinks=True,
+            )
+            return render(copy, config, migrations.run(copy, config))
+    except BaseException:
+        held.restore()
+        raise
 
 
 def _render(
@@ -113,7 +116,7 @@ def _render(
     force_all: bool,
     ask: bool,
     dry_run: bool,
-    protect: Callable[[set[Path]], None] | None,
+    footprint: cycle.Footprint,
     prune: bool,
 ) -> Reconciled:
     """Report *migration*, then prepare, approve, execute and check *root*."""
@@ -131,8 +134,6 @@ def _render(
             root, prepared.plan, force=force, force_all=force_all, ask=ask
         ),
     )
-    if protect is not None:
-        protect(prepared.write_paths())
     kept = frozenset(
         change.path for change in prepared.plan.changes if change.action is Action.KEEP
     )
@@ -140,8 +141,9 @@ def _render(
         root,
         prepared,
         dry_run=dry_run,
-        finalize=finalizer(root, prepared.config),
+        finalize=finalizer(root, prepared.config, footprint),
         post=lambda: output.fail_on_errors(root, keep=kept),
         prune=prune,
+        footprint=footprint,
     )
     return Reconciled(prepared, migration, result)

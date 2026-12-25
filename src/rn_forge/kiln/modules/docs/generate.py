@@ -37,7 +37,7 @@ from rn_forge.kiln.modules.docs.work.validate import validate
 if TYPE_CHECKING:
     from rn_forge.kiln.config import KilnConfig
 
-__all__ = ["finalizer", "generate", "stale"]
+__all__ = ["finalizer", "generate", "pending", "stale"]
 
 _RERUN = "— run `task docs:generate`"
 
@@ -245,6 +245,20 @@ def generate(
         path.write_text(text, encoding="utf-8")
         written.append(path)
     return written, remaining
+
+
+def pending(
+    root: Path, packages: Sequence[str] = (), *, ci_matrix: str | None = None
+) -> set[Path]:
+    """The files :func:`generate` would rewrite under *root*."""
+    paths: set[Path] = set()
+    mkdocs = root / "mkdocs.yml"
+    if mkdocs.exists() and update_nav(mkdocs, root / "docs", packages)[1]:
+        paths.add(mkdocs)
+    paths.update(_ci_matrix(root, ci_matrix)[0])
+    if (regions := _work_regions(root)) is not None:
+        paths.update(regions[0])
+    return paths
 
 
 def stale(

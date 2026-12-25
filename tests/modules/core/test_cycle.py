@@ -435,62 +435,100 @@ def _write(root: Path, name: str, text: str) -> Path:
     return path
 
 
-def test_footprint_restores_derived_files_kiln_wrote(tmp_path: Path) -> None:
-    a = _write(tmp_path, "docs/a.md", "a1")
-    b = _write(tmp_path, "docs/b.md", "b1")
-    fp = cycle.Footprint(tmp_path, (), derived=[Path("docs")])
-    a.write_text("a2", encoding="utf-8")
-    b.unlink()
-    c = _write(tmp_path, "docs/c.md", "c")
-    fp.seal()
-    fp.restore()
-    assert a.read_text(encoding="utf-8") == "a1"
-    assert b.read_text(encoding="utf-8") == "b1"
-    assert not c.exists()
+def test_footprint_puts_back_bytes_modes_and_absence(tmp_path: Path) -> None:
+    script = _write(tmp_path, "run.sh", "old script")
+    script.chmod(0o755)
+    gone = _write(tmp_path, "gone.txt", "kept")
+    new = tmp_path / "made/deep/new.txt"
+    footprint = cycle.Footprint(tmp_path)
+    footprint.add([Path("run.sh"), Path("gone.txt"), Path("made/deep/new.txt")])
+    script.write_text("new script", encoding="utf-8")
+    script.chmod(0o644)
+    gone.unlink()
+    _write(tmp_path, "made/deep/new.txt", "n")
 
+    footprint.restore()
 
-def test_footprint_leaves_derived_files_changed_after_the_seal(
-    tmp_path: Path,
-) -> None:
-    a = _write(tmp_path, "docs/a.md", "a1")
-    untouched = _write(tmp_path, "docs/untouched.md", "u1")
-    fp = cycle.Footprint(tmp_path, (), derived=[Path("docs")])
-    a.write_text("a2", encoding="utf-8")
-    _write(tmp_path, "docs/made/x.md", "x")
-    fp.seal()
-    late = _write(tmp_path, "docs/late.md", "late")
-    nested = _write(tmp_path, "docs/new/late.md", "late")
-    untouched.write_text("u2", encoding="utf-8")
-    fp.restore()
-    assert late.read_text(encoding="utf-8") == "late"
-    assert nested.read_text(encoding="utf-8") == "late"
-    assert untouched.read_text(encoding="utf-8") == "u2"
-    assert a.read_text(encoding="utf-8") == "a1"
-    assert not (tmp_path / "docs/made").exists()
-
-
-def test_footprint_restores_derived_paths_in_full_until_sealed(
-    tmp_path: Path,
-) -> None:
-    a = _write(tmp_path, "docs/a.md", "a1")
-    fp = cycle.Footprint(tmp_path, (), derived=[Path("docs")])
-    a.write_text("a2", encoding="utf-8")
-    new = _write(tmp_path, "docs/new.md", "n")
-    fp.restore()
-    assert a.read_text(encoding="utf-8") == "a1"
+    assert script.read_text(encoding="utf-8") == "old script"
+    assert script.stat().st_mode & 0o777 == 0o755
+    assert gone.read_text(encoding="utf-8") == "kept"
     assert not new.exists()
+    assert not (tmp_path / "made").exists()
 
 
-def test_footprint_restores_explicit_paths_in_full_after_the_seal(
-    tmp_path: Path,
-) -> None:
-    lock = _write(tmp_path, "uv.lock", "old")
-    _write(tmp_path, "docs/a.md", "a")
-    fp = cycle.Footprint(tmp_path, [Path("uv.lock")], derived=[Path("docs")])
-    fp.seal()
-    lock.write_text("new", encoding="utf-8")
-    fp.restore()
-    assert lock.read_text(encoding="utf-8") == "old"
+def test_footprint_leaves_what_it_does_not_hold(tmp_path: Path) -> None:
+    held = _write(tmp_path, "docs/held.md", "h1")
+    other = _write(tmp_path, "docs/other.md", "o1")
+    footprint = cycle.Footprint(tmp_path)
+    footprint.add([Path("docs/held.md")])
+    held.write_text("h2", encoding="utf-8")
+    other.write_text("o2", encoding="utf-8")
+    late = _write(tmp_path, "docs/late.md", "late")
+
+    footprint.restore()
+
+    assert held.read_text(encoding="utf-8") == "h1"
+    assert other.read_text(encoding="utf-8") == "o2"
+    assert late.read_text(encoding="utf-8") == "late"
+
+
+def test_footprint_keeps_the_first_hold(tmp_path: Path) -> None:
+    page = _write(tmp_path, "a.txt", "first")
+    footprint = cycle.Footprint(tmp_path)
+    footprint.add([Path("a.txt")])
+    page.write_text("second", encoding="utf-8")
+    footprint.add([Path("a.txt")])
+    page.write_text("third", encoding="utf-8")
+
+    footprint.restore()
+
+    assert page.read_text(encoding="utf-8") == "first"
+
+
+def test_footprint_renames_a_moved_folder_back(tmp_path: Path) -> None:
+    old = tmp_path / "docs/e/x"
+    moved = tmp_path / "docs/e/range/x"
+    _write(tmp_path, "docs/e/x/a.md", "a1")
+    _write(tmp_path, "docs/e/x/run.sh", "run").chmod(0o755)
+    _write(tmp_path, "docs/e/x/untracked.tmp", "tmp")
+    footprint = cycle.Footprint(tmp_path)
+    footprint.add([Path("docs/e/x/a.md")])
+    footprint.add_moves([("docs/e/x", "docs/e/range/x")])
+    moved.parent.mkdir(parents=True)
+    old.rename(moved)
+    footprint.add([Path("docs/e/range/x/a.md"), Path("docs/e/range/x/new.md")])
+    _write(tmp_path, "docs/e/range/x/a.md", "a2")
+    _write(tmp_path, "docs/e/range/x/new.md", "new")
+
+    footprint.restore()
+    footprint.restore()
+
+    assert sorted(path.name for path in old.iterdir()) == [
+        "a.md",
+        "run.sh",
+        "untracked.tmp",
+    ]
+    assert (old / "a.md").read_text(encoding="utf-8") == "a1"
+    assert (old / "run.sh").stat().st_mode & 0o777 == 0o755
+    assert not (tmp_path / "docs/e/range").exists()
+    assert footprint.paths == {Path("docs/e/x/a.md"), Path("docs/e/x/new.md")}
+
+
+def test_footprint_puts_back_a_symlink_and_its_target(tmp_path: Path) -> None:
+    real = _write(tmp_path, "real.md", "old")
+    link = tmp_path / "link"
+    link.symlink_to("real.md")
+    footprint = cycle.Footprint(tmp_path)
+    footprint.add([Path("link")])
+    link.write_text("through", encoding="utf-8")
+    link.unlink()
+    link.write_text("regular", encoding="utf-8")
+
+    footprint.restore()
+
+    assert link.is_symlink()
+    assert link.readlink() == Path("real.md")
+    assert real.read_text(encoding="utf-8") == "old"
 
 
 def _backup_dirs(root: Path) -> list[str]:

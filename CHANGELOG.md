@@ -11,3 +11,6 @@
 - Generated headers no longer name a kiln version, so every generated file
   changes once. Pinning a release tag writes its commit as `[kiln] ref` and
   the tag as `[kiln] track`, and `kiln doctor` names the release.
+- A failed `kiln apply`, a blocked or declined one included, puts back the files
+  and folders its migrations changed, and no longer reverts other changes
+  under `docs/`.

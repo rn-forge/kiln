@@ -254,3 +254,19 @@ def test_migrate_dry_run_changes_nothing(tmp_path: Path) -> None:
 def test_migrate_with_no_epics_folder_does_nothing(tmp_path: Path) -> None:
     root = _repo(tmp_path, {"docs/index.md": "# i\n"})
     assert epic_ranges.migrate(context(root, tmp_path)).moves == ()
+
+
+def test_a_symlink_into_a_moved_folder_is_left_alone(tmp_path: Path) -> None:
+    root = _repo(
+        tmp_path,
+        {
+            f"{EPICS}/E3-x/index.md": "# E3\n",
+            f"{EPICS}/E3-x/F3.1-a.md": "[r](../../../releases/release-1/index.md)\n",
+        },
+    )
+    link = root / "docs/link.md"
+    link.symlink_to("specs/epics/E3-x/F3.1-a.md")
+
+    epic_ranges.migrate(context(root, tmp_path))
+
+    assert link.readlink() == Path("specs/epics/E3-x/F3.1-a.md")

@@ -42,7 +42,6 @@ from rn_forge.kiln.modules.core.config.manager import ConfigManager
 from rn_forge.kiln.modules.core.process import run
 
 __all__ = [
-    "DERIVED",
     "SCAFFOLDED_KEY",
     "CycleRefused",
     "Footprint",
@@ -62,10 +61,6 @@ PIN_KEY = "kiln_ref"
 
 UNFENCED_CODE = "core.block-unfenced"
 
-DERIVED = (Path("docs"), Path("mkdocs.yml"))
-"""The trees every apply may rewrite in any file, so a footprint snapshots them
-whole and, once sealed, restores only what kiln changed in them."""
-
 _NO_APPEND = frozenset({".importlinter"})
 """Files a block may not be appended to: a second `[importlinter]` section is
 a `configparser` error, so an unfenced file is refused instead."""
@@ -84,7 +79,7 @@ class Prepared:
 
     def write_paths(self) -> set[Path]:
         """Return the repository-relative footprint of this apply."""
-        paths = {Path(change.path) for change in self.plan.changes}
+        paths = {Path(change.path) for change in self.plan.writes}
         paths.add(STATE_PATH)
         if self.candidate:
             paths.add(CONFIG_PATH)
@@ -92,75 +87,97 @@ class Prepared:
 
 
 class Footprint:
-    """Snapshot repository-relative files and directory trees for recovery.
+    """The files about to be written, as they were, so a failure can put them back.
 
-    Paths in `derived` are snapshotted too. Until :meth:`seal` runs they are
-    restored in full; after it, only what changed before the seal is restored.
+    Add a path before writing it. Files are held under where they were before any
+    recorded folder move.
     """
 
-    def __init__(
-        self, root: Path, paths: Iterable[Path], *, derived: Iterable[Path] = ()
-    ) -> None:
-        self._paths = tuple(root / path for path in paths)
-        self._derived = tuple(root / path for path in derived)
-        self._after: dict[Path, bytes] | None = None
-        self._after_directories: set[Path] = set()
-        files, self._directories = self._contents()
-        self._files = {path: path.read_bytes() for path in files}
-        self._modes = {path: path.stat().st_mode for path in files}
+    def __init__(self, root: Path) -> None:
+        self._root = root
+        self._files: dict[Path, tuple[bytes, int]] = {}
+        self._links: dict[Path, Path] = {}
+        self._absent: set[Path] = set()
+        self._missing: set[Path] = set()
+        self._moves: list[tuple[Path, Path]] = []
 
-    def _contents(
-        self, trees: tuple[Path, ...] | None = None
-    ) -> tuple[set[Path], set[Path]]:
-        files: set[Path] = set()
-        directories: set[Path] = set()
-        for path in self._paths + self._derived if trees is None else trees:
-            if path.is_dir():
-                directories.add(path)
-                for child in path.rglob("*"):
-                    (directories if child.is_dir() else files).add(child)
-            elif path.is_file():
-                files.add(path)
-        return files, directories
+    @property
+    def paths(self) -> frozenset[Path]:
+        """Every held path, repository-relative."""
+        return frozenset(
+            path.relative_to(self._root)
+            for path in (*self._files, *self._links, *self._absent)
+        )
 
-    def seal(self) -> None:
-        """Record the bytes and directories now under the derived paths."""
-        files, self._after_directories = self._contents(self._derived)
-        self._after = {path: path.read_bytes() for path in files}
+    def add(self, paths: Iterable[Path]) -> None:
+        """Hold each file path as it is now; the first hold of a path wins."""
+        for path in paths:
+            current = self._root / path
+            self._note_missing(current)
+            key = self._original(current)
+            if key in self._files or key in self._links or key in self._absent:
+                continue
+            if current.is_symlink():
+                self._links[key] = current.readlink()
+                self._add_target(current)
+            elif current.is_file():
+                self._files[key] = (current.read_bytes(), current.stat().st_mode)
+            else:
+                self._absent.add(key)
 
-    def _ours(self, path: Path, *, directory: bool = False) -> bool:
-        """Say whether the restore may touch `path`: kiln changed it before the seal."""
-        if self._after is None or not any(
-            path == tree or tree in path.parents for tree in self._derived
-        ):
-            return True
-        if directory:
-            return path not in self._directories and path in self._after_directories
-        return self._files.get(path) != self._after.get(path)
+    def add_moves(self, moves: Iterable[tuple[str, str]]) -> None:
+        """Record folder renames about to happen, so :meth:`restore` undoes them."""
+        for old, new in moves:
+            self._note_missing(self._root / new)
+            self._moves.append((self._root / old, self._root / new))
 
     def restore(self) -> None:
-        """Restore original bytes and modes; remove files and directories created within the footprint.
+        """Undo the moves, put back every held path and remove what did not exist.
 
-        After :meth:`seal`, a derived path is restored only if kiln changed it
-        before the seal.
+        Running it twice does nothing the second time.
         """
-        files, directories = self._contents()
-        for path in files - self._files.keys():
-            if self._ours(path):
+        for old, new in reversed(self._moves):
+            if new.exists() and not old.exists():
+                new.rename(old)
+        for path in self._absent:
+            if path.is_symlink() or path.is_file():
                 path.unlink()
-        for path in sorted(directories - self._directories, reverse=True):
-            if self._ours(path, directory=True) and not any(path.iterdir()):
-                path.rmdir()
-        for path in self._directories:
-            path.mkdir(parents=True, exist_ok=True)
-        for path, content in self._files.items():
-            if not self._ours(path):
+        for path, target in self._links.items():
+            if path.is_symlink() and path.readlink() == target:
                 continue
+            if path.is_symlink() or path.is_file():
+                path.unlink()
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.symlink_to(target)
+        for path, (content, mode) in self._files.items():
+            if path.is_symlink():
+                path.unlink()
             if not path.is_file() or path.read_bytes() != content:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(content)
-            if path.stat().st_mode != self._modes[path]:
-                path.chmod(self._modes[path])
+            if path.stat().st_mode != mode:
+                path.chmod(mode)
+        for path in sorted(self._missing, reverse=True):
+            if path.is_dir() and not any(path.iterdir()):
+                path.rmdir()
+
+    def _add_target(self, link: Path) -> None:
+        target = link.resolve()
+        base = self._root.resolve()
+        if target.is_file() and target.is_relative_to(base):
+            self.add([target.relative_to(base)])
+
+    def _original(self, path: Path) -> Path:
+        for old, new in reversed(self._moves):
+            if path == new or new in path.parents:
+                return old / path.relative_to(new)
+        return path
+
+    def _note_missing(self, path: Path) -> None:
+        for parent in path.parents:
+            if parent == self._root or parent.exists():
+                break
+            self._missing.add(self._original(parent))
 
 
 class CycleRefused(AppException):
@@ -242,15 +259,18 @@ def execute(
     finalize: Callable[[], None] | None = None,
     post: Callable[[], None] | None = None,
     prune: bool = True,
+    footprint: Footprint | None = None,
 ) -> ApplyResult:
     """Execute a prepared plan, with callbacks before and after the state write.
 
     After a success it prunes the backups, unless `prune` is false because the
-    caller can still roll the apply back.
+    caller can still roll the apply back. A caller passes its own `footprint` to
+    add what it writes; a failure here restores it.
     """
-    footprint = (
-        None if dry_run else Footprint(root, prepared.write_paths(), derived=DERIVED)
-    )
+    held: Footprint | None = None
+    if not dry_run:
+        held = footprint if footprint is not None else Footprint(root)
+        held.add(prepared.write_paths())
     try:
         if prepared.candidate and not dry_run:
             catalog.write(root, prepared.config)
@@ -266,8 +286,8 @@ def execute(
         if post is not None and not dry_run:
             post()
     except BaseException:
-        if footprint is not None:
-            footprint.restore()
+        if held is not None:
+            held.restore()
         raise
     if prune and not dry_run:
         prune_backups(root)

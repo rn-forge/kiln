@@ -14,7 +14,7 @@ from tests.conftest import write_config
 from rn_forge.kiln import migrations
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.migrations import Migrated
-from rn_forge.kiln.migrations.base import Context
+from rn_forge.kiln.migrations.base import Context, Writes
 from rn_forge.kiln.modules.core import cycle, umbrella
 from rn_forge.kiln.modules.docs import generate
 from rn_forge.kiln.constants import STATE_PATH
@@ -58,14 +58,18 @@ MIGRATIONS_DIR = Path(migrations.__file__).parent
 
 
 def _stubs(
-    seen: list[tuple[str, bool]],
+    seen: list[tuple[str, bool | str]],
 ) -> tuple[types.SimpleNamespace, types.SimpleNamespace]:
     def stub(name: str) -> types.SimpleNamespace:
         def migrate(context: Context) -> Migrated:
             seen.append((name, context.dry_run))
             return Migrated(written=frozenset({Path(name)}))
 
-        return types.SimpleNamespace(migrate=migrate)
+        def writes(context: Context) -> Writes:
+            seen.append(("writes", name))
+            return Writes(frozenset({Path(name)}))
+
+        return types.SimpleNamespace(migrate=migrate, writes=writes)
 
     return stub("one"), stub("two")
 
@@ -85,31 +89,29 @@ def test_the_registry_holds_every_migration_module() -> None:
     for module in (*migrations.MIGRATIONS, *migrations.DOCUMENT_CONVERSIONS):
         assert module.__doc__
         assert "remove" in module.__doc__.lower()
+    for module in migrations.MIGRATIONS:
+        assert callable(getattr(module, "writes", None)), module.__name__
 
 
-def test_run_protects_every_path_before_it_writes(
+def test_run_holds_each_migrations_writes_before_running_it(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     root = tmp_path / "repo"
     write_config(root)
     config = KilnConfig.load(root)
-    seen: list[tuple[str, bool]] = []
+    seen: list[tuple[str, bool | str]] = []
     monkeypatch.setattr(migrations, "MIGRATIONS", _stubs(seen))
-    protected: list[set[Path]] = []
+    footprint = cycle.Footprint(root)
 
-    def protect(paths: set[Path]) -> None:
-        seen.append(("protect", True))
-        protected.append(paths)
+    done = migrations.run(root, config, home=tmp_path / "home", footprint=footprint)
 
-    done = migrations.run(root, config, home=tmp_path / "home", protect=protect)
     assert seen == [
-        ("one", True),
-        ("two", True),
-        ("protect", True),
+        ("writes", "one"),
         ("one", False),
+        ("writes", "two"),
         ("two", False),
     ]
-    assert protected == [{Path("one"), Path("two")}]
+    assert footprint.paths == {Path("one"), Path("two")}
     assert set(done.written) == {Path("one"), Path("two")}
 
 
@@ -119,10 +121,14 @@ def test_a_dry_run_writes_nothing(
     root = tmp_path / "repo"
     write_config(root)
     config = KilnConfig.load(root)
-    seen: list[tuple[str, bool]] = []
+    seen: list[tuple[str, bool | str]] = []
     monkeypatch.setattr(migrations, "MIGRATIONS", _stubs(seen))
-    migrations.run(root, config, home=tmp_path / "home", dry_run=True)
+    footprint = cycle.Footprint(root)
+    migrations.run(
+        root, config, home=tmp_path / "home", dry_run=True, footprint=footprint
+    )
     assert seen == [("one", True), ("two", True)]
+    assert footprint.paths == set()
 
 
 def test_reconcile_runs_the_migrations_once_before_planning(

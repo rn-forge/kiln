@@ -16,10 +16,10 @@ from rn_forge.commons.fs.state import StateStore
 from rn_forge.commons.generation import ArtifactKind, StateEntry
 
 from rn_forge.kiln.constants import STATE_PATH
-from rn_forge.kiln.migrations.base import Context, Migrated
+from rn_forge.kiln.migrations.base import Context, Migrated, Writes
 from rn_forge.kiln.modules.core import umbrella
 
-__all__ = ["BLOCK_PATHS", "migrate"]
+__all__ = ["BLOCK_PATHS", "migrate", "writes"]
 
 BLOCK_PATHS = (
     "AGENTS.md",
@@ -30,11 +30,29 @@ BLOCK_PATHS = (
 )
 
 
+def writes(context: Context) -> Writes:
+    """`state.json`, when :func:`migrate` will drop an entry from it."""
+    if _kept(context.root) is None:
+        return Writes()
+    return Writes(frozenset({Path(STATE_PATH)}))
+
+
 def migrate(context: Context) -> Migrated:
     """Drop the non-block entries of every path kiln owns a block of."""
-    state_path = context.root / STATE_PATH
-    if not state_path.is_file():
+    result = _kept(context.root)
+    if result is None:
         return Migrated()
+    store, kept = result
+    if not context.dry_run:
+        store.replace_all(kept)
+    return Migrated(written=frozenset({Path(STATE_PATH)}))
+
+
+def _kept(root: Path) -> tuple[StateStore[StateEntry], dict[str, StateEntry]] | None:
+    """The state store and the entries to keep; `None` when nothing is to drop."""
+    state_path = root / STATE_PATH
+    if not state_path.is_file():
+        return None
     store = StateStore(
         state_path,
         entry_type=StateEntry,
@@ -53,7 +71,5 @@ def migrate(context: Context) -> Migrated:
         if entry.kind is ArtifactKind.BLOCK or entry.path not in BLOCK_PATHS
     }
     if len(kept) == len(entries):
-        return Migrated()
-    if not context.dry_run:
-        store.replace_all(kept)
-    return Migrated(written=frozenset({Path(STATE_PATH)}))
+        return None
+    return store, kept

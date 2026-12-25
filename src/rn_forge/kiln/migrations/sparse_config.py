@@ -17,14 +17,19 @@ from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.lang.collections import DictUtils
 
 from rn_forge.kiln.constants import CONFIG_PATH, STATE_PATH
-from rn_forge.kiln.migrations.base import Context, Migrated
+from rn_forge.kiln.migrations.base import Context, Migrated, Writes
 from rn_forge.kiln.modules.core.config import catalog
 from rn_forge.kiln.modules.core.config.manager import ConfigManager
 
-__all__ = ["migrate"]
+__all__ = ["migrate", "writes"]
 
 _FORMER_DEFAULTS = {"ci.doctor_full": "default-branch"}
 """A default kiln has since changed: a config that recorded it follows the new one."""
+
+
+def writes(context: Context) -> Writes:
+    """Nothing: :func:`migrate` returns a config, which the apply writes."""
+    return Writes()
 
 
 def migrate(context: Context) -> Migrated:

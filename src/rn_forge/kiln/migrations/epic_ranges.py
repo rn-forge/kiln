@@ -15,13 +15,25 @@ from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 
 from rn_forge.kiln.migrations import relocate
-from rn_forge.kiln.migrations.base import Context, Migrated, Move
+from rn_forge.kiln.migrations.base import Context, Migrated, Move, Writes
 from rn_forge.kiln.modules.docs import layout
 
 _EPICS = f"docs/{layout.EPICS}"
 
 
-__all__ = ["migrate"]
+_REWRITE = partial(relocate.rewrite_moved_paths, prefix="specs/epics/")
+
+__all__ = ["migrate", "writes"]
+
+
+def writes(context: Context) -> Writes:
+    """The folders :func:`migrate` will move and the files it will relink."""
+    return relocate.writes(
+        context.root,
+        _plan(context.root),
+        _REWRITE,
+        paths_everywhere=True,
+    )
 
 
 def migrate(context: Context) -> Migrated:
@@ -37,7 +49,7 @@ def migrate(context: Context) -> Migrated:
         context,
         _plan(context.root),
         _EPICS,
-        partial(relocate.rewrite_moved_paths, prefix="specs/epics/"),
+        _REWRITE,
         paths_everywhere=True,
     )
 

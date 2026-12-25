@@ -15,7 +15,7 @@ from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.blocks import ManagedBlock
 
-from rn_forge.kiln.migrations.base import Context, Migrated
+from rn_forge.kiln.migrations.base import Context, Migrated, Writes
 from rn_forge.kiln.modules.docs.work.model import (
     BOARD_BLOCK,
     FEATURES_BLOCK,
@@ -24,33 +24,46 @@ from rn_forge.kiln.modules.docs.work.model import (
     metadata_end,
 )
 
-__all__ = ["migrate"]
+__all__ = ["migrate", "writes"]
+
+
+def writes(context: Context) -> Writes:
+    """The pages :func:`migrate` will fence."""
+    return Writes(
+        frozenset(path.relative_to(context.root) for path, _ in _fences(context.root))
+    )
 
 
 def migrate(context: Context) -> Migrated:
     """Fence each epic and feature page that holds neither marker."""
-    root = context.root
+    written: set[Path] = set()
+    for path, fenced in _fences(context.root):
+        if not context.dry_run:
+            path.write_text(fenced, encoding="utf-8")
+        written.add(path.relative_to(context.root))
+    return Migrated(written=frozenset(written))
+
+
+def _fences(root: Path) -> list[tuple[Path, str]]:
+    """Each page that lacks its fence, with its fenced text."""
     index = root / "docs" / "specs" / "index.md"
     if not index.is_file():
-        return Migrated()
+        return []
     if not _complete(BOARD_BLOCK, index.read_text(encoding="utf-8")):
-        return Migrated()
+        return []
     work = load_work(root / "docs")
     pages = [
         (epic.page.path, FEATURES_BLOCK)
         for epic in work.epics
         if any(f.epic_dir == epic.dir for f in work.features)
     ] + [(feature.page.path, STORIES_BLOCK) for feature in work.features]
-    written: set[Path] = set()
+    fences: list[tuple[Path, str]] = []
     for path, block in pages:
         text = path.read_text(encoding="utf-8")
         fenced = _with_fence(text, block)
-        if fenced is None or fenced == text:
-            continue
-        if not context.dry_run:
-            path.write_text(fenced, encoding="utf-8")
-        written.add(path.relative_to(root))
-    return Migrated(written=frozenset(written))
+        if fenced is not None and fenced != text:
+            fences.append((path, fenced))
+    return fences
 
 
 def _complete(block: ManagedBlock, text: str) -> bool:

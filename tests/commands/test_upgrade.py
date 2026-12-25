@@ -26,6 +26,7 @@ from rn_forge.kiln.constants import (
 )
 from rn_forge.kiln.commands.apply import apply
 from rn_forge.kiln.commands.upgrade import upgrade
+from rn_forge.kiln import migrations
 from rn_forge.kiln.commands import output
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.main import app
@@ -380,6 +381,46 @@ def test_target_leaves_other_writers_docs_after_failed_validate(
     del after["docs/scratch-note.md"]
     after["docs/guide.md"] = b"# Guide\n"
     assert after == before
+
+
+def test_target_runs_each_migration_once(
+    repo: Repo, kiln_remote_sha: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    counts: dict[str, int] = {}
+    for module in migrations.MIGRATIONS:
+        name = module.__name__
+        counts[name] = 0
+
+        def migrate(context: Any, name: str = name, real: Any = module.migrate) -> Any:
+            counts[name] += 1
+            return real(context)
+
+        monkeypatch.setattr(module, "migrate", migrate)
+
+    upgrade(target_ref=kiln_remote_sha)
+
+    assert counts == dict.fromkeys(counts, 1)
+
+
+@pytest.mark.parametrize("name", ["docs/index.md", ".editorconfig"])
+def test_target_leaves_other_writers_unwritten_files_after_failed_validate(
+    repo: Repo, kiln_remote_sha: str, name: str
+) -> None:
+    path = repo.root / name
+    original = path.read_bytes()
+    written = original + b"# another writer\n"
+
+    def other_writer() -> None:
+        assert path.read_bytes() == original  # the plan did not change it
+        path.write_bytes(written)
+
+    repo.before_validate = other_writer
+    repo.exit_codes[("task", "validate")] = [1]
+    with pytest.raises(AppException, match="upgrade.failed") as failed:
+        upgrade(target_ref=kiln_remote_sha)
+
+    assert path.read_bytes() == written
+    assert name in str(failed.value).partition("still changed: ")[2]
 
 
 def test_target_restores_pin_files_and_lock_after_failed_validate(

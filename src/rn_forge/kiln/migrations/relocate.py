@@ -17,11 +17,11 @@ from pathlib import Path
 from rn_forge.commons.fs.documents import DocumentUtils
 
 from rn_forge.kiln.constants import STATE_PATH
-from rn_forge.kiln.migrations.base import Context, Migrated, Move
+from rn_forge.kiln.migrations.base import Context, Migrated, Move, Writes
 from rn_forge.kiln.modules.core.process import run
 from rn_forge.kiln.modules.docs import links
 
-__all__ = ["relocate", "rewrite_moved_paths"]
+__all__ = ["relocate", "rewrite_moved_paths", "rewrites", "writes"]
 
 
 def relocate(
@@ -38,20 +38,41 @@ def relocate(
     Link targets are rebased in `.md` files; *rewrite_paths* rewrites path
     strings in every file when *paths_everywhere*, else in `.md` files only.
     """
-    root, dry_run = context.root, context.dry_run
+    root = context.root
     if not moves:
         return Migrated()
-    if not dry_run:
+    changed = rewrites(root, moves, rewrite_paths, paths_everywhere=paths_everywhere)
+    if not context.dry_run:
         for move in moves:
             target = root / move.new
             target.parent.mkdir(parents=True, exist_ok=True)
             (root / move.old).rename(target)
+        for _, new, text in changed:
+            (root / new).write_text(text, encoding="utf-8")
+    ordered = tuple(sorted(new for _, new, _ in changed))
+    return Migrated(
+        tuple(moves),
+        ordered,
+        frozenset({Path(area), *map(Path, ordered)}),
+    )
+
+
+def rewrites(
+    root: Path,
+    moves: list[Move],
+    rewrite_paths: Callable[[str, list[Move]], str],
+    *,
+    paths_everywhere: bool,
+) -> list[tuple[str, str, str]]:
+    """`(old, new, text)` for every file the *moves* leave stale. Call before moving."""
     managed = _managed_paths(root)
-    relinked: list[str] = []
-    for old, new in _files(root, moves, dry_run):
-        if old in managed or new in managed:
+    changed: list[tuple[str, str, str]] = []
+    for old, new in _files(root, moves):
+        path = root / old
+        # A link's target is read under its own name, and a link into a moved
+        # folder dangles after the rename.
+        if old in managed or new in managed or path.is_symlink():
             continue
-        path = root / (old if dry_run else new)
         try:
             text = path.read_text(encoding="utf-8")
         except UnicodeDecodeError:
@@ -63,15 +84,24 @@ def relocate(
         if paths_everywhere or markdown:
             updated = rewrite_paths(updated, moves)
         if updated != text:
-            relinked.append(new)
-            if not dry_run:
-                path.write_text(updated, encoding="utf-8")
-    ordered = tuple(sorted(relinked))
-    return Migrated(
-        tuple(moves),
-        ordered,
-        frozenset({Path(area), *map(Path, ordered)}),
+            changed.append((old, new, updated))
+    return changed
+
+
+def writes(
+    root: Path,
+    moves: list[Move],
+    rewrite_paths: Callable[[str, list[Move]], str],
+    *,
+    paths_everywhere: bool,
+) -> Writes:
+    """The old paths the *moves* will relink, and the moves."""
+    changed = (
+        rewrites(root, moves, rewrite_paths, paths_everywhere=paths_everywhere)
+        if moves
+        else []
     )
+    return Writes(frozenset(Path(old) for old, _, _ in changed), tuple(moves))
 
 
 def rewrite_moved_paths(text: str, moves: list[Move], *, prefix: str) -> str:
@@ -108,7 +138,7 @@ def _managed_paths(root: Path) -> set[str]:
     }
 
 
-def _files(root: Path, moves: list[Move], dry_run: bool) -> list[tuple[str, str]]:
+def _files(root: Path, moves: list[Move]) -> list[tuple[str, str]]:
     """The `(old, new)` repository paths of every file to consider."""
     listed = run(
         "git-ls-files",
@@ -121,15 +151,14 @@ def _files(root: Path, moves: list[Move], dry_run: bool) -> list[tuple[str, str]
         "--exclude-standard",
         "-z",
     ).stdout
-    pairs: set[tuple[str, str]] = set()
-    for path in (listed or "").split("\0"):
-        if not path or not (root / path).is_file():
-            continue
-        if dry_run:
-            pairs.add((path, _map(path, [(m.old, m.new) for m in moves])))
-        else:
-            pairs.add((_map(path, [(m.new, m.old) for m in moves]), path))
-    return sorted(pairs)
+    forward = [(m.old, m.new) for m in moves]
+    return sorted(
+        {
+            (path, _map(path, forward))
+            for path in (listed or "").split("\0")
+            if path and (root / path).is_file()
+        }
+    )
 
 
 def _map(path: str, prefixes: list[tuple[str, str]]) -> str:

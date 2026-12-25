@@ -150,21 +150,25 @@ def _is_internal(config: KilnConfig, directory: str) -> bool:
     return any(p["dir"] == directory for p in internal_packages(config))
 
 
-def drop_root_project(root: Path, config: KilnConfig) -> bool:
-    """Remove a virtual root's `[project]` table; whether it was there."""
+def drop_root_project(root: Path, config: KilnConfig, *, write: bool = True) -> bool:
+    """Remove a virtual root's `[project]` table; whether it was there.
+
+    With `write=False` it answers the same and writes nothing.
+    """
     if not archetypes.is_virtual_root(config):
         return False
-    removed = _remove_project(root / "pyproject.toml")
-    if removed:
+    removed = _remove_project(root / "pyproject.toml", write=write)
+    if removed and write:
         tidy(root / "pyproject.toml")
     return removed
 
 
-def pin_ruff_target(root: Path, config: KilnConfig) -> bool:
+def pin_ruff_target(root: Path, config: KilnConfig, *, write: bool = True) -> bool:
     """Pin a Python archetype's virtual root `[tool.ruff] target-version`; whether it changed.
 
     ruff takes its target only from `requires-python` in the file that holds its
-    configuration, and a virtual root has none.
+    configuration, and a virtual root has none. With `write=False` it answers
+    the same and writes nothing.
     """
     path = root / "pyproject.toml"
     if (
@@ -178,20 +182,23 @@ def pin_ruff_target(root: Path, config: KilnConfig) -> bool:
     ruff = tool.setdefault("ruff", {})
     if ruff.get("target-version") == RUFF_TARGET:
         return False
+    if not write:
+        return True
     ruff["target-version"] = RUFF_TARGET
     DocumentUtils.write_document(path, document)
     blank_before_tables(path)
     return True
 
 
-def _remove_project(path: Path) -> bool:
+def _remove_project(path: Path, *, write: bool = True) -> bool:
     if not path.exists():
         return False
     document = DocumentUtils.read_document(path)
     if "project" not in document:
         return False
-    del document["project"]
-    DocumentUtils.write_document(path, document)
+    if write:
+        del document["project"]
+        DocumentUtils.write_document(path, document)
     return True
 
 

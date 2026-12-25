@@ -15,12 +15,17 @@ from rn_forge.commons.findings import Finding, Severity
 from rn_forge.commons.fs.documents import DocumentError, DocumentUtils
 
 from rn_forge.kiln.constants import STATE_PATH, UMBRELLA
-from rn_forge.kiln.migrations.base import Context, Migrated
+from rn_forge.kiln.migrations.base import Context, Migrated, Writes
 from rn_forge.kiln.modules.core import cycle
 
-__all__ = ["LEGACY_CODE", "migrate"]
+__all__ = ["LEGACY_CODE", "migrate", "writes"]
 
 LEGACY_CODE = "legacy.kiln-state"
+
+
+def writes(context: Context) -> Writes:
+    """Nothing: :func:`migrate` only refuses."""
+    return Writes()
 
 
 def migrate(context: Context) -> Migrated:

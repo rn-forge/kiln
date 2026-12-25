@@ -218,6 +218,9 @@ writes nor reads. Repository-configured docs validation uses the repo's
 
 To change a managed file: change `.rn-forge/kiln/config.toml`, run `kiln apply`.
 
+A `kiln apply` that fails puts back every file it wrote, folder moves included,
+and leaves every other file as it is.
+
 kiln keeps the 10 newest backup folders under `.rn-forge/kiln/backups/`: after
 an apply succeeds, and for `kiln upgrade` only after its gate passes, it deletes
 the older ones.

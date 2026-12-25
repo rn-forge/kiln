@@ -82,11 +82,13 @@ def configure(
 
     if not console.confirm("Write config.toml and apply?", default=False):
         return
+    footprint = cycle.Footprint(root)
     result = cycle.execute(
         root,
         prepared,
-        finalize=finalizer(root, prepared.config),
+        finalize=finalizer(root, prepared.config, footprint),
         post=lambda: output.fail_on_errors(root),
+        footprint=footprint,
     )
     rows = output.change_rows(result.changes)
     output.emit_rows({"root": str(root), "artifacts": rows}, rows)

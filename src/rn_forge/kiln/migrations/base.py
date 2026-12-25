@@ -7,7 +7,7 @@ from pathlib import Path
 
 from rn_forge.kiln.config import KilnConfig
 
-__all__ = ["Context", "Migrated", "Move"]
+__all__ = ["Context", "Migrated", "Move", "Writes"]
 
 
 @dataclass(frozen=True)
@@ -26,6 +26,15 @@ class Move:
 
     old: str
     new: str
+
+
+@dataclass(frozen=True)
+class Writes:
+    """What a migration is about to write, read from the tree as it is."""
+
+    paths: frozenset[Path] = frozenset()
+    """Repository-relative files, at where they are before this migration's moves."""
+    moves: tuple[Move, ...] = ()
 
 
 @dataclass(frozen=True)

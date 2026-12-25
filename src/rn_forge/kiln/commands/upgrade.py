@@ -140,28 +140,18 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
             "— commit or stash them, so a failed upgrade can be restored"
         )
 
-    pinned = cycle.Footprint(root, {CONFIG_PATH})
+    footprint = cycle.Footprint(root)
+    footprint.add({Path(CONFIG_PATH)})
     old = kiln_ref.write_pin(root / CONFIG_PATH, target_ref, target_track)
-    derived = cycle.Footprint(root, (), derived=cycle.DERIVED)
-    footprints: list[cycle.Footprint] = [derived]
     try:
         config = ConfigManager().load(root, allow_schema_upgrade=True)
         moves = ranges.plan(config, root)
         node_moves = node_ranges.plan(root)
-        footprints.append(
-            cycle.Footprint(
-                root,
-                {Path(move.path) for move in [*moves, *node_moves]}
-                | {Path("pyproject.toml"), Path("uv.lock"), Path("pnpm-lock.yaml")},
-            )
+        footprint.add(
+            {Path(move.path) for move in [*moves, *node_moves]}
+            | {Path("pyproject.toml"), Path("uv.lock"), Path("pnpm-lock.yaml")}
         )
-        reconciled = reconcile(
-            root,
-            config,
-            protect=lambda paths: footprints.append(cycle.Footprint(root, paths)),
-            prune=False,
-        )
-        derived.seal()
+        reconciled = reconcile(root, config, footprint=footprint, prune=False)
         console.info("kiln ref {} → {}", old, target_ref)
         rows = output.change_rows(reconciled.result.changes)
         output.emit_rows({"root": str(root), "artifacts": rows}, rows)
@@ -176,12 +166,13 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
             )
         ranges.write(root, moves)
         # A raised floor makes more of the replacement map apply.
+        footprint.add(bans.reconcile(root, config, write=False))
         bans.reconcile(root, config)
         node_ranges.write(root, node_moves)
         if node_moves:
             _lock_node(root)
     except BaseException:
-        _restore(footprints, pinned)
+        footprint.restore()
         raise
 
     # The tree was clean before the apply, so a clean tree now means nothing
@@ -213,7 +204,7 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
             verb,
         )
 
-    _restore(footprints, pinned)
+    footprint.restore()
     recovery = (
         "; recovery task setup also failed — run it again"
         if _task(root, "setup")
@@ -228,10 +219,3 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
         recovery,
         residual,
     )
-
-
-def _restore(footprints: list[cycle.Footprint], pinned: cycle.Footprint) -> None:
-    """Undo an upgrade: the footprints newest first, then the pin."""
-    for footprint in reversed(footprints):
-        footprint.restore()
-    pinned.restore()

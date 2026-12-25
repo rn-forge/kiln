@@ -12,13 +12,20 @@ Remove it once every adopter's `state.json` lists `no_package_tooling`.
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 from rn_forge.commons.fs.documents import DocumentUtils
 
-from rn_forge.kiln.migrations.base import Context, Migrated
+from rn_forge.kiln.migrations.base import Context, Migrated, Writes
 from rn_forge.kiln.modules.core.tooling import distribution
 
-__all__ = ["REMOVED_DEV", "REMOVED_DOCS", "REMOVED_TABLES", "migrate"]
+__all__ = [
+    "REMOVED_DEV",
+    "REMOVED_DOCS",
+    "REMOVED_TABLES",
+    "migrate",
+    "writes",
+]
 
 REMOVED_TABLES = ("pyright", "pytest", "ruff")
 """The `[tool.*]` tables removed whole."""
@@ -40,23 +47,36 @@ REMOVED_DOCS = frozenset({"mkdocstrings"})
 """The distributions removed from the `docs` group."""
 
 
+def writes(context: Context) -> Writes:
+    """The root `pyproject.toml`, when :func:`migrate` will edit it."""
+    if _cleaned(context) is None:
+        return Writes()
+    return Writes(frozenset({Path("pyproject.toml")}))
+
+
 def migrate(context: Context) -> Migrated:
     """Remove the stale Python tooling from the root `pyproject.toml` of a no-package repository."""
-    if context.config.manifest.python_product:
+    document = _cleaned(context)
+    if document is None:
         return Migrated()
+    if not context.dry_run:
+        DocumentUtils.write_document(context.root / "pyproject.toml", document)
+    return Migrated(written=frozenset({Path("pyproject.toml")}))
+
+
+def _cleaned(context: Context) -> Any:
+    """The edited root `pyproject.toml` document; `None` when it needs no edit."""
+    if context.config.manifest.python_product:
+        return None
     path = context.root / "pyproject.toml"
     if not path.is_file():
-        return Migrated()
+        return None
     document = DocumentUtils.read_document(path)
     changed = _drop_tables(document)
     groups = document.get("dependency-groups", {})
     for group, names in (("dev", REMOVED_DEV), ("docs", REMOVED_DOCS)):
         changed = _drop_entries(groups, group, names) or changed
-    if not changed:
-        return Migrated()
-    if not context.dry_run:
-        DocumentUtils.write_document(path, document)
-    return Migrated(written=frozenset({Path("pyproject.toml")}))
+    return document if changed else None
 
 
 def _drop_tables(document: dict[str, object]) -> bool:
