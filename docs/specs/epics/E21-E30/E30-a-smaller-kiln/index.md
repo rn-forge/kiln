@@ -22,7 +22,7 @@
 | [F30.11 — The working branch is checked](F30.11-the-working-branch-is-checked.md) | Active | release-1 | 2 Active · 1 Closed |
 | [F30.12 — One helper per job](F30.12-one-helper-per-job.md) | Closed | release-1 | 3 Closed |
 | [F30.13 — `kiln-devops` fails one way](F30.13-kiln-devops-fails-one-way.md) | Closed | release-1 | 1 Closed |
-| [F30.14 — Coverage counts branches](F30.14-coverage-counts-branches.md) | New | — | 2 New |
+| [F30.14 — Coverage counts branches](F30.14-coverage-counts-branches.md) | Active | release-1 | 1 New · 1 Closed |
 
 <!-- END derived features -->
 
@@ -79,9 +79,10 @@ share a file are built one at a time.
 1. **Build stories that wait on no decision:** S30.13.1, then S30.12.2 (both
    edit `devops/`); S30.12.1; S30.12.3; S30.9.3; S30.9.4; S30.2.1; and S30.3.1
    once the owner confirms it.
-1. **Decisions, compared in parallel and taken by the owner:** S30.1.1 together
-   with F30.10's `kiln_ref` key, then S30.11.1, S30.7.1, S30.3.2, S30.5.1,
-   S30.14.1, S30.8.1, S30.9.2 and S30.6.2.
+1. **Decisions, compared in parallel and taken by the owner** (all but S30.6.2
+   are taken)**:** S30.1.1 together with F30.10's `kiln_ref` key, then
+   S30.11.1, S30.7.1, S30.3.2, S30.5.1, S30.14.1, S30.8.1, S30.9.2 and
+   S30.6.2.
 1. **Builds those decisions unlock:** S30.1.2 and S30.1.3; F30.10, then S30.9.5
    and S30.9.6, then S30.8.2, in that order, because they all rewrite
    `migrations/__init__.py` or `modules/core/cycle.py` and the composer's move
@@ -129,3 +130,20 @@ removed. Each choice is recorded on its story, and each of those stories now
 only writes its ADR or standard section and the build stories it adds. The
 assumptions of S30.9.3, S30.10.1, S30.13.1 and F30.2 are confirmed. S30.6.2 and
 S30.14.1 still measure before the owner decides.
+
+### Decisions of 2026-12-25
+
+The owner confirmed the assumptions of S30.3.4, S30.5.2, S30.6.3, S30.6.4 and
+S30.7.2, took S30.14.1 (branches are measured in every Python archetype, through
+the template) and moved `config` below the concern modules in
+[ADR-0030](../../../../adr/ADR-0030.md). S30.6.2 stays open: the owner wants to
+discuss whether another consumer will need those APIs. What is left:
+
+| Story | Waits on |
+| -- | -- |
+| S30.8.2 | Nothing; needs a brief |
+| S30.3.4, S30.5.2, S30.7.2, S30.14.2 | Nothing; each needs a brief |
+| S30.6.3, S30.6.4 | Nothing, F30.1 being closed; each needs a brief |
+| S30.6.2 | The owner, on its open question |
+| S30.11.3, S30.11.2 | A green CI run on pull request #3, after `feature/v1` is pushed |
+| S30.2.2 | S18.3.1 |

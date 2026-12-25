@@ -208,6 +208,7 @@ generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
 | [F30.11 — The working branch is checked](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.11-the-working-branch-is-checked.md) | E30 | Active |
 | [F30.12 — One helper per job](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.12-one-helper-per-job.md) | E30 | Closed |
 | [F30.13 — `kiln-devops` fails one way](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.13-kiln-devops-fails-one-way.md) | E30 | Closed |
+| [F30.14 — Coverage counts branches](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.14-coverage-counts-branches.md) | E30 | Active |
 
 <!-- END derived scope -->
 
