@@ -871,6 +871,26 @@ def test_release_structure_page_states_the_dependabot_exit_criterion(
     assert "under `## Deferred Dependabot pull requests`, with its reason" in text
 
 
+@pytest.mark.parametrize("archetype", ARCHETYPES)
+def test_the_specs_standard_cuts_a_closed_feature_to_its_record(
+    tmp_path: Path, archetype: str
+) -> None:
+    root = _root(tmp_path, archetype)
+    page = {a.key: a.content for a in DOCS.artifacts(load_config(root), root)}[
+        "docs/specs/_structure.md"
+    ]
+    text = " ".join(page.split())
+    assert "cut to its record" in text
+    assert (
+        "The commit that closes it cuts the page to its record: the title, the "
+        "metadata table, the derived stories table, the scope paragraph, each "
+        "story's heading, `**State:**` line, acceptance and at most one outcome "
+        "line, the acceptance block with what is listed under it, and "
+        "*Considered and rejected*. A `Removed` story keeps its reason. "
+        "Everything else goes; git keeps it."
+    ) in text
+
+
 @pytest.mark.parametrize("on", [True, False])
 def test_releases_structure_names_the_evidence_page_when_recorded(
     tmp_path: Path, on: bool

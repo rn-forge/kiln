@@ -7,7 +7,7 @@
 - Every piece of work as an epic, `epics/E<a>-E<b>/E<n>-<slug>/index.md` — done
   work included, so the tree is the inventory of what this repo is made of.
 - An epic's features as `F<n>.<m>-<slug>.md` beside it, stories inline. A
-  feature file, once written, stays when its work is closed.
+  feature file, once written, stays when its work closes, cut to its record.
 - A closed epic whose work predates this taxonomy, its specs written after the
   code, keeps its features as rows in its `index.md`, with no feature files.
 - Design for work not yet built: a `## Design` section in the feature it belongs
@@ -306,7 +306,12 @@ may name removed behaviour to say it is gone.
    acceptance block, then flip the story's state. The same commit deletes the
    story's brief and adds at most one outcome line to the story.
 1. When every story is closed, the feature is `Closed` with its `Closed Date`;
-   its `Iteration` stays. When every feature is closed, the epic is `Closed`
+   its `Iteration` stays. The commit that closes it cuts the page to its
+   record: the title, the metadata table, the derived stories table, the scope
+   paragraph, each story's heading, `**State:**` line, acceptance and at most
+   one outcome line, the acceptance block with what is listed under it, and
+   *Considered and rejected*. A `Removed` story keeps its reason. Everything
+   else goes; git keeps it. When every feature is closed, the epic is `Closed`
    with its `Closed Date` and the acceptance as run. Closed work is never
    deleted.
 1. An answered open question becomes an ADR, or a rejected option recorded on

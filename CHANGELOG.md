@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- The specs standard says a closed feature is cut to its record: metadata,
+  scope, each story's acceptance and outcome, the acceptance block and what
+  was rejected.
 - `rn-forge-deps` no longer warns that a floor is behind kiln's seed
   (`deps.behind`). A floor below the minimum kiln's templates need is now an
   error (`deps.below-minimum`): raise it before `task kiln:upgrade`. Minimums:
