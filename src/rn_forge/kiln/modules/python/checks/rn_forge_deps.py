@@ -16,7 +16,8 @@ Seven rules, all read from `pyproject.toml`:
    source and may be named bare in a dependency group, which never reaches a
    wheel; in `dependencies` it still needs the URL or a range.
 4. **No pykit index.** No root declares pykit's Pages index.
-5. **At the seed.** A floor below the version kiln seeds is a warning.
+5. **At the minimum.** A floor below the minimum kiln's templates need is an
+   error.
 6. **Kiln stays out of the lock.** `rn-forge-kiln` in any dependency,
    optional dependency or dependency group is an error, because kiln runs from
    `[kiln] ref` in its own environment. The root project's own
@@ -343,30 +344,28 @@ def _missing(label: str) -> Finding:
     )
 
 
-def _check_behind(
+def _check_minimum(
     label: str, document: dict[str, object], members: frozenset[str]
 ) -> list[Finding]:
-    """Warn when a governed requirement's floor is below the version kiln seeds."""
+    """Refuse a floor below the lowest release kiln's templates work with."""
     findings: list[Finding] = []
     for requirement in every_dependency(document):
         name = distribution(requirement)
         if (
             not governed(name)
             or name in members
-            or name not in archetypes.RN_FORGE_SEEDS
+            or name not in archetypes.RN_FORGE_MINIMUMS
         ):
             continue
         floor = versions.floor(requirement)
-        if floor is None:
-            continue
-        table = archetypes.RN_FORGE_SEEDS[name]
-        if versions.key(floor) < versions.key(table):
+        minimum = archetypes.RN_FORGE_MINIMUMS[name]
+        if floor is not None and versions.key(floor) < versions.key(minimum):
             findings.append(
                 Finding(
-                    f"{CODE}.behind",
-                    Severity.WARNING,
-                    f"`{name}` has floor {floor}, below the version kiln seeds "
-                    f"({table}) — raise it in this file",
+                    f"{CODE}.below-minimum",
+                    Severity.ERROR,
+                    f"`{name}` has floor {floor}, below the minimum {minimum} "
+                    f"that kiln's templates need — raise it in this file",
                     path=label,
                 )
             )
@@ -409,7 +408,7 @@ def _check_document(
         *_check_source(label, document, members),
         *_check_no_shadowing_source(label, document, members),
         *_check_no_codegen_in_runtime(label, document),
-        *_check_behind(label, document, members),
+        *_check_minimum(label, document, members),
         *_check_replaced(label, document),
     ]
 

@@ -163,9 +163,10 @@ updates them, and neither `kiln apply` nor `kiln upgrade` changes one.
 
 The dependency source is config: `git` + ref, which is CI-capable, or a local
 `path`, which is not. `kiln doctor`'s `rn-forge-deps` check enforces required,
-allowed and pinned-or-ranged, accepts a branch or path source with a warning,
-and refuses one in a publish job. A breaking pykit release is a change to this
-repository's requirements and code, not a template change.
+allowed, pinned-or-ranged and a floor no lower than kiln's templates need,
+accepts a branch or path source with a warning, and refuses one in a publish
+job. A breaking pykit release is a change to this repository's requirements and
+code, not a template change.
 
 Every root outside `python-lib` sets `[tool.uv] no-sources = true`. pykit's tags
 sit on different commits, and pykit's own workspace sources would otherwise make

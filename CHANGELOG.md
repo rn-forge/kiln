@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- `rn-forge-deps` no longer warns that a floor is behind kiln's seed
+  (`deps.behind`). A floor below the minimum kiln's templates need is now an
+  error (`deps.below-minimum`): raise it before `task kiln:upgrade`. Minimums:
+  commons 0.8.1, cli 0.1.2, tooling 0.4.0, web 0.5.0, fastapi 0.5.6.
 - A repository owns its rn-forge requirements. `kiln new` writes them once;
   `kiln upgrade` no longer rewrites rn-forge ranges, `@rn-forge/ng*`
   dependencies or their Angular peers, nor prints pykit's and ngkit's

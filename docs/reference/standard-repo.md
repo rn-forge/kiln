@@ -450,10 +450,12 @@ sit on different commits, and pykit's own workspace sources would otherwise make
 uv resolve a shared dependency once per tag. A repository scaffolded before kiln
 did this adds the line by hand.
 
-`kiln doctor`'s `rn-forge-deps` check enforces three rules — **required**,
-**allowed**, **pinned-or-ranged**. Its required and allowed lists are config, so
-pykit — which *contains* commons and cannot depend on it — renders an empty
-required list rather than needing an exemption.
+`kiln doctor`'s `rn-forge-deps` check enforces four rules — **required**,
+**allowed**, **pinned-or-ranged** and **minimum**: a floor below the lowest
+release kiln's templates work with is an error. kiln raises a minimum only when
+a template needs it; a newer pykit release alone is no finding. Its required and
+allowed lists are config, so pykit — which *contains* commons and cannot depend
+on it — renders an empty required list rather than needing an exemption.
 
 kiln is not a dependency. `[kiln] ref` in `config.toml` pins it, and `task` runs
 it with `uvx` in its own environment ([ADR-0006](../adr/ADR-0006.md)). A
@@ -620,7 +622,7 @@ link or a dependency edit fails `task validate` and never a regeneration.
 | `deps.no-ceiling` | an rn-forge version range has a ceiling (`<…` or `==…`) |
 | `deps.no-index` | a range on a package outside the workspace has pykit's `[[tool.uv.index]]` declared at the root |
 | `deps.root-project` | error: a virtual workspace root has a `[project]` table; `kiln apply` removes it |
-| `deps.behind` | warning: an rn-forge floor is below the version kiln seeds |
+| `deps.below-minimum` | error: an rn-forge floor is below the lowest release kiln's templates work with |
 | `deps.replaced` | warning: a direct dependency on a third-party distribution an rn-forge package the repository declares already replaces |
 | `banned-api.stale` | a `pyproject.toml`'s TID251 keys differ from the replacement map; `task kiln:apply` rewrites them |
 | `ci.unpinned` / `ci.permissions` | every `uses:` SHA-pinned with a version comment; every job has `permissions:` |

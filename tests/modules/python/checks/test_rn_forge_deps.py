@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 from tests.conftest import MISSING_REQUIRED, run_check, write_config
 
+from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.findings import Severity
 
 from rn_forge.kiln.constants import ArchetypeName, PYKIT_GIT
@@ -526,56 +527,63 @@ def test_another_index_is_not_refused(repo) -> None:
     assert _findings(root) == []
 
 
-def test_a_floor_below_the_pin_table_warns(repo) -> None:
-    pyproject = COMPLIANT.replace(PINNED_URL, "rn-forge-commons>=0.9.0,<0.10")
+def test_a_floor_below_the_minimum_is_an_error(repo) -> None:
+    pyproject = COMPLIANT.replace(PINNED_URL, "rn-forge-commons>=0.7.0,<0.8")
     root = repo(ArchetypeName.PYTHON_TOOL, **{"pyproject.toml": pyproject})
     found = run_check(rn_forge_deps.NAME, root)
     assert [(f.code, f.severity, f.path) for f in found] == [
-        ("deps.behind", Severity.WARNING, "pyproject.toml")
+        ("deps.below-minimum", Severity.ERROR, "pyproject.toml")
     ]
-    table = archetypes.RN_FORGE_SEEDS["rn-forge-commons"]
-    assert "0.9.0" in found[0].message
-    assert table in found[0].message
+    assert "rn-forge-commons" in found[0].message
+    assert "0.7.0" in found[0].message
+    assert archetypes.RN_FORGE_MINIMUMS["rn-forge-commons"] in found[0].message
 
 
-def test_a_git_pin_below_the_pin_table_warns(repo) -> None:
+def test_a_git_pin_below_the_minimum_is_an_error(repo) -> None:
     tag = f"rn-forge-commons-v{archetypes.RN_FORGE_SEEDS['rn-forge-commons']}"
     pyproject = COMPLIANT.replace(f"@{tag}", "@rn-forge-commons-v0.7.0")
     root = repo(ArchetypeName.PYTHON_TOOL, **{"pyproject.toml": pyproject})
     found = run_check(rn_forge_deps.NAME, root)
-    assert [(f.code, f.severity) for f in found] == [("deps.behind", Severity.WARNING)]
+    assert [(f.code, f.severity) for f in found] == [
+        ("deps.below-minimum", Severity.ERROR)
+    ]
     assert "0.7.0" in found[0].message
 
 
-def test_a_floor_at_the_pin_table_is_quiet(repo) -> None:
-    pyproject = COMPLIANT.replace(
-        PINNED_URL, archetypes.requirement("rn-forge-commons")
-    )
+def test_a_floor_at_the_minimum_is_quiet_whatever_kiln_seeds(
+    repo, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setitem(archetypes.RN_FORGE_SEEDS, "rn-forge-commons", "99.0.0")
+    minimum = archetypes.RN_FORGE_MINIMUMS["rn-forge-commons"]
+    pyproject = COMPLIANT.replace(PINNED_URL, f"rn-forge-commons>={minimum},<0.9")
     root = repo(ArchetypeName.PYTHON_TOOL, **{"pyproject.toml": pyproject})
-    assert all(f.code != "deps.behind" for f in run_check(rn_forge_deps.NAME, root))
+    assert run_check(rn_forge_deps.NAME, root) == []
 
 
-def test_a_workspace_member_is_never_behind(tmp_path: Path) -> None:
+def test_a_workspace_member_has_no_minimum(tmp_path: Path) -> None:
     root = _workspace_root(tmp_path, tooling_cli="rn-forge-cli>=0.1.1,<0.2")
-    assert all(f.code != "deps.behind" for f in run_check(rn_forge_deps.NAME, root))
+    assert all(
+        f.code != "deps.below-minimum" for f in run_check(rn_forge_deps.NAME, root)
+    )
 
 
-def test_behind_does_not_fail_doctor(rendered_copy: Callable[..., Path]) -> None:
+def test_below_minimum_fails_doctor_and_not_the_ownership_checks(
+    rendered_copy: Callable[..., Path],
+) -> None:
     root = rendered_copy(ArchetypeName.PYTHON_APP)
     pyproject = root / "pyproject.toml"
     text = pyproject.read_text(encoding="utf-8")
     pyproject.write_text(
         text.replace(
-            archetypes.requirement("rn-forge-commons"), "rn-forge-commons>=0.9.0,<0.10"
+            archetypes.requirement("rn-forge-commons"), "rn-forge-commons>=0.7.0,<0.8"
         ),
         encoding="utf-8",
     )
     bans.reconcile(root, load_config(root))
 
-    doctor([root])
-    assert [(f.code, f.severity) for f in checks.run(root)] == [
-        ("deps.behind", Severity.WARNING)
-    ]
+    with pytest.raises(AppException):
+        doctor([root])
+    assert checks.run(root, scope="ownership") == []
 
 
 def test_declared_floors_reads_every_dependency_list() -> None:

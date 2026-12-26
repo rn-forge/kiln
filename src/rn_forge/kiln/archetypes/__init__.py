@@ -21,6 +21,7 @@ from rn_forge.kiln.utils import versions
 
 __all__ = [
     "KILN_REF",
+    "RN_FORGE_MINIMUMS",
     "RN_FORGE_PREFIX",
     "RN_FORGE_SEEDS",
     "Archetype",
@@ -48,6 +49,19 @@ RN_FORGE_SEEDS: dict[str, str] = {
 requirement at. A repository owns the requirement afterwards, and nothing else
 kiln renders reads this table
 ([ADR-0018](https://github.com/rn-forge/kiln/blob/main/docs/adr/ADR-0018.md))."""
+RN_FORGE_MINIMUMS = {
+    "rn-forge-commons": "0.8.1",
+    "rn-forge-cli": "0.1.2",
+    "rn-forge-tooling": "0.4.0",
+    "rn-forge-web": "0.5.0",
+    "rn-forge-auth": "0.1.0",
+    "rn-forge-django": "0.6.0",
+    "rn-forge-fastapi": "0.5.6",
+    "rn-forge-sqlalchemy": "0.2.2",
+    "rn-forge-data": "0.1.2",
+}
+"""The lowest floor `rn-forge-deps` accepts for each rn-forge requirement. Raise
+one only when a template calls an API that the older release lacks."""
 KILN_REF = "feature/v1"
 """The ref `kiln new` pins, until a kiln release is tagged."""
 

@@ -13,6 +13,7 @@ from rn_forge.kiln.modules.core.config.schema import ArchetypeSettings
 from rn_forge.kiln.modules.python import bans
 from rn_forge.kiln.composition.registry import builtin
 from rn_forge.kiln.composition.manager import load as load_config
+from rn_forge.kiln.utils import versions
 
 PYTHON_ARCHETYPES = [
     "python-app",
@@ -251,6 +252,12 @@ def test_every_tag_is_pinned() -> None:
     }
     for version in archetypes.RN_FORGE_SEEDS.values():
         assert re.fullmatch(r"\d+\.\d+\.\d+", version)
+
+
+def test_every_seeded_package_has_a_minimum_no_higher_than_its_seed() -> None:
+    assert set(archetypes.RN_FORGE_MINIMUMS) == set(archetypes.RN_FORGE_SEEDS)
+    for name, minimum in archetypes.RN_FORGE_MINIMUMS.items():
+        assert versions.key(minimum) <= versions.key(archetypes.RN_FORGE_SEEDS[name])
 
 
 def test_floors_take_release_18_cli_and_tooling() -> None:
