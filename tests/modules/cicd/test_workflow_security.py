@@ -263,6 +263,16 @@ def test_uv_directory_is_the_root(tmp_path: Path, archetype: str, extra: str) ->
 
 
 @pytest.mark.parametrize(("archetype", "extra"), SECURITY_CELLS)
+def test_dependabot_covers_the_files_that_hold_rn_forge_requirements(
+    tmp_path: Path, archetype: str, extra: str
+) -> None:
+    updates = _updates(_cell_root(tmp_path, archetype, extra))
+    assert updates["uv"]["directory"] == "/"
+    if archetype == ArchetypeName.PYTHON_WEB_APP:
+        assert updates["npm"]["directory"] == "/"
+
+
+@pytest.mark.parametrize(("archetype", "extra"), SECURITY_CELLS)
 def test_ci_comment_no_longer_says_kiln_only(
     tmp_path: Path, archetype: str, extra: str
 ) -> None:

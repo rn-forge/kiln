@@ -16,8 +16,6 @@ from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.kiln.modules.core.process import run
 
 __all__ = [
-    "NGKIT_PACKAGES",
-    "NGKIT_PEER_FLOORS",
     "NGKIT_RANGE",
     "NGKIT_VERSION",
     "NX_VERSION",
@@ -39,20 +37,10 @@ NX_VERSION = "24.0.4"
 `tests/fixtures/scaffold/nx-angular/COMMAND.md`)."""
 
 NGKIT_VERSION = "0.9.0"
-"""ngkit's release kiln seeds and `kiln upgrade` moves repositories to."""
+"""ngkit's release `kiln new` seeds."""
 
 NGKIT_RANGE = f"^{NGKIT_VERSION}"
-"""The npm range kiln seeds and `kiln upgrade` moves an ngkit package to."""
-
-NGKIT_PACKAGES = ("@rn-forge/ng", "@rn-forge/ng-tailwind", "@rn-forge/ng-bootstrap")
-"""The ngkit packages an application takes from npm."""
-
-NGKIT_PEER_FLOORS = {
-    "@rn-forge/ng-tailwind": {"@angular/aria": "22.2.6", "@angular/cdk": "22.2.6"},
-    "@rn-forge/ng-bootstrap": {"@angular/cdk": "22.0.4", "@angular/localize": "22.0.6"},
-}
-"""The peers an ngkit package needs above what the scaffold already holds, read
-from ngkit `v0.9.0`'s `libs/*/package.json` `peerDependencies`."""
+"""The npm range `kiln new` seeds."""
 
 
 WEB_PROJECT = "web"

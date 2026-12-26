@@ -377,19 +377,15 @@ An archetype carries the libraries a repo of that shape is built on
 `kiln-devops` is in no set: it ships in kiln's own wheel and CI runs it from the
 pinned kiln, never as a dependency ([ADR-0017](../adr/ADR-0017.md)).
 
-A web application with `frontend = "angular"` takes ngkit's packages from npm,
-at `^` the release kiln pins. `task kiln:upgrade` moves each `@rn-forge/ng*`
-dependency in the root `package.json` that is a release tarball, or an npm range
-below that release, to it, and raises (or adds to `dependencies`) the peers an
-ngkit package needs above the scaffold — `@rn-forge/ng-tailwind` needs
-`@angular/aria` and `@angular/cdk` at 22.2.6 or later, and
-`@rn-forge/ng-bootstrap` needs `@angular/cdk` at 22.0.4 and `@angular/localize`
-at 22.0.6 or later — then refreshes `pnpm-lock.yaml`:
+A web application with `frontend = "angular"` takes ngkit's packages from npm.
+`kiln new` adds `@rn-forge/ng` to the root `package.json` once, at `^` the
+release kiln names. The repository owns every `@rn-forge/ng*` dependency and the
+Angular peers they need, and Dependabot updates them.
 
 | Package | Taken |
 | -- | -- |
-| `@rn-forge/ng` | seeded from npm at kiln's pinned release, `^0.9.0` |
-| `@rn-forge/ng-tailwind` · `@rn-forge/ng-bootstrap` | the repository's choice, at the same release |
+| `@rn-forge/ng` | seeded from npm by `kiln new` |
+| `@rn-forge/ng-tailwind` · `@rn-forge/ng-bootstrap` | the repository's choice |
 
 The library roles below describe pykit, not architectural decisions owned by
 kiln (see [workspace architecture](../architecture/workspace.md)):
@@ -409,10 +405,12 @@ Every rn-forge requirement is a **version range** resolved from PyPI
 dependencies = ["rn-forge-commons>=0.10.6,<0.11"]
 ```
 
-The floor is the version in kiln's pin table, and the ceiling is the next
-breaking release: the next minor before 1.0, the next major from 1.0. uv's
-default index serves them. A pinned git direct URL is still accepted. A bare
-name, or a range with no ceiling, is not.
+`kiln new` and `kiln generate package` write the requirement once, with the
+version kiln names as its floor; the repository owns it afterwards, and
+Dependabot updates it. The ceiling is the next breaking release: the next minor
+before 1.0, the next major from 1.0. uv's default index serves them. A pinned
+git direct URL is still accepted. A bare name, or a range with no ceiling, is
+not.
 
 ### Where the version lives
 
@@ -443,11 +441,9 @@ or a pinned direct URL in `dependencies`, may add a `{ workspace = true }`
 source for local development, needs no index entry, and is outside the allowed
 set. A dependency group may name a sibling bare.
 
-A breaking pykit release moves kiln's pin table. A repository takes it with
-`task kiln:upgrade`, which applies the new kiln's standard, rewrites its
-rn-forge ranges to that kiln's table, formats and validates, restoring the
-previous pin, files and locks on a failure unless `FORCE=1`. An additive release
-needs only `uv lock --upgrade`.
+`task kiln:upgrade` changes no rn-forge requirement. A repository takes a
+breaking pykit release by changing its own requirements and code; an additive
+release needs only `uv lock --upgrade`.
 
 Every root outside `python-lib` sets `[tool.uv] no-sources = true`. pykit's tags
 sit on different commits, and pykit's own workspace sources would otherwise make
@@ -508,21 +504,21 @@ and blocks: `generated`, `banned-api`, `task-layout`, `ci-entrypoint`,
 repository-owned file to a rule this standard defines: `kiln-pin` (`[kiln] ref`
 names the running kiln; run kiln through `task`, or `task kiln:pin`),
 `config-comments` (`config.toml`'s comments are the ones kiln writes;
-`task kiln:apply`), `rn-forge-deps` (the dependency set, §3; `task kiln:upgrade`
-and the scaffold), `workspace-ci` (a `python-lib` member's `[tool.workspace-ci]`
-tables; edit the member's `pyproject.toml`), `nx-version` (a node-lib's `nx` is
-not behind kiln's pin; `nx migrate`, which the finding names), `docs-structure`
-and `docs-site` (the docs area model and its links; `task docs:generate`) and
-`release-evidence` (the newest shipped release has its `security.md`;
-`task release:evidence`) ([ADR-0003](../adr/ADR-0003.md)). The root `lint` runs
-them once, through the internal task `kiln:doctor`. It also runs the workflow
-linters `zizmor` and `actionlint` (`lint:workflows`) and the dependency audit
-(`lint:audit`, which runs `pip-audit` against the lock and needs the network).
-`kiln doctor --full`, which adds a full render and diff, runs where the workflow
-asks for it: `kiln:doctor` runs it when the `KILN_DOCTOR_FULL` task variable is
-set, by default on every CI run. `[ci] doctor_full` chooses where: every run by
-default, or, as `default-branch`, only pushes to the default branch and manual
-dispatch.
+`task kiln:apply`), `rn-forge-deps` (the dependency set, §3; edit the
+`pyproject.toml` that holds the requirement), `workspace-ci` (a `python-lib`
+member's `[tool.workspace-ci]` tables; edit the member's `pyproject.toml`),
+`nx-version` (a node-lib's `nx` is not behind kiln's pin; `nx migrate`, which
+the finding names), `docs-structure` and `docs-site` (the docs area model and
+its links; `task docs:generate`) and `release-evidence` (the newest shipped
+release has its `security.md`; `task release:evidence`)
+([ADR-0003](../adr/ADR-0003.md)). The root `lint` runs them once, through the
+internal task `kiln:doctor`. It also runs the workflow linters `zizmor` and
+`actionlint` (`lint:workflows`) and the dependency audit (`lint:audit`, which
+runs `pip-audit` against the lock and needs the network). `kiln doctor --full`,
+which adds a full render and diff, runs where the workflow asks for it:
+`kiln:doctor` runs it when the `KILN_DOCTOR_FULL` task variable is set, by
+default on every CI run. `[ci] doctor_full` chooses where: every run by default,
+or, as `default-branch`, only pushes to the default branch and manual dispatch.
 
 A cold clone with go-task and the pinned language toolchain — `uv sync`, but no
 installed kiln, no `$RNF_HOME`, no bootstrap script — proves all of this:
@@ -606,11 +602,11 @@ render-free checks are the ones `kiln doctor` runs by default. The ownership
 checks are those that read only kiln-owned files and blocks, and `kiln new`,
 `kiln apply` and `kiln upgrade` fail on them alone. The quality checks read
 repository-owned content against a rule this standard defines and kiln supplies
-the means to meet: `rn-forge-deps` (the dependency set, §3; `task kiln:upgrade`
-and the scaffold), `workspace-ci` (the service tables `task ci:plan` reads), and
-`docs-structure` and `docs-site` (the area model and the links;
-`task docs:generate`). `kiln doctor` runs every check, so a broken link or a
-dependency edit fails `task validate` and never a regeneration.
+the means to meet: `rn-forge-deps` (the dependency set, §3; edit the
+`pyproject.toml` that holds the requirement), `workspace-ci` (the service tables
+`task ci:plan` reads), and `docs-structure` and `docs-site` (the area model and
+the links; `task docs:generate`). `kiln doctor` runs every check, so a broken
+link or a dependency edit fails `task validate` and never a regeneration.
 
 | Code prefix | Check |
 | -- | -- |
@@ -624,7 +620,7 @@ dependency edit fails `task validate` and never a regeneration.
 | `deps.no-ceiling` | an rn-forge version range has a ceiling (`<…` or `==…`) |
 | `deps.no-index` | a range on a package outside the workspace has pykit's `[[tool.uv.index]]` declared at the root |
 | `deps.root-project` | error: a virtual workspace root has a `[project]` table; `kiln apply` removes it |
-| `deps.behind` | warning: an rn-forge floor is below kiln's pin table; `task kiln:upgrade` moves it |
+| `deps.behind` | warning: an rn-forge floor is below the version kiln seeds |
 | `deps.replaced` | warning: a direct dependency on a third-party distribution an rn-forge package the repository declares already replaces |
 | `banned-api.stale` | a `pyproject.toml`'s TID251 keys differ from the replacement map; `task kiln:apply` rewrites them |
 | `ci.unpinned` / `ci.permissions` | every `uses:` SHA-pinned with a version comment; every job has `permissions:` |

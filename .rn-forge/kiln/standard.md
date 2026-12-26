@@ -148,22 +148,24 @@ alone — beneath `rn-forge-django` or `rn-forge-fastapi`.
 rn-forge packages resolve from PyPI; a root declares no index for them. Their
 requirements are version ranges declared in `dependencies`, never as
 `[tool.uv.sources]` overrides, which do not survive into a built wheel. The
-floor is kiln's pin for the package and the ceiling is the next breaking
-release:
+ceiling is the floor's next breaking release:
 
 ```toml
 dependencies = [
-  "rn-forge-commons>=0.10.8,<0.11",
-  "rn-forge-cli>=0.2.7,<0.3",
-  "rn-forge-tooling>=0.5.3,<0.6",
+  "rn-forge-commons>=FLOOR,<CEILING",
+  "rn-forge-cli>=FLOOR,<CEILING",
+  "rn-forge-tooling>=FLOOR,<CEILING",
 ]
 ```
+
+This repository owns these requirements: `kiln new` writes them once, Dependabot
+updates them, and neither `kiln apply` nor `kiln upgrade` changes one.
 
 The dependency source is config: `git` + ref, which is CI-capable, or a local
 `path`, which is not. `kiln doctor`'s `rn-forge-deps` check enforces required,
 allowed and pinned-or-ranged, accepts a branch or path source with a warning,
-and refuses one in a publish job. A breaking pykit release is `kiln upgrade`,
-not a template change.
+and refuses one in a publish job. A breaking pykit release is a change to this
+repository's requirements and code, not a template change.
 
 Every root outside `python-lib` sets `[tool.uv] no-sources = true`. pykit's tags
 sit on different commits, and pykit's own workspace sources would otherwise make

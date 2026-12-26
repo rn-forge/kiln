@@ -30,7 +30,7 @@ The developer surface for this repo is exactly:
 | `task kiln:apply` | Re-render the generated files from .rn-forge/kiln/config.toml with the kiln [kiln] ref pins. On a terminal it asks before overwriting a drifted or conflicting file; pass --force-all, --dry-run or --force \<path> after `--`. |
 | `task kiln:diff` | Show every generated file that differs from a fresh render, writing nothing. Pass paths after `--` to limit it to those files. |
 | `task kiln:pin` | Pin kiln to a branch's newest commit, a tag or a SHA and re-render with it. Pass it after `--`; with none, follow `track`. |
-| `task kiln:upgrade` | Pin kiln to a ref after `--` (or follow `track`), re-resolve config.toml against the new kiln's defaults, apply its standard, move the rn-forge ranges to its pin table and run `task setup`, `task format` and `task validate`. A failure restores the previous pin, files and locks unless FORCE=1. |
+| `task kiln:upgrade` | Pin kiln to a ref after `--` (or follow `track`), re-resolve config.toml against the new kiln's defaults, apply its standard and run `task setup`, `task format` and `task validate`. A failure restores the previous pin, files and locks unless FORCE=1. |
 | `task lint` | Every lint — Python, imports, Markdown, TOML and YAML formatting, kiln's checks (generated files, task layout, CI, dependencies, docs), workflow security, dependency vulnerabilities, dependency licences. |
 | `task setup` | Install the project and its dev + docs dependency groups. |
 | `task sonar:local` | Run the coverage tests and scan the checked-out branch on SonarCloud, awaiting the quality gate. Needs SONAR_TOKEN and sonar-scanner on PATH; pass --dry-run after -- to print the commands. |
@@ -157,20 +157,22 @@ requirements are version ranges declared in `dependencies`, never as
 `[tool.uv.sources]` overrides, which do not survive into a built wheel. A
 sibling workspace member is the exception: it may use a range or a pinned URL,
 may add a `{ workspace = true }` source, and may be named bare in a dependency
-group. The floor is kiln's pin for the package and the ceiling is the next
-breaking release:
+group. The ceiling is the floor's next breaking release:
 
 ```toml
 dependencies = [
-  "rn-forge-commons>=0.10.8,<0.11",
+  "rn-forge-commons>=FLOOR,<CEILING",
 ]
 ```
+
+This repository owns these requirements: `kiln new` writes them once, Dependabot
+updates them, and neither `kiln apply` nor `kiln upgrade` changes one.
 
 The dependency source is config: `git` + ref, which is CI-capable, or a local
 `path`, which is not. `kiln doctor`'s `rn-forge-deps` check enforces required,
 allowed and pinned-or-ranged, accepts a branch or path source with a warning,
-and refuses one in a publish job. A breaking pykit release is
-`task kiln:upgrade`, not a template change.
+and refuses one in a publish job. A breaking pykit release is a change to this
+repository's requirements and code, not a template change.
 
 kiln is not a dependency. `[kiln] ref` in `config.toml` pins it, and `task` runs
 it with `uvx` in its own environment (kiln ADR-0006). A repository's lock holds
@@ -185,22 +187,20 @@ tag, `kiln doctor` names the release; a tag does not move, so name the next one
 to move on. Do not edit the ref by hand: `task kiln:apply` would then run the
 old kiln.
 
-A new kiln can raise the rn-forge floors, which `task kiln:pin` does not take,
-because `pyproject.toml` is this repository's own. Run
-`task kiln:upgrade -- <ref>` instead. The kiln at that ref pins itself,
-re-resolves `config.toml` against its own defaults (a key edited here is kept as
-an override, and a config from an older `schema_version` is migrated), applies
-its standard, rewrites every rn-forge range to its pin table, prints the release
-notes in between, and runs `task setup`, `task format` and `task validate`. It
-needs a clean working tree. A failure restores the previous pin, files and
+To move to a newer kiln, run `task kiln:upgrade -- <ref>`. The kiln at that ref
+pins itself, re-resolves `config.toml` against its own defaults (a key edited
+here is kept as an override, and a config from an older `schema_version` is
+migrated), applies its standard, and runs `task setup`, `task format` and
+`task validate`. It leaves this repository's rn-forge requirements as they are.
+It needs a clean working tree. A failure restores the previous pin, files and
 locks; `task kiln:upgrade FORCE=1 -- <ref>` keeps an applied upgrade so you can
 fix what `task validate` reports.
 
-Use `task kiln:upgrade` to move to a newer kiln. Use `task kiln:pin` to take a
-kiln's files without its floors: to try a kiln fix before you commit to it, to
-go back to an older ref, or while this repository cannot take the floors a new
-kiln raises. It neither validates nor restores, so run `task validate` after it.
-`task kiln:apply` re-renders with the kiln already pinned.
+Use `task kiln:pin` to take a kiln's files without the gate: to try a kiln fix
+before you commit to it, to go back to an older ref, or while this repository
+cannot pass a newer kiln's checks. It neither validates nor restores, so run
+`task validate` after it. `task kiln:apply` re-renders with the kiln already
+pinned.
 
 ## 4. The import boundary
 

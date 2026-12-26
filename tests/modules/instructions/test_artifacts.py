@@ -625,7 +625,7 @@ def _declares(root: Path) -> str:
     return _section(_rendered(root)[STANDARD], 9)
 
 
-def test_only_a_web_app_upgrade_names_ngkit_dependencies(tmp_path: Path) -> None:
+def test_only_a_web_app_standard_names_ngkit_dependencies(tmp_path: Path) -> None:
     web = _web_root(
         tmp_path / "web",
         ArchetypeName.PYTHON_WEB_APP,
@@ -633,12 +633,16 @@ def test_only_a_web_app_upgrade_names_ngkit_dependencies(tmp_path: Path) -> None
         extra='frontend = "angular"',
     )
     web_std = _squash(_rendered(web)[STANDARD])
-    assert "every ngkit dependency, a release tarball or an older npm" in web_std
-    assert "range, to its npm release" in web_std
-    assert "to its pin table (and every ngkit dependency" in web_std
+    assert "The same is true of the `@rn-forge/ng*` dependencies" in web_std
+    assert (
+        "It leaves this repository's rn-forge requirements and `@rn-forge/ng*` "
+        "dependencies as they are"
+    ) in web_std
     tool_std = _squash(_rendered(_root(tmp_path / "tool"))[STANDARD])
     assert "ngkit" not in tool_std
-    assert "to its pin table, prints" in tool_std
+    assert "rn-forge/ng" not in tool_std
+    assert "This repository owns these requirements" in tool_std
+    assert "It leaves this repository's rn-forge requirements as they are" in tool_std
 
 
 def test_sonar_false_drops_the_sonar_token_row(tmp_path: Path) -> None:

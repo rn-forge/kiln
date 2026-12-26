@@ -26,7 +26,7 @@ from rn_forge.kiln.composition.manager import load as load_config
 
 
 def pinned(distribution: str) -> str:
-    tag = archetypes.RN_FORGE_TAGS[distribution]
+    tag = f"{distribution}-v{archetypes.RN_FORGE_SEEDS[distribution]}"
     return f"{distribution} @ {PYKIT_GIT}@{tag}#subdirectory=packages/{distribution}"
 
 
@@ -533,14 +533,13 @@ def test_a_floor_below_the_pin_table_warns(repo) -> None:
     assert [(f.code, f.severity, f.path) for f in found] == [
         ("deps.behind", Severity.WARNING, "pyproject.toml")
     ]
-    table = archetypes.RN_FORGE_TAGS["rn-forge-commons"].rpartition("-v")[2]
+    table = archetypes.RN_FORGE_SEEDS["rn-forge-commons"]
     assert "0.9.0" in found[0].message
     assert table in found[0].message
-    assert "task kiln:upgrade" in found[0].message
 
 
 def test_a_git_pin_below_the_pin_table_warns(repo) -> None:
-    tag = archetypes.RN_FORGE_TAGS["rn-forge-commons"]
+    tag = f"rn-forge-commons-v{archetypes.RN_FORGE_SEEDS['rn-forge-commons']}"
     pyproject = COMPLIANT.replace(f"@{tag}", "@rn-forge-commons-v0.7.0")
     root = repo(ArchetypeName.PYTHON_TOOL, **{"pyproject.toml": pyproject})
     found = run_check(rn_forge_deps.NAME, root)

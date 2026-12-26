@@ -261,9 +261,6 @@ generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
   test that reads one of those files no longer runs on such a change: mark it
   and declare it as a `[tool.workspace-ci.suites]` suite, as kiln does with
   `docs`.
-- `task kiln:upgrade` adds or raises `@angular/cdk` (22.0.4) and
-  `@angular/localize` (22.0.6) in a repository that takes
-  `@rn-forge/ng-bootstrap` (F9.12).
 
 ## Progress
 

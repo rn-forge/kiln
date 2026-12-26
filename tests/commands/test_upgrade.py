@@ -33,8 +33,6 @@ from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.composition.manager import ConfigManager
 from rn_forge.kiln.composition import catalog
 from rn_forge.kiln.composition.catalog import set_paths
-from rn_forge.kiln.modules.python import bans
-from rn_forge.kiln.utils import ranges as utils_ranges
 
 from tests.conftest import git
 from rn_forge.kiln.composition.manager import load as load_config
@@ -42,12 +40,10 @@ from rn_forge.kiln.migrations import runner
 
 STATE = STATE_PATH
 OLD_RANGE = "rn-forge-commons>=0.9.0,<0.10"
-NEW_RANGE = "rn-forge-commons>=0.10.8,<0.11"
 LOCK = Path("uv.lock")
 OLD_NGKIT = (
     "https://github.com/rn-forge/ngkit/releases/download/v0.4.0/rn-forge-ng-0.4.0.tgz"
 )
-RELOCK = ("pnpm", "install", "--lockfile-only")
 FLAGS = {
     "repository": {
         "name": "demo",
@@ -147,7 +143,6 @@ def _install_fakes(root: Path, monkeypatch: pytest.MonkeyPatch) -> Repo:
         )
 
     monkeypatch.setattr(process, "run", fake_run)
-    monkeypatch.setattr(utils_ranges, "_fetch", lambda _: None)
     return repo
 
 
@@ -241,40 +236,24 @@ def test_upgrade_reports_a_failing_target(repo: Repo, kiln_remote_sha: str) -> N
     assert _files(repo.root) == before
 
 
-def test_target_applies_pins_moves_and_validates(
-    repo: Repo, kiln_remote_sha: str
-) -> None:
+def test_target_applies_pins_and_validates(repo: Repo, kiln_remote_sha: str) -> None:
     state = (repo.root / STATE).read_bytes()
 
     def observe_candidate() -> None:
         assert repo.ref == kiln_remote_sha
         assert (repo.root / STATE).read_bytes() != state
-        assert repo.dependencies == [NEW_RANGE]
+        assert repo.dependencies == [OLD_RANGE]
 
     repo.before_validate = observe_candidate
     upgrade(target_ref=kiln_remote_sha, target_track="feature/v1")
     assert repo.ref == kiln_remote_sha
     assert DocumentUtils.read(repo.root / CONFIG_PATH)["kiln"]["track"] == "feature/v1"
-    assert repo.dependencies == [NEW_RANGE]
+    assert repo.dependencies == [OLD_RANGE]
     assert repo.task_calls == [
         ("task", "setup"),
         ("task", "format"),
         ("task", "validate"),
     ]
-
-
-def test_target_rewrites_the_bans_a_raised_floor_unlocks(
-    repo: Repo, kiln_remote_sha: str
-) -> None:
-    def observe_bans() -> None:
-        assert bans.reconcile(repo.root, load_config(repo.root), write=False) == []
-
-    repo.before_validate = observe_bans
-    upgrade(target_ref=kiln_remote_sha)
-    assert repo.dependencies == [NEW_RANGE]
-    assert "SubprocessRunner" in (repo.root / "pyproject.toml").read_text(
-        encoding="utf-8"
-    )
 
 
 def test_target_that_changes_nothing_skips_the_gate(
@@ -289,49 +268,33 @@ def test_target_that_changes_nothing_skips_the_gate(
     assert _files(repo.root) == before
 
 
-def test_target_with_no_moves_still_validates(repo: Repo, kiln_remote_sha: str) -> None:
-    _dependencies(repo.root, NEW_RANGE)
-    _commit(repo.root, "current dependencies")
-    upgrade(target_ref=kiln_remote_sha)
-    assert repo.task_calls == [
-        ("task", "setup"),
-        ("task", "format"),
-        ("task", "validate"),
-    ]
-
-
-def _old_ngkit(root: Path) -> None:
-    (root / "package.json").write_text(
-        json.dumps({"dependencies": {"@rn-forge/ng": OLD_NGKIT}}), encoding="utf-8"
+def test_target_leaves_rn_forge_and_ngkit_requirements_alone(
+    repo: Repo, kiln_remote_sha: str
+) -> None:
+    package = repo.root / "package.json"
+    package.write_text(
+        json.dumps(
+            {
+                "dependencies": {
+                    "@rn-forge/ng": OLD_NGKIT,
+                    "@rn-forge/ng-tailwind": "^0.8.0",
+                }
+            }
+        ),
+        encoding="utf-8",
     )
-    _commit(root, "old ngkit")
+    _commit(repo.root, "old ngkit")
+    before = package.read_bytes()
 
-
-def test_target_moves_ngkit_and_relocks_before_setup(
-    repo: Repo, kiln_remote_sha: str
-) -> None:
-    _old_ngkit(repo.root)
     upgrade(target_ref=kiln_remote_sha)
-    package = json.loads((repo.root / "package.json").read_text(encoding="utf-8"))
-    assert package["dependencies"]["@rn-forge/ng"] == "^0.9.0"
+
+    assert repo.dependencies == [OLD_RANGE]
+    assert package.read_bytes() == before
     assert repo.calls == [
-        RELOCK,
         ("task", "setup"),
         ("task", "format"),
         ("task", "validate"),
     ]
-
-
-def test_target_restores_after_a_failed_relock(
-    repo: Repo, kiln_remote_sha: str
-) -> None:
-    _old_ngkit(repo.root)
-    before = _files(repo.root)
-    repo.exit_codes[RELOCK] = [1]
-    with pytest.raises(AppException, match="upgrade.node-lock"):
-        upgrade(target_ref=kiln_remote_sha)
-    assert _files(repo.root) == before
-    assert repo.task_calls == []
 
 
 def test_target_refuses_an_untracked_tree_unchanged(
@@ -514,7 +477,6 @@ def _comparable(name: str, content: bytes) -> object:
 def test_target_leaves_the_tree_apply_leaves(repo: Repo, kiln_remote_sha: str) -> None:
     upgrade(target_ref=kiln_remote_sha)
     _commit(repo.root, "re-resolved base")
-    _dependencies(repo.root, NEW_RANGE)
     (repo.root / ".editorconfig").write_text("root = false\n", encoding="utf-8")
     cycle.apply(repo.root, force=[".editorconfig"])
     _flat_epic(repo.root)
@@ -608,7 +570,7 @@ def test_force_keeps_an_applied_upgrade_that_fails_validation(
     with pytest.raises(AppException, match="upgrade.kept: task validate failed"):
         upgrade(target_ref=kiln_remote_sha, force=True)
     assert repo.ref == kiln_remote_sha
-    assert repo.dependencies == [NEW_RANGE]
+    assert repo.dependencies == [OLD_RANGE]
     assert repo.task_calls == [
         ("task", "setup"),
         ("task", "format"),

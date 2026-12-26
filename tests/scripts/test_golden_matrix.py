@@ -55,6 +55,18 @@ def test_cells_are_shipped_archetypes(matrix: ModuleType) -> None:
     assert all(cell.archetype in shipped for cell in matrix.CELLS)
 
 
+def test_no_rendered_file_depends_on_the_seed_table(
+    matrix: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def rendered() -> dict[str, dict[str, bytes]]:
+        return {cell.name: matrix.snapshot_files(cell) for cell in matrix.CELLS}
+
+    before = rendered()
+    for name in archetypes.RN_FORGE_SEEDS:
+        monkeypatch.setitem(archetypes.RN_FORGE_SEEDS, name, "99.0.0")
+    assert rendered() == before
+
+
 def test_goldens_directory_is_gitignored() -> None:
     done = subprocess.run(["git", "check-ignore", "-q", ".goldens"], cwd=ROOT)
     assert done.returncode == 0

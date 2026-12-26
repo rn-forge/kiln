@@ -13,11 +13,8 @@ __all__ = [
     "DOCS_VERBS",
     "KILN_GIT",
     "KILN_REPO",
-    "NGKIT_RAW",
-    "NGKIT_REPO",
     "NODE_DEPENDENCY_FIELDS",
     "PYKIT_GIT",
-    "PYKIT_RAW",
     "PYKIT_REPO",
     "RENDERED",
     "ROOT_VERBS",
@@ -50,12 +47,9 @@ RENDERED = UMBRELLA / "rendered"
 
 KILN_REPO = "https://github.com/rn-forge/kiln"
 PYKIT_REPO = "https://github.com/rn-forge/pykit"
-NGKIT_REPO = "https://github.com/rn-forge/ngkit"
 KILN_GIT = f"git+{KILN_REPO}"
 PYKIT_GIT = f"git+{PYKIT_REPO}"
 """pykit's git source, without a ref."""
-PYKIT_RAW = "https://raw.githubusercontent.com/rn-forge/pykit"
-NGKIT_RAW = "https://raw.githubusercontent.com/rn-forge/ngkit"
 
 ROOT_VERBS = (
     "setup",

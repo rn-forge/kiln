@@ -14,10 +14,7 @@ from rn_forge.kiln.constants import (
     DOCS_VERBS,
     KILN_GIT,
     KILN_REPO,
-    NGKIT_RAW,
-    NGKIT_REPO,
     PYKIT_GIT,
-    PYKIT_RAW,
     PYKIT_REPO,
     RENDERED,
     STATE_PATH,
@@ -53,11 +50,8 @@ TEST_EQUAL = (
     | {
         KILN_REPO,
         PYKIT_REPO,
-        NGKIT_REPO,
         KILN_GIT,
         PYKIT_GIT,
-        PYKIT_RAW,
-        NGKIT_RAW,
     }
 )
 

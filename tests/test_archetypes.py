@@ -238,7 +238,7 @@ def test_requirement_is_a_range() -> None:
 def test_every_tag_is_pinned() -> None:
     import re
 
-    assert set(archetypes.RN_FORGE_TAGS) == {
+    assert set(archetypes.RN_FORGE_SEEDS) == {
         "rn-forge-commons",
         "rn-forge-cli",
         "rn-forge-tooling",
@@ -249,21 +249,21 @@ def test_every_tag_is_pinned() -> None:
         "rn-forge-sqlalchemy",
         "rn-forge-data",
     }
-    for key, tag in archetypes.RN_FORGE_TAGS.items():
-        assert re.fullmatch(rf"{key}-v\d+\.\d+\.\d+", tag)
+    for version in archetypes.RN_FORGE_SEEDS.values():
+        assert re.fullmatch(r"\d+\.\d+\.\d+", version)
 
 
 def test_floors_take_release_18_cli_and_tooling() -> None:
-    assert archetypes.RN_FORGE_TAGS == {
-        "rn-forge-commons": "rn-forge-commons-v0.10.8",
-        "rn-forge-cli": "rn-forge-cli-v0.2.7",
-        "rn-forge-tooling": "rn-forge-tooling-v0.5.3",
-        "rn-forge-web": "rn-forge-web-v0.5.1",
-        "rn-forge-auth": "rn-forge-auth-v0.2.5",
-        "rn-forge-django": "rn-forge-django-v0.7.5",
-        "rn-forge-fastapi": "rn-forge-fastapi-v0.5.7",
-        "rn-forge-sqlalchemy": "rn-forge-sqlalchemy-v0.2.8",
-        "rn-forge-data": "rn-forge-data-v0.1.8",
+    assert archetypes.RN_FORGE_SEEDS == {
+        "rn-forge-commons": "0.10.8",
+        "rn-forge-cli": "0.2.7",
+        "rn-forge-tooling": "0.5.3",
+        "rn-forge-web": "0.5.1",
+        "rn-forge-auth": "0.2.5",
+        "rn-forge-django": "0.7.5",
+        "rn-forge-fastapi": "0.5.7",
+        "rn-forge-sqlalchemy": "0.2.8",
+        "rn-forge-data": "0.1.8",
     }
 
 
@@ -311,7 +311,7 @@ def test_kiln_takes_pykit_by_range() -> None:
 
 
 def test_devops_is_not_pinned() -> None:
-    assert "rn-forge-devops" not in archetypes.RN_FORGE_TAGS
+    assert "rn-forge-devops" not in archetypes.RN_FORGE_SEEDS
 
 
 def test_no_archetype_allows_devops() -> None:

@@ -1,1 +1,1 @@
-"""Version and changelog parsing shared by kiln modules; imports no kiln code."""
+"""Version parsing shared by kiln modules; imports no kiln code."""

@@ -22,7 +22,7 @@ from rn_forge.kiln.utils import versions
 __all__ = [
     "KILN_REF",
     "RN_FORGE_PREFIX",
-    "RN_FORGE_TAGS",
+    "RN_FORGE_SEEDS",
     "Archetype",
     "Dependencies",
     "load",
@@ -33,20 +33,20 @@ __all__ = [
 RN_FORGE_PREFIX = "rn-forge-"
 """Every distribution the dependency contract governs starts with this."""
 
-RN_FORGE_TAGS = {
-    "rn-forge-commons": "rn-forge-commons-v0.10.8",
-    "rn-forge-cli": "rn-forge-cli-v0.2.7",
-    "rn-forge-tooling": "rn-forge-tooling-v0.5.3",
-    "rn-forge-web": "rn-forge-web-v0.5.1",
-    "rn-forge-auth": "rn-forge-auth-v0.2.5",
-    "rn-forge-django": "rn-forge-django-v0.7.5",
-    "rn-forge-fastapi": "rn-forge-fastapi-v0.5.7",
-    "rn-forge-sqlalchemy": "rn-forge-sqlalchemy-v0.2.8",
-    "rn-forge-data": "rn-forge-data-v0.1.8",
+RN_FORGE_SEEDS: dict[str, str] = {
+    "rn-forge-commons": "0.10.8",
+    "rn-forge-cli": "0.2.7",
+    "rn-forge-tooling": "0.5.3",
+    "rn-forge-web": "0.5.1",
+    "rn-forge-auth": "0.2.5",
+    "rn-forge-django": "0.7.5",
+    "rn-forge-fastapi": "0.5.7",
+    "rn-forge-sqlalchemy": "0.2.8",
+    "rn-forge-data": "0.1.8",
 }
-"""pykit's release tags: `rn-forge-cli` and `rn-forge-tooling` read from
-pykit on 2026-12-19 (`release-18`), the rest on 2026-12-09 (`release-17`).
-A requirement's floor is its tag's version
+"""The version `kiln new` and `kiln generate package` seed each rn-forge
+requirement at. A repository owns the requirement afterwards, and nothing else
+kiln renders reads this table
 ([ADR-0018](https://github.com/rn-forge/kiln/blob/main/docs/adr/ADR-0018.md))."""
 KILN_REF = "feature/v1"
 """The ref `kiln new` pins, until a kiln release is tagged."""
@@ -136,7 +136,7 @@ def requirement(distribution: str) -> str:
     """The version range pykit's *distribution* resolves to from PyPI.
 
     Raises:
-        KeyError: *distribution* has no release tag in `RN_FORGE_TAGS`.
+        KeyError: *distribution* has no version in `RN_FORGE_SEEDS`.
     """
-    version = RN_FORGE_TAGS[distribution].rpartition("-v")[2]
+    version = RN_FORGE_SEEDS[distribution]
     return f"{distribution}>={version},<{versions.ceiling(version)}"

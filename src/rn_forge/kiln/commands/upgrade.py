@@ -16,11 +16,8 @@ from rn_forge.kiln.commands import output
 from rn_forge.kiln.commands.reconcile import reconcile
 from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.composition.manager import ConfigManager
-from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.constants import CONFIG_PATH, KILN_GIT
 from rn_forge.kiln.modules.core import kiln_ref, process, umbrella
-from rn_forge.kiln.modules.node import ranges as node_ranges
-from rn_forge.kiln.modules.python import bans, ranges
 
 __all__ = ["upgrade"]
 
@@ -117,24 +114,6 @@ def _task(root: Path, verb: str) -> int:
     ).return_code
 
 
-def _lock_node(root: Path) -> None:
-    # `task setup` installs with a frozen lockfile, so the moved ranges are
-    # locked here first.
-    rc = process.run(
-        "pnpm-lock",
-        "pnpm",
-        "install",
-        "--lockfile-only",
-        cwd=root,
-        check=False,
-        capture_output=False,
-    ).return_code
-    if rc:
-        raise AppException(
-            "upgrade.node-lock: pnpm install --lockfile-only exited {}", rc
-        )
-
-
 def _pin(
     root: Path,
     target_ref: str,
@@ -144,54 +123,6 @@ def _pin(
     """Hold the config, move the `[kiln]` pin, and return the previous ref."""
     footprint.add({Path(CONFIG_PATH)})
     return kiln_ref.write_pin(root / CONFIG_PATH, target_ref, target_track)
-
-
-def _plan_moves(
-    root: Path, config: KilnConfig, footprint: cycle.Footprint
-) -> tuple[list[ranges.Move], list[node_ranges.Move]]:
-    """Plan the Python and node range moves, and hold their files and locks."""
-    moves = ranges.plan(config, root)
-    node_moves = node_ranges.plan(root)
-    footprint.add(
-        {Path(move.path) for move in [*moves, *node_moves]}
-        | {Path("pyproject.toml"), Path("uv.lock"), Path("pnpm-lock.yaml")}
-    )
-    return moves, node_moves
-
-
-def _write_moves(
-    root: Path,
-    config: KilnConfig,
-    moves: list[ranges.Move],
-    node_moves: list[node_ranges.Move],
-    footprint: cycle.Footprint,
-) -> None:
-    """Report and write the range moves, then the bans and the node lock."""
-    for move in moves:
-        breaking = " (breaking range)" if move.breaking else ""
-        console.info("{}: {} → {}{}", move.path, move.old, move.new, breaking)
-    for move in node_moves:
-        breaking = " (breaking range)" if move.breaking else ""
-        old = move.old or "(added)"
-        console.info("{} {}: {} → {}{}", move.path, move.name, old, move.new, breaking)
-    ranges.write(root, moves)
-    # A raised floor makes more of the replacement map apply.
-    footprint.add(bans.reconcile(root, config, write=False))
-    bans.reconcile(root, config)
-    node_ranges.write(root, node_moves)
-    if node_moves:
-        _lock_node(root)
-
-
-def _print_release_notes(
-    moves: list[ranges.Move], node_moves: list[node_ranges.Move]
-) -> None:
-    for move in moves:
-        console.info("{}:", move.name)
-        console.print(ranges.release_notes(move), markup=False)
-    if notes := node_ranges.release_notes(node_moves):
-        console.info("ngkit:")
-        console.print(notes, markup=False)
 
 
 def _gate(root: Path) -> str:
@@ -233,12 +164,12 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
     old = _pin(root, target_ref, target_track, footprint)
     try:
         config = ConfigManager().load(root, allow_schema_upgrade=True)
-        moves, node_moves = _plan_moves(root, config, footprint)
+        # The gate's `task setup` may relock, so a rollback restores the locks.
+        footprint.add({Path("pyproject.toml"), Path("uv.lock"), Path("pnpm-lock.yaml")})
         reconciled = reconcile(root, config, footprint=footprint, prune=False)
         console.info("kiln ref {} → {}", old, target_ref)
         rows = output.change_rows(reconciled.result.changes)
         output.emit_rows({"root": str(root), "artifacts": rows}, rows)
-        _write_moves(root, config, moves, node_moves, footprint)
     except BaseException:
         footprint.restore()
         raise
@@ -250,7 +181,6 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
         cycle.prune_backups(root)
         return
 
-    _print_release_notes(moves, node_moves)
     verb = _gate(root)
     if not verb:
         cycle.prune_backups(root)

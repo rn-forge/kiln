@@ -16,8 +16,7 @@ Seven rules, all read from `pyproject.toml`:
    source and may be named bare in a dependency group, which never reaches a
    wheel; in `dependencies` it still needs the URL or a range.
 4. **No pykit index.** No root declares pykit's Pages index.
-5. **At the pin table.** A floor below kiln's pin table is a warning: the
-   repository has not taken this kiln's pykit floors.
+5. **At the seed.** A floor below the version kiln seeds is a warning.
 6. **Kiln stays out of the lock.** `rn-forge-kiln` in any dependency,
    optional dependency or dependency group is an error, because kiln runs from
    `[kiln] ref` in its own environment. The root project's own
@@ -347,27 +346,27 @@ def _missing(label: str) -> Finding:
 def _check_behind(
     label: str, document: dict[str, object], members: frozenset[str]
 ) -> list[Finding]:
-    """Warn when a governed requirement's floor is below the pin table."""
+    """Warn when a governed requirement's floor is below the version kiln seeds."""
     findings: list[Finding] = []
     for requirement in every_dependency(document):
         name = distribution(requirement)
         if (
             not governed(name)
             or name in members
-            or name not in archetypes.RN_FORGE_TAGS
+            or name not in archetypes.RN_FORGE_SEEDS
         ):
             continue
         floor = versions.floor(requirement)
         if floor is None:
             continue
-        table = archetypes.RN_FORGE_TAGS[name].rpartition("-v")[2]
+        table = archetypes.RN_FORGE_SEEDS[name]
         if versions.key(floor) < versions.key(table):
             findings.append(
                 Finding(
                     f"{CODE}.behind",
                     Severity.WARNING,
-                    f"`{name}` has floor {floor}, below kiln's pin table ({table}) — "
-                    f"run `task kiln:upgrade` to move it",
+                    f"`{name}` has floor {floor}, below the version kiln seeds "
+                    f"({table}) — raise it in this file",
                     path=label,
                 )
             )

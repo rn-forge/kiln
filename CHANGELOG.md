@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- A repository owns its rn-forge requirements. `kiln new` writes them once;
+  `kiln upgrade` no longer rewrites rn-forge ranges, `@rn-forge/ng*`
+  dependencies or their Angular peers, nor prints pykit's and ngkit's
+  changelogs, and the standard names no version.
 - `python-web-api` has no adopter and is `untested`: `kiln new` creates it only
   with `--allow-untested`. Existing repositories apply and upgrade as before.
 - `[repository] description` sets `mkdocs.yml`'s `site_description`, in place of

@@ -140,22 +140,26 @@ alone — beneath `rn-forge-django` or `rn-forge-fastapi`.
 rn-forge packages resolve from PyPI; a root declares no index for them. Their
 requirements are version ranges declared in `dependencies`, never as
 `[tool.uv.sources]` overrides, which do not survive into a built wheel.{% if workspace %} A sibling workspace member is the exception: it may use a range or a pinned URL, may add a `{ workspace = true }` source, and may be named bare in a dependency group.{% endif %} The
-floor is kiln's pin for the package and the ceiling is the next breaking
-release:
+ceiling is the floor's next breaking release:
 
 ```toml
 dependencies = [
-  "{{ pins["rn-forge-commons"] }}",
-{% if not workspace %}  "{{ pins["rn-forge-cli"] }}",
-{% endif %}{% if lifecycle %}  "{{ pins["rn-forge-tooling"] }}",
+  "rn-forge-commons>=FLOOR,<CEILING",
+{% if not workspace %}  "rn-forge-cli>=FLOOR,<CEILING",
+{% endif %}{% if lifecycle %}  "rn-forge-tooling>=FLOOR,<CEILING",
 {% endif %}]
 ```
+
+This repository owns these requirements: `kiln new` writes them once,
+Dependabot updates them, and neither `kiln apply` nor `kiln upgrade` changes
+one.{% if web_app %} The same is true of the `@rn-forge/ng*` dependencies in
+`package.json`.{% endif %}
 
 The dependency source is config: `git` + ref, which is CI-capable, or a local
 `path`, which is not. `kiln doctor`'s `rn-forge-deps` check enforces required,
 allowed and pinned-or-ranged, accepts a branch or path source with a warning,
-and refuses one in a publish job. A breaking pykit release is
-`{% if kiln_own %}kiln upgrade{% else %}task kiln:upgrade{% endif %}`, not a template change.
+and refuses one in a publish job. A breaking pykit release is a
+change to this repository's requirements and code, not a template change.
 
 {% if not workspace %}Every root outside `python-lib` sets `[tool.uv] no-sources = true`. pykit's
 tags sit on different commits, and pykit's own workspace sources would
@@ -176,25 +180,21 @@ at that ref, so the move is one reviewable diff. When `track` is a release tag,
 move on. Do not
 edit the ref by hand: `task kiln:apply` would then run the old kiln.
 
-{% if not kiln_own %}A new kiln can raise the rn-forge floors, which `task kiln:pin` does not
-take, because `pyproject.toml` is this repository's own. Run
-`task kiln:upgrade -- <ref>` instead. The kiln at that ref pins itself,
-re-resolves `config.toml` against its own defaults (a key edited here is kept
-as an override, and a config from an older `schema_version` is migrated),
-applies its standard, rewrites every rn-forge range to its pin table{% if web_app %} (and
-every ngkit dependency, a release tarball or an older npm range, to its npm
-release, with the Angular peer floors that release needs, relocking
-`pnpm-lock.yaml`){% endif %}, prints the release
-notes in between, and runs `task setup`, `task format` and `task validate`. It
-needs a clean working tree. A failure restores the previous pin, files and
-locks; `task kiln:upgrade FORCE=1 -- <ref>` keeps an applied upgrade so you
+{% if not kiln_own %}To move to a newer kiln, run `task kiln:upgrade -- <ref>`.
+The kiln at that ref pins itself, re-resolves `config.toml` against its own
+defaults (a key edited here is kept as an override, and a config from an older
+`schema_version` is migrated), applies its standard, and runs `task setup`,
+`task format` and `task validate`. It leaves this repository's rn-forge
+requirements{% if web_app %} and `@rn-forge/ng*` dependencies{% endif %} as they
+are. It needs a clean working tree. A failure restores the previous pin, files
+and locks; `task kiln:upgrade FORCE=1 -- <ref>` keeps an applied upgrade so you
 can fix what `task validate` reports.
 
-Use `task kiln:upgrade` to move to a newer kiln. Use `task kiln:pin` to take a
-kiln's files without its floors: to try a kiln fix before you commit to it, to
-go back to an older ref, or while this repository cannot take the floors a new
-kiln raises. It neither validates nor restores, so run `task validate` after
-it. `task kiln:apply` re-renders with the kiln already pinned.
+Use `task kiln:pin` to take a kiln's files without the gate: to try a kiln fix
+before you commit to it, to go back to an older ref, or while this repository
+cannot pass a newer kiln's checks. It neither validates nor restores, so run
+`task validate` after it. `task kiln:apply` re-renders with the kiln already
+pinned.
 
 {% endif %}## 4. The import boundary
 
