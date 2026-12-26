@@ -211,6 +211,13 @@ generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
 | [F31.4 — One node scaffold](../../../specs/epics/E31-E40/E31-archetypes/F31.4-one-node-scaffold.md) | E31 | Closed |
 | [F31.5 — Internal packages in applications](../../../specs/epics/E31-E40/E31-archetypes/F31.5-internal-packages.md) | E31 | Closed |
 | [F31.6 — Hosting an existing library workspace](../../../specs/epics/E31-E40/E31-archetypes/F31.6-hosting-a-library-workspace.md) | E31 | Closed |
+| [F33.1 — The configuration file](../../../specs/epics/E31-E40/E33-generator-core/F33.1-configuration.md) | E33 | Closed |
+| [F33.2 — Modules and the composer](../../../specs/epics/E31-E40/E33-generator-core/F33.2-modules-and-composer.md) | E33 | Closed |
+| [F33.3 — Templates and what they render](../../../specs/epics/E31-E40/E33-generator-core/F33.3-templates.md) | E33 | Closed |
+| [F33.4 — Ownership and drift](../../../specs/epics/E31-E40/E33-generator-core/F33.4-ownership-and-drift.md) | E33 | Closed |
+| [F33.5 — Recovering a failed apply](../../../specs/epics/E31-E40/E33-generator-core/F33.5-recovery.md) | E33 | Closed |
+| [F33.6 — kiln generates itself](../../../specs/epics/E31-E40/E33-generator-core/F33.6-self-hosting.md) | E33 | Closed |
+| [F33.7 — One definition for each shared rule](../../../specs/epics/E31-E40/E33-generator-core/F33.7-shared-definitions.md) | E33 | Closed |
 | [F34.1 — The task surface](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.1-the-task-surface.md) | E34 | Closed |
 | [F34.2 — Extending the task surface](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.2-extending-the-task-surface.md) | E34 | Closed |
 | [F34.3 — The gate](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.3-the-gate.md) | E34 | Closed |

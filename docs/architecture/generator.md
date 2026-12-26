@@ -24,6 +24,13 @@ catch-all. Import contracts in `.importlinter` keep a concern module off its
 siblings, keep the composer above the modules, and keep the checks free of
 rendering. The CI planner is not a module; see [CI](ci.md#the-planner).
 
+The layers, top down, are the commands; the composer (`composition/`), the check
+list and the migrations; the concern modules; `config.py`; and the archetype
+manifests and shared helpers. `config.py` sits below the modules because they
+all read it, and its imports of their schemas are the only ones that point up
+([ADR-0030](../adr/ADR-0030.md)). A module's `__init__.py` loads its renderers
+only when asked, so the checks run without them.
+
 ## Configuration
 
 `.rn-forge/kiln/config.toml` is the one committed input. It holds the
@@ -32,9 +39,13 @@ and follows the pinned kiln's default. `apply`, `diff` and `doctor` read only
 this file, so the same checkout and pin render the same bytes anywhere.
 
 `kiln new` builds the file from defaults, flags and an optional `--config`
-starting file, which it does not record. `kiln upgrade` rewrites it with the
-same keys active at the target's `schema_version`. A config written by a newer
-kiln is refused. The schema and the commands are in
+starting file, which it does not record.
+
+The schema is one static model. The `[archetype]` table is the exception in
+shape only: the archetype's manifest names the model that validates it, built
+from parts that the python and node modules own. `kiln upgrade` rewrites
+`config.toml` with the same keys active at the target's `schema_version`. A
+config written by a newer kiln is refused. The schema and the commands are in
 [the standard, section 9](../reference/standard-repo.md#9-configuration).
 
 ## Archetypes and flags
@@ -65,14 +76,17 @@ fixed off. It renders no architecture record, and fewer
 Every path has one kind, listed in
 [the standard, section 2](../reference/standard-repo.md#2-one-owner-per-file-or-per-block).
 An apply renders and classifies every artifact before writing, stages the
-changes, backs up what it replaces and writes `state.json` last; a failure puts
-the files back.
+changes, backs up what it replaces and writes `state.json` last. A footprint of
+every path to be written, migrations included, puts the files back on failure
+and leaves every other file alone ([ADR-0029](../adr/ADR-0029.md)).
 
 A derived region is computed from the repository's own inputs: its docs tree,
 `docs/_areas.yml`, spec and release pages and configured packages. kiln keeps no
 hash for it; it regenerates it and compares. So adding a page never makes kiln's
-baseline stale. A check may read any input it needs, which gives kiln no
-ownership of that input.
+baseline stale. It does the same for the one derived region inside a managed
+file, the `mkdocs.yml` navigation, by hashing the file with that region emptied.
+A check may read any input it needs, which gives kiln no ownership of that
+input.
 
 ## The command set
 

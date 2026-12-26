@@ -92,6 +92,7 @@ Jump to:
 | Epic | State | Features | Iterations |
 | -- | -- | -- | -- |
 | [E31 — Archetypes](E31-E40/E31-archetypes/index.md) | Closed | 6 Closed | release-1 |
+| [E33 — The generator: config, modules, render and apply](E31-E40/E33-generator-core/index.md) | Closed | 7 Closed | release-1 |
 | [E34 — Tasks and formatting](E31-E40/E34-tasks-and-formatting/index.md) | Closed | 6 Closed | release-1 |
 | [E35 — CI](E31-E40/E35-ci/index.md) | Closed | 9 Closed | release-1 |
 | [E37 — Doctor and checks](E31-E40/E37-doctor/index.md) | Closed | 3 Closed | release-1 |
