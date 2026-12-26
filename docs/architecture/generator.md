@@ -76,6 +76,11 @@ rendered `task` verbs call these commands, so a repository's own vocabulary
 stays stable when a command is renamed. The exact rules are in
 [the standard](../reference/standard-repo.md#the-command-set).
 
+`apply` and `upgrade` share one reconcile step: run the migrations, plan,
+approve, write and check, restoring what was written if any part fails. kiln is
+pinned by commit and runs outside the repository's lock, so kiln's dependencies
+and the repository's never have to agree.
+
 ## The architecture baseline
 
 The `docs` module renders the records that apply to a configuration into
@@ -95,4 +100,6 @@ A repository with an earlier lineage moves onto kiln by overlaying a reference
 built with `kiln new`; [the runbook](../runbooks/cutover.md) has the steps.
 `kiln diff --old <path>` lists how the old checkout differs, so each difference
 the repository keeps is decided in its own story. One that belongs inside a
-managed file goes back to kiln as config or code.
+managed file goes back to kiln as config or code. kiln only classes the files.
+How an old layout maps onto the new one differs for every repository, so kiln
+takes on a porting step only when two ports repeat it.
