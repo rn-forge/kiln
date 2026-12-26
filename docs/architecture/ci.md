@@ -394,13 +394,20 @@ The release follows a version bump, as for Python
 | `dist-tag` | Derived: `latest` for `x.y.z`; the prerelease identifier for `x.y.z-<id>.<n>` |
 | `dry-run` | Gone: `smoke` packs on every pull request; `release` runs only on the default branch |
 
+A Python bump is `kiln-devops bump`: it checks the notes before it changes the
+version, so a bump with nothing written stops early. Both stacks stamp the same
+heading, `## [x.y.z] - YYYY-MM-DD`, and `kiln-devops notes` reads it back as the
+GitHub Release notes. A single-package Python release is the exception: GitHub
+generates its notes.
+
 On a push to the default branch, `release` reads the release group's version
 `V`. No `vV` tag means a new release: tag `HEAD`, verify, push the tag only,
-create the GitHub Release as a draft, publish to npm, publish the draft, move
-`latest`. The GitHub Release is published only after npm publishing succeeds, so
-a published release means a finished one. A tag with a draft (or no) release
-resumes, and the resume republishes; `nx release publish` skips any version npm
-already has. A tag with a published release does nothing. CI never commits.
+create the GitHub Release as a draft, publish to npm (`release = "npm"` only),
+publish the draft, move `latest`. The GitHub Release is published only after npm
+publishing succeeds, so a published release means a finished one. A tag with a
+draft (or no) release resumes, and the resume republishes; `nx release publish`
+skips any version npm already has. A tag with a published release does nothing.
+CI never commits.
 
 ### Integration: services as data
 
@@ -521,6 +528,9 @@ validate ─► plan ─┬─► test ────────┐
   `release` waits for `checks-ok`, any failed leg holds back the whole run's
   releases; the run is red through `ci-ok`. The markers still guard a leg that
   was skipped for a package that was not selected.
+- A package's release notes are its changelog section, and a per-package release
+  is never "Latest". An upload that stopped part-way resumes with only the
+  files the index lacks.
 - Releases follow version bumps. A tag that is already published is skipped; a
   draft is rebuilt from its tag and replaced. A merge that changes a package
   without bumping its version re-verifies it and publishes nothing.

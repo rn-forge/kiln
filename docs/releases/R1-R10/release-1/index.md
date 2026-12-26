@@ -232,6 +232,12 @@ generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
 | [F38.7 — Migrations](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.7-migrations.md) | E38 | Closed |
 | [F38.8 — Moving an existing repository onto kiln](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.8-moving-an-existing-repository.md) | E38 | Closed |
 | [F38.9 — A generated repository works as generated](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.9-generated-repository-works.md) | E38 | Closed |
+| [F40.1 — Versioning and changelogs](../../../specs/epics/E31-E40/E40-releases/F40.1-versioning-and-changelogs.md) | E40 | Closed |
+| [F40.2 — Publishing to PyPI](../../../specs/epics/E31-E40/E40-releases/F40.2-publishing-to-pypi.md) | E40 | Closed |
+| [F40.3 — Releasing a node library](../../../specs/epics/E31-E40/E40-releases/F40.3-releasing-a-node-library.md) | E40 | Closed |
+| [F40.4 — The umbrella release](../../../specs/epics/E31-E40/E40-releases/F40.4-the-umbrella-release.md) | E40 | Closed |
+| [F40.5 — Security evidence for a release](../../../specs/epics/E31-E40/E40-releases/F40.5-security-evidence.md) | E40 | Closed |
+| [F40.6 — The releasing runbook and Dependabot](../../../specs/epics/E31-E40/E40-releases/F40.6-the-releasing-runbook.md) | E40 | Closed |
 
 <!-- END derived scope -->
 

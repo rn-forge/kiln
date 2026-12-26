@@ -95,5 +95,6 @@ Jump to:
 | [E35 — CI](E31-E40/E35-ci/index.md) | Closed | 9 Closed | release-1 |
 | [E37 — Doctor and checks](E31-E40/E37-doctor/index.md) | Closed | 3 Closed | release-1 |
 | [E38 — Commands, install and upgrade](E31-E40/E38-commands-and-upgrade/index.md) | Closed | 9 Closed | release-1 |
+| [E40 — Releases](E31-E40/E40-releases/index.md) | Closed | 6 Closed | release-1 |
 
 <!-- END derived epics -->
