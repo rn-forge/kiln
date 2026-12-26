@@ -11,7 +11,7 @@
 | -- | -- | -- | -- |
 | [F30.1 — kiln ships numbered releases](F30.1-kiln-ships-releases.md) | Closed | release-1 | 3 Closed |
 | [F30.2 — Layout rules leave the decision log](F30.2-layout-rules-leave-the-decision-log.md) | Active | release-1 | 1 New · 1 Closed |
-| [F30.3 — Override keys earn their place](F30.3-override-keys-earn-their-place.md) | Active | release-1 | 1 Active · 2 Closed · 1 Removed |
+| [F30.3 — Override keys earn their place](F30.3-override-keys-earn-their-place.md) | Closed | release-1 | 3 Closed · 1 Removed |
 | [F30.4 — The CI planner's boundary](F30.4-the-ci-planner-boundary.md) | Closed | release-1 | 1 Closed |
 | [F30.5 — The work-item model's boundary](F30.5-the-work-item-model-boundary.md) | Active | release-1 | 1 New · 1 Closed |
 | [F30.6 — Release coupling with pykit and ngkit](F30.6-coupling-with-pykit-and-ngkit.md) | Active | release-1 | 3 New · 1 Closed |
@@ -141,7 +141,7 @@ discuss whether another consumer will need those APIs. What is left:
 
 | Story | Waits on |
 | -- | -- |
-| S30.3.4, S30.5.2, S30.7.2 | Nothing; each needs a brief |
+| S30.5.2, S30.7.2 | Nothing; each needs a brief |
 | S30.6.3, S30.6.4 | Nothing, F30.1 being closed; each needs a brief |
 | S30.6.2 | The owner, on its open question |
 | S30.2.2 | S18.3.1 |

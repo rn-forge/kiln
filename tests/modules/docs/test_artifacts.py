@@ -25,6 +25,7 @@ from rn_forge.commons.fs.documents import YamlUtils
 from rn_forge.commons.fs.hashing import ContentHash
 from rn_forge.commons.generation import Action, ArtifactKind
 
+from rn_forge.kiln.commands.apply import apply
 from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.core.checks import generated
 from rn_forge.kiln.modules.core.derived import managed_digest
@@ -596,6 +597,56 @@ def test_site_dir_is_set_or_omitted(tmp_path: Path) -> None:
     assert "site_dir" not in _mkdocs_text(root)
 
 
+def _describe(root: Path, description: str) -> None:
+    config = root / ".rn-forge" / "kiln" / "config.toml"
+    text = config.read_text(encoding="utf-8")
+    config.write_text(
+        text.replace(
+            "[repository]\n", f'[repository]\ndescription = "{description}"\n'
+        ),
+        encoding="utf-8",
+    )
+
+
+def test_the_repository_description_is_the_site_description(tmp_path: Path) -> None:
+    root = _config_root(tmp_path, ArchetypeName.PYTHON_TOOL)
+    _describe(root, "A description: with, punctuation.")
+    cycle.apply(root)
+    generate.generate(root)
+
+    document = YamlUtils.load(_mkdocs_text(root).replace("!!python/name:", ""))
+    assert document["site_description"] == "A description: with, punctuation."
+    assert _mkdocs_text(root).count("site_description") == 1
+    assert _generated(root) == []
+
+
+def test_an_unset_description_renders_kilns_own(tmp_path: Path) -> None:
+    root = _config_root(tmp_path, ArchetypeName.PYTHON_TOOL)
+
+    assert (
+        "site_description: demo — architecture, guides, and API reference.\n"
+        in _rendered_mkdocs(root)
+    )
+
+
+def test_the_old_site_description_key_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = _config_root(
+        tmp_path,
+        ArchetypeName.PYTHON_TOOL,
+        '\n[docs.mkdocs]\nsite_description = "x"\n',
+    )
+    config = root / ".rn-forge" / "kiln" / "config.toml"
+    before = config.read_bytes()
+    monkeypatch.chdir(root)
+
+    with pytest.raises(AppException, match=r"docs\.mkdocs\.site_description"):
+        apply()
+
+    assert config.read_bytes() == before
+
+
 def test_docs_mkdocs_table(tmp_path: Path) -> None:
     root = _new_with(
         tmp_path,
@@ -603,7 +654,6 @@ def test_docs_mkdocs_table(tmp_path: Path) -> None:
         'plugins = ["glightbox"]\n'
         'markdown_extensions = ["toc"]\n'
         'extra_css = ["a.css"]\n'
-        'site_description = "A description: with, punctuation."\n'
         'theme = { logo = "x.png" }\n'
         'extra = { k = "v" }\n',
     )
@@ -617,8 +667,6 @@ def test_docs_mkdocs_table(tmp_path: Path) -> None:
     assert document["extra"] == {"k": "v"}
     assert document["theme"]["logo"] == "x.png"
     assert document["theme"]["name"] == "material"
-    assert document["site_description"] == "A description: with, punctuation."
-    assert _mkdocs_text(root).count("site_description") == 1
     assert _generated(root) == []
 
 
@@ -633,7 +681,6 @@ def test_unknown_mkdocs_key_is_refused(tmp_path: Path) -> None:
     allowed = (
         'plugins = ["a"]\nmarkdown_extensions = ["b"]\ntheme = { c = "d" }\n'
         'extra = { e = "f" }\nextra_css = ["g"]\nextra_javascript = ["h"]\n'
-        'site_description = "i"\n'
     )
     root = _config_root(
         tmp_path / "ok", ArchetypeName.PYTHON_TOOL, f"\n[docs.mkdocs]\n{allowed}"

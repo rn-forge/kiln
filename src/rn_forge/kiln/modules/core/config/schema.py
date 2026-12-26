@@ -58,6 +58,10 @@ class RepositoryConfig(ConfigModel):
     """The repository's shape, which sets its modules, files and dependencies.
     Changing it re-renders most generated files, and `kiln apply` does not
     migrate the code itself."""
+    description: str | None = None
+    """One sentence on what the repository is, written as `mkdocs.yml`'s
+    `site_description`. Changing it rewrites `mkdocs.yml` on `kiln apply`.
+    Default: the description kiln renders."""
 
 
 class KilnPin(ConfigModel):

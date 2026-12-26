@@ -809,6 +809,8 @@ archetype = "python-tool"  # python-app | python-tool | python-lib
                            # python-web-api | python-web-app
                            # node-lib | docs-site
                            # node-web-app   (deferred)
+description = "What this repository is."
+                           # optional; mkdocs.yml's site_description
 
 [kiln]
 ref = "0123456789abcdef0123456789abcdef01234567"  # the commit of kiln this repository runs

@@ -43,9 +43,6 @@ class DocsMkdocs(ConfigModel):
     extra_javascript: list[str | dict[str, Any]] | None = None
     """The top-level `extra_javascript:` list of `mkdocs.yml`. Changing it
     rewrites `mkdocs.yml` on `kiln apply`."""
-    site_description: str | None = None
-    """Replaces the `site_description` in `mkdocs.yml`. Changing it rewrites
-    `mkdocs.yml` on `kiln apply`. Default: the description kiln renders."""
 
     @field_validator("theme")
     @classmethod

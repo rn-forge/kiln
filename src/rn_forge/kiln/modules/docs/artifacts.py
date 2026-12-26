@@ -137,7 +137,7 @@ def _mkdocs_yml(engine: TemplateEngine, config: KilnConfig, root: Path) -> Artif
         else ["src", *(f"{package}/src" for package in members(config))]
     )
     description = (
-        extra.site_description
+        config.document.repository.description
         or f"{config.name} — architecture, guides, and API reference."
     )
     text = engine.render(

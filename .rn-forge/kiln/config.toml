@@ -25,6 +25,11 @@ owner = "rn-forge"
 # migrate the code itself.
 archetype = "python-tool"
 
+# One sentence on what the repository is, written as `mkdocs.yml`'s
+# `site_description`. Changing it rewrites `mkdocs.yml` on `kiln apply`.
+# Default: the description kiln renders.
+description = "The rn-forge repository standard, its decisions, and the generator that renders it."
+
 # The command line this repository exposes, read by rn-forge-cli's
 # `CliApp.from_config` and carried as written. `kiln apply` does not read it.
 [cli]
@@ -113,13 +118,6 @@ packages = []
 # workflows on `kiln apply`.
 # Default: ".docs-site".
 site_dir = ".docs-site"
-
-# Settings added to the rendered `mkdocs.yml`.
-[docs.mkdocs]
-# Replaces the `site_description` in `mkdocs.yml`. Changing it rewrites
-# `mkdocs.yml` on `kiln apply`.
-# Default: the description kiln renders.
-site_description = "The rn-forge repository standard, its decisions, and the generator that renders it."
 
 # Repo-owned taskfiles the generated `Taskfile.yml` includes. Changing
 # the list rewrites `Taskfile.yml` on `kiln apply`.

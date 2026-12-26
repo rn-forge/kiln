@@ -72,6 +72,17 @@ def test_configure_changes_one_key_and_applies(
     doctor([repo], full=True)
 
 
+def test_configure_sets_the_description(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _terminal(monkeypatch, {"repository.description": "One line."})
+
+    configure("repository")
+
+    assert '\ndescription = "One line."' in (repo / CONFIG_PATH).read_text("utf-8")
+    assert "\nsite_description: One line.\n" in (repo / "mkdocs.yml").read_text("utf-8")
+
+
 def test_configure_keeps_every_default_on_enter(
     repo: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

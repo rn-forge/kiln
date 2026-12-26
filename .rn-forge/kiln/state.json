@@ -466,7 +466,7 @@
     }
   },
   "metadata": {
-    "config_hash": "96075316c22783eb5d02ea334720d99122a94c67d6ab7e4d5e3f360956a05fed",
+    "config_hash": "379bb32388491aa225993875addd3656f010ba309a10909a111ba0922ebf7b14",
     "kiln_ref": "feature/v1",
     "migrations": [
       "block_entries",
