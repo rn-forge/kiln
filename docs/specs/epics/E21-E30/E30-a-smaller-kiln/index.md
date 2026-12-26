@@ -14,7 +14,7 @@
 | [F30.3 — Override keys earn their place](F30.3-override-keys-earn-their-place.md) | Closed | release-1 | 3 Closed · 1 Removed |
 | [F30.4 — The CI planner's boundary](F30.4-the-ci-planner-boundary.md) | Closed | release-1 | 1 Closed |
 | [F30.5 — The work-item model's boundary](F30.5-the-work-item-model-boundary.md) | Closed | release-1 | 2 Closed |
-| [F30.6 — Release coupling with pykit and ngkit](F30.6-coupling-with-pykit-and-ngkit.md) | Active | release-1 | 3 New · 1 Closed |
+| [F30.6 — Release coupling with pykit and ngkit](F30.6-coupling-with-pykit-and-ngkit.md) | Active | release-1 | 1 Active · 2 New · 1 Closed |
 | [F30.7 — Every archetype has an adopter](F30.7-archetypes-have-adopters.md) | Closed | release-1 | 2 Closed |
 | [F30.8 — The composer is a layer the import contracts check](F30.8-the-composer-is-a-layer.md) | Closed | release-1 | 2 Closed |
 | [F30.9 — One undo for an apply](F30.9-one-undo-for-an-apply.md) | Closed | release-1 | 6 Closed |
