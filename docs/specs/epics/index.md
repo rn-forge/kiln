@@ -32,7 +32,7 @@ Jump to:
 
 | Epic | State | Features | Iterations |
 | -- | -- | -- | -- |
-| [E8 — The Azure DevOps CI provider](E1-E10/E8-ado-provider/index.md) | New | 5 New | release-1 |
+| [E8 — The Azure DevOps CI provider](E1-E10/E8-ado-provider/index.md) | New | 5 New | release-2 |
 
 ### Deferred
 
@@ -53,7 +53,7 @@ Jump to:
 | [E5 — The web archetypes](E1-E10/E5-web-archetypes/index.md) | Active | 1 New · 5 Closed | release-1 |
 | [E6 — Rebuild the repos, retire the old](E1-E10/E6-rebuild-the-repos/index.md) | Active | 10 Closed · 1 Removed | release-1 |
 | [E7 — pykit releases, and the pin flip](E1-E10/E7-pykit-release-pin-flip/index.md) | Active | 1 New · 11 Closed | release-1 |
-| [E8 — The Azure DevOps CI provider](E1-E10/E8-ado-provider/index.md) | New | 5 New | release-1 |
+| [E8 — The Azure DevOps CI provider](E1-E10/E8-ado-provider/index.md) | New | 5 New | release-2 |
 | [E9 — The node archetypes](E1-E10/E9-node-archetypes/index.md) | Active | 12 Closed | release-1 |
 | [E10 — kiln generators](E1-E10/E10-kiln-generators/index.md) | New (deferred) | — | — |
 

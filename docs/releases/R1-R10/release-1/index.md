@@ -73,11 +73,6 @@ generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
 | [F7.10 — An installed kiln, and every `python-tool`, completes on `<TAB>`](../../../specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.10-shell-completion.md) | E7 | Closed |
 | [F7.11 — Dependabot updates reach `main` through a release, not around it](../../../specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.11-dependabot-and-the-release-cut.md) | E7 | Closed |
 | [F7.12 — kiln and its archetypes take pykit's Release 17](../../../specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.12-pykit-release-17.md) | E7 | Closed |
-| [F8.1 — `ci.provider`, and how kiln renders Azure Pipelines](../../../specs/epics/E1-E10/E8-ado-provider/F8.1-provider-decision.md) | E8 | New |
-| [F8.2 — `docs-site` on Azure DevOps](../../../specs/epics/E1-E10/E8-ado-provider/F8.2-docs-site-on-ado.md) | E8 | New |
-| [F8.3 — The Python archetypes on Azure DevOps](../../../specs/epics/E1-E10/E8-ado-provider/F8.3-python-on-ado.md) | E8 | New |
-| [F8.4 — `node-lib` on Azure DevOps](../../../specs/epics/E1-E10/E8-ado-provider/F8.4-node-lib-on-ado.md) | E8 | New |
-| [F8.5 — Dependency updates and pipeline lint on Azure DevOps](../../../specs/epics/E1-E10/E8-ado-provider/F8.5-maintenance-on-ado.md) | E8 | New |
 | [F9.1 — `node-lib` renders ngkit's CI](../../../specs/epics/E1-E10/E9-node-archetypes/F9.1-node-lib-hosts-ngkit-ci.md) | E9 | Closed |
 | [F9.2 — One node scaffold](../../../specs/epics/E1-E10/E9-node-archetypes/F9.2-one-node-scaffold.md) | E9 | Closed |
 | [F9.3 — Node CI holds for ngkit and for every `node-lib`](../../../specs/epics/E1-E10/E9-node-archetypes/F9.3-node-ci-holds-for-every-node-lib.md) | E9 | Closed |
@@ -275,6 +270,9 @@ release 2).
 On 2026-12-20 the owner added E8 (the Azure DevOps CI provider, every archetype:
 F8.1–F8.5), F25.3 and F28.12 to this release. E8's features carry open questions
 to settle in a later session before any is briefed.
+
+On 2026-12-26 the owner moved E8 to [release-2](../release-2/index.md) and took
+up F18.3, the last feature before `feature/v1` lands on `main`.
 
 ## Commits
 

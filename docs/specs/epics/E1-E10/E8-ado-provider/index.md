@@ -8,11 +8,11 @@
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F8.1 — `ci.provider`, and how kiln renders Azure Pipelines](F8.1-provider-decision.md) | New | release-1 | 2 New |
-| [F8.2 — `docs-site` on Azure DevOps](F8.2-docs-site-on-ado.md) | New | release-1 | 2 New |
-| [F8.3 — The Python archetypes on Azure DevOps](F8.3-python-on-ado.md) | New | release-1 | 4 New |
-| [F8.4 — `node-lib` on Azure DevOps](F8.4-node-lib-on-ado.md) | New | release-1 | 3 New |
-| [F8.5 — Dependency updates and pipeline lint on Azure DevOps](F8.5-maintenance-on-ado.md) | New | release-1 | 2 New |
+| [F8.1 — `ci.provider`, and how kiln renders Azure Pipelines](F8.1-provider-decision.md) | New | release-2 | 2 New |
+| [F8.2 — `docs-site` on Azure DevOps](F8.2-docs-site-on-ado.md) | New | release-2 | 2 New |
+| [F8.3 — The Python archetypes on Azure DevOps](F8.3-python-on-ado.md) | New | release-2 | 4 New |
+| [F8.4 — `node-lib` on Azure DevOps](F8.4-node-lib-on-ado.md) | New | release-2 | 3 New |
+| [F8.5 — Dependency updates and pipeline lint on Azure DevOps](F8.5-maintenance-on-ado.md) | New | release-2 | 2 New |
 
 <!-- END derived features -->
 
@@ -38,7 +38,8 @@ Two repositories now need Azure DevOps: a `docs-site` blueprint whose work moves
 to an Azure DevOps organization, and a front-end microsite that builds on Azure
 DevOps and may be hosted on the client's own servers. kiln renders GitHub
 Actions only, so the second forked kiln's practices instead of adopting it. The
-owner scheduled the epic into release 1 on 2026-12-20, for every archetype.
+owner scheduled the epic into release 1 on 2026-12-20, for every archetype, and
+moved it to release 2 on 2026-12-26.
 
 What is provider-specific today, measured at `163e8266`:
 

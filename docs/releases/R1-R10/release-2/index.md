@@ -6,11 +6,11 @@
 
 Every repository on kiln tracks its `main` (F7.9, parked as deferred). Every
 feature scheduled here moved to [release-1](../release-1/index.md) on
-2026-12-10; the scope is empty until a feature is scheduled. The architecture
-baseline (E12) and the web app's generated API client (F5.5) moved to
-[release-1](../release-1/index.md) on 2026-11-19. Retiring taskkit (F6.2) was
-removed on 2026-11-19: taskkit is deleted, and kiln does not track it.
-Package-site deploys (F11.5) moved to [release-1](../release-1/index.md) on
+2026-12-10. The Azure DevOps CI provider (E8) moved here from it on 2026-12-26.
+The architecture baseline (E12) and the web app's generated API client (F5.5)
+moved to [release-1](../release-1/index.md) on 2026-11-19. Retiring taskkit
+(F6.2) was removed on 2026-11-19: taskkit is deleted, and kiln does not track
+it. Package-site deploys (F11.5) moved to [release-1](../release-1/index.md) on
 2026-10-18.
 
 ## Entry criteria
@@ -23,6 +23,11 @@ Package-site deploys (F11.5) moved to [release-1](../release-1/index.md) on
 
 | Feature | Epic | State |
 | -- | -- | -- |
+| [F8.1 — `ci.provider`, and how kiln renders Azure Pipelines](../../../specs/epics/E1-E10/E8-ado-provider/F8.1-provider-decision.md) | E8 | New |
+| [F8.2 — `docs-site` on Azure DevOps](../../../specs/epics/E1-E10/E8-ado-provider/F8.2-docs-site-on-ado.md) | E8 | New |
+| [F8.3 — The Python archetypes on Azure DevOps](../../../specs/epics/E1-E10/E8-ado-provider/F8.3-python-on-ado.md) | E8 | New |
+| [F8.4 — `node-lib` on Azure DevOps](../../../specs/epics/E1-E10/E8-ado-provider/F8.4-node-lib-on-ado.md) | E8 | New |
+| [F8.5 — Dependency updates and pipeline lint on Azure DevOps](../../../specs/epics/E1-E10/E8-ado-provider/F8.5-maintenance-on-ado.md) | E8 | New |
 
 <!-- END derived scope -->
 
@@ -46,12 +51,14 @@ not wait.
 Commits whose subject names a scope ID, newest first:
 
 ```bash
-git log --format='%h %ad %s' --date=short -E --grep='[FS](7\.9)'
+git log --format='%h %ad %s' --date=short -E --grep='[FS](7\.9|8\.[1-5])'
 ```
 
 ## Exit criteria
 
 - F7.9's acceptance holds: every repository on kiln tracks `main`.
+- E8's features are closed: every archetype renders Azure Pipelines when
+  `[ci] provider` is `ado`.
 
 intellibuild is not in this release; it is built on its own schedule from the
 intellibuild plan once this release has shipped.
