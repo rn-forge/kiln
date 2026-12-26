@@ -13,7 +13,7 @@
 | [F30.2 — Layout rules leave the decision log](F30.2-layout-rules-leave-the-decision-log.md) | Active | release-1 | 1 New · 1 Closed |
 | [F30.3 — Override keys earn their place](F30.3-override-keys-earn-their-place.md) | Closed | release-1 | 3 Closed · 1 Removed |
 | [F30.4 — The CI planner's boundary](F30.4-the-ci-planner-boundary.md) | Closed | release-1 | 1 Closed |
-| [F30.5 — The work-item model's boundary](F30.5-the-work-item-model-boundary.md) | Active | release-1 | 1 New · 1 Closed |
+| [F30.5 — The work-item model's boundary](F30.5-the-work-item-model-boundary.md) | Active | release-1 | 1 Active · 1 Closed |
 | [F30.6 — Release coupling with pykit and ngkit](F30.6-coupling-with-pykit-and-ngkit.md) | Active | release-1 | 3 New · 1 Closed |
 | [F30.7 — Every archetype has an adopter](F30.7-archetypes-have-adopters.md) | Active | release-1 | 1 New · 1 Closed |
 | [F30.8 — The composer is a layer the import contracts check](F30.8-the-composer-is-a-layer.md) | Closed | release-1 | 2 Closed |
