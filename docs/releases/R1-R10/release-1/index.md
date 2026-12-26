@@ -132,6 +132,7 @@ generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
 | [F17.5 — `task kiln:upgrade` does not prune the cache kiln runs from](../../../specs/epics/E11-E20/E17-task-standard/F17.5-upgrade-skips-the-prune.md) | E17 | Closed |
 | [F18.1 — Tests named by behaviour](../../../specs/epics/E11-E20/E18-kiln-simplification/F18.1-tests-named-by-behaviour.md) | E18 | Closed |
 | [F18.2 — Spec IDs out of the code and the docs outside the specs](../../../specs/epics/E11-E20/E18-kiln-simplification/F18.2-ids-out-of-code-and-docs.md) | E18 | Closed |
+| [F18.3 — One epic per area](../../../specs/epics/E11-E20/E18-kiln-simplification/F18.3-area-epics.md) | E18 | Active |
 | [F18.5 — Tests that survive a refactor](../../../specs/epics/E11-E20/E18-kiln-simplification/F18.5-tests-survive-a-refactor.md) | E18 | Closed |
 | [F18.6 — `commands` is a package, one module per command](../../../specs/epics/E11-E20/E18-kiln-simplification/F18.6-commands-package.md) | E18 | Closed |
 | [F18.7 — One owner per concept](../../../specs/epics/E11-E20/E18-kiln-simplification/F18.7-one-owner-per-concept.md) | E18 | Closed |
@@ -200,7 +201,7 @@ generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
 | [F30.3 — Override keys earn their place](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.3-override-keys-earn-their-place.md) | E30 | Closed |
 | [F30.4 — The CI planner's boundary](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.4-the-ci-planner-boundary.md) | E30 | Closed |
 | [F30.5 — The work-item model's boundary](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.5-the-work-item-model-boundary.md) | E30 | Closed |
-| [F30.6 — Release coupling with pykit and ngkit](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.6-coupling-with-pykit-and-ngkit.md) | E30 | Active |
+| [F30.6 — Release coupling with pykit and ngkit](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.6-coupling-with-pykit-and-ngkit.md) | E30 | Closed |
 | [F30.7 — Every archetype has an adopter](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.7-archetypes-have-adopters.md) | E30 | Closed |
 | [F30.8 — The composer is a layer the import contracts check](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.8-the-composer-is-a-layer.md) | E30 | Closed |
 | [F30.9 — One undo for an apply](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.9-one-undo-for-an-apply.md) | E30 | Closed |

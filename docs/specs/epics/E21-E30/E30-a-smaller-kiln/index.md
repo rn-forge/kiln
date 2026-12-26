@@ -14,7 +14,7 @@
 | [F30.3 — Override keys earn their place](F30.3-override-keys-earn-their-place.md) | Closed | release-1 | 3 Closed · 1 Removed |
 | [F30.4 — The CI planner's boundary](F30.4-the-ci-planner-boundary.md) | Closed | release-1 | 1 Closed |
 | [F30.5 — The work-item model's boundary](F30.5-the-work-item-model-boundary.md) | Closed | release-1 | 2 Closed |
-| [F30.6 — Release coupling with pykit and ngkit](F30.6-coupling-with-pykit-and-ngkit.md) | Active | release-1 | 1 New · 3 Closed |
+| [F30.6 — Release coupling with pykit and ngkit](F30.6-coupling-with-pykit-and-ngkit.md) | Closed | release-1 | 4 Closed |
 | [F30.7 — Every archetype has an adopter](F30.7-archetypes-have-adopters.md) | Closed | release-1 | 2 Closed |
 | [F30.8 — The composer is a layer the import contracts check](F30.8-the-composer-is-a-layer.md) | Closed | release-1 | 2 Closed |
 | [F30.9 — One undo for an apply](F30.9-one-undo-for-an-apply.md) | Closed | release-1 | 6 Closed |
@@ -79,10 +79,9 @@ share a file are built one at a time.
 1. **Build stories that wait on no decision:** S30.13.1, then S30.12.2 (both
    edit `devops/`); S30.12.1; S30.12.3; S30.9.3; S30.9.4; S30.2.1; and S30.3.1
    once the owner confirms it.
-1. **Decisions, compared in parallel and taken by the owner** (all but S30.6.2
-   are taken)**:** S30.1.1 together with F30.10's `kiln_ref` key, then
-   S30.11.1, S30.7.1, S30.3.2, S30.5.1, S30.14.1, S30.8.1, S30.9.2 and
-   S30.6.2.
+1. **Decisions, compared in parallel and taken by the owner** (all are
+   taken)**:** S30.1.1 together with F30.10's `kiln_ref` key, then S30.11.1,
+   S30.7.1, S30.3.2, S30.5.1, S30.14.1, S30.8.1, S30.9.2 and S30.6.2.
 1. **Builds those decisions unlock:** S30.1.2 and S30.1.3; F30.10, then S30.9.5
    and S30.9.6, then S30.8.2, in that order, because they all rewrite
    `migrations/__init__.py` or `modules/core/cycle.py` and the composer's move
@@ -136,10 +135,10 @@ S30.14.1 still measure before the owner decides.
 The owner confirmed the assumptions of S30.3.4, S30.5.2, S30.6.3, S30.6.4 and
 S30.7.2, took S30.14.1 (branches are measured in every Python archetype, through
 the template) and moved `config` below the concern modules in
-[ADR-0030](../../../../adr/ADR-0030.md). S30.6.2 stays open: the owner wants to
-discuss whether another consumer will need those APIs. What is left:
+[ADR-0030](../../../../adr/ADR-0030.md).
 
-| Story | Waits on |
-| -- | -- |
-| S30.6.2 | The owner, on its open question |
-| S30.2.2 | S18.3.1 |
+### Decisions of 2026-12-26
+
+The owner kept `TemplateArtifact` and `render_artifacts` in pykit (S30.6.2), and
+S18.3.1 is recorded in [ADR-0011](../../../../adr/ADR-0011.md). S30.2.2 is the
+last story left.
