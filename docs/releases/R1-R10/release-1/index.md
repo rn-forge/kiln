@@ -205,6 +205,15 @@ generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
 | [F30.12 — One helper per job](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.12-one-helper-per-job.md) | E30 | Closed |
 | [F30.13 — `kiln-devops` fails one way](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.13-kiln-devops-fails-one-way.md) | E30 | Closed |
 | [F30.14 — Coverage counts branches](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.14-coverage-counts-branches.md) | E30 | Closed |
+| [F35.1 — One workflow and its stages](../../../specs/epics/E31-E40/E35-ci/F35.1-one-workflow-and-its-stages.md) | E35 | Closed |
+| [F35.2 — The check registry and the dependency checks](../../../specs/epics/E31-E40/E35-ci/F35.2-the-check-registry-and-dependency-checks.md) | E35 | Closed |
+| [F35.3 — Workflow and supply-chain security](../../../specs/epics/E31-E40/E35-ci/F35.3-workflow-and-supply-chain-security.md) | E35 | Closed |
+| [F35.4 — Extending the generated CI by reference](../../../specs/epics/E31-E40/E35-ci/F35.4-extending-the-generated-ci.md) | E35 | Closed |
+| [F35.5 — The kiln-devops planner](../../../specs/epics/E31-E40/E35-ci/F35.5-the-kiln-devops-planner.md) | E35 | Closed |
+| [F35.6 — What a Python run selects and tests](../../../specs/epics/E31-E40/E35-ci/F35.6-what-a-python-run-selects-and-tests.md) | E35 | Closed |
+| [F35.7 — Coverage and the Sonar gate](../../../specs/epics/E31-E40/E35-ci/F35.7-coverage-and-the-sonar-gate.md) | E35 | Closed |
+| [F35.8 — CI for a Node library](../../../specs/epics/E31-E40/E35-ci/F35.8-node-library-ci.md) | E35 | Closed |
+| [F35.9 — Publishing from CI](../../../specs/epics/E31-E40/E35-ci/F35.9-publishing-from-ci.md) | E35 | Closed |
 | [F37.1 — The check registry and the ownership boundary](../../../specs/epics/E31-E40/E37-doctor/F37.1-check-registry-and-ownership.md) | E37 | Closed |
 | [F37.2 — The doctor report](../../../specs/epics/E31-E40/E37-doctor/F37.2-doctor-report.md) | E37 | Closed |
 | [F37.3 — Where doctor runs](../../../specs/epics/E31-E40/E37-doctor/F37.3-where-doctor-runs.md) | E37 | Closed |

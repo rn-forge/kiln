@@ -191,6 +191,14 @@ caller, so the upload must run in the top-level workflow.
   required, so no ruleset changes.
 - `[[ci.jobs]] uses` may not name a `_<stage>.yml` file kiln renders.
 
+## Pages deploys
+
+`docs` is the one job that deploys Pages, because a deploy replaces the whole
+site. A re-run keeps the artifacts of earlier attempts, so the artifact name
+carries the run attempt. GitHub sometimes does not list a new artifact in time:
+the job waits and deploys once more, without the permission that deleting
+artifacts would need.
+
 ## Checks by archetype
 
 Switch is S standard, D derived, C configured. Blank means the archetype does
@@ -240,8 +248,8 @@ cut to the repository's archetype, is under "CI checks" in
 
 `kiln doctor --full` runs on every run; with
 `[ci] doctor_full = "default-branch"` it runs only on a push to the default
-branch and on dispatch. Sonar is skipped for a fork's pull request in every
-archetype, and for Dependabot in `node-lib`.
+branch and on dispatch. Sonar is skipped for a fork's pull request and for
+Dependabot's in every archetype.
 
 ## Hooks
 
