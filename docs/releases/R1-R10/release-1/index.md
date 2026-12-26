@@ -205,6 +205,9 @@ generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
 | [F30.12 — One helper per job](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.12-one-helper-per-job.md) | E30 | Closed |
 | [F30.13 — `kiln-devops` fails one way](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.13-kiln-devops-fails-one-way.md) | E30 | Closed |
 | [F30.14 — Coverage counts branches](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.14-coverage-counts-branches.md) | E30 | Closed |
+| [F37.1 — The check registry and the ownership boundary](../../../specs/epics/E31-E40/E37-doctor/F37.1-check-registry-and-ownership.md) | E37 | Closed |
+| [F37.2 — The doctor report](../../../specs/epics/E31-E40/E37-doctor/F37.2-doctor-report.md) | E37 | Closed |
+| [F37.3 — Where doctor runs](../../../specs/epics/E31-E40/E37-doctor/F37.3-where-doctor-runs.md) | E37 | Closed |
 
 <!-- END derived scope -->
 

@@ -87,4 +87,10 @@ Jump to:
 | [E29 — Internal packages in the application archetypes](E21-E30/E29-internal-packages/index.md) | Closed | 2 Closed | release-1 |
 | [E30 — A smaller kiln](E21-E30/E30-a-smaller-kiln/index.md) | Closed | 14 Closed | release-1 |
 
+### E31–E40
+
+| Epic | State | Features | Iterations |
+| -- | -- | -- | -- |
+| [E37 — Doctor and checks](E31-E40/E37-doctor/index.md) | Closed | 3 Closed | release-1 |
+
 <!-- END derived epics -->
