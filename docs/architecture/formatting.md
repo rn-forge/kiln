@@ -2,8 +2,7 @@
 
 How the generated repositories are formatted. The rules are in
 [the standard, Formatting](../reference/standard-repo.md#formatting), the choice
-is [ADR-0021](../adr/ADR-0021.md), and
-[E19](../specs/epics/E11-E20/E19-formatting-standard/index.md) built it.
+is [ADR-0021](../adr/ADR-0021.md).
 
 ## The model
 
@@ -42,7 +41,8 @@ MkDocs.
 
 ## How the file list is built
 
-The Markdown and TOML tasks share one `FILES` variable in `tasks/quality.yml`:
+The Markdown, TOML and YAML tasks share one `FILES` variable in
+`tasks/quality.yml`:
 
 ```text
 git grep --untracked -lz -e '' -- '<glob>' | xargs -0 -r <tool>
@@ -65,11 +65,10 @@ git grep --untracked -lz -e '' -- '<glob>' | xargs -0 -r <tool>
 ## Lint and format in the gate
 
 `lint` calls every `quality:lint:*` task, so `validate` runs them, and
-`required_validate` in each archetype's `archetype.toml` names them so that
-`task-layout` fails when one stops being reachable ([Tasks](tasks.md)). `format`
-calls every `quality:format:*` task, after `python:format` and `node:format`.
-The order matters only for ruff, which runs `check --fix` and then `format` to
-make the two agree.
+`required_validate` in each archetype's `archetype.toml` names them, which a
+render test holds ([Tasks](tasks.md)). `format` calls every `quality:format:*`
+task, after `python:format` and `node:format`. The order matters only for ruff,
+which runs `check --fix` and then `format` to make the two agree.
 
 In the Node archetypes `node:lint:format` runs `prettier --check .`, and
 `node:format` runs `prettier --write .`. They belong to `node:` because Prettier
@@ -79,8 +78,8 @@ is the toolchain's.
 
 | File | Owner | Holds |
 | -- | -- | -- |
-| `.mdformat.toml` | the repository, seeded once | `wrap`, the plugin options, and `exclude` for kiln's `.rn-forge/kiln/standard.md` |
-| `.taplo.toml` | the repository, seeded once | `include`, `exclude` and the 4-space style |
+| `.mdformat.toml` | the repository, seeded once | `wrap` and the plugin options; a repository adds `exclude` |
+| `.taplo.toml` | the repository, seeded once | `include` and the 4-space style; a repository adds `exclude` |
 | `.yamlfmt.yaml` | the repository, seeded once | the few style keys, and the exclusion of `pnpm-lock.yaml` |
 | `.prettierrc` | kiln, managed | the Prettier options, in the Node archetypes |
 | `.prettierignore` | kiln's fenced block, plus the repository's own lines | what Prettier must not touch: the types other tools own (`*.md`, `*.toml`, `*.py`, `*.pyi`, `*.yml` and `*.yaml`), generated and installed paths, and the paths kiln owns |

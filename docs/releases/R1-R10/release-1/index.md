@@ -211,6 +211,12 @@ generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
 | [F31.4 — One node scaffold](../../../specs/epics/E31-E40/E31-archetypes/F31.4-one-node-scaffold.md) | E31 | Closed |
 | [F31.5 — Internal packages in applications](../../../specs/epics/E31-E40/E31-archetypes/F31.5-internal-packages.md) | E31 | Closed |
 | [F31.6 — Hosting an existing library workspace](../../../specs/epics/E31-E40/E31-archetypes/F31.6-hosting-a-library-workspace.md) | E31 | Closed |
+| [F34.1 — The task surface](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.1-the-task-surface.md) | E34 | Closed |
+| [F34.2 — Extending the task surface](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.2-extending-the-task-surface.md) | E34 | Closed |
+| [F34.3 — The gate](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.3-the-gate.md) | E34 | Closed |
+| [F34.4 — sync and clean](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.4-sync-and-clean.md) | E34 | Closed |
+| [F34.5 — One formatter for each file type](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.5-one-formatter-for-each-file-type.md) | E34 | Closed |
+| [F34.6 — A fast gate](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.6-a-fast-gate.md) | E34 | Closed |
 | [F35.1 — One workflow and its stages](../../../specs/epics/E31-E40/E35-ci/F35.1-one-workflow-and-its-stages.md) | E35 | Closed |
 | [F35.2 — The check registry and the dependency checks](../../../specs/epics/E31-E40/E35-ci/F35.2-the-check-registry-and-dependency-checks.md) | E35 | Closed |
 | [F35.3 — Workflow and supply-chain security](../../../specs/epics/E31-E40/E35-ci/F35.3-workflow-and-supply-chain-security.md) | E35 | Closed |

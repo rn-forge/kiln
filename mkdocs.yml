@@ -347,6 +347,14 @@ nav:
               - F31.4 — One node scaffold: specs/epics/E31-E40/E31-archetypes/F31.4-one-node-scaffold.md
               - F31.5 — Internal packages in applications: specs/epics/E31-E40/E31-archetypes/F31.5-internal-packages.md
               - F31.6 — Hosting an existing library workspace: specs/epics/E31-E40/E31-archetypes/F31.6-hosting-a-library-workspace.md
+          - E34 — Tasks and formatting:
+              - specs/epics/E31-E40/E34-tasks-and-formatting/index.md
+              - F34.1 — The task surface: specs/epics/E31-E40/E34-tasks-and-formatting/F34.1-the-task-surface.md
+              - F34.2 — Extending the task surface: specs/epics/E31-E40/E34-tasks-and-formatting/F34.2-extending-the-task-surface.md
+              - F34.3 — The gate: specs/epics/E31-E40/E34-tasks-and-formatting/F34.3-the-gate.md
+              - F34.4 — sync and clean: specs/epics/E31-E40/E34-tasks-and-formatting/F34.4-sync-and-clean.md
+              - F34.5 — One formatter for each file type: specs/epics/E31-E40/E34-tasks-and-formatting/F34.5-one-formatter-for-each-file-type.md
+              - F34.6 — A fast gate: specs/epics/E31-E40/E34-tasks-and-formatting/F34.6-a-fast-gate.md
           - E35 — CI:
               - specs/epics/E31-E40/E35-ci/index.md
               - F35.1 — One workflow and its stages: specs/epics/E31-E40/E35-ci/F35.1-one-workflow-and-its-stages.md
