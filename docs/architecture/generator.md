@@ -46,6 +46,14 @@ untested values. A flag picks an implementation within the shape, such as
 [The catalogue](../reference/standard-repo.md#archetype-catalogue) lists the
 archetypes.
 
+Code reads what a manifest declares, such as its layout or whether it has a
+frontend, and does not compare archetype names. Each selector has one table with
+a row per value, saying what that value renders.
+
+`kiln new` runs the upstream scaffolders, uv and then Nx, once, into a staging
+directory. What they write belongs to the repository, apart from the files and
+blocks kiln renders over it ([ADR-0003](../adr/ADR-0003.md)).
+
 `docs-site` is the shape with no code. It enables `core`, `docs`, `tasks`,
 `cicd` and `instructions`; `kiln new` writes a root `pyproject.toml` with no
 package, carrying only the tooling. Its release mode is `none` and Sonar is

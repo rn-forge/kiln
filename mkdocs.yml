@@ -339,6 +339,14 @@ nav:
               - F30.13 — `kiln-devops` fails one way: specs/epics/E21-E30/E30-a-smaller-kiln/F30.13-kiln-devops-fails-one-way.md
               - F30.14 — Coverage counts branches: specs/epics/E21-E30/E30-a-smaller-kiln/F30.14-coverage-counts-branches.md
       - E31–E40:
+          - E31 — Archetypes:
+              - specs/epics/E31-E40/E31-archetypes/index.md
+              - F31.1 — The archetype catalogue and its selectors: specs/epics/E31-E40/E31-archetypes/F31.1-catalogue-and-selectors.md
+              - F31.2 — A new Python repository: specs/epics/E31-E40/E31-archetypes/F31.2-new-python-repository.md
+              - F31.3 — A new web repository: specs/epics/E31-E40/E31-archetypes/F31.3-web-repository.md
+              - F31.4 — One node scaffold: specs/epics/E31-E40/E31-archetypes/F31.4-one-node-scaffold.md
+              - F31.5 — Internal packages in applications: specs/epics/E31-E40/E31-archetypes/F31.5-internal-packages.md
+              - F31.6 — Hosting an existing library workspace: specs/epics/E31-E40/E31-archetypes/F31.6-hosting-a-library-workspace.md
           - E35 — CI:
               - specs/epics/E31-E40/E35-ci/index.md
               - F35.1 — One workflow and its stages: specs/epics/E31-E40/E35-ci/F35.1-one-workflow-and-its-stages.md
