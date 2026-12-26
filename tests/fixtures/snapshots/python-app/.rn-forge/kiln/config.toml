@@ -82,6 +82,12 @@ target = "python_app.commands.hello:hello"
 # Default: ".docs-site".
 # site_dir = ".docs-site"
 
+# Whether kiln manages the work-item model. Off, `kiln apply` seeds no
+# `docs/specs/` or `docs/releases/`, derives no board, scope or nav for them
+# and checks no page under them; pages already there stay as they are.
+# Default: true.
+# work = true
+
 # What the repo adds to the generated task surface.
 [tasks]
 # Repo-owned taskfiles the generated `Taskfile.yml` includes. Changing

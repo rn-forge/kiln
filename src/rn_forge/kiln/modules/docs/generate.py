@@ -218,7 +218,11 @@ def _work_regions(
 
 
 def generate(
-    root: Path, packages: Sequence[str] = (), *, ci_matrix: str | None = None
+    root: Path,
+    packages: Sequence[str] = (),
+    *,
+    ci_matrix: str | None = None,
+    work: bool = True,
 ) -> tuple[list[Path], list[Finding]]:
     """Rewrite every stale derived region under *root*.
 
@@ -229,7 +233,7 @@ def generate(
     written: list[Path] = []
     mkdocs = root / "mkdocs.yml"
     if mkdocs.exists():
-        updated, changed = update_nav(mkdocs, root / "docs", packages)
+        updated, changed = update_nav(mkdocs, root / "docs", packages, work=work)
         if changed:
             mkdocs.write_text(updated, encoding="utf-8")
             written.append(mkdocs)
@@ -237,7 +241,7 @@ def generate(
     for path, text in matrix.items():
         path.write_text(text, encoding="utf-8")
         written.append(path)
-    regions = _work_regions(root)
+    regions = _work_regions(root) if work else None
     if regions is None:
         return written, []
     writes, remaining, _ = regions
@@ -248,21 +252,29 @@ def generate(
 
 
 def pending(
-    root: Path, packages: Sequence[str] = (), *, ci_matrix: str | None = None
+    root: Path,
+    packages: Sequence[str] = (),
+    *,
+    ci_matrix: str | None = None,
+    work: bool = True,
 ) -> set[Path]:
     """The files :func:`generate` would rewrite under *root*."""
     paths: set[Path] = set()
     mkdocs = root / "mkdocs.yml"
-    if mkdocs.exists() and update_nav(mkdocs, root / "docs", packages)[1]:
+    if mkdocs.exists() and update_nav(mkdocs, root / "docs", packages, work=work)[1]:
         paths.add(mkdocs)
     paths.update(_ci_matrix(root, ci_matrix)[0])
-    if (regions := _work_regions(root)) is not None:
+    if work and (regions := _work_regions(root)) is not None:
         paths.update(regions[0])
     return paths
 
 
 def stale(
-    root: Path, packages: Sequence[str] = (), *, ci_matrix: str | None = None
+    root: Path,
+    packages: Sequence[str] = (),
+    *,
+    ci_matrix: str | None = None,
+    work: bool = True,
 ) -> list[Finding]:
     """A finding for each derived region under *root* that regenerating would change.
 
@@ -270,12 +282,12 @@ def stale(
     """
     findings: list[Finding] = []
     mkdocs = root / "mkdocs.yml"
-    if mkdocs.exists() and update_nav(mkdocs, root / "docs", packages)[1]:
+    if mkdocs.exists() and update_nav(mkdocs, root / "docs", packages, work=work)[1]:
         findings.append(
             error("nav-stale", "mkdocs.yml", f"the derived nav is stale {_RERUN}")
         )
     findings.extend(_ci_matrix(root, ci_matrix)[1])
-    regions = _work_regions(root)
+    regions = _work_regions(root) if work else None
     if regions is None:
         return findings
     _, remaining, stale_findings = regions
@@ -290,6 +302,7 @@ def finalizer(root: Path, config: KilnConfig) -> Callable[[], None]:
             root,
             docs_members(config),
             ci_matrix=config.ci_matrix(every_archetype=True),
+            work=config.docs.work,
         )
 
     return finalize

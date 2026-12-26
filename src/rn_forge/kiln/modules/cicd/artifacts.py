@@ -151,6 +151,10 @@ def render(config: KilnConfig) -> list[Artifact]:
         raise AppException(
             "cicd.render: ci.checks.release-evidence needs [ci] release other than none"
         )
+    if not config.docs.work:
+        for name in ("umbrella-release", "release-evidence"):
+            if name in checks:
+                raise AppException("cicd.render: ci.checks.{} needs [docs] work", name)
     workspace = manifest.layout == "workspace"
     family = _FAMILIES[manifest.layout]
     web = manifest.layout == "web"

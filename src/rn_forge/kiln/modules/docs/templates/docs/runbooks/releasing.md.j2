@@ -47,10 +47,12 @@ pull request is opened only once each one is absorbed or deferred.
     of `uv.lock`, apply the pull request's changes to `pyproject.toml`, and run
     `task setup`, which re-locks.
 {% endif %}
-1. A pull request not absorbed, such as a major update that needs work of its
+{% if work %}1. A pull request not absorbed, such as a major update that needs work of its
    own, is listed on the release page under
    `## Deferred Dependabot pull requests`, with its reason.
-
+{% else %}1. A pull request not absorbed, such as a major update that needs work of its
+   own, is listed in the release pull request's description, with its reason.
+{% endif %}
 1. Cut the release as below. Once the release pull request merges, Dependabot
    closes each absorbed pull request, because `main` has its versions; close
    any it leaves open.
@@ -110,8 +112,8 @@ version. Never delete or move a published tag.
   draft.
 - `verify-release` passed.
 - The version on `main` is the released one.
-- The release page under `docs/releases/` is set to `shipped`.
-{% if release_evidence %}- Run `task release:evidence -- <run-id> <n>` in the pull request that marks the
+{% if work %}- The release page under `docs/releases/` is set to `shipped`.
+{% endif %}{% if release_evidence %}- Run `task release:evidence -- <run-id> <n>` in the pull request that marks the
   release shipped.
 - Never write `security.md` by hand.
 {% endif %}{% if umbrella_release %}- The `umbrella` job creates the release page's GitHub Release; check it exists.

@@ -64,6 +64,9 @@ _PYTHON_API = "docs/reference/python-api.md"
 _RELEASING = "docs/runbooks/releasing.md"
 _RELEASING_REPO = "docs/runbooks/releasing-repo.md"
 
+_WORK_SEEDS = ("docs/specs/", "docs/releases/")
+"""The seed prefixes of the work-item model."""
+
 _EXCLUDED: dict[str, tuple[str, ...]] = {
     "workspace": ("docs/reference/",),
     "single": (_ADD_PACKAGE,),
@@ -84,8 +87,9 @@ def render(config: KilnConfig, root: Path) -> list[Artifact]:
         [
             TemplateArtifact(
                 path,
-                _kind(path),
-                enabled=not path.startswith(skipped)
+                _kind(path, config.docs.work),
+                enabled=_in_work_model(config, root, path)
+                and not path.startswith(skipped)
                 and path != scaffolded
                 and (
                     path not in (_RELEASING, _RELEASING_REPO)
@@ -115,6 +119,7 @@ def seed_context(config: KilnConfig) -> dict[str, object]:
         "release_evidence": "release-evidence" in config.ci_checks,
         "release": config.release,
         "release_group": release_group(config),
+        "work": config.docs.work,
         "workspace": workspace,
         "node_lib": node_lib,
         "node": manifest.frontend or node_lib,
@@ -166,7 +171,7 @@ def _mkdocs_yml(engine: TemplateEngine, config: KilnConfig, root: Path) -> Artif
         },
     )
     nav = (
-        build_nav(root / "docs", packages)
+        build_nav(root / "docs", packages, work=config.docs.work)
         if (root / "docs" / "_areas.yml").is_file()
         else ""
     )
@@ -184,6 +189,18 @@ def _indent(text: str) -> str:
     return "".join(f"  {line}\n" for line in text.splitlines())
 
 
-def _kind(path: str) -> ArtifactKind:
+def _in_work_model(config: KilnConfig, root: Path, path: str) -> bool:
+    """Whether *path* is rendered under the repository's `[docs] work`.
+
+    With it off, only a work-item `_structure.md` that already exists stays.
+    """
+    if config.docs.work or not path.startswith(_WORK_SEEDS):
+        return True
+    return path.endswith("/_structure.md") and (root / path).is_file()
+
+
+def _kind(path: str, work: bool) -> ArtifactKind:
+    if not work and path.startswith(_WORK_SEEDS):
+        return ArtifactKind.SEEDED
     managed = path.endswith("/_structure.md") or path == _RELEASING
     return ArtifactKind.MANAGED if managed else ArtifactKind.SEEDED

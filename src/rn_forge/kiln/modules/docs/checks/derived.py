@@ -21,5 +21,8 @@ def check(config: KilnConfig, root: Path) -> list[Finding]:
     """Fail if regenerating a derived region would change a file."""
     packages = docs_members(config)
     return generate.stale(
-        root, packages, ci_matrix=config.ci_matrix(every_archetype=True)
+        root,
+        packages,
+        ci_matrix=config.ci_matrix(every_archetype=True),
+        work=config.docs.work,
     )

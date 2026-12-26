@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import subprocess
 from pathlib import Path
@@ -9,9 +10,11 @@ from pathlib import Path
 import pytest
 
 from rn_forge.commons.exceptions import AppException
+from tests.conftest import write_config
 from tests.migrations.support import context
 
 from rn_forge.kiln.migrations import epic_ranges
+from rn_forge.kiln.composition.manager import load as load_config
 from rn_forge.kiln.migrations.base import Move
 from rn_forge.kiln.constants import STATE_PATH
 
@@ -270,3 +273,23 @@ def test_a_symlink_into_a_moved_folder_is_left_alone(tmp_path: Path) -> None:
     epic_ranges.migrate(context(root, tmp_path))
 
     assert link.readlink() == Path("specs/epics/E3-x/F3.1-a.md")
+
+
+def test_work_off_does_nothing(tmp_path: Path) -> None:
+    root = tmp_path / "repo"
+    for name, text in {
+        "docs/specs/epics/E1-x/index.md": "# E1 — X\n",
+    }.items():
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text(text, encoding="utf-8")
+    before = sorted((p, p.read_bytes()) for p in root.rglob("*") if p.is_file())
+    where = tmp_path / "off-config"
+    write_config(where, docs_extra="work = false")
+    off = dataclasses.replace(context(root, tmp_path), config=load_config(where))
+
+    planned = epic_ranges.writes(off)
+    done = epic_ranges.migrate(off)
+
+    assert not planned.paths and not planned.moves
+    assert not done.moves and not done.written
+    assert sorted((p, p.read_bytes()) for p in root.rglob("*") if p.is_file()) == before

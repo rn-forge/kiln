@@ -18,6 +18,6 @@ NAME = "docs-structure"
 def check(config: KilnConfig, root: Path) -> list[Finding]:
     """Check `docs/` against `docs/_areas.yml`."""
     return [
-        *check_structure(root, root / "docs"),
+        *check_structure(root, root / "docs", work=config.docs.work),
         *check_packages(root, config),
     ]

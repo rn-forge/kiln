@@ -58,6 +58,9 @@ def add_package(root: Path, name: str, module: str | None) -> ApplyResult:
     result = cycle.apply(root)
     bans.reconcile(root, config)
     docs_generator.generate(
-        root, docs_members(config), ci_matrix=config.ci_matrix(every_archetype=True)
+        root,
+        docs_members(config),
+        ci_matrix=config.ci_matrix(every_archetype=True),
+        work=config.docs.work,
     )
     return result

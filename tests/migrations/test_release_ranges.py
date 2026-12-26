@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+import dataclasses
 import subprocess
 from pathlib import Path
 
 import pytest
 
 from rn_forge.commons.exceptions import AppException
+from tests.conftest import write_config
 from tests.migrations.support import context
 
 from rn_forge.kiln.migrations import release_ranges
+from rn_forge.kiln.composition.manager import load as load_config
 from rn_forge.kiln.migrations.base import Migrated, Move
 
 REL = "docs/releases"
@@ -181,3 +184,23 @@ def test_migrate_dry_run_changes_nothing(tmp_path: Path) -> None:
 def test_migrate_with_no_releases_folder_does_nothing(tmp_path: Path) -> None:
     root = _repo(tmp_path, {"README.md": "# r\n"})
     assert release_ranges.migrate(context(root, tmp_path)) == Migrated()
+
+
+def test_work_off_does_nothing(tmp_path: Path) -> None:
+    root = tmp_path / "repo"
+    for name, text in {
+        "docs/releases/release-1/index.md": "# Release 1\n",
+    }.items():
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text(text, encoding="utf-8")
+    before = sorted((p, p.read_bytes()) for p in root.rglob("*") if p.is_file())
+    where = tmp_path / "off-config"
+    write_config(where, docs_extra="work = false")
+    off = dataclasses.replace(context(root, tmp_path), config=load_config(where))
+
+    planned = release_ranges.writes(off)
+    done = release_ranges.migrate(off)
+
+    assert not planned.paths and not planned.moves
+    assert not done.moves and not done.written
+    assert sorted((p, p.read_bytes()) for p in root.rglob("*") if p.is_file()) == before

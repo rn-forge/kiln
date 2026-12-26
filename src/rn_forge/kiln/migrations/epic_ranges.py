@@ -30,7 +30,7 @@ def writes(context: Context) -> Writes:
     """The folders :func:`migrate` will move and the files it will relink."""
     return relocate.writes(
         context.root,
-        _plan(context.root),
+        _plan(context),
         _REWRITE,
         paths_everywhere=True,
     )
@@ -47,14 +47,17 @@ def migrate(context: Context) -> Migrated:
     """
     return relocate.relocate(
         context,
-        _plan(context.root),
+        _plan(context),
         _EPICS,
         _REWRITE,
         paths_everywhere=True,
     )
 
 
-def _plan(root: Path) -> list[Move]:
+def _plan(context: Context) -> list[Move]:
+    if not context.config.docs.work:
+        return []
+    root = context.root
     epics = root / _EPICS
     if not epics.is_dir():
         return []

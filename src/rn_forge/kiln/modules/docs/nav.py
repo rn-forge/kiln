@@ -187,13 +187,15 @@ def _with_packages(areas: list[Area]) -> list[Area]:
     return [*areas[:after], PACKAGES_AREA, *areas[after:]]
 
 
-def build_nav(docs_root: str | Path, packages: Sequence[str] = ()) -> str:
+def build_nav(
+    docs_root: str | Path, packages: Sequence[str] = (), *, work: bool = True
+) -> str:
     """Render the derived nav's body for the docs tree at *docs_root*."""
     docs_root = Path(docs_root)
     nav: list[NavEntry] = [{"Home": "index.md"}]
     nav.extend(
         entry
-        for area in _with_packages(load_areas(docs_root))
+        for area in _with_packages(load_areas(docs_root, work=work))
         if (entry := _area_entry(docs_root, area, packages)) is not None
     )
     # Dashes two in under ``nav:``, nested lists four in from their parent's:
@@ -209,7 +211,11 @@ def build_nav(docs_root: str | Path, packages: Sequence[str] = ()) -> str:
 
 
 def update_nav(
-    mkdocs_path: str | Path, docs_root: str | Path, packages: Sequence[str] = ()
+    mkdocs_path: str | Path,
+    docs_root: str | Path,
+    packages: Sequence[str] = (),
+    *,
+    work: bool = True,
 ) -> tuple[str, bool]:
     """Return `mkdocs.yml`'s new text and whether it differs from what is on disk.
 
@@ -227,5 +233,5 @@ def update_nav(
             NAV_BLOCK.begin.strip(),
             NAV_BLOCK.end.strip(),
         )
-    updated = NAV_BLOCK.render(current, build_nav(docs_root, packages))
+    updated = NAV_BLOCK.render(current, build_nav(docs_root, packages, work=work))
     return updated, updated != current

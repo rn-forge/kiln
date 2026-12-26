@@ -76,10 +76,9 @@ def new(
 
     Raises:
         AppException: `--archetype` is missing or unknown, no owner is given
-            (`new.owner-required`), the archetype or a
-            flag value is untested and `--allow-untested` is not given,
-            DIRECTORY is non-empty,
-            or the config, scaffold, apply or check step fails, including a
+            (`new.owner-required`), the archetype or a flag value is untested
+            and `--allow-untested` is not given, DIRECTORY is non-empty, or the
+            config, scaffold, apply or check step fails, including a
             `generate.*` error from one of a `python-lib` config's packages.
     """
     CliOptions.current(json_output=json).apply()
@@ -168,6 +167,7 @@ def new(
         workspace,
         packages,
         ci_matrix=resolved.ci_matrix(every_archetype=True),
+        work=resolved.docs.work,
     )
     if frontend_workspace is not None:
         node_scaffold.generate_client(workspace, bare)

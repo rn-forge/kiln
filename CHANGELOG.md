@@ -23,3 +23,6 @@
 - Every Python coverage run measures branches as well as lines, so the coverage
   figure Sonar reports usually drops a little. A repository that overrides
   `python:test:coverage` adds the flag to its own command.
+- `[docs] work = false` turns the work-item model off: nothing is seeded,
+  navigated or checked under `docs/specs/` or `docs/releases/`, and the pages
+  already there stay as they are.

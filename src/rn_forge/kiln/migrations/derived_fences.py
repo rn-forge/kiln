@@ -30,22 +30,25 @@ __all__ = ["migrate", "writes"]
 def writes(context: Context) -> Writes:
     """The pages :func:`migrate` will fence."""
     return Writes(
-        frozenset(path.relative_to(context.root) for path, _ in _fences(context.root))
+        frozenset(path.relative_to(context.root) for path, _ in _fences(context))
     )
 
 
 def migrate(context: Context) -> Migrated:
     """Fence each epic and feature page that holds neither marker."""
     written: set[Path] = set()
-    for path, fenced in _fences(context.root):
+    for path, fenced in _fences(context):
         if not context.dry_run:
             path.write_text(fenced, encoding="utf-8")
         written.add(path.relative_to(context.root))
     return Migrated(written=frozenset(written))
 
 
-def _fences(root: Path) -> list[tuple[Path, str]]:
+def _fences(context: Context) -> list[tuple[Path, str]]:
     """Each page that lacks its fence, with its fenced text."""
+    if not context.config.docs.work:
+        return []
+    root = context.root
     index = root / "docs" / "specs" / "index.md"
     if not index.is_file():
         return []

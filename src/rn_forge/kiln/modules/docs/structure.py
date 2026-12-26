@@ -47,7 +47,7 @@ def _check_areas(areas: list[Area], docs_root: Path) -> list[Finding]:
     return findings
 
 
-def _check_naming(areas: list[Area], docs_root: Path) -> list[Finding]:
+def _check_naming(areas: list[Area], docs_root: Path, work: bool) -> list[Finding]:
     findings: list[Finding] = []
     policy_areas = {policy.ADRS, policy.RELEASES, layout.EPICS}
 
@@ -58,8 +58,9 @@ def _check_naming(areas: list[Area], docs_root: Path) -> list[Finding]:
         findings.extend(kebab_findings(content_pages(area_dir)))
 
     findings.extend(_check_numbered_naming(docs_root))
-    findings.extend(_check_release_naming(docs_root / policy.RELEASES))
-    findings.extend(_check_epic_naming(docs_root / layout.EPICS))
+    if work:
+        findings.extend(_check_release_naming(docs_root / policy.RELEASES))
+        findings.extend(_check_epic_naming(docs_root / layout.EPICS))
     return findings
 
 
@@ -245,12 +246,15 @@ def _check_status(docs_root: Path) -> list[Finding]:
 
 
 def _check_no_underscore_refs(
-    docs_root: Path, excluded: GitIgnoreSpec
+    docs_root: Path, excluded: GitIgnoreSpec, work: bool
 ) -> list[Finding]:
     findings: list[Finding] = []
     for path in shipping_pages(
         docs_root,
-        lambda p: excluded.match_file(p.relative_to(docs_root).as_posix()),
+        lambda p: (
+            excluded.match_file(p.relative_to(docs_root).as_posix())
+            or (not work and policy.is_work_page(p, docs_root))
+        ),
     ):
         findings.extend(
             error("underscore-referenced", path, f"links to {link}")
@@ -302,26 +306,29 @@ def _check_instruction_pointer(repo_root: Path, docs_root: Path) -> list[Finding
     return findings
 
 
-def check_structure(repo_root: str | Path, docs_root: str | Path) -> list[Finding]:
+def check_structure(
+    repo_root: str | Path, docs_root: str | Path, *, work: bool = True
+) -> list[Finding]:
     """Run every structure check, returning the findings in reporting order.
 
     Args:
         repo_root: The repository root, where the instruction files live.
         docs_root: The docs tree, normally ``<repo_root>/docs``.
+        work: Whether the work-item pages are checked.
     """
     repo_root = Path(repo_root)
     docs_root = Path(docs_root)
     try:
-        areas = load_areas(docs_root)
+        areas = load_areas(docs_root, work=work)
     except AppException as exc:
         return [error("areas-manifest", docs_root, str(exc))]
 
     excluded = excluded_docs(repo_root / "mkdocs.yml")
     return [
         *_check_areas(areas, docs_root),
-        *_check_naming(areas, docs_root),
-        *_check_ideas(docs_root),
+        *_check_naming(areas, docs_root, work),
+        *(_check_ideas(docs_root) if work else []),
         *_check_status(docs_root),
-        *_check_no_underscore_refs(docs_root, excluded),
+        *_check_no_underscore_refs(docs_root, excluded, work),
         *_check_instruction_pointer(repo_root, docs_root),
     ]

@@ -18,6 +18,7 @@ from rn_forge.kiln.modules.docs.mkdocs import (
     resolve_link,
 )
 from rn_forge.kiln.modules.docs.pages import nav_pages, shipping_pages
+from rn_forge.kiln.modules.docs.policy import is_work_page
 
 __all__ = ["Site", "check_site"]
 
@@ -32,6 +33,7 @@ class Site:
         docs_dir: str = "docs",
         packages: Sequence[str] = (),
         package: str | None = None,
+        work: bool = True,
     ) -> None:
         """Initialize :class:`Site`.
 
@@ -43,11 +45,13 @@ class Site:
             package: Set when this site is itself a package's: the package's
                 path in the repository. A link out of its docs directory is
                 then an error.
+            work: Whether the work-item pages are checked.
         """
         self.root = Path(root).resolve()
         self.docs_dir = self.root / docs_dir
         self.mounts = package_mounts(self.root, packages)
         self.package = package
+        self.work = work
         self.mkdocs_yml = self.root / "mkdocs.yml"
         gitignore = self.root / ".gitignore"
         self.ignored = GitIgnoreSpec.from_lines(
@@ -76,7 +80,12 @@ class Site:
     def markdown_files(self) -> list[Path]:
         """Every page that ships: not generated, not excluded, not an underscore include."""
         return shipping_pages(
-            self.docs_dir, lambda p: self.is_generated(p) or self.is_excluded(p)
+            self.docs_dir,
+            lambda p: (
+                self.is_generated(p)
+                or self.is_excluded(p)
+                or (not self.work and is_work_page(p, self.docs_dir))
+            ),
         )
 
     def nav_paths(self) -> list[str]:
@@ -219,11 +228,15 @@ class Site:
 
 
 def check_site(
-    root: str | Path, *, docs_dir: str = "docs", packages: Sequence[str] = ()
+    root: str | Path,
+    *,
+    docs_dir: str = "docs",
+    packages: Sequence[str] = (),
+    work: bool = True,
 ) -> list[Finding]:
     """Run every site check against the repository at *root*, then each package's."""
     root = Path(root).resolve()
-    findings = Site(root, docs_dir=docs_dir, packages=packages).check()
+    findings = Site(root, docs_dir=docs_dir, packages=packages, work=work).check()
     for package in packages:
         mkdocs_yml = root / package / "mkdocs.yml"
         if not mkdocs_yml.is_file():

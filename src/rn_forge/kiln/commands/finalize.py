@@ -40,6 +40,7 @@ def finalizer(
                     root,
                     docs_members(config),
                     ci_matrix=config.ci_matrix(every_archetype=True),
+                    work=config.docs.work,
                 )
             )
         docs()

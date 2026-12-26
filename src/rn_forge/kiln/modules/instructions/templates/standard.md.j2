@@ -104,11 +104,16 @@ Blocks here: the `# BEGIN rn-forge kiln` region in `.gitignore`{% if web_app %},
 `.prettierignore`{% endif %}{% if python_code %} and
 `.importlinter`{% endif %}{% if docs_site %} and{% else %}, and{% endif %} the `<!-- BEGIN rn-forge kiln -->` region in `AGENTS.md`.
 
-Derived regions here: the `# BEGIN derived nav` region in `mkdocs.yml`, the
+{% if work %}Derived regions here: the `# BEGIN derived nav` region in `mkdocs.yml`, the
 `<!-- BEGIN derived board -->` region in `docs/specs/index.md` and the
 `<!-- BEGIN derived scope -->` region in each release page.
 
-Seeded here: `README.md`, `docs/_areas.yml`, `docs/_structure.md`, each area's
+{% else %}Derived regions here: the `# BEGIN derived nav` region in `mkdocs.yml`.
+`[docs] work` is off: kiln seeds no `docs/specs/` or `docs/releases/`, derives
+nothing under them and checks no page there; pages already there stay as they
+are.
+
+{% endif %}Seeded here: `README.md`, `docs/_areas.yml`, `docs/_structure.md`, each area's
 `_structure.md` and `index.md`, and `docs/index.md`.
 
 Repo-owned: `pyproject.toml`{% if docs_site %} and `scripts/**`{% else %}, {% if node_lib %}`package.json`, `libs/`, `apps/`{% else %}`src/`, `tests/`{% endif %} and `scripts/**`{% endif %}. After

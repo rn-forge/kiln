@@ -78,7 +78,10 @@ def docs_generate(
     config = ConfigManager().load(path)
     packages = docs_members(config)
     written, findings = docs_generator.generate(
-        path, packages, ci_matrix=config.ci_matrix(every_archetype=True)
+        path,
+        packages,
+        ci_matrix=config.ci_matrix(every_archetype=True),
+        work=config.docs.work,
     )
     if not written:
         console.info("no change")

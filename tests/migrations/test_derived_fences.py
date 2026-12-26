@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import dataclasses
 from pathlib import Path
 
+from tests.conftest import write_config
 from tests.migrations.support import context
 
 from rn_forge.kiln.migrations import derived_fences
+from rn_forge.kiln.composition.manager import load as load_config
 from rn_forge.kiln.modules.docs import generate
 
 TABLE = "|  |  |\n| -- | -- |\n"
@@ -95,3 +98,25 @@ def test_generate_reports_a_missing_fence_and_leaves_the_page(repo) -> None:
         == "has no derived stories fence — run `task kiln:apply` to add it"
     )
     assert _feature(root).read_bytes() == before
+
+
+def test_work_off_does_nothing(tmp_path: Path) -> None:
+    root = tmp_path / "repo"
+    for name, text in {
+        "docs/specs/index.md": "# Specs\n\n<!-- BEGIN derived board -->\n<!-- END derived board -->\n",
+        "docs/specs/epics/E1-E10/E2-y/index.md": "# E2 — Y\n\n|  |  |\n| -- | -- |\n| **State** | New |\n",
+        "docs/specs/epics/E1-E10/E2-y/F2.1-a.md": "# F2.1 — A\n\n|  |  |\n| -- | -- |\n| **State** | New |\n",
+    }.items():
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text(text, encoding="utf-8")
+    before = sorted((p, p.read_bytes()) for p in root.rglob("*") if p.is_file())
+    where = tmp_path / "off-config"
+    write_config(where, docs_extra="work = false")
+    off = dataclasses.replace(context(root, tmp_path), config=load_config(where))
+
+    planned = derived_fences.writes(off)
+    done = derived_fences.migrate(off)
+
+    assert not planned.paths and not planned.moves
+    assert not done.moves and not done.written
+    assert sorted((p, p.read_bytes()) for p in root.rglob("*") if p.is_file()) == before

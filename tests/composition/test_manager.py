@@ -93,7 +93,7 @@ def test_a_starting_file_is_merged_under_the_flags_and_lists_replace(
         {"namespace": "c", "taskfile": "tasks/c.yml"}
     ]
     assert document["tasks"]["extra_refs"] == {"lint": ["c:lint"]}
-    assert document["docs"] == {"site_dir": "site"}
+    assert document["docs"] == {"site_dir": "site", "work": True}
 
 
 def test_a_config_from_a_newer_schema_is_refused_naming_the_version_it_needs(

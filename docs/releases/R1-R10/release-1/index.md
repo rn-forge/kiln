@@ -199,7 +199,7 @@ generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
 | [F30.2 — Layout rules leave the decision log](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.2-layout-rules-leave-the-decision-log.md) | E30 | Active |
 | [F30.3 — Override keys earn their place](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.3-override-keys-earn-their-place.md) | E30 | Closed |
 | [F30.4 — The CI planner's boundary](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.4-the-ci-planner-boundary.md) | E30 | Closed |
-| [F30.5 — The work-item model's boundary](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.5-the-work-item-model-boundary.md) | E30 | Active |
+| [F30.5 — The work-item model's boundary](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.5-the-work-item-model-boundary.md) | E30 | Closed |
 | [F30.6 — Release coupling with pykit and ngkit](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.6-coupling-with-pykit-and-ngkit.md) | E30 | Active |
 | [F30.7 — Every archetype has an adopter](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.7-archetypes-have-adopters.md) | E30 | Closed |
 | [F30.8 — The composer is a layer the import contracts check](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.8-the-composer-is-a-layer.md) | E30 | Closed |

@@ -337,6 +337,27 @@ it rewrites the Markdown links that pointed into them, and each
 The moves change only link targets and paths in repository-owned pages, never
 the text around them, and once no flat folder is left they do nothing.
 
+### The work-item switch
+
+`[docs] work` is `true` by default, and kiln manages the work-item model
+([ADR-0011](../adr/ADR-0011.md)). With `false`:
+
+- `kiln new` and `kiln apply` seed nothing under `docs/specs/` or
+  `docs/releases/`. A page already there stays as it is, the two
+  `_structure.md` files included: kiln no longer manages or checks them.
+- The nav lists no `work` area and no `releases` area, and no board, epic list,
+  scope or feature table is derived.
+- No check reads a page under `docs/specs/` or `docs/releases/`, and no
+  migration moves or fences one.
+- kiln's managed pages, `standard.md` and its block in `AGENTS.md` leave the
+  model out.
+- `[ci.checks] release-evidence` and `umbrella-release` read release pages, so
+  they are refused.
+
+`docs/_areas.yml` keeps its `releases` and `specs` entries either way. Setting
+the key back to `true` makes the two `_structure.md` files managed again, and
+`kiln apply` asks before it takes them over (`--force <path>` in a script).
+
 ## 3. The dependency set
 
 An archetype carries the libraries a repo of that shape is built on
@@ -818,6 +839,7 @@ track = "v0.1.0"           # the release tag or branch it was taken from
 
 [docs]
 site_dir = ".docs-site"
+work = true                # false turns the work-item model off (section 2)
 
 [ci]
 sonar = true               # docs-site takes only false, and `kiln new` writes it

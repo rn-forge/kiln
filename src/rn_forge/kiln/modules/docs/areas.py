@@ -10,6 +10,8 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import YamlUtils
 from rn_forge.commons.lang.models import StrictModel
 
+from rn_forge.kiln.modules.docs.policy import WORK_TREES
+
 __all__ = ["Area", "AreasManifest", "load_areas"]
 
 
@@ -55,8 +57,8 @@ class AreasManifest(StrictModel):
     areas: list[Area] = Field(default_factory=list[Area])
 
 
-def load_areas(docs_root: str | Path) -> list[Area]:
-    """Load `docs/_areas.yml`.
+def load_areas(docs_root: str | Path, *, work: bool = True) -> list[Area]:
+    """Load `docs/_areas.yml`, without its work-item areas when *work* is false.
 
     Raises:
         AppException: The manifest is absent, is not a mapping, or declares an
@@ -70,4 +72,7 @@ def load_areas(docs_root: str | Path) -> list[Area]:
     if not isinstance(raw, dict):
         raise AppException("{}: expected a mapping at the top level", manifest)
     document = cast(dict[str, Any], raw)
-    return AreasManifest.parse(document, source=str(manifest)).areas
+    areas = AreasManifest.parse(document, source=str(manifest)).areas
+    if work:
+        return areas
+    return [a for a in areas if a.nav != "work" and a.key not in WORK_TREES]
