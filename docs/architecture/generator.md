@@ -1,0 +1,98 @@
+# The generator
+
+How `kiln` is put together: its modules, its configuration, the archetypes, what
+it owns, its commands, the architecture baseline and cutovers. The decisions are
+[ADR-0001](../adr/ADR-0001.md), [ADR-0003](../adr/ADR-0003.md),
+[ADR-0004](../adr/ADR-0004.md), [ADR-0005](../adr/ADR-0005.md),
+[ADR-0010](../adr/ADR-0010.md), [ADR-0019](../adr/ADR-0019.md),
+[ADR-0022](../adr/ADR-0022.md) and [ADR-0025](../adr/ADR-0025.md); the rules are
+in [the standard](../reference/standard-repo.md).
+
+## Modules
+
+The modules are `core`, `python`, `node`, `docs`, `tasks`, `cicd` and
+`instructions`, registered in `composition/registry.py`. A module declares its
+`kiln new` options, renders its `artifacts()` and names the root dependency
+groups it needs. Its configuration schema is a section of `config.toml`, and its
+render-free checks live in its `checks/` package, listed in
+`rn_forge/kiln/checks.py`. Composition belongs to kiln: an archetype's manifest
+names the modules it enables and their order. Two modules may not claim the same
+option.
+
+A module is a template set plus its checks, which keeps kiln from becoming a
+catch-all. Import contracts in `.importlinter` keep a concern module off its
+siblings, keep the composer above the modules, and keep the checks free of
+rendering. The CI planner is not a module; see [CI](ci.md#the-planner).
+
+## Configuration
+
+`.rn-forge/kiln/config.toml` is the one committed input. It holds the
+repository's choices as active keys; every other key is written commented out
+and follows the pinned kiln's default. `apply`, `diff` and `doctor` read only
+this file, so the same checkout and pin render the same bytes anywhere.
+
+`kiln new` builds the file from defaults, flags and an optional `--config`
+starting file, which it does not record. `kiln upgrade` rewrites it with the
+same keys active at the target's `schema_version`. A config written by a newer
+kiln is refused. The schema and the commands are in
+[the standard, section 9](../reference/standard-repo.md#9-configuration).
+
+## Archetypes and flags
+
+An archetype is a manifest, `archetypes/<name>/archetype.toml`: its modules,
+layout, release modes, forbidden tools, required gate tasks, dependency sets and
+untested values. A flag picks an implementation within the shape, such as
+`--backend`. `kiln new` refuses an untested value without `--allow-untested`.
+[The catalogue](../reference/standard-repo.md#archetype-catalogue) lists the
+archetypes.
+
+`docs-site` is the shape with no code. It enables `core`, `docs`, `tasks`,
+`cicd` and `instructions`; `kiln new` writes a root `pyproject.toml` with no
+package, carrying only the tooling. Its release mode is `none` and Sonar is
+fixed off. It renders no architecture record, and fewer
+[root verbs](../reference/standard-repo.md#1-one-entrypoint).
+
+## Ownership
+
+Every path has one kind, listed in
+[the standard, section 2](../reference/standard-repo.md#2-one-owner-per-file-or-per-block).
+An apply renders and classifies every artifact before writing, stages the
+changes, backs up what it replaces and writes `state.json` last; a failure puts
+the files back.
+
+A derived region is computed from the repository's own inputs: its docs tree,
+`docs/_areas.yml`, spec and release pages and configured packages. kiln keeps no
+hash for it; it regenerates it and compares. So adding a page never makes kiln's
+baseline stale. A check may read any input it needs, which gives kiln no
+ownership of that input.
+
+## The command set
+
+The root commands work on the repository: `new`, `apply`, `upgrade`,
+`configure`, `diff`, `doctor`, `generate` (`docs` and `package`) and `prompt`.
+`self` holds the installed tool's lifecycle. `upgrade` runs the kiln at the
+target ref, so the only place two kiln versions meet is one hidden command. The
+rendered `task` verbs call these commands, so a repository's own vocabulary
+stays stable when a command is renamed. The exact rules are in
+[the standard](../reference/standard-repo.md#the-command-set).
+
+## The architecture baseline
+
+The `docs` module renders the records that apply to a configuration into
+`docs/adr/kiln/`, with an index and a kiln block in `docs/adr/index.md`. The
+catalogue in `modules/core/architecture.py` gives each record its condition on
+layout, backend, frontend and CLI table, so a repository gets the union of what
+applies. A record an import contract can enforce is enforced in kiln's block of
+`.importlinter`.
+
+`kiln new` and `kiln generate package` may also write starter source: working
+plumbing that uses the declared rn-forge libraries. `apply` never writes it
+again.
+
+## Cutovers
+
+A repository with an earlier lineage moves onto kiln by overlaying a reference
+built with `kiln new`; [the runbook](../runbooks/cutover.md) has the steps.
+`kiln diff --old <path>` lists how the old checkout differs, so each difference
+the repository keeps is decided in its own story. One that belongs inside a
+managed file goes back to kiln as config or code.

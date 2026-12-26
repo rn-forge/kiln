@@ -26,7 +26,15 @@ model is [ADR-0007](../adr/ADR-0007.md); the rules it must meet are in
 - **A supply-chain check, or a check the registry switches, has no
   `command_overrides` key.** That is the dependency audits, the licences
   check, the secret scan and internal ranges: their switch and policy are the
-  only ways to change them.
+  only ways to change them, because an override would turn a check off without
+  the configuration saying so.
+- **One task for kiln's checks.** `kiln:doctor` runs `kiln doctor` once, so a
+  repository cannot switch off a single kiln rule; it changes the
+  configuration the rule reads. Formatting checks over the whole tree share
+  one file.
+- **The names are a compatibility surface.** Renaming a public verb breaks every
+  caller; renaming an internal task breaks no caller but renames its override
+  key.
 - **The gate is derived.** `required_validate` holds every lint check that is on
   for the repository, so `task-layout` fails when one stops being reachable
   from `validate`.

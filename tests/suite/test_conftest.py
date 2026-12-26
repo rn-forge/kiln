@@ -149,7 +149,12 @@ def test_no_test_loads_another_by_path() -> None:
         str(path.relative_to(tests))
         for path in _tests_py_files()
         if path.name
-        not in ("test_conftest.py", "test_golden_matrix.py", "test_changelog_check.py")
+        not in (
+            "test_conftest.py",
+            "test_golden_matrix.py",
+            "test_changelog_check.py",
+            "test_adr_length_check.py",
+        )
         and needle in path.read_text(encoding="utf-8")
     ]
     assert offenders == []

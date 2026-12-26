@@ -77,11 +77,9 @@ def test_runbook_names_migrate() -> None:
     assert "pnpm audit" in text
 
 
-def test_runbook_pins_prettier_and_the_pages_record_the_revision() -> None:
+def test_runbook_pins_prettier_and_the_standard_records_the_revision() -> None:
     assert "prettier@~3.9.10" in _flat()
-    for page in ("docs/adr/ADR-0012.md", "docs/reference/standard-repo.md"):
-        text = " ".join((ROOT / page).read_text(encoding="utf-8").split())
-        assert "Revised 2026-11-09:" in text, page
+    assert "Revised 2026-11-09:" in _folded("docs/reference/standard-repo.md")
     for page in (
         "docs/specs/epics/E1-E10/E9-node-archetypes/index.md",
         "docs/specs/epics/E1-E10/E9-node-archetypes/F9.2-one-node-scaffold.md",

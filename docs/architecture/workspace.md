@@ -13,7 +13,7 @@ repeating it.
 | **tooling** (`rn-forge-tooling`, in pykit) | dev-tool library | the generation engine, templates, local state, the lifecycle surface |
 | **web** (`rn-forge-web`, in pykit) | library | framework-free inbound HTTP wire semantics; depends on commons only |
 | **django** / **fastapi** (`rn-forge-django`, `rn-forge-fastapi`, in pykit) | framework libraries | adapters over web; `[codegen]` extras later |
-| **kiln** (`rn-forge/kiln`, binary `kiln`) | CLI + canon; a pinned dev dependency of every generated repo | the canon (ADRs, the standard-repo spec, runbooks); archetypes; the `core` module and the concern modules `python`, `docs`, `tasks`, `cicd`, `instructions`; generation and `doctor` verification |
+| **kiln** (`rn-forge/kiln`, binary `kiln`) | CLI + canon; pinned by every generated repo, outside its lock | the canon (ADRs, the standard-repo spec, runbooks); archetypes; the `core` module and the concern modules `python`, `node`, `docs`, `tasks`, `cicd`, `instructions`; generation and `doctor` verification |
 
 Not built, or retired: a separate canon repo, taskkit, `go-task-setup`,
 `docs-setup`, `mkdocs-site-setup`, `spec-structure-setup`, `forge-core`,
@@ -50,6 +50,30 @@ libraries and owns repository policy; it does not own their internal graph
 | a tool that installs itself, owns files, or renders templates | tooling |
 | rn-forge policy: what a repo looks like, what CI does | kiln |
 | a framework's code generator | that framework's `[codegen]` extra |
+
+## Toolchain and boundaries
+
+One toolchain across every Python repository means one type checker, one
+configuration shape and one failure format; the list is in
+[the standard](../reference/standard-repo.md#1-one-entrypoint). Strict typing
+makes untyped third-party libraries visible where they enter, so a value is
+typed once at that boundary. A published package carries `py.typed`, since
+strictness inside its repository says nothing to whoever installs the wheel.
+
+A shared need becomes a library, never an import from one product into another.
+Declared dependencies and imports are separate boundaries: `rn-forge-deps`
+checks the first and `.importlinter` the second.
+
+## rn-forge versions
+
+rn-forge packages come from PyPI as version ranges
+([ADR-0018](../adr/ADR-0018.md)). `kiln new` writes a repository's requirements
+once; the repository and Dependabot own them afterwards, so an additive pykit
+release needs only a new lock, and packages released at different times can be
+taken together. `uv.lock` records exact versions and hashes. kiln raises a floor
+only when its templates call a newer API. kiln's own pykit dependencies are
+ranges too, resolved in kiln's separate environment. The forms the check accepts
+are in [the dependency set](../reference/standard-repo.md#3-the-dependency-set).
 
 ## Apply sequence
 

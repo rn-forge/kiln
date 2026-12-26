@@ -142,6 +142,7 @@ taskfile = "tasks/self.yml"
 [tasks.extra_refs]
 lint = [
     "self:lint:changelog",
+    "self:lint:adrs",
 ]
 
 # A replacement command for an inner task, keyed by the task's name.

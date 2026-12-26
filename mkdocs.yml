@@ -64,9 +64,11 @@ nav:
   - Architecture:
       - architecture/index.md
       - The rn-forge workspace: architecture/workspace.md
+      - The generator: architecture/generator.md
       - CI: architecture/ci.md
       - Tasks: architecture/tasks.md
       - Formatting: architecture/formatting.md
+      - The docs model: architecture/docs-model.md
   - Guides:
       - guides/index.md
       - Development: guides/development.md

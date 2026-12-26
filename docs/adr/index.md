@@ -1,8 +1,13 @@
 # Decisions
 
 Durable choices that constrain kiln's architecture and the repository standard
-it generates. Each record opens with the decision, what follows from it, and
-what it influences; alternatives and history are at the bottom.
+it generates. Each record holds the decision, what follows from it, and the
+alternatives it rejected.
+
+kiln's own records are at most 300 words, checked by `task lint`. That is
+stricter than `_structure.md`: they carry no Influences or Background section,
+history is in git, and explanation is in
+[architecture](../architecture/index.md).
 
 Scope, supported configurations, implementation details and migration work
 belong in [specs](../specs/index.md); exact rules belong in
@@ -26,9 +31,9 @@ it generates.
 | [0011](ADR-0011.md) | Work is tracked as Azure DevOps-shaped work items | the specs and releases of every generated repository, and kiln's |
 | [0012](ADR-0012.md) | Every repository publishes one MkDocs site, whatever its language | the docs site of every generated repository |
 | [0013](ADR-0013.md) | The docs site navigates by area tabs, and work pages open with derived summaries | the docs site of every generated repository, and kiln's |
-| [0014](ADR-0014.md) | A library workspace's CI is planned by rn-forge-devops, and its own members are exempt from the rn-forge dependency contract | `python-lib` repositories, and `rn-forge-deps` everywhere |
-| [0015](ADR-0015.md) | `node-lib` renders ngkit's CI: one release group, a dispatched release, and generated CI helpers | `node-lib` repositories |
-| [0016](ADR-0016.md) | Every archetype's CI follows one contract, planned by rn-forge-devops | the generated CI of every archetype |
+| [0014](ADR-0014.md) | A library workspace's own members are exempt from the rn-forge dependency contract | `python-lib` repositories, and `rn-forge-deps` everywhere |
+| [0015](ADR-0015.md) | `node-lib` releases its libraries as one group, and keeps Nx Cloud's two commands | `node-lib` repositories |
+| [0016](ADR-0016.md) | Every archetype's CI follows one contract, planned by `kiln-devops` | the generated CI of every archetype |
 | [0017](ADR-0017.md) | kiln ships the CI planner as `kiln-devops` | the generated CI of every archetype, and kiln's distribution |
 | [0018](ADR-0018.md) | rn-forge dependencies are version ranges from PyPI | the rn-forge requirements kiln renders, and `rn-forge-deps` everywhere |
 | [0019](ADR-0019.md) | Cutovers overlay a `kiln new` reference; `kiln init` is retired | the cutover of a repository with a pre-kiln lineage, and kiln's command set |

@@ -67,6 +67,15 @@ no reason to call it. Every other task is `internal: true`. The root
 call into a `tasks/*.yml` namespace. Every task carries a non-empty `desc:`.
 ([ADR-0007](../adr/ADR-0007.md))
 
+Where `[ci] sonar` is on, the developer surface also has `sonar:local`. Task
+names are `<namespace>:<level>[:<level>]`: colons separate levels and hyphens
+join words inside one. Under `ci:` the first level is a [CI stage](#8-ci-shape)
+or the name of a CI-only check.
+
+Every Python repository uses uv, task, ruff, pyright in strict mode at zero
+errors, pytest, import-linter and MkDocs. mypy is not installed or configured; a
+repository that wants it needs its own decision record.
+
 In a workspace archetype, `build` and `version` take a package name after `--`
 (`task version -- rn-forge-commons`); given none, they act on every member.
 
@@ -150,6 +159,8 @@ Every path kiln writes or reads has exactly one of these kinds:
   it. A scaffolded file (`pyproject.toml`, `README.md`, the body of
   `mkdocs.yml`, the first `src/` and `tests/`) is written by `kiln new` before
   its first apply, and never again.
+- A derived region is computed from the repository's own inputs, and its fence
+  name starts with `derived`.
 - `.tmp/` is the repo's scratch root: disposable, gitignored, removed by
   `task clean`. Tests and tools write their output under it, and nothing kiln
   or the repo keeps lives there.
@@ -433,7 +444,8 @@ target only from `requires-python` in the file that holds its configuration.
 
 Never `[tool.uv.sources]` — that is a *local* override which does not survive
 into a built wheel. An `[tool.uv.sources]` entry for an rn-forge package is
-rejected outright.
+rejected outright. So is a `[[tool.uv.index]]` entry with pykit's retired URL,
+`https://rn-forge.github.io/pykit/simple/`.
 
 The repository's own workspace members are the exception
 ([ADR-0014](../adr/ADR-0014.md)). A member's dependency on a sibling is a range
@@ -464,6 +476,7 @@ constrain the repository's.
 
 ## 4. The import boundary
 
+A product never imports a peer product; reuse travels through libraries.
 `rn-forge-commons`, `rn-forge-cli` and `rn-forge-tooling` are the only rn-forge
 packages a repo may import (plus its own framework runtime package). Every other
 rn-forge component — kiln included — is a subprocess or nothing. That rule is
@@ -552,6 +565,10 @@ installed kiln, no `$RNF_HOME`, no bootstrap script — proves all of this:
   for `python-lib`, every package's own site `--strict`, standalone, from the
   repository root.
 
+A `node-lib` repository's assembled sites sit under the built site at
+`api/<project>/` (Compodoc) and `storybook/<project>/`, and a missing output
+fails the assembly.
+
 ### Formatting
 
 One formatter owns each file type, in every archetype the type occurs in. A file
@@ -620,7 +637,7 @@ link or a dependency edit fails `task validate` and never a regeneration.
 | `kiln.pin-missing` / `kiln.pin-mismatch` | `[kiln] ref` is set, and a tag ref names the running kiln's version |
 | `kiln.release` | info: `[kiln] track` is a release tag, and the pin is that release |
 | `deps.no-ceiling` | an rn-forge version range has a ceiling (`<…` or `==…`) |
-| `deps.no-index` | a range on a package outside the workspace has pykit's `[[tool.uv.index]]` declared at the root |
+| `deps.pykit-index` | the root declares no `[[tool.uv.index]]` with pykit's retired URL |
 | `deps.root-project` | error: a virtual workspace root has a `[project]` table; `kiln apply` removes it |
 | `deps.below-minimum` | error: an rn-forge floor is below the lowest release kiln's templates work with |
 | `deps.replaced` | warning: a direct dependency on a third-party distribution an rn-forge package the repository declares already replaces |
@@ -684,6 +701,15 @@ exit status through.
 `validate → sonar → release`, with the release job a matrix over the workspace
 members for `python-lib`.
 
+Every archetype's stages run in this order, each a stack-specific `task` or not
+applicable: `validate`, `test`, `integration`, `smoke`, `suites`, `sonar`,
+`release`, `verify-release`, `docs`, then `ci-ok`, with `plan` selecting the
+units before `test`. Docs, release and the post-release install are stages of
+`ci.yml`, never a separate workflow.
+
+`kiln-devops` imports the standard library and `packaging`, no framework and
+nothing else from `rn_forge`, and no other kiln code imports it.
+
 A `python-lib` workspace gets change-scoped tests and an ordered release,
 planned by `kiln-devops` ([ADR-0017](../adr/ADR-0017.md)) through the public
 `ci:*` task namespace, outside the root vocabulary
@@ -715,8 +741,18 @@ npm, and publishes the GitHub Release last. The tag is pushed with a GitHub App
 token; CI never commits. It may call `nx start-ci-run` and `nx fix-ci` directly,
 the only `ci-entrypoint` exemption ([ADR-0015](../adr/ADR-0015.md)).
 
+The `node-lib` release group is `release_group`: `fixed` (the default) releases
+every publishable project under one `v<version>` tag; `independent` releases
+each as `<project>-v<version>`.
+
 The rules:
 
+- `ci-pins` reads every file under `.github/workflows/` and `.github/actions/`,
+  `ci-entrypoint` every workflow, and `ci-hooks` every declared hook and job;
+  all three run in `task lint`.
+- Workflow linting, dependency updates, a dependency audit and release
+  provenance are standard; the secret scan and the licence check are on by
+  default. No switch removes `validate` or `ci-ok`.
 - Repeated setup lives in the committed composite action
   `.github/actions/setup`, not in a copy per job.
 - Every `uses:` is SHA-pinned with the version in a trailing comment; every job
@@ -938,6 +974,18 @@ turn a web app into an API-only repo. There is no `framework` alias,
 `web_runner`, `stack`, or separate `runtime` selector. Additional ecosystems
 such as Java require new archetypes; they are outside E5's scope.
 
+### The command set
+
+The root commands are `new`, `apply`, `upgrade`, `configure`, `diff`, `doctor`,
+`generate docs`, `generate package` and `prompt`. The installed tool is managed
+under `self`: `install`, `upgrade`, `uninstall`, `cleanup`, `status` and
+`doctor`. The root `--version` flag shows the version. `apply` never rewrites
+`config.toml`. `diff` takes the files to show; `diff --old <path>` compares with
+another checkout and takes none. `upgrade --pin-only` moves only the pin, and
+`upgrade` runs the target's `repo-upgrade`, a hidden command whose name and
+options stay stable. Every answer a command asks for has a flag or a
+`config.toml` key, and without a terminal a missing value fails naming its flag.
+
 ### A sparse configuration
 
 `config.toml` holds the repository's choices as active keys. Every other key is
@@ -968,11 +1016,12 @@ newer kiln is refused with the version it needs.
 kiln renders its architecture records under `docs/adr/kiln/`, as decided in
 [ADR-0010](../adr/ADR-0010.md);
 [the catalogue](../specs/epics/E11-E20/E12-architecture-baseline/design.md#the-catalogue)
-says which apply where. ARCH-0001 and ARCH-0002 apply to `python-app`,
-`python-tool` and the API member of the web archetypes, ARCH-0003 applies to
-`python-lib`, ARCH-0004 applies to the FastAPI cells (`python-web-api` and
-`python-web-app` with `backend = "fastapi"`), ARCH-0005 applies to
-`python-web-app` with `backend = "fastapi"`, ARCH-0006 applies to every
-non-workspace repository with a `[cli]` table, and `node-lib` has none. The
-`dependencies-point-inward` contract in `.importlinter` renders for every
-repository.
+says which apply where. Record IDs are global and are never renumbered or
+reused. A repository departs from a record through an ADR of its own naming it.
+ARCH-0001 and ARCH-0002 apply to `python-app`, `python-tool` and the API member
+of the web archetypes, ARCH-0003 applies to `python-lib`, ARCH-0004 applies to
+the FastAPI cells (`python-web-api` and `python-web-app` with
+`backend = "fastapi"`), ARCH-0005 applies to `python-web-app` with
+`backend = "fastapi"`, ARCH-0006 applies to every non-workspace repository with
+a `[cli]` table, and `node-lib` has none. The `dependencies-point-inward`
+contract in `.importlinter` renders for every repository.

@@ -24,6 +24,28 @@ it follows is [ADR-0016](../adr/ADR-0016.md); the rules it must meet are in
 - **One contract, one tool per stack.** Every archetype meets the same flow;
   only what runs under each `task` differs.
 
+## The pinned kiln
+
+CI runs the committed workflows and `task` entrypoints with locked dependencies
+and never applies a change ([ADR-0006](../adr/ADR-0006.md)). The kiln it runs is
+the commit in `[kiln] ref`, fetched by `uvx` into its own environment, so a
+repository with no Python, such as a Node library, runs it the same way. It is
+outside the repository's lock: a lock shared with kiln would force the two to
+agree on every dependency. A kiln release does nothing until a repository moves
+its pin, and a bad one then fails that pull request alone. The committed
+`state.json`, `config.toml` and `standard.md` are what CI trusts without
+deriving them again; checker code is not committed.
+
+## The planner
+
+`rn_forge.kiln.devops`, run as `kiln-devops`, holds the CI and release logic
+([ADR-0017](../adr/ADR-0017.md)). It ships in kiln's wheel, so the workflow kiln
+renders and the planner it calls change and release together, and a planner fix
+needs no generated file to change. Its core knows neither the CI platform nor
+the stack; the uv workspace and GitHub Actions are adapters. Logic that is more
+than calling a task lives there, not in workflow shell. It runs only at
+development time and in CI, never in a product's runtime.
+
 ## Stages
 
 Triggers are the same everywhere: a pull request into the default branch, a push
@@ -236,6 +258,15 @@ A repository-owned workflow is allowed only for a scheduled or non-gating run;
 it keeps its own action pins current through Dependabot, which ignores the
 actions kiln pins.
 
+The tiers are narrow on purpose. A hook at a named anchor cannot silently move:
+a step inserted by number would land in the wrong place when kiln's template
+changed, so a new anchor is added only when a repository needs it. There is no
+separate hook file, because `config.toml` is already the one place a repository
+talks to kiln. There is no `[ci] node` toggle: a repository's Node versions and
+caching are its own, and kiln would have to guess them. A `[[ci.jobs]]` entry
+has no `task` field, because kiln would then template the job's checkout and
+setup, which is rendering the repository's own content.
+
 A `[[ci.jobs]]` entry has `name` (kebab-case, not a job kiln generates), `uses`
 (`./.github/workflows/<file>.yml`, not `ci.yml`), `events` (default all three of
 `pull_request`, `push`, `workflow_dispatch`) and `contents` (`read`, or `write`
@@ -308,7 +339,28 @@ project, so `plan` selects that member or nothing, and they run the same `test`,
   releases each selected package in dependency order.
 - `docs` deploys Pages once, after `checks-ok`, `release` and `verify-release`.
 
+### Library workspaces
+
+A `python-lib` repository gets change-scoped tests, declared jobs, an ordered
+release and an install from outside the repository
+([ADR-0014](../adr/ADR-0014.md)). The `ci:*` tasks call
+[the planner](#the-planner) and are public only because a workflow runs them. A
+member's dependency on a sibling is outside the rn-forge allow list, decided by
+membership and not by name; what a wheel's consumer resolves still has to be a
+range or a URL, so a release that names sibling tags follows them in order.
+`sonar-project.properties` lists sources and tests from the configured packages,
+so CI passes neither. A repository may write its own import contracts with
+[`import_contracts = "own"`](../reference/standard-repo.md#4-the-import-boundary).
+
 ### `node-lib`
+
+The setup action calls `nx start-ci-run` before install, when there is no `nx`
+yet for a task to call, and the workflow calls `nx fix-ci`. Every other step is
+a `task` verb over Nx, and the helpers that assemble the site, write release
+notes and verify tarballs are `kiln-devops` subcommands. The publishable
+libraries release together as `v<version>`, unless
+`release_group = "independent"` gives each project its own
+`<project>-v<version>` tag.
 
 `validate` runs `task ci:validate`; `test-cloud` or `test-local` runs
 `task ci:test` (Nx's lint, typecheck, test and build on the affected projects);
@@ -421,7 +473,7 @@ A newer push to the same pull request cancels the run in progress. Pushes to
 | `integration`, one per selected package that declares `[tool.workspace-ci.integration.<service>]` | that member's tests against the service containers it declares | selected | selected | every declaring package |
 | `smoke`, one per selected package with no extra, plus one per declared extra | the built wheel, with no extra or with that one extra, installs into a clean venv and imports | selected | selected | every package and declared extra |
 | `suites` | the root `[tool.workspace-ci.suites]` pytest runs | always, all suites | always | always |
-| `sonar` | whole-workspace coverage, then the scan, waiting on the quality gate | runs; skipped for a fork's pull request | runs, on branch `main` | runs, on the dispatched branch |
+| `sonar` | whole-workspace coverage, then the scan, waiting on the quality gate | runs; skipped for a fork's pull request | runs, on branch `main` | runs on `main`; skipped on any other branch |
 | `release` | each selected package whose checks passed is built with its SBOM (`task ci:release:build`), attested, then published (`task ci:release:publish`) as `<package>-v<version>`, after `sonar` passed | skipped | builds and publishes | skipped |
 | `verify-release` | each new release installs from PyPI or its git tag, outside the repository, and imports; a single-package repository runs it only when `release` published (its `tag` output is not empty) | skipped | runs | skipped |
 | `docs` | each package tagged at this commit deployed with `mike`, then the root site plus `packages/` to Pages | skipped | runs | skipped |
