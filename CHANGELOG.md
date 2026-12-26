@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- `python-web-api` has no adopter and is `untested`: `kiln new` creates it only
+  with `--allow-untested`. Existing repositories apply and upgrade as before.
 - `[repository] description` sets `mkdocs.yml`'s `site_description`, in place of
   `docs.mkdocs.site_description`, which is now refused.
 - The first recorded change to kiln's rendered output: every golden snapshot

@@ -19,14 +19,15 @@ Ask what the repo *ships*, not what it contains.
 | a batch, a scheduled job or an ML pipeline behind a command line | `python-app` |
 | a tool people install, that owns files and keeps local state | `python-tool` |
 | several independently versioned packages | `python-lib` |
-| an API service with no separate frontend package | `python-web-api` |
+| an API service with no separate frontend package | `python-web-api` (`untested`: pass `--allow-untested`) |
 | an API service plus an Nx frontend app | `python-web-app` |
 | several independently versioned UI libraries | `node-lib` |
 | a standalone Nx frontend against remote APIs | `node-web-app` *(deferred)* |
 
 Then choose the flags: `--backend django|fastapi` for the web archetypes,
 `--frontend angular|react|svelte` for `python-web-app`. A flag value with no
-golden repo is `untested` and `kiln new` refuses it.
+golden repo is `untested` and `kiln new` refuses it without `--allow-untested`;
+so is an archetype with no adopter.
 
 Rules of thumb for the awkward cases:
 

@@ -76,8 +76,9 @@ def new(
 
     Raises:
         AppException: `--archetype` is missing or unknown, no owner is given
-            (`new.owner-required`), a flag names an
-            untested value without `--allow-untested`, DIRECTORY is non-empty,
+            (`new.owner-required`), the archetype or a
+            flag value is untested and `--allow-untested` is not given,
+            DIRECTORY is non-empty,
             or the config, scaffold, apply or check step fails, including a
             `generate.*` error from one of a `python-lib` config's packages.
     """

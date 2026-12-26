@@ -285,7 +285,11 @@ def test_new_records_seeded(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.chdir(tmp_path)
     directory = tmp_path / "demo"
     new_repo(
-        directory, archetype=ArchetypeName.PYTHON_WEB_API, backend="fastapi", yes=True
+        directory,
+        archetype=ArchetypeName.PYTHON_WEB_API,
+        backend="fastapi",
+        yes=True,
+        allow_untested=True,
     )
     entries = json.loads(
         (directory / ".rn-forge" / "kiln" / "state.json").read_text(encoding="utf-8")

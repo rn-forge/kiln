@@ -233,8 +233,12 @@ def test_new_asks_for_an_archetype_with_descriptions(
     new(tmp_path / "demo")
 
     choices = terminal.choices["Archetype"]
-    assert [c.value for c in choices] == list(archetypes.shipped())
-    assert len(choices) == len(archetypes.shipped())
+    offered = [
+        name
+        for name in archetypes.shipped()
+        if name not in archetypes.load(name).untested.get("archetype", [])
+    ]
+    assert [c.value for c in choices] == offered
     for choice in choices:
         assert choice.description
         assert choice.description == archetypes.load(choice.value).description

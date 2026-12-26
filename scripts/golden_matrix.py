@@ -132,6 +132,7 @@ def render_cell(cell: Cell, dest: Path, kiln_cmd: list[str]) -> None:
         cell.archetype,
         "--owner",
         "rn-forge",
+        "--allow-untested",
     ]
     for flag, value in cell.flags:
         new += [f"--{flag}", value]
@@ -270,7 +271,7 @@ def snapshot_files(cell: Cell) -> dict[str, bytes]:
                 module=None,
                 config=None,
                 owner="rn-forge",
-                allow_untested=False,
+                allow_untested=True,
             )
         bare = python_scaffold.without_members(resolved)
         catalog.write(workspace, bare)

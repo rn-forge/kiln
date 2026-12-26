@@ -254,7 +254,7 @@ select independent capabilities or implementations within that shape.
 | `python-app` | one uv package; optional internal workspace packages | `v<version>` |
 | `python-tool` | a `python-app` that installs itself as a tool; optional internal workspace packages | `v<version>` |
 | `python-lib` | uv workspace of independently published packages | `<package>-v<version>` |
-| `python-web-api` | API service without a separate frontend; optional embedded admin UI; optional internal workspace packages | `v<version>` |
+| `python-web-api` | API service without a separate frontend; optional embedded admin UI; optional internal workspace packages; `untested`: no adopter | `v<version>` |
 | `python-web-app` | API service and pnpm/Nx frontend workspace; optional internal workspace packages | `v<version>` |
 | `node-lib` | pnpm/Nx workspace of published libraries, one release group (shipped by `kiln new`; [ADR-0015](../adr/ADR-0015.md)) | `v<version>` |
 | `docs-site` | MkDocs site with no code: design documents, specs and decisions; no release ([ADR-0025](../adr/ADR-0025.md)) | none |
@@ -907,8 +907,9 @@ validated by the archetype's own model. They select an implementation library,
 never a topology ([ADR-0005](../adr/ADR-0005.md)): a pnpm-managed Nx workspace —
 Nx's own documented shape — is what the `-app` archetypes mean, and the presence
 of a separate frontend package is what separates `python-web-app` from
-`python-web-api`. A flag value without a golden repo is `untested` and
-`kiln new` refuses it.
+`python-web-api`. A flag value without a golden repo, or an archetype or flag
+value with no adopter, is `untested`: `kiln new` refuses it without
+`--allow-untested`.
 
 The archetype selects the toolchain and which components exist. Reject a backend
 or frontend selector when that archetype has no corresponding component, and

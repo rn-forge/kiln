@@ -231,7 +231,7 @@ STANDARD_ARCHETYPES = (
 
 
 FLAGS = {
-    ArchetypeName.PYTHON_WEB_API: {"backend": "fastapi"},
+    ArchetypeName.PYTHON_WEB_API: {"backend": "fastapi", "allow_untested": True},
     ArchetypeName.PYTHON_WEB_APP: {"backend": "fastapi", "frontend": "angular"},
 }
 

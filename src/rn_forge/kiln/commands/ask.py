@@ -63,6 +63,8 @@ def fill(
             [
                 Choice(name, archetypes.load(name).description)
                 for name in archetypes.shipped()
+                if allow_untested
+                or name not in archetypes.load(name).untested.get("archetype", [])
             ],
             None,
         )

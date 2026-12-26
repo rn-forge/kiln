@@ -201,7 +201,7 @@ generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
 | [F30.4 — The CI planner's boundary](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.4-the-ci-planner-boundary.md) | E30 | Closed |
 | [F30.5 — The work-item model's boundary](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.5-the-work-item-model-boundary.md) | E30 | Active |
 | [F30.6 — Release coupling with pykit and ngkit](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.6-coupling-with-pykit-and-ngkit.md) | E30 | Active |
-| [F30.7 — Every archetype has an adopter](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.7-archetypes-have-adopters.md) | E30 | Active |
+| [F30.7 — Every archetype has an adopter](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.7-archetypes-have-adopters.md) | E30 | Closed |
 | [F30.8 — The composer is a layer the import contracts check](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.8-the-composer-is-a-layer.md) | E30 | Closed |
 | [F30.9 — One undo for an apply](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.9-one-undo-for-an-apply.md) | E30 | Closed |
 | [F30.10 — Migrations retire by measurement](../../../specs/epics/E21-E30/E30-a-smaller-kiln/F30.10-migrations-retire-by-measurement.md) | E30 | Closed |

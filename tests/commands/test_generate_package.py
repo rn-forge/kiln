@@ -437,6 +437,7 @@ def _web_api(tmp_path: Path) -> Path:
             archetype=ArchetypeName.PYTHON_WEB_API,
             owner="rn-forge",
             yes=True,
+            allow_untested=True,
         )
     return tmp_path / "web"
 

@@ -175,8 +175,8 @@ def write_state(tmp_path: Path):
 
 
 # The flags `kiln new` needs for an archetype beyond `--archetype` and `--docs`.
-FLAGS: dict[str, dict[str, str]] = {
-    ArchetypeName.PYTHON_WEB_API: {"backend": "fastapi"},
+FLAGS: dict[str, dict[str, object]] = {
+    ArchetypeName.PYTHON_WEB_API: {"backend": "fastapi", "allow_untested": True},
     ArchetypeName.PYTHON_WEB_APP: {"backend": "fastapi", "frontend": "angular"},
 }
 

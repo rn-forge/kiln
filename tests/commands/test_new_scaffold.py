@@ -41,7 +41,12 @@ def test_fresh_scaffolds_have_identical_composed_gitignores(
         cwd.mkdir()
         monkeypatch.chdir(cwd)
         target = cwd / "demo"
-        new_repo(target, archetype=ArchetypeName.PYTHON_WEB_API, yes=True)
+        new_repo(
+            target,
+            archetype=ArchetypeName.PYTHON_WEB_API,
+            yes=True,
+            allow_untested=True,
+        )
         assert (target / ".git").is_dir()
         texts.append((target / ".gitignore").read_bytes())
 

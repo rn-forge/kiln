@@ -183,7 +183,7 @@ def test_web_defaults_select_fastapi(archetype: str) -> None:
     flags = flag_layer(
         archetype=archetype,
         manifest=manifest,
-        allow_untested=False,
+        allow_untested=True,
     )
     flags["repository"]["name"] = "demo"
     flags["repository"]["owner"] = "rn-forge"

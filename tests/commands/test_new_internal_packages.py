@@ -54,6 +54,7 @@ def _new(directory: Path, layer: str | None) -> None:
         config=layer,
         owner="rn-forge",
         yes=True,
+        allow_untested=True,
     )
 
 
