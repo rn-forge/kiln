@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- The standard kiln renders (`.rn-forge/kiln/standard.md`) now says what kiln
+  does: owned files, quality checks, importable packages, dependency rules and
+  releases.
 - The specs standard says a closed feature is cut to its record: metadata,
   scope, each story's acceptance and outcome, the acceptance block and what
   was rejected.

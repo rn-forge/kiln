@@ -1,3 +1,3 @@
 - **Archetype:** `node-lib` — a pnpm-managed Nx workspace of Angular libraries,
-  one release group, with no projects until the repository adds them; docs
+  {% if release_group == "independent" %}each project released on its own{% else %}one release group{% endif %}, with no projects until the repository adds them; docs
   tooling through uv, GitHub Actions.

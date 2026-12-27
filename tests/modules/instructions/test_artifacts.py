@@ -524,8 +524,8 @@ def test_node_lib_standard_claims_no_python_import_contracts(
     standard = _rendered(_node_lib(tmp_path / "lib"))[STANDARD]
     python_app = _rendered(_new(tmp_path / "app", ArchetypeName.PYTHON_APP))[STANDARD]
     for text in ("import contracts", "import-linter", "rn-forge-commons", "`src/`"):
-        assert text in python_app
-        assert text not in standard
+        assert text in _squash(python_app)
+        assert text not in _squash(standard)
     boundary = _squash(_section(standard, 4))
     assert "has no `.importlinter`" in boundary
     assert "`@nx/enforce-module-boundaries`" in boundary

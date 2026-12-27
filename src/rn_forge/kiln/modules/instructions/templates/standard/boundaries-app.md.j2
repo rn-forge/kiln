@@ -1,4 +1,2 @@
-`rn-forge-commons` and `rn-forge-cli` remain the only rn-forge packages this
-repo may import. Every other rn-forge component — `rn-forge-tooling` and kiln
-included — is a subprocess or nothing.
+The only rn-forge packages this repo may import are {% for library in allowed_libraries %}`{{ library }}`{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %}. Every other rn-forge component — kiln included — is a subprocess or nothing.
 

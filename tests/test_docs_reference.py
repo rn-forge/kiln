@@ -4,11 +4,18 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from typing import get_args
 
 import pytest
+from rn_forge.cli.surface import CliSurface
+from rn_forge.commons.fs.documents import ConfigFormat, DocumentUtils
+from rn_forge.tooling.cli.lifecycle import LifecycleSurface
 
 from rn_forge.kiln import archetypes, checks
+from rn_forge.kiln.composition.manager import ConfigManager
+from rn_forge.kiln.composition.registry import builtin
 from rn_forge.kiln.constants import BACKUPS_KEPT
+from rn_forge.kiln.modules.cicd.config import CiConfig
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -95,3 +102,71 @@ def test_the_reference_names_the_cli_extension_keys() -> None:
         "as written, `extend` and `[lifecycle.commands.<name>]` included, "
         "and does not validate them"
     ) in text
+
+
+def _config_example() -> str:
+    section = REFERENCE.read_text(encoding="utf-8").split("## 9. Configuration")[1]
+    return section.split("```toml\n")[1].split("```")[0]
+
+
+def _config_document() -> dict[str, object]:
+    return DocumentUtils.loads(_config_example(), ConfigFormat.TOML)
+
+
+def test_the_config_example_loads() -> None:
+    ConfigManager().validate(_config_document(), source="x")
+
+
+def test_the_config_example_s_cli_tables_load() -> None:
+    document = _config_document()
+    CliSurface.load(document)
+    LifecycleSurface.load(document)
+
+
+def test_the_config_example_lists_every_release_value() -> None:
+    (line,) = [
+        line for line in _config_example().splitlines() if line.startswith("release =")
+    ]
+    listed = {value.strip() for value in line.split("#", 1)[1].split("|")}
+    annotation = CiConfig.model_fields["release"].annotation
+    (literal,) = [arg for arg in get_args(annotation) if arg is not type(None)]
+    assert listed == set(get_args(literal))
+
+
+def _section_six() -> str:
+    return _text().split("## 6. ")[1].split("| Code prefix")[0]
+
+
+def test_the_reference_names_every_module() -> None:
+    sentence = _section_six().split("kiln is modules under one contract")[1]
+    sentence = sentence.split(". ")[0]
+    for module in builtin().modules:
+        assert f"`{module.name}`" in sentence, module.name
+
+
+def test_the_reference_describes_every_quality_check_in_section_six() -> None:
+    section = _section_six()
+    for check in checks.CHECKS:
+        if check.scope == "quality":
+            assert f"`{check.name}`" in section, check.name
+
+
+_RETIRED_CLAIMS = (
+    "tests/fixtures/golden/",
+    'ownership = "repository"',
+    "the body of `mkdocs.yml`",
+    "refuses one in a publish job",
+    "does not yet wait on",
+    "The list is config",
+)
+
+
+def test_the_standard_makes_no_retired_claim() -> None:
+    rendered = sorted(
+        ROOT.glob("tests/fixtures/snapshots/*/.rn-forge/kiln/standard.md")
+    )
+    assert rendered
+    for page in [REFERENCE, *rendered]:
+        text = " ".join(page.read_text(encoding="utf-8").split())
+        for claim in _RETIRED_CLAIMS:
+            assert claim not in text, (page.relative_to(ROOT).as_posix(), claim)

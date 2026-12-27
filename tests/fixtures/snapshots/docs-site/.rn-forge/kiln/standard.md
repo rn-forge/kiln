@@ -2,10 +2,11 @@
 
 # The repository standard — docs-site
 
-This is `docs/reference/standard-repo.md` from the kiln repo, rendered with this
-repo's archetype and task surface filled in. It is the normative text for anyone
-— human or agent — working here. The reasoning behind each rule is a kiln ADR;
-this file states the rule.
+This is a shorter text of `docs/reference/standard-repo.md` from the kiln repo,
+rendered for this repo's archetype. That page is the full one, and this one is
+held to the same rules. It is the normative text for anyone — human or agent —
+working here. The reasoning behind each rule is a kiln ADR; this file states the
+rule.
 
 - **Archetype:** `docs-site` — a docs site with no code: design documents, specs
   and decisions, built with MkDocs; no package, no `src/`, GitHub Actions.
@@ -59,7 +60,7 @@ Every path kiln writes or reads has exactly one of these kinds:
 | -- | -- | -- | -- | -- |
 | **managed** | kiln | `kiln apply` | the file's SHA-256 | `generated`: drift if the file differs |
 | **block** | kiln (the fence); repo (the rest of the file) | `kiln apply` | the body's SHA-256 and the markers | `generated`: drift if the body differs |
-| **derived region** | kiln (the fence); repo (the rest of the file) | `task docs:generate`, and `kiln new` | nothing | `docs-generate`: stale if regenerating it from the repo's inputs differs |
+| **derived region** | kiln (the fence); repo (the rest of the file) | `task docs:generate`, `kiln new` and every kiln command that applies (`apply`, `upgrade`, `configure`) | nothing | `docs-generate`: stale if regenerating it from the repo's inputs differs |
 | **seeded** | repo, after the first write | `kiln apply`, once, when absent | creation only | nothing, including presence |
 | **scaffolded** | repo | `kiln new`'s scaffold step, once | its path, in `metadata.scaffolded`, by `kiln new` only | nothing |
 | **repo** | repo | never kiln | nothing | the repo's own tasks |
@@ -67,14 +68,14 @@ Every path kiln writes or reads has exactly one of these kinds:
 | **baseline** | kiln | `kiln apply` | — (it is the record; it never hashes itself) | `generated` reads it |
 | **derived data** | kiln | kiln, at run time | nothing | nothing; gitignored |
 
-- A file has one kind, except that a file holding a **block** or **derived
-  region** is otherwise scaffolded or repo-owned: `.gitignore`, `AGENTS.md`
-  and `mkdocs.yml`.
+- A file has one kind, except that a file holding a **block** is otherwise
+  scaffolded or repo-owned (`.gitignore`, `AGENTS.md`), and a file holding a
+  **derived region** may also be managed (`mkdocs.yml`).
 - **Seeded** and **scaffolded** differ only in who writes them. A seeded file is
   an apply artifact, so a later `kiln apply` recreates it if it is absent and
   never touches it if present. A scaffolded file (`pyproject.toml`,
-  `README.md`, the body of `mkdocs.yml`) is written by `kiln new` before its
-  first apply, and never again.
+  `README.md`) is written by `kiln new` before its first apply, and never
+  again.
 - `.tmp/` is the repo's scratch root: disposable, gitignored, removed by
   `task clean`. Tests and tools write their output under it, and nothing kiln
   or the repo keeps lives there.
@@ -88,7 +89,7 @@ Every path kiln writes or reads has exactly one of these kinds:
   only kiln's block.
 
 Managed here: `Taskfile.yml`, `tasks/*.yml`, `.editorconfig`,
-`.github/workflows/*.yml`, `.github/actions/setup`, and this file.
+`.github/workflows/*.yml`, `.github/actions/setup`, `mkdocs.yml`, and this file.
 `.rn-forge/kiln/state.json` is generated and committed, and never hashes itself.
 
 Blocks here: the `# BEGIN rn-forge kiln` region in `.gitignore` and the
@@ -101,10 +102,10 @@ Derived regions here: the `# BEGIN derived nav` region in `mkdocs.yml`, the
 Seeded here: `README.md`, `docs/_areas.yml`, `docs/_structure.md`, each area's
 `_structure.md` and `index.md`, and `docs/index.md`.
 
-Repo-owned: `pyproject.toml` and `scripts/**`. After scaffolding, doctor ignores
-their content and the content and presence of seeded files. Repository
-validation tasks may check these independently. Only managed files and fenced
-blocks remain kiln's responsibility.
+Repo-owned: `pyproject.toml` and `scripts/**`. After scaffolding, the quality
+checks of `kiln doctor` run over repository-owned content; `kiln doctor` does
+not require seeded files to remain present or compare any with scaffold
+defaults. Repository validation tasks may check these independently.
 
 To change a managed file, change `.rn-forge/kiln/config.toml` and run
 `kiln apply`. To change what kiln renders, change kiln's templates: every
@@ -158,12 +159,12 @@ generated file. `task validate` runs `kiln doctor` on every run;
 run by default, or, as `default-branch`, only pushes to the default branch and
 dispatch. Branch protection requires `ci-ok` and nothing else.
 
-`task validate` proves: the archetype's dependency set is present, allowed and
-pinned; the task layout and validate gate are intact; no workflow step invokes a
-wrapped tool; the docs tree matches `docs/_areas.yml`; the derived nav is
-current; no link or anchor is broken; **every managed file and block still
-hashes to the value committed in `.rn-forge/kiln/state.json`**; and the docs
-site builds `--strict`.
+`task validate` proves: the archetype's dependency set is present, allowed, and
+a pinned URL or a range with a ceiling; the task layout and validate gate are
+intact; no workflow step invokes a wrapped tool; the docs tree matches
+`docs/_areas.yml`; the derived nav is current; no link or anchor is broken;
+**every managed file and block still hashes to the value committed in
+`.rn-forge/kiln/state.json`**; and the docs site builds `--strict`.
 
 ## 6. What `kiln doctor --full` adds
 

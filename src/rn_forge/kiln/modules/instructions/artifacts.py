@@ -290,6 +290,10 @@ def context(config: KilnConfig) -> dict[str, object]:
         "kiln_own": package_module(config) == "rn_forge.kiln",
         "release_group": release_group(config),
         "backend": api.backend if api else None,
+        "allowed_libraries": [
+            *manifest.dependencies.allowed,
+            *([f"rn-forge-{api.backend}"] if api else []),
+        ],
         "frontend": web_ui.frontend if web_ui else None,
         "backend_starter": backend is not None and backend.starter,
         "backend_client": backend is not None and backend.client,

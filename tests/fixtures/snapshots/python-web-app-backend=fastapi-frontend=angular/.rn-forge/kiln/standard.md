@@ -2,10 +2,11 @@
 
 # The repository standard — python-web-app-backend-fastapi-frontend-angular
 
-This is `docs/reference/standard-repo.md` from the kiln repo, rendered with this
-repo's archetype and task surface filled in. It is the normative text for anyone
-— human or agent — working here. The reasoning behind each rule is a kiln ADR;
-this file states the rule.
+This is a shorter text of `docs/reference/standard-repo.md` from the kiln repo,
+rendered for this repo's archetype. That page is the full one, and this one is
+held to the same rules. It is the normative text for anyone — human or agent —
+working here. The reasoning behind each rule is a kiln ADR; this file states the
+rule.
 
 - **Archetype:** `python-web-app` — a uv workspace with one API member at
   `apps/api` (backend `fastapi`) plus a pnpm-managed Nx frontend workspace
@@ -94,7 +95,7 @@ Every path kiln writes or reads has exactly one of these kinds:
 | -- | -- | -- | -- | -- |
 | **managed** | kiln | `kiln apply` | the file's SHA-256 | `generated`: drift if the file differs |
 | **block** | kiln (the fence); repo (the rest of the file) | `kiln apply` | the body's SHA-256 and the markers | `generated`: drift if the body differs |
-| **derived region** | kiln (the fence); repo (the rest of the file) | `task docs:generate`, and `kiln new` | nothing | `docs-generate`: stale if regenerating it from the repo's inputs differs |
+| **derived region** | kiln (the fence); repo (the rest of the file) | `task docs:generate`, `kiln new` and every kiln command that applies (`apply`, `upgrade`, `configure`) | nothing | `docs-generate`: stale if regenerating it from the repo's inputs differs |
 | **seeded** | repo, after the first write | `kiln apply`, once, when absent | creation only | nothing, including presence |
 | **scaffolded** | repo | `kiln new`'s scaffold step, once | its path, in `metadata.scaffolded`, by `kiln new` only | nothing |
 | **repo** | repo | never kiln | nothing | the repo's own tasks |
@@ -102,14 +103,14 @@ Every path kiln writes or reads has exactly one of these kinds:
 | **baseline** | kiln | `kiln apply` | — (it is the record; it never hashes itself) | `generated` reads it |
 | **derived data** | kiln | kiln, at run time | nothing | nothing; gitignored |
 
-- A file has one kind, except that a file holding a **block** or **derived
-  region** is otherwise scaffolded or repo-owned: `.gitignore`, `AGENTS.md`
-  and `mkdocs.yml`.
+- A file has one kind, except that a file holding a **block** is otherwise
+  scaffolded or repo-owned (`.gitignore`, `AGENTS.md`), and a file holding a
+  **derived region** may also be managed (`mkdocs.yml`).
 - **Seeded** and **scaffolded** differ only in who writes them. A seeded file is
   an apply artifact, so a later `kiln apply` recreates it if it is absent and
   never touches it if present. A scaffolded file (`pyproject.toml`,
-  `README.md`, the body of `mkdocs.yml`, the first `src/` and `tests/`) is
-  written by `kiln new` before its first apply, and never again.
+  `README.md`, the first `src/` and `tests/`) is written by `kiln new` before
+  its first apply, and never again.
 - `.tmp/` is the repo's scratch root: disposable, gitignored, removed by
   `task clean`. Tests and tools write their output under it, and nothing kiln
   or the repo keeps lives there.
@@ -123,9 +124,9 @@ Every path kiln writes or reads has exactly one of these kinds:
   only kiln's block.
 
 Managed here: `Taskfile.yml`, `tasks/*.yml`, `.editorconfig`, `.prettierrc`,
-`.github/workflows/*.yml`, `.github/actions/setup`, `sonar-project.properties`
-and this file. `.rn-forge/kiln/state.json` is generated and committed, and never
-hashes itself.
+`.github/workflows/*.yml`, `.github/actions/setup`, `mkdocs.yml`,
+`sonar-project.properties` and this file. `.rn-forge/kiln/state.json` is
+generated and committed, and never hashes itself.
 
 Blocks here: the `# BEGIN rn-forge kiln` region in `.gitignore`,
 `.prettierignore` and `.importlinter`, and the `<!-- BEGIN rn-forge kiln -->`
@@ -139,11 +140,11 @@ Seeded here: `README.md`, `docs/_areas.yml`, `docs/_structure.md`, each area's
 `_structure.md` and `index.md`, and `docs/index.md`.
 
 Repo-owned: `pyproject.toml`, `src/`, `tests/` and `scripts/**`. After
-scaffolding, doctor ignores their content and the content and presence of seeded
-files. Repository validation tasks may check these independently. Only managed
-files and fenced blocks remain kiln's responsibility. The one exception is
-`pyproject.toml`'s ruff `TID251` keys (§4), which `kiln apply` rewrites and
-`kiln doctor`'s `banned-api` checks.
+scaffolding, the quality checks of `kiln doctor` run over repository-owned
+content; `kiln doctor` does not require seeded files to remain present or
+compare any with scaffold defaults. Repository validation tasks may check these
+independently. kiln also owns `pyproject.toml`'s ruff `TID251` keys (§4), which
+`kiln apply` rewrites and `kiln doctor`'s `banned-api` checks.
 
 To change a managed file, change `.rn-forge/kiln/config.toml` and run
 `kiln apply`. To change what kiln renders, change kiln's templates: every
@@ -181,12 +182,10 @@ This repository owns these requirements: `kiln new` writes them once, Dependabot
 updates them, and neither `kiln apply` nor `kiln upgrade` changes one. The same
 is true of the `@rn-forge/ng*` dependencies in `package.json`.
 
-The dependency source is config: `git` + ref, which is CI-capable, or a local
-`path`, which is not. `kiln doctor`'s `rn-forge-deps` check enforces required,
-allowed, pinned-or-ranged and a floor no lower than kiln's templates need,
-accepts a branch or path source with a warning, and refuses one in a publish
-job. A breaking pykit release is a change to this repository's requirements and
-code, not a template change.
+`kiln doctor`'s `rn-forge-deps` check enforces that each required package is
+declared, only allowed ones are, each is a pinned URL or a range with a ceiling,
+and no floor is lower than kiln's templates need. A breaking pykit release is a
+change to this repository's requirements and code, not a template change.
 
 Every root outside `python-lib` sets `[tool.uv] no-sources = true`. pykit's tags
 sit on different commits, and pykit's own workspace sources would otherwise make
@@ -228,11 +227,12 @@ The rn-forge peer rule is enforced at the dependency declaration, above:
 import-linter rejects subpackages of external packages, so it cannot express
 "commons but not kiln". What `.importlinter` enforces here is the complement —
 product code imports no framework or CLI toolkit directly (`typer`, `jinja2`,
-`click`, `django`, `fastapi`), because those arrive through the rn-forge library
-that owns them.
+`click`, `django`), because those arrive through the rn-forge library that owns
+them. `fastapi`, the API's own backend, is allowed.
 
-`rn-forge-commons` and `rn-forge-cli` remain the only rn-forge packages this
-repo may import. Every other rn-forge component — `rn-forge-tooling` and kiln
+The only rn-forge packages this repo may import are `rn-forge-commons`,
+`rn-forge-cli`, `rn-forge-web`, `rn-forge-auth`, `rn-forge-sqlalchemy`,
+`rn-forge-data` and `rn-forge-fastapi`. Every other rn-forge component — kiln
 included — is a subprocess or nothing.
 
 The second half of the boundary is ruff's `TID251`. `kiln apply` renders a
@@ -255,12 +255,12 @@ run by default, or, as `default-branch`, only pushes to the default branch and
 dispatch. Branch protection requires `ci-ok` and nothing else.
 
 `task validate` proves: ruff is clean and formatted; the archetype's dependency
-set is present, allowed and pinned; the import contracts hold; the task layout
-and validate gate are intact; no workflow step invokes a wrapped tool; the docs
-tree matches `docs/_areas.yml`; the derived nav is current; no link or anchor is
-broken; **every managed file and block still hashes to the value committed in
-`.rn-forge/kiln/state.json`**; pyright is clean; the tests pass; and the docs
-site builds `--strict`.
+set is present, allowed, and a pinned URL or a range with a ceiling; the import
+contracts hold; the task layout and validate gate are intact; no workflow step
+invokes a wrapped tool; the docs tree matches `docs/_areas.yml`; the derived nav
+is current; no link or anchor is broken; **every managed file and block still
+hashes to the value committed in `.rn-forge/kiln/state.json`**; pyright is
+clean; the tests pass; and the docs site builds `--strict`.
 
 ## 6. What `kiln doctor --full` adds
 

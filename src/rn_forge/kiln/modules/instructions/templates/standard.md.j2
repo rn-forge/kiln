@@ -2,12 +2,13 @@
 
 # The repository standard — {{ name }}
 
-This is `docs/reference/standard-repo.md` from the kiln repo, rendered with this
-repo's archetype and task surface filled in. It is the normative
-text for anyone — human or agent — working here. The reasoning behind each rule
+This is a shorter text of `docs/reference/standard-repo.md` from the kiln repo,
+rendered for this repo's archetype. That page is the full one, and this one is
+held to the same rules. It is the normative text for anyone — human or agent —
+working here. The reasoning behind each rule
 is a kiln ADR; this file states the rule.
 
-{% include "standard/archetype-" ~ archetype_part ~ ".md.j2" %}- **CI:** GitHub Actions, Sonar {% if sonar %}on{% else %}off{% endif %}{% if release == "pypi" %}, release to PyPI by trusted publishing, per package{% elif release == "nx-dispatch" or release == "npm" %}, release on a push to the default branch, tagged `v<version>`{% if npm_publish %}, release to npm by trusted publishing{% endif %}{% elif release == "tag-exists" %}, release by tag-exists check{% if workspace %}, per package{% endif %}{% endif %}.
+{% include "standard/archetype-" ~ archetype_part ~ ".md.j2" %}- **CI:** GitHub Actions, Sonar {% if sonar %}on{% else %}off{% endif %}{% if release == "pypi" %}, release to PyPI by trusted publishing, per package{% elif release == "nx-dispatch" or release == "npm" %}, release on a push to the default branch, tagged `{% if release_group == "independent" %}<project>-v<version>{% else %}v<version>{% endif %}`{% if npm_publish %}, release to npm by trusted publishing{% endif %}{% elif release == "tag-exists" %}, release by tag-exists check{% if workspace %}, per package{% endif %}{% endif %}.
 
 ## 1. One entrypoint
 
@@ -64,7 +65,7 @@ Every path kiln writes or reads has exactly one of these kinds:
 | -- | -- | -- | -- | -- |
 | **managed** | kiln | `kiln apply` | the file's SHA-256 | `generated`: drift if the file differs |
 | **block** | kiln (the fence); repo (the rest of the file) | `kiln apply` | the body's SHA-256 and the markers | `generated`: drift if the body differs |
-| **derived region** | kiln (the fence); repo (the rest of the file) | `task docs:generate`, and `kiln new` | nothing | `docs-generate`: stale if regenerating it from the repo's inputs differs |
+| **derived region** | kiln (the fence); repo (the rest of the file) | `task docs:generate`, `kiln new` and every kiln command that applies (`apply`, `upgrade`, `configure`) | nothing | `docs-generate`: stale if regenerating it from the repo's inputs differs |
 | **seeded** | repo, after the first write | `kiln apply`, once, when absent | creation only | nothing, including presence |
 | **scaffolded** | repo | `kiln new`'s scaffold step, once | its path, in `metadata.scaffolded`, by `kiln new` only | nothing |
 | **repo** | repo | never kiln | nothing | the repo's own tasks |
@@ -72,13 +73,13 @@ Every path kiln writes or reads has exactly one of these kinds:
 | **baseline** | kiln | `kiln apply` | — (it is the record; it never hashes itself) | `generated` reads it |
 | **derived data** | kiln | kiln, at run time | nothing | nothing; gitignored |
 
-- A file has one kind, except that a file holding a **block** or **derived
-  region** is otherwise scaffolded or repo-owned: `.gitignore`, `AGENTS.md`
-  and `mkdocs.yml`.
+- A file has one kind, except that a file holding a **block** is otherwise
+  scaffolded or repo-owned (`.gitignore`, `AGENTS.md`), and a file holding a
+  **derived region** may also be managed (`mkdocs.yml`).
 - **Seeded** and **scaffolded** differ only in who writes them. A seeded file is
   an apply artifact, so a later `kiln apply` recreates it if it is absent and
   never touches it if present. A scaffolded file (`pyproject.toml`,
-  `README.md`, the body of `mkdocs.yml`{% if docs_site %}){% else %}, the
+  `README.md`{% if docs_site %}){% else %}, the
   first {% if node_lib %}`libs/` and `apps/`{% else %}`src/` and `tests/`{% endif %}){% endif %} is written by `kiln new` before its first apply,
   and never again.
 - `.tmp/` is the repo's scratch root: disposable, gitignored, removed by
@@ -94,7 +95,7 @@ Every path kiln writes or reads has exactly one of these kinds:
   read only kiln's block.
 
 Managed here: `Taskfile.yml`, `tasks/*.yml`, `.editorconfig`,{% if node_lib or web_app %} `.prettierrc`,{% endif %}
-`.github/workflows/*.yml`, `.github/actions/setup`, {% if sonar %}`sonar-project.properties`
+`.github/workflows/*.yml`, `.github/actions/setup`, `mkdocs.yml`, {% if sonar %}`sonar-project.properties`
 and {% else %}and
 {% endif %}this file. `.rn-forge/kiln/state.json` is generated and committed, and
 never hashes itself.
@@ -117,11 +118,12 @@ are.
 `_structure.md` and `index.md`, and `docs/index.md`.
 
 Repo-owned: `pyproject.toml`{% if docs_site %} and `scripts/**`{% else %}, {% if node_lib %}`package.json`, `libs/`, `apps/`{% else %}`src/`, `tests/`{% endif %} and `scripts/**`{% endif %}. After
-scaffolding, doctor ignores their content and the content and presence of seeded
-files. Repository validation tasks may check these independently. Only managed
-files and fenced blocks remain kiln's responsibility.{% if python_code %} The one
-exception is `pyproject.toml`'s ruff `TID251` keys (§4), which `kiln apply`
-rewrites and `kiln doctor`'s `banned-api` checks.{% endif %}
+scaffolding, the quality checks of `kiln doctor` run over repository-owned
+content; `kiln doctor` does not require seeded files to remain present or
+compare any with scaffold defaults. Repository validation tasks may check these
+independently.{% if python_code %} kiln also owns `pyproject.toml`'s ruff
+`TID251` keys (§4), which `kiln apply` rewrites and `kiln doctor`'s
+`banned-api` checks.{% endif %}
 
 {% if workspace %}Adding a package means adding it to `[archetype] packages` in
 `.rn-forge/kiln/config.toml` and running `kiln apply` — the release matrix and
@@ -155,11 +157,9 @@ Dependabot updates them, and neither `kiln apply` nor `kiln upgrade` changes
 one.{% if web_app %} The same is true of the `@rn-forge/ng*` dependencies in
 `package.json`.{% endif %}
 
-The dependency source is config: `git` + ref, which is CI-capable, or a local
-`path`, which is not. `kiln doctor`'s `rn-forge-deps` check enforces required,
-allowed, pinned-or-ranged and a floor no lower than kiln's templates need,
-accepts a branch or path source with a warning, and refuses one in a publish
-job. A breaking pykit release is a
+`kiln doctor`'s `rn-forge-deps` check enforces that each required package is
+declared, only allowed ones are, each is a pinned URL or a range with a ceiling,
+and no floor is lower than kiln's templates need. A breaking pykit release is a
 change to this repository's requirements and code, not a template change.
 
 {% if not workspace %}Every root outside `python-lib` sets `[tool.uv] no-sources = true`. pykit's
@@ -202,9 +202,8 @@ pinned.
 {% if python_code %}The rn-forge peer rule is enforced at the dependency declaration, above:
 import-linter rejects subpackages of external packages, so it cannot express
 "commons but not kiln". What `.importlinter` enforces here is the complement —
-product code imports no framework or CLI toolkit directly (`typer`, `jinja2`,
-`click`, `django`, `fastapi`), because those arrive through the rn-forge library
-that owns them.
+product code imports no framework or CLI toolkit directly ({% for framework in ["typer", "jinja2", "click", "django", "fastapi"] if framework != backend %}`{{ framework }}`{% if not loop.last %}, {% endif %}{% endfor %}), because those arrive through the rn-forge library
+that owns them.{% if backend %} `{{ backend }}`, the API's own backend, is allowed.{% endif %}
 
 {% endif %}{% include "standard/boundaries-" ~ stack_part ~ ".md.j2" %}{% if python_code %}The second half of the boundary is ruff's `TID251`. `kiln apply` renders a
 `banned-api` table from the replacement maps that `rn-forge-commons`,
@@ -236,7 +235,7 @@ the owner creates the GitHub environments `pypi` (deployment branch `main`) and
 test.pypi.org, naming workflow `ci.yml` and the environment (not `_release.yml`; PyPI rejects an upload from a called workflow).
 
 {% endif %}`task validate` proves: {% if python_code %}ruff is clean and formatted{% if workspace %} in every package{% endif %}; {% endif %}the archetype's
-dependency set is present, allowed and pinned; {% if python_code %}the import contracts hold; {% endif %}the
+dependency set is present, allowed, and a pinned URL or a range with a ceiling; {% if python_code %}the import contracts hold; {% endif %}the
 task layout and validate gate are intact; no workflow step invokes a wrapped
 tool; the docs tree matches `docs/_areas.yml`; the derived nav is current; no link
 or anchor is broken; **every managed file and block still hashes to the value
