@@ -96,6 +96,7 @@ Jump to:
 | [E33 — The generator: config, modules, render and apply](E31-E40/E33-generator-core/index.md) | Closed | 7 Closed | release-1 |
 | [E34 — Tasks and formatting](E31-E40/E34-tasks-and-formatting/index.md) | Closed | 6 Closed | release-1 |
 | [E35 — CI](E31-E40/E35-ci/index.md) | Closed | 9 Closed | release-1 |
+| [E36 — Docs and work items](E31-E40/E36-docs-and-work-items/index.md) | Closed | 7 Closed | release-1 |
 | [E37 — Doctor and checks](E31-E40/E37-doctor/index.md) | Closed | 3 Closed | release-1 |
 | [E38 — Commands, install and upgrade](E31-E40/E38-commands-and-upgrade/index.md) | Closed | 9 Closed | release-1 |
 | [E39 — Dependencies and the architecture baseline](E31-E40/E39-dependencies-and-baseline/index.md) | Closed | 6 Closed | release-1 |

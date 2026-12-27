@@ -238,6 +238,13 @@ generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
 | [F35.7 — Coverage and the Sonar gate](../../../specs/epics/E31-E40/E35-ci/F35.7-coverage-and-the-sonar-gate.md) | E35 | Closed |
 | [F35.8 — CI for a Node library](../../../specs/epics/E31-E40/E35-ci/F35.8-node-library-ci.md) | E35 | Closed |
 | [F35.9 — Publishing from CI](../../../specs/epics/E31-E40/E35-ci/F35.9-publishing-from-ci.md) | E35 | Closed |
+| [F36.1 — The site configuration](../../../specs/epics/E31-E40/E36-docs-and-work-items/F36.1-site-configuration.md) | E36 | Closed |
+| [F36.2 — Navigation and areas](../../../specs/epics/E31-E40/E36-docs-and-work-items/F36.2-navigation.md) | E36 | Closed |
+| [F36.3 — Docs rules and checks](../../../specs/epics/E31-E40/E36-docs-and-work-items/F36.3-rules-and-checks.md) | E36 | Closed |
+| [F36.4 — Package docs sites](../../../specs/epics/E31-E40/E36-docs-and-work-items/F36.4-package-sites.md) | E36 | Closed |
+| [F36.5 — Work items](../../../specs/epics/E31-E40/E36-docs-and-work-items/F36.5-work-items.md) | E36 | Closed |
+| [F36.6 — Derived tables](../../../specs/epics/E31-E40/E36-docs-and-work-items/F36.6-derived-regions.md) | E36 | Closed |
+| [F36.7 — Instruction files](../../../specs/epics/E31-E40/E36-docs-and-work-items/F36.7-instruction-files.md) | E36 | Closed |
 | [F37.1 — The check registry and the ownership boundary](../../../specs/epics/E31-E40/E37-doctor/F37.1-check-registry-and-ownership.md) | E37 | Closed |
 | [F37.2 — The doctor report](../../../specs/epics/E31-E40/E37-doctor/F37.2-doctor-report.md) | E37 | Closed |
 | [F37.3 — Where doctor runs](../../../specs/epics/E31-E40/E37-doctor/F37.3-where-doctor-runs.md) | E37 | Closed |

@@ -18,6 +18,14 @@ because MkDocs does not check links inside that HTML. A `python-lib` repository
 includes each package's own site; see
 [package docs sites](../reference/standard-repo.md#package-docs-sites).
 
+kiln renders `mkdocs.yml` whole, and the nav is the one part of it that changes
+between applies. The hash that `state.json` records for it leaves the nav out,
+so regenerating the nav is not drift and any other edit is.
+
+A `python-lib` repository publishes each released package's site by version, and
+builds the root site around the published trees. One CI job does both, because
+two Pages deploys in one push race each other.
+
 mdformat formats every Markdown file, and a Prettier repository ignores `*.md`,
 so two formatters never rewrite one file; see [formatting](formatting.md).
 
