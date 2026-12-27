@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import os
 import re
 import subprocess
 import sys
@@ -73,6 +74,7 @@ def test_the_docs_marker_selects_the_doc_reading_tests() -> None:
             "docs",
             "tests",
         ],
+        env={**os.environ, "KILN_TEST_OFFLINE": "1"},
         cwd=ROOT,
         capture_output=True,
         text=True,

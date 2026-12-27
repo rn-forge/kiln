@@ -5,10 +5,13 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
+import time
 import uuid
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import tests.conftest as conftest
@@ -119,18 +122,97 @@ def test_no_unmarked_which_skip() -> None:
 
 
 def test_requires_marks_and_skips(monkeypatch) -> None:
+    monkeypatch.delenv("CI", raising=False)
     missing = requires("kiln-no-such-tool")
     names = [mark.name for mark in missing]
     assert "requires_tool" in names
     skip = next(mark for mark in missing if mark.name == "skipif")
     assert skip.args[0] is True
 
+
+@pytest.mark.parametrize(
+    ("failures", "calls", "reached"), [(3, 3, False), (1, 2, True)]
+)
+def test_the_network_is_tried_three_times(
+    monkeypatch: pytest.MonkeyPatch, failures: int, calls: int, reached: bool
+) -> None:
+    seen: list[object] = []
+
+    def connect(address: object, **_kwargs: object) -> SimpleNamespace:
+        seen.append(address)
+        if len(seen) <= failures:
+            raise OSError("unreachable")
+        return SimpleNamespace(close=lambda: None)
+
+    monkeypatch.setattr(socket, "create_connection", connect)
+    monkeypatch.setattr(time, "sleep", lambda _seconds: None)
+    assert conftest._reachable() is reached
+    assert len(seen) == calls
+
+
+def test_an_unreachable_network_stops_a_ci_run(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("CI", "true")
+    monkeypatch.setenv("KILN_TEST_OFFLINE", "0")
+    monkeypatch.delenv("KILN_TEST_OFFLINE")
+    monkeypatch.setattr(conftest, "_reachable", lambda: False)
+    host, _port = conftest._probe_address()
+    with pytest.raises(pytest.UsageError) as raised:
+        conftest.pytest_configure(SimpleNamespace())
+    assert "KILN_TEST_OFFLINE" in str(raised.value)
+    assert host in str(raised.value)
+    assert "KILN_TEST_OFFLINE" not in os.environ
+
+
+def test_an_unreachable_network_skips_outside_ci(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("CI", raising=False)
+    monkeypatch.setenv("KILN_TEST_OFFLINE", "0")
+    monkeypatch.delenv("KILN_TEST_OFFLINE")
+    monkeypatch.setattr(conftest, "_reachable", lambda: False)
+    conftest.pytest_configure(SimpleNamespace())
+    assert os.environ["KILN_TEST_OFFLINE"] == "1"
+    # monkeypatch does not undo what the code set
+    monkeypatch.delenv("KILN_TEST_OFFLINE")
+
+
+def test_offline_set_by_hand_is_kept_in_ci(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[bool] = []
+    monkeypatch.setenv("CI", "true")
+    monkeypatch.setenv("KILN_TEST_OFFLINE", "1")
+    monkeypatch.setattr(conftest, "_reachable", lambda: calls.append(True))
+    conftest.pytest_configure(SimpleNamespace())
+    assert os.environ["KILN_TEST_OFFLINE"] == "1"
+    assert calls == []
+
+
+@pytest.mark.parametrize("tool", ["pnpm", "kiln-no-such-tool"])
+def test_a_missing_tool_fails_its_test_in_ci(
+    monkeypatch: pytest.MonkeyPatch, tool: str
+) -> None:
     monkeypatch.setenv("CI", "1")
     monkeypatch.setattr(shutil, "which", lambda _tool: None)
-    pnpm = requires("pnpm")
-    assert "requires_pnpm" in [mark.name for mark in pnpm]
-    skip = next(mark for mark in pnpm if mark.name == "skipif")
-    assert skip.args[0] is False
+    marks = {mark.name: mark for mark in requires(tool)}
+    assert marks["missing_tool"].args == (tool,)
+    assert "skipif" not in marks or not marks["skipif"].args[0]
+    item = SimpleNamespace(
+        get_closest_marker=lambda name: marks[name].mark if name in marks else None
+    )
+    with pytest.raises(pytest.fail.Exception, match=tool):
+        conftest.pytest_runtest_setup(item)
+
+
+@pytest.mark.parametrize("tool", ["pnpm", "kiln-no-such-tool"])
+def test_a_missing_tool_skips_outside_ci(
+    monkeypatch: pytest.MonkeyPatch, tool: str
+) -> None:
+    monkeypatch.delenv("CI", raising=False)
+    monkeypatch.setattr(shutil, "which", lambda _tool: None)
+    marks = {mark.name: mark for mark in requires(tool)}
+    assert marks["skipif"].args[0] is True
+    assert "missing_tool" not in marks
 
 
 def _tests_py_files() -> list[Path]:

@@ -66,8 +66,9 @@ testpaths = ["tests"]
 norecursedirs = ["fixtures"]
 markers = [
     "requires_task: needs `task` on PATH",
-    "requires_pnpm: needs `pnpm` on PATH (a missing pnpm fails in CI)",
+    "requires_pnpm: needs `pnpm` on PATH",
     "requires_tool: needs another binary on PATH (actionlint, zizmor, jq, node, git, bash, taplo, uv)",
+    "missing_tool: a tool is absent in CI, so the test fails",
     "network: reaches PyPI or the npm registry",
     "docs: reads this repository's own docs/, mkdocs.yml or top-level Markdown",
 ]

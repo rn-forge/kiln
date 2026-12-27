@@ -41,7 +41,12 @@ def test_the_shell_environment_does_not_leak(tmp_path: Path) -> None:
             str(probe),
             "-q",
         ],
-        env={**os.environ, "VIRTUAL_ENV": "x", "NX_WORKSPACE_ROOT_PATH": "y"},
+        env={
+            **os.environ,
+            "VIRTUAL_ENV": "x",
+            "NX_WORKSPACE_ROOT_PATH": "y",
+            "KILN_TEST_OFFLINE": "1",
+        },
         cwd=ROOT,
         capture_output=True,
         text=True,

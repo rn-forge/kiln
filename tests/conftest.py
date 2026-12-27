@@ -15,6 +15,7 @@ import os
 import shutil
 import socket
 import subprocess
+import time
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -352,8 +353,8 @@ def offline() -> bool:
     return os.environ.get("KILN_TEST_OFFLINE") == "1"
 
 
-def _reachable() -> bool:
-    """One TCP connect to the proxy, or to PyPI when no proxy is set."""
+def _probe_address() -> tuple[str, int]:
+    """The host and port of the proxy, or of PyPI when no proxy is set."""
     host, port = "pypi.org", 443
     for name in PROXY_VARIABLES:
         value = os.environ.get(name)
@@ -361,19 +362,40 @@ def _reachable() -> bool:
             parts = urlsplit(value if "//" in value else f"//{value}")
             host, port = parts.hostname or host, parts.port or 3128
             break
-    try:
-        socket.create_connection((host, port), timeout=2).close()
-    except OSError:
-        return False
-    return True
+    return host, port
+
+
+def _reachable() -> bool:
+    """Whether a TCP connect to `_probe_address()` succeeds in three tries."""
+    address = _probe_address()
+    for attempt in range(3):
+        if attempt:
+            time.sleep(1)
+        try:
+            socket.create_connection(address, timeout=2).close()
+        except OSError:
+            continue
+        return True
+    return False
 
 
 def pytest_configure(config: pytest.Config) -> None:
-    """Decide offline mode once, on the controller; xdist workers inherit it."""
+    """Decide offline mode once, on the controller; xdist workers inherit it.
+
+    With `CI` set, an unreachable network is a usage error unless
+    `KILN_TEST_OFFLINE` is already set.
+    """
     if hasattr(config, "workerinput") or "KILN_TEST_OFFLINE" in os.environ:
         return
-    if not _reachable():
-        os.environ["KILN_TEST_OFFLINE"] = "1"
+    if _reachable():
+        return
+    if os.environ.get("CI"):
+        host, port = _probe_address()
+        raise pytest.UsageError(
+            f"{UNREACHABLE}: tried {host}:{port}. CI may not skip the network "
+            "tests; set KILN_TEST_OFFLINE=1 to skip them on purpose."
+        )
+    os.environ["KILN_TEST_OFFLINE"] = "1"
 
 
 def pytest_collection_modifyitems(
@@ -496,19 +518,27 @@ class _Requires(list):
 
 
 def requires(*tools: str) -> _Requires:
-    """Mark a test as needing live tools, and skip it where one is absent.
+    """Mark a test as needing live tools.
 
-    `pnpm` is the exception: a missing `pnpm` skips only when `CI` is unset.
+    Where a tool is absent, the test is skipped, or fails when `CI` is set.
     """
     marks = _Requires()
     for tool in tools:
         marker = tool if tool in ("task", "pnpm") else "tool"
         marks.append(getattr(pytest.mark, f"requires_{marker}"))
         absent = shutil.which(tool) is None
-        if tool == "pnpm":
-            absent = absent and not os.environ.get("CI")
-        marks.append(pytest.mark.skipif(absent, reason=f"{tool} is not on PATH"))
+        if absent and os.environ.get("CI"):
+            marks.append(pytest.mark.missing_tool(tool))
+        else:
+            marks.append(pytest.mark.skipif(absent, reason=f"{tool} is not on PATH"))
     return marks
+
+
+def pytest_runtest_setup(item: pytest.Item) -> None:
+    """Fail a test marked `missing_tool`."""
+    mark = item.get_closest_marker("missing_tool")
+    if mark:
+        pytest.fail(f"{mark.args[0]} is not on PATH, and a test may not skip in CI")
 
 
 IGNORE = shutil.ignore_patterns(
