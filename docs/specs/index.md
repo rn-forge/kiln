@@ -13,7 +13,7 @@ Backlog sections below are derived from the epic, feature and release pages by
 | Release | Status | Features |
 | -- | -- | -- |
 | [Release 2 — repositories on kiln's `main`](../releases/R1-R10/release-2/index.md) | planned | 5 New |
-| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/R1-R10/release-1/index.md) | in progress | 77 Closed |
+| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/R1-R10/release-1/index.md) | in progress | 4 New · 77 Closed |
 | [Release 0 — the canon and the hand-authored goldens](../releases/release-0/index.md) | shipped (2026-09-12) | — |
 
 ## Backlog
@@ -38,6 +38,10 @@ Every epic, by number, is on [the epic list](epics/index.md).
 
 ## What is open
 
+- [F18.15](epics/E11-E20/E18-kiln-simplification/F18.15-docs-a-new-reader-can-follow.md)
+  to
+  [F18.18](epics/E11-E20/E18-kiln-simplification/F18.18-the-board-renderer-is-split.md),
+  what the reviews of 2026-12-27 found: ready to brief, before F18.4.
 - [F18.4](epics/E11-E20/E18-kiln-simplification/F18.4-one-commit-on-main.md),
   `feature/v1` as one commit on `main`: the owner picks it up.
 - [F5.4](epics/E1-E10/E5-web-archetypes/F5.4-django-scaffold.md), deferred: a

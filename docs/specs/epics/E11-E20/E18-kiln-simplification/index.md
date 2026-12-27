@@ -23,6 +23,10 @@
 | [F18.12 — The review defects release 1 takes](F18.12-release-1-review-defects.md) | Closed | release-1 | 3 Closed |
 | [F18.13 — Build briefs outside the record](F18.13-build-briefs-outside-the-record.md) | Closed | release-1 | 4 Closed |
 | [F18.14 — A kiln pin is a commit](F18.14-a-pin-is-a-commit.md) | Closed | release-1 | 4 Closed |
+| [F18.15 — Docs a new reader can follow](F18.15-docs-a-new-reader-can-follow.md) | New | release-1 | 4 New |
+| [F18.16 — A failed command leaves the repository usable](F18.16-a-failed-command-leaves-the-repository-usable.md) | New | release-1 | 4 New |
+| [F18.17 — CI runs the checks it implies](F18.17-ci-runs-the-checks-it-implies.md) | New | release-1 | 3 New |
+| [F18.18 — The board renderer is split](F18.18-the-board-renderer-is-split.md) | New | release-1 | 1 New |
 
 <!-- END derived features -->
 
@@ -38,7 +42,9 @@ F18.5 tests survive a refactor ─→ F18.6 commands package ─→ F18.7 one ow
   ─→ F18.8 composition only ─→ F18.9 large files split
   ─→ F18.12 release-1 review defects ─→ F18.13 briefs outside the record
   ─→ F18.14 a pin is a commit
-  ─→ F18.1 test renames ─→ F18.2 IDs out ─→ F18.3 area epics ─→ F18.4 one commit on main
+  ─→ F18.1 test renames ─→ F18.2 IDs out ─→ F18.3 area epics
+  ─→ F18.15 docs · F18.16 failed commands · F18.17 CI · F18.18 board renderer
+  ─→ F18.4 one commit on main
 release 2: F18.10 review defects · F18.11 checks police the repository
 ```
 
@@ -52,6 +58,12 @@ which comes before the spec rewrite, so that F18.3 cuts the briefs to a rule
 that keeps them out, and F18.14, so that repositories following kiln's branch
 pin a commit until the tag.
 
+On 2026-12-27 the reviews that led to E30 were run again, with six more skills.
+14 of their 18 earlier findings were fixed. The owner added what the second run
+found as F18.15 to F18.18, before F18.4. F18.15 and F18.16 come first, because
+they affect a new user and a repository's files; F18.17 and F18.18 follow. The
+four share no source files, so they can be built in parallel.
+
 ### The spec rewrite (F18.1 to F18.4)
 
 Rewrites the specs to describe kiln as it is at v1, one epic per area of the
@@ -61,7 +73,7 @@ prose inside them is cut. Build lists, verbatim code and step-by-step briefs
 were needed while smaller models built the stories. Now that the code exists,
 they are redundant and only drift.
 
-The rewrite is the last work in release 1, before the tag
+The rewrite was planned as the last work in release 1, before the tag
 ([F38.4](../../E31-E40/E38-commands-and-upgrade/F38.4-the-kiln-pin.md)), and it
 starts once every other release-1 story has closed. Starting earlier would mean
 merging the rewrite against every story still closing in the shared checkout.
