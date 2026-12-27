@@ -38,7 +38,8 @@ def upgrade(
     The config is re-resolved against the new kiln's defaults, with hand-edited
     keys kept as overrides. With no ref, follow the current tracking branch. A
     failed gate restores the previous pin, files and locks unless `--force`
-    keeps the applied upgrade.
+    keeps the applied upgrade. An interrupted gate, or one that raises, restores
+    them with or without `--force`.
     `--pin-only` moves only the `[kiln]` pin and writes nothing else; it does
     not apply, `task kiln:pin` does. A branch or a tag
     pins its commit and is recorded as `track`; a SHA pins itself and drops
@@ -147,18 +148,15 @@ def _gate(root: Path) -> str:
     return ""
 
 
-def _roll_back(root: Path, footprint: cycle.Footprint, verb: str) -> NoReturn:
-    """Undo an upgrade whose gate failed at *verb*, and report it."""
-    footprint.restore()
-    recovery = (
-        "; recovery task setup also failed — run it again"
-        if _task(root, "setup")
-        else ""
-    )
+def _residual(root: Path) -> str:
+    """Print the restore command; describe what is still changed, or `""`."""
     tracked, untracked = _status(root)
     residual = ""
     if tracked:
-        command = f"git restore --staged --worktree -- {shlex.join(tracked)}"
+        command = (
+            "git --literal-pathspecs restore --staged --worktree -- "
+            f"{shlex.join(tracked)}"
+        )
         console.rich.print(
             "If no other session wrote these files, run this from the repository "
             f"root to put them back:\n{command}",
@@ -173,6 +171,18 @@ def _roll_back(root: Path, footprint: cycle.Footprint, verb: str) -> NoReturn:
             f"; still untracked: {paths} "
             "(commit, move or delete them before the next upgrade)"
         )
+    return residual
+
+
+def _roll_back(root: Path, footprint: cycle.Footprint, verb: str) -> NoReturn:
+    """Undo an upgrade whose gate failed at *verb*, and report it."""
+    footprint.restore()
+    recovery = (
+        "; recovery task setup also failed — run it again"
+        if _task(root, "setup")
+        else ""
+    )
+    residual = _residual(root)
     raise AppException(
         "upgrade.failed: task {} failed; the previous pin, files and locks "
         "are restored{}{}",
@@ -210,7 +220,17 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
         cycle.prune_backups(root)
         return
 
-    verb = _gate(root)
+    try:
+        verb = _gate(root)
+    except BaseException:
+        footprint.restore()
+        console.warning(
+            "The upgrade stopped during its gate; the previous pin, files and "
+            "locks are restored{}. The environment may be ahead of the restored "
+            "lock: run task setup to bring it back.",
+            _residual(root),
+        )
+        raise
     if not verb:
         cycle.prune_backups(root)
         return

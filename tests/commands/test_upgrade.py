@@ -95,6 +95,7 @@ class Repo:
     calls: list[tuple[str | Path, ...]] = field(default_factory=list)
     exit_codes: dict[tuple[str | Path, ...], list[int]] = field(default_factory=dict)
     before_validate: Callable[[], None] | None = None
+    raises: dict[tuple[str | Path, ...], BaseException] = field(default_factory=dict)
     update_lock: bool = False
     task_envs: list[dict[str, str]] = field(default_factory=list)
 
@@ -139,6 +140,8 @@ def _install_fakes(root: Path, monkeypatch: pytest.MonkeyPatch) -> Repo:
             (root / LOCK).write_text("new lock", encoding="utf-8")
         if args == ("task", "validate") and repo.before_validate is not None:
             repo.before_validate()
+        if args in repo.raises:
+            raise repo.raises[args]
         return SimpleNamespace(
             return_code=codes.pop(0) if codes else 0, stdout="", stderr=""
         )
@@ -451,7 +454,9 @@ def _fail_gate_after(repo: Repo, ref: str, write: Callable[[], object]) -> str:
 
 def _restore_command(output_text: str) -> str:
     (command,) = [
-        line for line in output_text.splitlines() if line.startswith("git restore")
+        line
+        for line in output_text.splitlines()
+        if line.startswith("git --literal-pathspecs restore")
     ]
     return command
 
@@ -538,7 +543,90 @@ def test_failed_upgrade_that_left_nothing_changed_gives_no_advice(
 
     for text in (str(failed.value), capsys.readouterr().out):
         assert "still " not in text
-        assert "git restore" not in text
+        assert "git --literal-pathspecs restore" not in text
+
+
+def test_failed_upgrade_command_reverts_only_the_listed_paths(
+    repo: Repo, kiln_remote_sha: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _commit_files(repo.root, "docs/[d].md", "docs/d.md")
+    capsys.readouterr()
+    _fail_gate_after(repo, kiln_remote_sha, lambda: _edit(repo.root, "docs/[d].md"))
+    command = _restore_command(capsys.readouterr().out)
+    _edit(repo.root, "docs/d.md")
+
+    _run_in_shell(repo.root, command)
+
+    assert (repo.root / "docs/[d].md").read_text(encoding="utf-8") == "committed\n"
+    assert (repo.root / "docs/d.md").read_text(encoding="utf-8") == (
+        "committed\nedited\n"
+    )
+
+
+GATE: list[tuple[str | Path, ...]] = [
+    ("task", "setup"),
+    ("task", "format"),
+    ("task", "validate"),
+]
+
+
+@pytest.mark.parametrize("force", [False, True])
+@pytest.mark.parametrize("verb", ["setup", "format", "validate"])
+def test_interrupted_gate_restores_and_raises_again(
+    repo: Repo, kiln_remote_sha: str, verb: str, force: bool
+) -> None:
+    before = _files(repo.root)
+    repo.update_lock = True
+    repo.raises[("task", verb)] = KeyboardInterrupt()
+
+    with pytest.raises(KeyboardInterrupt):
+        upgrade(target_ref=kiln_remote_sha, force=force)
+
+    assert _files(repo.root) == before
+    assert repo.task_calls == GATE[: GATE.index(("task", verb)) + 1]
+
+
+def test_an_exception_in_the_gate_restores_and_raises_again(
+    repo: Repo, kiln_remote_sha: str
+) -> None:
+    before = _files(repo.root)
+    repo.update_lock = True
+    error = OSError("boom")
+    repo.raises[("task", "validate")] = error
+
+    with pytest.raises(OSError) as raised:
+        upgrade(target_ref=kiln_remote_sha)
+
+    assert raised.value is error
+    assert _files(repo.root) == before
+    assert repo.task_calls == GATE
+
+
+def test_interrupted_gate_says_how_to_bring_the_environment_back(
+    repo: Repo, kiln_remote_sha: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    repo.raises[("task", "validate")] = KeyboardInterrupt()
+
+    with pytest.raises(KeyboardInterrupt):
+        upgrade(target_ref=kiln_remote_sha)
+
+    assert "run task setup" in " ".join(capsys.readouterr().err.split())
+
+
+def test_interrupted_gate_names_what_is_still_changed(
+    repo: Repo, kiln_remote_sha: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _commit_files(repo.root, "docs/a.md")
+    capsys.readouterr()
+    repo.before_validate = lambda: _edit(repo.root, "docs/a.md")
+    repo.raises[("task", "validate")] = KeyboardInterrupt()
+
+    with pytest.raises(KeyboardInterrupt):
+        upgrade(target_ref=kiln_remote_sha)
+
+    captured = capsys.readouterr()
+    assert "docs/a.md" in captured.err
+    assert "docs/a.md" in _restore_command(captured.out)
 
 
 FLAT_EPIC = Path("docs/specs/epics/E3-flat")
