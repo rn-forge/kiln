@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import dataclasses
 import functools
-import shutil
 import tempfile
 from pathlib import Path
 
@@ -15,6 +14,7 @@ from rn_forge.tooling.cli.approval import approve_blocking
 from rn_forge.kiln.commands import output
 from rn_forge.kiln.commands.finalize import finalizer
 from rn_forge.kiln.composition import cycle
+from rn_forge.kiln.composition.scratch import copy_repository
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.migrations import runner
 from rn_forge.kiln.migrations.base import Migrated
@@ -94,14 +94,8 @@ def reconcile(
         if not (dry_run and migration.written):
             return render(root, config, migration)
         with tempfile.TemporaryDirectory(prefix="kiln-dry-run-") as scratch:
-            # The same folder name, in case anything renders from it.
-            copy = Path(scratch) / root.name
-            shutil.copytree(
-                root,
-                copy,
-                ignore=shutil.ignore_patterns(*_NOT_COPIED),
-                ignore_dangling_symlinks=True,
-            )
+            # The copy keeps the folder name, in case anything renders from it.
+            copy = copy_repository(root, Path(scratch), _NOT_COPIED)
             return render(copy, config, runner.run(copy, config))
     except BaseException:
         held.restore()

@@ -499,6 +499,63 @@ def test_a_dry_run_writes_nothing_through_a_symlink(repo: Path) -> None:
     assert snapshot(repo) == before
 
 
+@pytest.mark.parametrize("target", ["..", "../.."])
+def test_a_dry_run_with_a_link_to_a_parent_reports_what_apply_does(
+    repo: Path, capsys: pytest.CaptureFixture[str], target: str
+) -> None:
+    _flat_epic(repo)
+    (repo / "scripts").mkdir(exist_ok=True)
+    (repo / "scripts/up").symlink_to(target)
+    before = snapshot(repo / "docs")
+
+    apply(dry_run=True, json=True)
+    reported = _last_json(capsys)
+
+    assert snapshot(repo / "docs") == before
+    assert reported["moves"]
+
+    apply(json=True)
+    assert reported == _last_json(capsys)
+
+
+@pytest.mark.parametrize("absolute", [False, True], ids=["relative", "absolute"])
+def test_a_dry_run_reports_the_relinks_apply_makes_with_a_linked_page(
+    repo: Path, capsys: pytest.CaptureFixture[str], absolute: bool
+) -> None:
+    _flat_epic(repo)
+    page = repo / "docs/adr/ADR-0001.md"
+    page.write_text("# a\n\n[e](../specs/epics/E2-x/index.md)\n", encoding="utf-8")
+    (repo / "notes.md").symlink_to(page if absolute else page.relative_to(repo))
+
+    apply(dry_run=True, json=True)
+    reported = _last_json(capsys)
+
+    apply(json=True)
+    assert reported["relinked"] == _last_json(capsys)["relinked"]
+
+
+@pytest.mark.parametrize("absolute", [False, True], ids=["relative", "absolute"])
+def test_a_dry_run_leaves_a_linked_file_outside_the_repository(
+    repo: Path, absolute: bool
+) -> None:
+    _flat_epic(repo)
+    outside = repo.parent / "outside.md"
+    outside.write_text("[e](docs/specs/epics/E2-x/index.md)\n", encoding="utf-8")
+    (repo / "notes.md").symlink_to(outside if absolute else "../outside.md")
+    before = outside.read_bytes()
+
+    apply(dry_run=True)
+
+    assert outside.read_bytes() == before
+
+
+def test_a_dry_run_ignores_a_dangling_link(repo: Path) -> None:
+    _flat_epic(repo)
+    (repo / "notes.md").symlink_to("missing.md")
+
+    apply(dry_run=True)
+
+
 _IDS = [
     "block_entries",
     "derived_fences",
