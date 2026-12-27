@@ -131,3 +131,26 @@ the repository keeps is decided in its own story. One that belongs inside a
 managed file goes back to kiln as config or code. kiln only classes the files.
 How an old layout maps onto the new one differs for every repository, so kiln
 takes on a porting step only when two ports repeat it.
+
+## How renders are proven
+
+The templates are the authored source, so kiln proves their output at three
+depths. Each catches what the one before it cannot.
+
+- **Snapshots.** For each archetype and flag cell, the files kiln's own code
+  renders are committed under `tests/fixtures/snapshots/`. The render runs in
+  process, with no subprocess and no network, so `task test` can compare it on
+  every run.
+- **The render matrix.** `kiln new` runs for real in each cell, scaffolders
+  included, into the gitignored `.goldens/`. Each cell then runs its own gate,
+  which proves that what kiln renders works together.
+- **Parity.** Cells that share a toolchain are compared with each other, so an
+  archetype cannot drift from its siblings unnoticed.
+
+A snapshot diff is what a template change is reviewed as.
+[The standard](../reference/standard-repo.md#the-render-matrix) holds the render
+and snapshot commands.
+
+The tests assert behaviour, not the text a snapshot already shows. They take
+names from kiln's constants, and they do not depend on the machine or, unless
+marked, the network.

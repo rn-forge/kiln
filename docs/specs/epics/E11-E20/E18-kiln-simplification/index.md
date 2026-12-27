@@ -11,7 +11,7 @@
 | -- | -- | -- | -- |
 | [F18.1 — Tests named by behaviour](F18.1-tests-named-by-behaviour.md) | Closed | release-1 | 4 Closed |
 | [F18.2 — Spec IDs out of the code and the docs outside the specs](F18.2-ids-out-of-code-and-docs.md) | Closed | release-1 | 4 Closed |
-| [F18.3 — One epic per area](F18.3-area-epics.md) | Active | release-1 | 3 New · 11 Closed |
+| [F18.3 — One epic per area](F18.3-area-epics.md) | Active | release-1 | 2 New · 12 Closed |
 | [F18.4 — `feature/v1` lands on `main` as one commit](F18.4-one-commit-on-main.md) | New | deferred | 2 New |
 | [F18.5 — Tests that survive a refactor](F18.5-tests-survive-a-refactor.md) | Closed | release-1 | 4 Closed |
 | [F18.6 — `commands` is a package, one module per command](F18.6-commands-package.md) | Closed | release-1 | 3 Closed |

@@ -211,6 +211,11 @@ generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
 | [F31.4 — One node scaffold](../../../specs/epics/E31-E40/E31-archetypes/F31.4-one-node-scaffold.md) | E31 | Closed |
 | [F31.5 — Internal packages in applications](../../../specs/epics/E31-E40/E31-archetypes/F31.5-internal-packages.md) | E31 | Closed |
 | [F31.6 — Hosting an existing library workspace](../../../specs/epics/E31-E40/E31-archetypes/F31.6-hosting-a-library-workspace.md) | E31 | Closed |
+| [F32.1 — The canon](../../../specs/epics/E31-E40/E32-render-matrix-and-tests/F32.1-the-canon.md) | E32 | Closed |
+| [F32.2 — The render matrix](../../../specs/epics/E31-E40/E32-render-matrix-and-tests/F32.2-the-render-matrix.md) | E32 | Closed |
+| [F32.3 — Committed render snapshots](../../../specs/epics/E31-E40/E32-render-matrix-and-tests/F32.3-render-snapshots.md) | E32 | Closed |
+| [F32.4 — A suite that follows the code](../../../specs/epics/E31-E40/E32-render-matrix-and-tests/F32.4-a-suite-that-follows-the-code.md) | E32 | Closed |
+| [F32.5 — What a new repository starts with](../../../specs/epics/E31-E40/E32-render-matrix-and-tests/F32.5-what-a-new-repository-starts-with.md) | E32 | Closed |
 | [F33.1 — The configuration file](../../../specs/epics/E31-E40/E33-generator-core/F33.1-configuration.md) | E33 | Closed |
 | [F33.2 — Modules and the composer](../../../specs/epics/E31-E40/E33-generator-core/F33.2-modules-and-composer.md) | E33 | Closed |
 | [F33.3 — Templates and what they render](../../../specs/epics/E31-E40/E33-generator-core/F33.3-templates.md) | E33 | Closed |

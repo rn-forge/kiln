@@ -92,6 +92,7 @@ Jump to:
 | Epic | State | Features | Iterations |
 | -- | -- | -- | -- |
 | [E31 — Archetypes](E31-E40/E31-archetypes/index.md) | Closed | 6 Closed | release-1 |
+| [E32 — The render matrix, the snapshots and the tests](E31-E40/E32-render-matrix-and-tests/index.md) | Closed | 5 Closed | release-1 |
 | [E33 — The generator: config, modules, render and apply](E31-E40/E33-generator-core/index.md) | Closed | 7 Closed | release-1 |
 | [E34 — Tasks and formatting](E31-E40/E34-tasks-and-formatting/index.md) | Closed | 6 Closed | release-1 |
 | [E35 — CI](E31-E40/E35-ci/index.md) | Closed | 9 Closed | release-1 |

@@ -347,6 +347,13 @@ nav:
               - F31.4 — One node scaffold: specs/epics/E31-E40/E31-archetypes/F31.4-one-node-scaffold.md
               - F31.5 — Internal packages in applications: specs/epics/E31-E40/E31-archetypes/F31.5-internal-packages.md
               - F31.6 — Hosting an existing library workspace: specs/epics/E31-E40/E31-archetypes/F31.6-hosting-a-library-workspace.md
+          - E32 — The render matrix, the snapshots and the tests:
+              - specs/epics/E31-E40/E32-render-matrix-and-tests/index.md
+              - F32.1 — The canon: specs/epics/E31-E40/E32-render-matrix-and-tests/F32.1-the-canon.md
+              - F32.2 — The render matrix: specs/epics/E31-E40/E32-render-matrix-and-tests/F32.2-the-render-matrix.md
+              - F32.3 — Committed render snapshots: specs/epics/E31-E40/E32-render-matrix-and-tests/F32.3-render-snapshots.md
+              - F32.4 — A suite that follows the code: specs/epics/E31-E40/E32-render-matrix-and-tests/F32.4-a-suite-that-follows-the-code.md
+              - F32.5 — What a new repository starts with: specs/epics/E31-E40/E32-render-matrix-and-tests/F32.5-what-a-new-repository-starts-with.md
           - 'E33 — The generator: config, modules, render and apply':
               - specs/epics/E31-E40/E33-generator-core/index.md
               - F33.1 — The configuration file: specs/epics/E31-E40/E33-generator-core/F33.1-configuration.md
