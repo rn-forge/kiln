@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from rn_forge.kiln.config import docs_members
 
+import copy
 import difflib
 import json
 import shutil
@@ -57,6 +58,15 @@ PARITY_FILES = (
     "tasks/node.yml",
 )
 WEB_ONLY_DEPENDENCY = "@rn-forge/ng"
+"""The `package.json` `dependencies` entry only the web side may carry."""
+WEB_ONLY_DEV_DEPENDENCY = "@hey-api/openapi-ts"
+"""The `package.json` `devDependencies` entry only the web side may carry."""
+WEB_ONLY_ESLINT_LINE = "  { ignores: ['**/src/app/api/client'] },"
+"""The `eslint.config.mjs` line only the web side may carry."""
+WEB_ONLY_CLEAN_PATH = "apps/web/dist"
+"""The path only the web side's `clean` task may also remove, at the end of its command."""
+SNAPSHOT_PARITY_FILES = (".gitignore", "tasks/node.yml")
+"""The `PARITY_FILES` that kiln renders, and so the snapshots hold."""
 LIB_ONLY_TASKS = ("version",)
 """Tasks in the lib side's `tasks/node.yml` that the web side does not render, because only a library publishes."""
 WEB_ONLY_GITIGNORE_GROUPS = ("# Python tool caches", "# Coverage output")
@@ -68,6 +78,8 @@ LIB_ONLY_DEV_GROUP = ({"include-group": "workspace"}, "coverage[toml]>=")
 LIB_ONLY_TOOL_KEYS = (("pyright", "include"), ("pytest", "testpaths"))
 """The `[tool]` keys only `python-lib` sets, because its code lives in `packages/`."""
 PYTHON_REFERENCE = "python-tool"
+LIB_MISSING_BANS = ("typer.Argument", "typer.Option", "typer.Typer")
+"""The ruff `banned-api` entries `python-lib` does not render, because its packages do not declare `rn-forge-cli`."""
 
 
 @dataclass(frozen=True)
@@ -347,6 +359,30 @@ def _without_groups(text: str) -> str:
     return "".join(kept)
 
 
+def _allow_clean(tasks: dict[str, Any], web: bool) -> None:
+    """Drop the `clean` task's `desc`, and on the web side the `WEB_ONLY_CLEAN_PATH` that ends a command."""
+    clean = tasks.get("clean")
+    if not isinstance(clean, dict):
+        return
+    clean.pop("desc", None)
+    if web and "cmds" in clean:
+        suffix = f" {WEB_ONLY_CLEAN_PATH}"
+        clean["cmds"] = [
+            cmd.removesuffix(suffix) if isinstance(cmd, str) else cmd
+            for cmd in clean["cmds"]
+        ]
+
+
+def _without_eslint_line(data: bytes) -> bytes:
+    """*data* without its first `WEB_ONLY_ESLINT_LINE` line."""
+    lines = data.decode("utf-8").splitlines(keepends=True)
+    for index, line in enumerate(lines):
+        if line.rstrip("\n") == WEB_ONLY_ESLINT_LINE:
+            del lines[index]
+            break
+    return "".join(lines).encode("utf-8")
+
+
 def _parity_value(path: Path, relative: str, web: bool) -> object:
     """The comparable form of one parity file: parsed for `.json`, `.yaml` and `.yml`, else its bytes."""
     data = path.read_bytes()
@@ -354,21 +390,25 @@ def _parity_value(path: Path, relative: str, web: bool) -> object:
         if relative.endswith(".json"):
             value = json.loads(data)
             if web and relative == "package.json":
-                # The one allowance: the web side's dependencies entry, nothing else.
                 value["dependencies"].pop(WEB_ONLY_DEPENDENCY, None)
+                value["devDependencies"].pop(WEB_ONLY_DEV_DEPENDENCY, None)
             if relative == "package.json":
                 value.pop("name", None)
             return value
         if relative.endswith((".yaml", ".yml")):
             value = YamlUtils.load(data.decode("utf-8"))
-            if not web and relative == "tasks/node.yml":
-                for name in LIB_ONLY_TASKS:
-                    value["tasks"].pop(name, None)
+            if relative == "tasks/node.yml":
+                if not web:
+                    for name in LIB_ONLY_TASKS:
+                        value["tasks"].pop(name, None)
+                _allow_clean(value["tasks"], web)
             return value
     except (ValueError, KeyError, TypeError, AttributeError):
         pass
     if web and relative == ".gitignore":
         return _without_groups(data.decode("utf-8")).encode("utf-8")
+    if web and relative == "eslint.config.mjs":
+        return _without_eslint_line(data)
     return data
 
 
@@ -383,17 +423,23 @@ def _package_name_ok(path: Path) -> bool:
     return name == f"@{path.parent.name.replace('=', '-')}/source"
 
 
-def parity_cells(lib_dir: Path, web_dir: Path) -> list[str]:
-    """Differences between the `PARITY_FILES` of two cells, one line each, in file order.
+def parity_cells(
+    lib_dir: Path, web_dir: Path, *, files: tuple[str, ...] = PARITY_FILES
+) -> list[str]:
+    """Differences between the *files* of two cells, one line each, in file order.
 
     `.json`, `.yaml` and `.yml` files compare parsed, the rest as bytes. The web
-    side's `package.json` may carry `@rn-forge/ng` under `dependencies`, and its
-    `.gitignore` the `WEB_ONLY_GITIGNORE_GROUPS`; the lib side's `tasks/node.yml`
-    may carry the `LIB_ONLY_TASKS`. A `package.json` `name` is left out of the
-    comparison but must be `@<directory name>/source`, with `=` read as `-`.
+    side's `package.json` may carry `@rn-forge/ng` under `dependencies` and
+    `WEB_ONLY_DEV_DEPENDENCY` under `devDependencies`, its `eslint.config.mjs`
+    the `WEB_ONLY_ESLINT_LINE`, and its `.gitignore` the
+    `WEB_ONLY_GITIGNORE_GROUPS`; the lib side's `tasks/node.yml` may carry the
+    `LIB_ONLY_TASKS`. The `clean` task's `desc` is not compared, and the web
+    side's `clean` may also remove `WEB_ONLY_CLEAN_PATH`. A `package.json`
+    `name` is left out of the comparison but must be `@<directory name>/source`,
+    with `=` read as `-`.
     """
     lines: list[str] = []
-    for relative in PARITY_FILES:
+    for relative in files:
         lib, web = lib_dir / relative, web_dir / relative
         if relative == "package.json":
             for side, path in (("lib", lib), ("web", web)):
@@ -443,6 +489,8 @@ def _python_tables(cell_dir: Path, lib: bool) -> dict[str, object] | None:
         _drop_tool_keys(tool)
     ruff = tool.get("ruff")
     if isinstance(ruff, dict):
+        if "project" not in data:
+            ruff.pop("target-version", None)
         ignores = ruff.get("lint", {}).get("per-file-ignores")
         if isinstance(ignores, dict):
             for glob in PYTHON_TESTS_GLOBS[1:]:
@@ -459,6 +507,18 @@ def _python_tables(cell_dir: Path, lib: bool) -> dict[str, object] | None:
     }
 
 
+def _without_lib_bans(tables: dict[str, object]) -> dict[str, object]:
+    """A copy of *tables* without the `LIB_MISSING_BANS` entries of the ruff `banned-api` table."""
+    copied = copy.deepcopy(tables)
+    ruff = copied["tool.ruff"]
+    if isinstance(ruff, dict):
+        banned = ruff.get("lint", {}).get("flake8-tidy-imports", {}).get("banned-api")
+        if isinstance(banned, dict):
+            for name in LIB_MISSING_BANS:
+                banned.pop(name, None)
+    return copied
+
+
 def _python_tasks(cell_dir: Path) -> set[str] | None:
     """The task names in a cell's `tasks/python.yml`; None when the file is missing."""
     file = cell_dir / "tasks" / "python.yml"
@@ -467,20 +527,24 @@ def _python_tasks(cell_dir: Path) -> set[str] | None:
     return set(YamlUtils.load(file.read_text(encoding="utf-8"))["tasks"])
 
 
-def python_parity_cells(cells: dict[str, Path]) -> list[str]:
+def python_parity_cells(
+    cells: dict[str, Path], *, tables: bool = True
+) -> list[str]:
     """Differences between each Python cell and `python-tool`, one line each, in cell order.
 
     Args:
         cells: Cell directory name to path; must hold `python-tool`.
+        tables: False compares only the task names.
 
     Compares the task names of `tasks/python.yml` and the parsed `[tool.ruff]`,
     `[tool.pyright]`, `[tool.pytest]` and `dependency-groups.dev` tables. Allowed:
-    the `PYTHON_TESTS_GLOBS` spelling, and for `python-lib` the `LIB_ONLY_DEV_GROUP`
-    and `LIB_ONLY_TOOL_KEYS`.
+    the `PYTHON_TESTS_GLOBS` spelling, the ruff `target-version` of a root with no
+    `[project]` table, and for `python-lib` the `LIB_ONLY_DEV_GROUP`, the
+    `LIB_ONLY_TOOL_KEYS`, and the absence of the `LIB_MISSING_BANS`.
     """
     reference = cells[PYTHON_REFERENCE]
     ref_tasks = _python_tasks(reference)
-    ref_tables = _python_tables(reference, False)
+    ref_tables = _python_tables(reference, False) if tables else None
     lines: list[str] = []
     for name, cell_dir in cells.items():
         if name == PYTHON_REFERENCE:
@@ -491,22 +555,44 @@ def python_parity_cells(cells: dict[str, Path]) -> list[str]:
         else:
             lines += [f"{name}: task {t} missing" for t in sorted(ref_tasks - tasks)]
             lines += [f"{name}: task {t} extra" for t in sorted(tasks - ref_tasks)]
-        tables = _python_tables(cell_dir, name == "python-lib")
-        if tables is None or ref_tables is None:
+        if not tables:
+            continue
+        found = _python_tables(cell_dir, name == "python-lib")
+        if found is None or ref_tables is None:
             lines.append(f"{name}: pyproject.toml missing")
             continue
-        lines += [f"{name}: {key} differs" for key in tables if tables[key] != ref_tables[key]]
+        expected = (
+            _without_lib_bans(ref_tables) if name == "python-lib" else ref_tables
+        )
+        lines += [f"{name}: {key} differs" for key in found if found[key] != expected[key]]
     return lines
+
+
+def _parity_dirs(base: Path) -> tuple[Path, Path, dict[str, Path]]:
+    """The `node-lib` cell, the web-app cell and the Python cells by name, beneath *base*."""
+
+    def named(archetype: str) -> str:
+        return next(c.name for c in CELLS if c.archetype == archetype)
+
+    python = {c.name: base / c.name for c in CELLS if c.archetype.startswith("python-")}
+    return base / named("node-lib"), base / named("python-web-app"), python
+
+
+def snapshot_parity(root: Path = SNAPSHOTS) -> list[str]:
+    """The differences `parity` reports, over what the snapshots in *root* hold.
+
+    Compares the `SNAPSHOT_PARITY_FILES` and the Python task names, one line each.
+    """
+    lib_dir, web_dir, python = _parity_dirs(root)
+    return [
+        *parity_cells(lib_dir, web_dir, files=SNAPSHOT_PARITY_FILES),
+        *python_parity_cells(python, tables=False),
+    ]
 
 
 def parity(out_root: Path) -> int:
     """Print the differences between the working `node-lib` and web-app cells, and between the Python cells; 1 on any."""
-    def named(archetype: str) -> str:
-        return next(c.name for c in CELLS if c.archetype == archetype)
-
-    working = out_root / ref_dir("")
-    python = {c.name: working / c.name for c in CELLS if c.archetype.startswith("python-")}
-    lib_dir, web_dir = working / named("node-lib"), working / named("python-web-app")
+    lib_dir, web_dir, python = _parity_dirs(out_root / ref_dir(""))
     for cell_dir in (lib_dir, *python.values()):
         if not cell_dir.is_dir():
             print(f"missing cell: {cell_dir} (run task self:golden:render)", file=sys.stderr)

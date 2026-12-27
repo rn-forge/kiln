@@ -930,3 +930,189 @@ def test_snapshots_update_task_runs_the_snapshots_command() -> None:
     assert tasks["tasks"]["snapshots:update"]["cmds"] == [
         "uv run python scripts/golden_matrix.py snapshots"
     ]
+
+
+def _snapshot_needed(matrix: ModuleType) -> list[str]:
+    lib, web = NAMES[5], NAMES[4]
+    paths = [f"{n}/{f}" for n in (lib, web) for f in (".gitignore", "tasks/node.yml")]
+    return paths + [f"{n}/tasks/python.yml" for n in PY_CELLS]
+
+
+def test_committed_snapshots_share_their_scaffold(matrix: ModuleType) -> None:
+    assert matrix.snapshot_parity() == []
+
+
+@pytest.mark.parametrize(
+    "missing",
+    [
+        f"{ArchetypeName.NODE_LIB}/.gitignore",
+        f"{ArchetypeName.NODE_LIB}/tasks/node.yml",
+        f"{NAMES[4]}/.gitignore",
+        f"{NAMES[4]}/tasks/node.yml",
+        f"{ArchetypeName.PYTHON_APP}/tasks/python.yml",
+    ],
+)
+def test_a_compared_file_missing_from_the_snapshots_is_reported(
+    matrix: ModuleType, tmp_path: Path, missing: str
+) -> None:
+    for relative in _snapshot_needed(matrix):
+        target = tmp_path / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(matrix.SNAPSHOTS / relative, target)
+    assert matrix.snapshot_parity(tmp_path) == []
+    (tmp_path / missing).unlink()
+    cell, relative = missing.split("/", 1)
+    expected = {
+        ArchetypeName.NODE_LIB: f"missing in lib: {relative}",
+        NAMES[4]: f"missing in web: {relative}",
+        ArchetypeName.PYTHON_APP: f"{cell}: {relative} missing",
+    }[cell]
+    assert expected in matrix.snapshot_parity(tmp_path)
+
+
+def _clean_yml(
+    path: str = "", *, desc: str = "Remove.", extra: str = "", silent: bool = False
+) -> str:
+    return (
+        "version: '3'\ntasks:\n  clean:\n"
+        f"    desc: {desc}\n"
+        + ("    silent: true\n" if silent else "")
+        + f"    cmds:\n      - rm -r .nx{path}\n      - find .\n{extra}"
+    )
+
+
+def _clean_lines(matrix: ModuleType, tmp_path: Path, lib: str, web: str) -> list[str]:
+    lib_dir, web_dir = _cells(
+        tmp_path,
+        _parity_files(**{"tasks/node.yml": lib}),
+        _parity_files(**{"tasks/node.yml": web}),
+    )
+    return matrix.parity_cells(lib_dir, web_dir)
+
+
+def test_parity_allows_the_web_clean_to_remove_its_dist(
+    matrix: ModuleType, tmp_path: Path
+) -> None:
+    web = _clean_yml(" apps/web/dist", desc="Remove, and dist.")
+    assert _clean_lines(matrix, tmp_path, _clean_yml(), web) == []
+
+
+@pytest.mark.parametrize(
+    ("lib", "web"),
+    [
+        (_clean_yml(), _clean_yml(" apps/other/dist")),
+        (_clean_yml(" apps/web/dist"), _clean_yml()),
+        (_clean_yml(), _clean_yml(" apps/web/dist", extra="      - echo\n")),
+        (_clean_yml(), _clean_yml(" apps/web/dist", silent=True)),
+    ],
+)
+def test_any_other_clean_difference_is_reported(
+    matrix: ModuleType, tmp_path: Path, lib: str, web: str
+) -> None:
+    lines = _clean_lines(matrix, tmp_path, lib, web)
+    assert len(lines) == 1 and "tasks/node.yml" in lines[0]
+
+
+ESLINT_LINE = "  { ignores: ['**/src/app/api/client'] },\n"
+
+
+def _tooling(*, dev: bool, eslint: str) -> dict[str, str]:
+    dependencies = {"nx": "1"}
+    if dev:
+        dependencies["@hey-api/openapi-ts"] = "1"
+    return _parity_files(
+        **{
+            "package.json": _package({"rxjs": "1"}, dependencies),
+            "eslint.config.mjs": f"export default [\n{eslint}];\n",
+        }
+    )
+
+
+def test_parity_allows_the_web_api_client_tooling(
+    matrix: ModuleType, tmp_path: Path
+) -> None:
+    plain = _tooling(dev=False, eslint="")
+    full = _tooling(dev=True, eslint=ESLINT_LINE)
+    lib, web = _cells(tmp_path / "ok", plain, full)
+    assert matrix.parity_cells(lib, web) == []
+    other = ESLINT_LINE + "  { ignores: ['**/other'] },\n"
+    cases = {
+        "dev": (_tooling(dev=True, eslint=""), plain, "package.json"),
+        "eslint": (
+            _tooling(dev=False, eslint=ESLINT_LINE),
+            plain,
+            "eslint.config.mjs",
+        ),
+        "second": (plain, _tooling(dev=True, eslint=other), "eslint.config.mjs"),
+    }
+    for case, (lib_files, web_files, name) in cases.items():
+        lib, web = _cells(tmp_path / case, lib_files, web_files)
+        assert matrix.parity_cells(lib, web) == [f"differs: {name}"]
+
+
+def _targeted(*, project: bool) -> dict[str, str]:
+    files = _py_cell()
+    pyproject = files["pyproject.toml"]
+    if not project:
+        pyproject = pyproject.replace('[project]\nname = "x"\n\n', "")
+    files["pyproject.toml"] = pyproject + '\n[tool.ruff]\ntarget-version = "py314"\n'
+    return files
+
+
+def test_a_virtual_root_may_set_the_ruff_target(
+    matrix: ModuleType, tmp_path: Path
+) -> None:
+    cells = _py_cells(
+        tmp_path / "a", **{ArchetypeName.PYTHON_LIB: _targeted(project=False)}
+    )
+    assert matrix.python_parity_cells(cells) == []
+    cells = _py_cells(
+        tmp_path / "b", **{ArchetypeName.PYTHON_APP: _targeted(project=True)}
+    )
+    assert matrix.python_parity_cells(cells) == ["python-app: tool.ruff differs"]
+
+
+def test_another_task_description_is_still_compared(
+    matrix: ModuleType, tmp_path: Path
+) -> None:
+    node_yml = "version: '3'\ntasks:\n  a:\n    desc: {}\n    cmds: [b]\n"
+    lines = _clean_lines(
+        matrix, tmp_path, node_yml.format("one"), node_yml.format("two")
+    )
+    assert lines == ["differs: tasks/node.yml"]
+
+
+TYPER_BANS = ("typer.Argument", "typer.Option", "typer.Typer")
+
+
+def _banned(*names: str) -> dict[str, str]:
+    files = _py_cell()
+    files["pyproject.toml"] += "".join(
+        f'\n[tool.ruff.lint.flake8-tidy-imports.banned-api."{name}"]\nmsg = "no"\n'
+        for name in names
+    )
+    return files
+
+
+def test_python_lib_may_lack_the_typer_bans(matrix: ModuleType, tmp_path: Path) -> None:
+    assert matrix.LIB_MISSING_BANS == TYPER_BANS
+    full = _banned("shutil.which", *TYPER_BANS)
+    short = _banned("shutil.which")
+    every = {name: full for name in PY_CELLS}
+
+    def lines(case: str, **changed: dict[str, str]) -> list[str]:
+        per_cell = {**every, ArchetypeName.PYTHON_LIB: short, **changed}
+        return matrix.python_parity_cells(_py_cells(tmp_path / case, **per_cell))
+
+    assert lines("ok") == []
+    assert lines("app", **{ArchetypeName.PYTHON_APP: short}) == [
+        "python-app: tool.ruff differs"
+    ]
+    cases = {
+        "other": _banned(),
+        "one": _banned("shutil.which", TYPER_BANS[0]),
+    }
+    for case, lib in cases.items():
+        assert lines(case, **{ArchetypeName.PYTHON_LIB: lib}) == [
+            "python-lib: tool.ruff differs"
+        ]
