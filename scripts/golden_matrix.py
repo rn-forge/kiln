@@ -1,10 +1,11 @@
 """Render and validate every shipped archetype x flag cell of kiln's templates.
 
-Usage: golden_matrix.py {render,validate} [REF]
+Usage: golden_matrix.py {render,validate} [REF] [--archetype NAME]
        golden_matrix.py parity
        golden_matrix.py snapshots
 
 Cells land in `.goldens/<ref_dir>/<cell name>/`, beneath the repository root.
+`--archetype` takes only that archetype's cells.
 `parity` compares the working `node-lib` and web-app cells' shared files, and the
 Python cells' task names and tool tables against `python-tool`.
 `snapshots` renders every cell in process, with no subprocess and no network, and
@@ -18,6 +19,7 @@ from rn_forge.kiln.config import docs_members
 import copy
 import difflib
 import json
+import shlex
 import shutil
 import subprocess
 import sys
@@ -174,15 +176,15 @@ def _remove(path: Path, attempts: int = 3) -> None:
             time.sleep(1)
 
 
-def render(ref: str, out_root: Path) -> list[Path]:
-    """Render every cell of *ref* (the working tree when empty) beneath *out_root*.
+def render(ref: str, out_root: Path, cells: tuple[Cell, ...] = CELLS) -> list[Path]:
+    """Render *cells* of *ref* (the working tree when empty) beneath *out_root*.
 
     Raises:
         RuntimeError: A step failed.
     """
     target = out_root / ref_dir(ref)
     if not ref:
-        return _render_all(target, ["uv", "run", "--project", str(ROOT), "kiln"])
+        return _render_all(target, ["uv", "run", "--project", str(ROOT), "kiln"], cells)
     temp = Path(tempfile.mkdtemp(prefix="kiln-golden-"))
     worktree = temp / "tree"
     try:
@@ -190,7 +192,7 @@ def render(ref: str, out_root: Path) -> list[Path]:
         try:
             _require(["uv", "sync"], worktree)
             return _render_all(
-                target, ["uv", "run", "--project", str(worktree), "kiln"]
+                target, ["uv", "run", "--project", str(worktree), "kiln"], cells
             )
         finally:
             run(["git", "worktree", "remove", "--force", str(worktree)], ROOT)
@@ -198,33 +200,52 @@ def render(ref: str, out_root: Path) -> list[Path]:
         shutil.rmtree(temp, ignore_errors=True)
 
 
-def _render_all(target: Path, kiln_cmd: list[str]) -> list[Path]:
+def _render_all(
+    target: Path, kiln_cmd: list[str], cells: tuple[Cell, ...]
+) -> list[Path]:
     paths: list[Path] = []
-    for cell in CELLS:
+    for cell in cells:
         render_cell(cell, target / cell.name, kiln_cmd)
         paths.append(target / cell.name)
     return paths
 
 
-def _check(cell_dir: Path) -> tuple[bool, bool, bool]:
+def _working_overrides() -> tuple[str, ...]:
+    """The `task` arguments that make a cell run this environment's `kiln` and `kiln-devops`."""
+    # A cell pins the pushed branch, which lacks the changes under test.
+    bin_dir = Path(sys.executable).parent
+    return (
+        f"KILN={shlex.quote(str(bin_dir / 'kiln'))}",
+        f"DEVOPS={shlex.quote(str(bin_dir / 'kiln-devops'))}",
+    )
+
+
+def _check(cell_dir: Path, overrides: tuple[str, ...]) -> tuple[bool, bool, bool]:
     if not cell_dir.is_dir():
         return False, False, False
     # `-t` stops a cell with no Taskfile from running an ancestor's.
     task = ["task", "-t", "Taskfile.yml"]
-    synced = run([*task, "setup"], cell_dir) and run([*task, "validate"], cell_dir)
-    return synced, run(["actionlint"], cell_dir), run([*task, "docs:build"], cell_dir)
+    synced = run([*task, "setup", *overrides], cell_dir) and run(
+        [*task, "validate", *overrides], cell_dir
+    )
+    linted = run(["actionlint"], cell_dir)
+    return synced, linted, run([*task, "docs:build", *overrides], cell_dir)
 
 
-def validate(ref: str, out_root: Path) -> int:
-    """Validate every rendered cell of *ref*, print one table, and return 1 on any failure."""
+def validate(ref: str, out_root: Path, cells: tuple[Cell, ...] = CELLS) -> int:
+    """Validate the rendered *cells* of *ref*, print one table, and return 1 on any failure.
+
+    The working cells run this environment's `kiln`; a named ref's run the one they pin.
+    """
+    overrides = () if ref else _working_overrides()
     target = out_root / ref_dir(ref)
     mark = {True: "PASS", False: "FAIL"}
     rows: list[tuple[str, ...]] = [
         ("cell", "setup+validate", "actionlint", "docs", "result")
     ]
     failed = False
-    for cell in CELLS:
-        results = _check(target / cell.name)
+    for cell in cells:
+        results = _check(target / cell.name, overrides)
         failed = failed or not all(results)
         rows.append((cell.name, *(mark[r] for r in results), mark[all(results)]))
     widths = [max(len(row[i]) for row in rows) for i in range(5)]
@@ -603,8 +624,21 @@ def parity(out_root: Path) -> int:
 
 
 def main(argv: list[str]) -> int:
-    """Run `render`, `validate`, `parity` or `snapshots` with the refs it takes."""
-    usage = "usage: golden_matrix.py {render,validate} [REF] | parity | snapshots"
+    """Run `render`, `validate`, `parity` or `snapshots` with the arguments it takes."""
+    usage = (
+        "usage: golden_matrix.py {render,validate} [REF] [--archetype NAME]"
+        " | parity | snapshots"
+    )
+    cells = CELLS
+    if argv[:1] in (["render"], ["validate"]) and "--archetype" in argv:
+        at = argv.index("--archetype")
+        name = "".join(argv[at + 1 : at + 2])
+        cells = tuple(cell for cell in CELLS if cell.archetype == name)
+        if not cells:
+            known = ", ".join(cell.archetype for cell in CELLS)
+            print(f"unknown archetype {name!r}; known: {known}", file=sys.stderr)
+            return 2
+        argv = [*argv[:at], *argv[at + 2 :]]
     commands = ("render", "validate", "parity", "snapshots")
     if not argv or argv[0] not in commands or len(argv) > 3:
         print(usage, file=sys.stderr)
@@ -625,9 +659,9 @@ def main(argv: list[str]) -> int:
         return 2
     ref = argv[1] if len(argv) == 2 else ""
     if argv[0] == "validate":
-        return validate(ref, GOLDENS)
+        return validate(ref, GOLDENS, cells)
     try:
-        render(ref, GOLDENS)
+        render(ref, GOLDENS, cells)
     except RuntimeError as error:
         print(error, file=sys.stderr)
         return 1

@@ -8,6 +8,7 @@ from __future__ import annotations
 import difflib
 import importlib.util
 import json
+import shlex
 import shutil
 import subprocess
 import sys
@@ -167,13 +168,94 @@ def test_validate_runs_setup_then_validate(
     monkeypatch.setattr(matrix, "run", fake_run)
     assert matrix.validate("", tmp_path) == 0
     task = ["task", "-t", "Taskfile.yml"]
+    overrides = _overrides()
     for name in NAMES:
         cell = tmp_path / "working" / name
         cmds = [cmd for cmd, cwd in calls if cwd == cell]
-        assert cmds[0] == [*task, "setup"]
-        assert cmds[1] == [*task, "validate"]
+        assert cmds[0] == [*task, "setup", *overrides]
+        assert cmds[1] == [*task, "validate", *overrides]
     assert ["uv", "sync"] not in [cmd for cmd, _ in calls]
     assert "setup+validate" in capsys.readouterr().out
+
+
+def _overrides() -> list[str]:
+    """The `task` arguments that make a cell run this interpreter's `kiln` and `kiln-devops`."""
+    bin_dir = Path(sys.executable).parent
+    pairs = (("KILN", "kiln"), ("DEVOPS", "kiln-devops"))
+    return [f"{var}={shlex.quote(str(bin_dir / name))}" for var, name in pairs]
+
+
+def _fake_run(
+    matrix: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> list[tuple[list[str], Path]]:
+    """Make every command of *matrix* succeed, and return the calls as they arrive."""
+    calls: list[tuple[list[str], Path]] = []
+    monkeypatch.setattr(matrix, "run", lambda cmd, cwd: not calls.append((cmd, cwd)))
+    return calls
+
+
+def test_validate_checks_the_working_cells_with_this_kiln(
+    matrix: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for ref in ("working", "v1"):
+        for name in NAMES:
+            (tmp_path / ref / name).mkdir(parents=True)
+    calls = _fake_run(matrix, monkeypatch)
+    assert matrix.validate("", tmp_path) == 0
+    tasks = [cmd for cmd, _ in calls if cmd[0] == "task"]
+    assert len(tasks) == 3 * len(NAMES)
+    assert all(cmd[-2:] == _overrides() for cmd in tasks)
+
+    calls.clear()
+    assert matrix.validate("v1", tmp_path) == 0
+    assert calls
+    assert not [arg for cmd, _ in calls for arg in cmd if arg.startswith("KILN=")]
+
+
+@pytest.mark.parametrize("ref", ["", "v1"])
+def test_one_archetype_renders_and_validates_alone(
+    matrix: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ref: str
+) -> None:
+    monkeypatch.setattr(matrix, "GOLDENS", tmp_path)
+    cell = tmp_path / (ref or "working") / ArchetypeName.DOCS_SITE
+    cell.mkdir(parents=True)
+    checked = _fake_run(matrix, monkeypatch)
+    rendered: list[str] = []
+    monkeypatch.setattr(
+        matrix, "render_cell", lambda cell, dest, kiln: rendered.append(dest.name)
+    )
+    argv = [*([ref] if ref else []), "--archetype", ArchetypeName.DOCS_SITE]
+    assert matrix.main(["validate", *argv]) == 0
+    assert {cwd for _, cwd in checked} == {cell}
+    assert matrix.main(["render", *argv]) == 0
+    assert rendered == [ArchetypeName.DOCS_SITE]
+
+
+@pytest.mark.parametrize("command", ["render", "validate"])
+def test_an_unknown_archetype_is_an_error(
+    matrix: ModuleType, capsys: pytest.CaptureFixture[str], command: str
+) -> None:
+    assert matrix.main([command, "--archetype", "nope"]) == 2
+    assert ArchetypeName.DOCS_SITE in capsys.readouterr().err
+
+
+def test_ci_validates_four_archetypes() -> None:
+    workflow = YamlUtils.load(
+        (ROOT / ".github/workflows/golden-render.yml").read_text(encoding="utf-8")
+    )
+    job = workflow["jobs"]["golden-validate"]
+    names = job["strategy"]["matrix"]["archetype"]
+    expected = [
+        ArchetypeName.PYTHON_LIB,
+        ArchetypeName.PYTHON_WEB_APP,
+        ArchetypeName.NODE_LIB,
+        ArchetypeName.DOCS_SITE,
+    ]
+    assert sorted(names) == sorted(expected)
+    assert set(names) <= set(archetypes.shipped())
+    runs = [step.get("run", "") for step in job["steps"]]
+    for command in ("render", "validate"):
+        assert f'task self:golden:{command} ARCHETYPE="$ARCHETYPE"' in runs
 
 
 def test_missing_cell_is_a_fail_row(

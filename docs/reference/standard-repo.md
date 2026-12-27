@@ -247,11 +247,12 @@ source. A rendered repo is reviewed whole but never committed:
    gitignored `.goldens/<ref>/`; `task self:golden:validate` runs each cell's
    gate (`uv sync && task validate`, `actionlint`, `mkdocs build --strict`).
 1. The owner reviews and approves the rendered output before a template change
-   is done. kiln's CI renders every cell on a pull request that changes more
-   than documentation. Each cell's kiln-rendered files (no subprocess output)
-   are also committed under `tests/fixtures/snapshots/`; `task test` fails
-   when they are stale, and `task self:snapshots:update` rewrites them. The
-   full rendered repos under `.goldens/` stay uncommitted.
+   is done. On every pull request that changes more than documentation, kiln's
+   CI renders every cell and validates `python-lib`, `python-web-app`,
+   `node-lib` and `docs-site`. Each cell's kiln-rendered files (no subprocess
+   output) are also committed under `tests/fixtures/snapshots/`; `task test`
+   fails when they are stale, and `task self:snapshots:update` rewrites them.
+   The full rendered repos under `.goldens/` stay uncommitted.
 
 ### Archetype catalogue
 

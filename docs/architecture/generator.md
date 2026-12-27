@@ -143,7 +143,9 @@ depths. Each catches what the one before it cannot.
   every run.
 - **The render matrix.** `kiln new` runs for real in each cell, scaffolders
   included, into the gitignored `.goldens/`. Each cell then runs its own gate,
-  which proves that what kiln renders works together.
+  which proves that what kiln renders works together. On every pull request
+  that changes more than documentation, CI renders every cell and validates
+  the `python-lib`, `python-web-app`, `node-lib` and `docs-site` ones.
 - **Parity.** Cells that share a toolchain are compared with each other, so an
   archetype cannot drift from its siblings unnoticed.
 
