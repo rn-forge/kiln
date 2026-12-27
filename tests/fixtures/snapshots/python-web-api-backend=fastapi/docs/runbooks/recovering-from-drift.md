@@ -22,12 +22,14 @@ different.
 
 ## 2. Decide
 
-- **The edit was a mistake, or a local hack.** Revert it: `task kiln:apply`
-  restores the rendered bytes. Done.
+- **The edit was a mistake, or a local hack.**
+  `task kiln:apply -- --force Taskfile.yml` restores the rendered bytes.
+  Without `--force`, `task kiln:apply` asks first on a terminal, and otherwise
+  refuses. `-- --force-all` approves every file. The edited file is kept under
+  `.rn-forge/kiln/backups/`.
 - **The edit is right and the standard is wrong.** Then the change belongs in
-  kiln, not here: change the template in `rn-forge/kiln`, release kiln, bump
-  this repo's `[kiln] ref` in `.rn-forge/kiln/config.toml`, then run
-  `task kiln:apply` here.
+  kiln, not here: change the template in `rn-forge/kiln`, then take that kiln
+  with `task kiln:upgrade -- <ref>`.
 
 Never leave the third option — the edit in place, the state stale — in a branch
 you intend to merge. CI is checking the committed baseline, not your intent.

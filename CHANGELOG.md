@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- The rendered drift runbook and development guide give the commands that work:
+  `task kiln:apply`, with `--force <path>` for an edited file. kiln's own
+  pages gain an upgrade runbook.
 - The standard kiln renders (`.rn-forge/kiln/standard.md`) now says what kiln
   does: owned files, quality checks, importable packages, dependency rules and
   releases.

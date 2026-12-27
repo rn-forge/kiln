@@ -26,7 +26,7 @@ from rn_forge.commons.runtime.console import OutputMode, console
 
 from tests.conftest import new_repo, snapshot
 
-from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH, STATE_PATH
+from rn_forge.kiln.constants import ArchetypeName, BACKUPS, CONFIG_PATH, STATE_PATH
 from rn_forge.kiln import archetypes, checks
 from rn_forge.kiln.commands.apply import apply
 from rn_forge.kiln.composition import catalog
@@ -123,6 +123,26 @@ def test_force_rewrites_only_the_named_path(repo: Path) -> None:
 
     assert "# edit" not in task_path.read_text(encoding="utf-8")
     assert editorconfig.read_text(encoding="utf-8") == original_editorconfig
+
+
+def test_the_drift_runbook_s_command_restores_the_file(repo: Path) -> None:
+    runbook = Path(__file__).resolve().parents[2] / (
+        "docs/runbooks/recovering-from-drift.md"
+    )
+    [path] = re.findall(
+        r"`task kiln:apply -- --force\s+([^`]+)`", runbook.read_text(encoding="utf-8")
+    )
+    target = repo / path
+    original = target.read_bytes()
+    target.write_bytes(original + b"\n# edit\n")
+    with pytest.raises(AppException):
+        apply()
+
+    apply(force=[path])
+
+    assert target.read_bytes() == original
+    backups = (p for p in (repo / BACKUPS).rglob("*") if p.is_file())
+    assert any(p.read_bytes() == original + b"\n# edit\n" for p in backups)
 
 
 def test_apply_classifies_once_when_refusing_or_forcing_drift(

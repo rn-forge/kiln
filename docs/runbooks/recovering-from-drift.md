@@ -13,19 +13,24 @@ choosing between them is the judgement this runbook exists for.
 
 ```bash
 git diff -- Taskfile.yml
-kiln diff Taskfile.yml
+task kiln:diff -- Taskfile.yml
 ```
 
-`git diff` shows the edit. `kiln diff` shows the edit *against a fresh render*,
-which also tells you whether kiln itself would now produce something different.
+`git diff` shows the edit. `task kiln:diff` shows the edit *against a fresh
+render*, which also tells you whether kiln itself would now produce something
+different.
 
 ## 2. Decide
 
-- **The edit was a mistake, or a local hack.** Revert it: `kiln apply` restores
-  the rendered bytes. Done.
+- **The edit was a mistake, or a local hack.**
+  `task kiln:apply -- --force Taskfile.yml` restores the rendered bytes.
+  Without `--force`, `task kiln:apply` asks first on a terminal, and otherwise
+  refuses. `-- --force-all` approves every file. The edited file is kept under
+  `.rn-forge/kiln/backups/`.
 - **The edit is right and the standard is wrong.** Then the change belongs in
-  kiln, not here: change the template in `rn-forge/kiln`, release kiln, bump
-  this repo's `rn-forge-kiln` pin, then run `kiln apply` here.
+  kiln, not here: change the template in `rn-forge/kiln`, then take that kiln
+  with `task kiln:upgrade -- <ref>`
+  ([Upgrading a repository](upgrading-a-repo.md)).
 
 Never leave the third option — the edit in place, the state stale — in a branch
 you intend to merge. CI is checking the committed baseline, not your intent.
@@ -33,4 +38,4 @@ you intend to merge. CI is checking the committed baseline, not your intent.
 ## 3. If the drift is config, not content
 
 A `config.toml` edit shows up as drift in every file the option touches. Run
-`kiln apply` and review the whole diff at once.
+`task kiln:apply` and review the whole diff at once.

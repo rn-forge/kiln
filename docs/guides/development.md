@@ -35,44 +35,47 @@ SONAR_TOKEN=... task sonar:local
 ## This repo's own skeleton
 
 kiln generates its own skeleton from `.rn-forge/kiln/config.toml` (the
-`python-tool` archetype). Change the config or a template and run `kiln apply`;
-never edit a generated file.
+`python-tool` archetype). Change the config or a template and run
+`task kiln:apply`; never edit a generated file.
 
-## Changing a golden repo
+## Changing a template
 
-The golden repos are the source of truth for the templates, so this is the only
-place a standard change starts.
+1. Edit the template.
 
-1. Make the change in `tests/fixtures/golden/python-tool`, in real files.
+1. Run `task kiln:apply`, so this repository's own generated files match.
 
-1. Run that repo's own gate, from inside it — this is the proof that the change
-   produces a working repo, and nothing else is:
+1. Run `task self:snapshots:update`, then read the snapshot diff.
 
-    ```bash
-    cd tests/fixtures/golden/python-tool
-    uv sync && task validate
-    ```
+1. Add a line under `## [Unreleased]` in `CHANGELOG.md`.
 
-1. Make the same change in every other golden repo it applies to, and re-seed
-   each one's `.rn-forge/kiln/state.json`.
+1. Run `task lint KILN_DOCTOR_FULL=1`.
 
-1. Once the generator exists, the snapshot test fails until the template agrees.
-   Update the template, never the snapshot.
+`task self:golden:render` and `task self:golden:validate` render each archetype
+in full and run its gate.
 
 ## The gate, in full
 
-`task validate` runs, in order: ruff lint, ruff format check, the generated-file
-baseline, the rn-forge dependency contract, the import contracts, the task
-layout and gate-shrink check, the CI entrypoint check, the docs link/structure/
-nav checks, mdformat, pyright strict, pytest, and a strict MkDocs build. The
-policy and docs checks are `kiln doctor`, which comes from the dev group, so
+`task validate` runs `lint`, `typecheck`, `test` and `docs:build`, in that
+order. `lint` runs, in order:
+
+- ruff lint and format check (`python:lint`);
+- the import contracts (`python:lint:imports`);
+- the Markdown, TOML and YAML format checks (`quality:lint:markdown`,
+  `quality:lint:toml`, `quality:lint:yaml`);
+- kiln's own checks (`kiln:doctor`);
+- workflow security (`ci:lint:workflows`);
+- dependency vulnerabilities and licences (`python:lint:audit`,
+  `python:lint:licenses`);
+- this repository's changelog and decision record checks (`self:lint:changelog`,
+  `self:lint:adrs`).
+
+kiln runs from this repository's own environment, not from the dev group, so
 `task setup` is all a cold clone needs.
 
-Two of those are easy to trip by accident:
+Some of those are easy to trip by accident:
 
 - **`kiln:doctor`'s `generated` check** compares every managed file against
-  `.rn-forge/kiln/state.json`. Until `kiln apply` exists that baseline is
-  hand-written, so re-seed it after editing a managed file.
+  `.rn-forge/kiln/state.json`, the baseline `task kiln:apply` writes.
 - **`quality:lint:markdown`** runs mdformat over the files git lists — tracked
   and untracked, less what `.gitignore` ignores — so it must run from a git
   repository's root. `.mdformat.toml`'s `exclude` exempts files git does list.
@@ -81,4 +84,4 @@ Two of those are easy to trip by accident:
 - **`quality:lint:toml`** runs taplo over the same git file list, with
   `.taplo.toml`'s `exclude` for files git lists but the repo does not format.
   A repository created before this check adopts it by adding `taplo` to its
-  dev group, then running `kiln apply` and `task format`.
+  dev group, then running `task kiln:apply` and `task format`.

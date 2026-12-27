@@ -1,4 +1,4 @@
-"""`docs/runbooks/cutover.md`: the one-time move onto kiln."""
+"""The guides and runbooks, kiln's own and the ones it renders."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 import pytest
+from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.kiln.constants import ArchetypeName
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +26,35 @@ STEPS = (
     "Commit in groups, docs first",
     "Merge",
 )
+SNAPSHOTS = ROOT / "tests/fixtures/snapshots"
+PAGES = sorted(
+    page
+    for base in (ROOT, *SNAPSHOTS.iterdir())
+    for folder in ("docs/guides", "docs/runbooks")
+    for page in base.glob(f"{folder}/*.md")
+)
+CODE = re.compile(r"^ *```[^\n]*\n(.*?)^ *```|`([^`]+)`", re.MULTILINE | re.DOTALL)
+TASK_VERB = re.compile(r"(?:^|[\s;&(])task ([a-z][\w:-]*)", re.MULTILINE)
+
+
+def _known_verbs() -> set[str]:
+    known = {"release:evidence"}  # no snapshot switches it on
+    for base in (ROOT, *SNAPSHOTS.iterdir()):
+        root = DocumentUtils.read_document(base / "Taskfile.yml")
+        known.update(root["tasks"])
+        for namespace, path in root["includes"].items():
+            included = DocumentUtils.read_document(base / path)
+            known.update(f"{namespace}:{name}" for name in included["tasks"])
+    return known
+
+
+def _unknown_verbs(text: str, known: set[str]) -> list[str]:
+    return [
+        verb
+        for match in CODE.finditer(text)
+        for verb in TASK_VERB.findall(match[1] or match[2])
+        if verb not in known
+    ]
 
 
 def _text() -> str:
@@ -166,4 +196,40 @@ def test_kiln_s_releasing_steps_say_how_to_read_the_ledger() -> None:
     text = (ROOT / "docs/runbooks/releasing-repo.md").read_text(encoding="utf-8")
 
     for needle in ("### Removing a migration", "gh api", ".metadata.migrations"):
+        assert needle in text, needle
+
+
+@pytest.mark.parametrize("page", PAGES, ids=lambda p: p.relative_to(ROOT).as_posix())
+def test_documented_task_verbs_are_rendered(page: Path) -> None:
+    assert not _unknown_verbs(page.read_text(encoding="utf-8"), _known_verbs())
+
+
+def test_the_task_verb_check_catches_an_unknown_verb() -> None:
+    assert _unknown_verbs("`task kiln:nope`", _known_verbs()) == ["kiln:nope"]
+
+
+def test_the_procedures_make_no_retired_claim() -> None:
+    for page in PAGES:
+        text = page.read_text(encoding="utf-8")
+        flat = " ".join(text.split())
+        for retired in (
+            "tests/fixtures/golden",
+            "Until `kiln apply` exists",
+            "rn-forge-kiln` pin",
+        ):
+            assert retired not in flat, (page, retired)
+        for match in CODE.finditer(text):
+            fence = match[1] or ""
+            assert not re.search(r"^\s*kiln (apply|diff)\b", fence, re.M), page
+        if page.name in ("development.md", "recovering-from-drift.md"):
+            assert "`kiln apply`" not in flat, page
+
+
+def test_the_upgrade_runbook_is_listed_in_the_index() -> None:
+    page = ROOT / "docs/runbooks/upgrading-a-repo.md"
+    index = (ROOT / "docs/runbooks/index.md").read_text(encoding="utf-8")
+
+    assert "](upgrading-a-repo.md)" in index
+    text = page.read_text(encoding="utf-8")
+    for needle in ("task kiln:upgrade -- <ref>", "FORCE=1", "task kiln:pin"):
         assert needle in text, needle

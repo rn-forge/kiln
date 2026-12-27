@@ -23,8 +23,8 @@ installed environments too, so it asks first (`--yes` skips the question); run
 
 ## After changing a generated file
 
-Don't. Change `.rn-forge/kiln/config.toml` and run `kiln apply`. If you edited
-one anyway, `task lint` will tell you which file drifted and from what.
+Don't. Change `.rn-forge/kiln/config.toml` and run `task kiln:apply`. If you
+edited one anyway, `task lint` will tell you which file drifted and from what.
 
 ## After adding a docs page
 
