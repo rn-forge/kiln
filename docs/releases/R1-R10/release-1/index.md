@@ -46,7 +46,7 @@ generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
 | [F18.15 — Docs a new reader can follow](../../../specs/epics/E11-E20/E18-kiln-simplification/F18.15-docs-a-new-reader-can-follow.md) | E18 | New |
 | [F18.16 — A failed command leaves the repository usable](../../../specs/epics/E11-E20/E18-kiln-simplification/F18.16-a-failed-command-leaves-the-repository-usable.md) | E18 | Active |
 | [F18.17 — CI runs the checks it implies](../../../specs/epics/E11-E20/E18-kiln-simplification/F18.17-ci-runs-the-checks-it-implies.md) | E18 | New |
-| [F18.18 — The board renderer is split](../../../specs/epics/E11-E20/E18-kiln-simplification/F18.18-the-board-renderer-is-split.md) | E18 | New |
+| [F18.18 — The board renderer is split](../../../specs/epics/E11-E20/E18-kiln-simplification/F18.18-the-board-renderer-is-split.md) | E18 | Active |
 | [F31.1 — The archetype catalogue and its selectors](../../../specs/epics/E31-E40/E31-archetypes/F31.1-catalogue-and-selectors.md) | E31 | Closed |
 | [F31.2 — A new Python repository](../../../specs/epics/E31-E40/E31-archetypes/F31.2-new-python-repository.md) | E31 | Closed |
 | [F31.3 — A new web repository](../../../specs/epics/E31-E40/E31-archetypes/F31.3-web-repository.md) | E31 | Closed |

@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 from collections.abc import Iterable
+from dataclasses import dataclass
 
 from rn_forge.commons.text.markdown import MarkdownUtils
 
@@ -69,13 +70,22 @@ def _release_rows(work: Work) -> list[str]:
     return rows
 
 
-def _backlog(work: Work) -> dict[str, dict[int, list[str]]]:
-    """Backlog cells by section (`New`, `Deferred`), then by epic number."""
-    epics = {epic.number: epic for epic in work.epics}
+@dataclass(frozen=True)
+class _Item:
+    """A feature or feature row with no release."""
+
+    epic_number: int
+    id: str
+    file: str | None
+    state: str
+    tags: set[str]
+
+
+def _unscheduled(work: Work) -> list[_Item]:
+    """The features with no `Iteration`, then the rows whose ID has no feature file."""
     by_id = {(f.epic_dir, f.id) for f in work.features}
-    # (epic number, feature id, file, state, tags)
-    items: list[tuple[int, str, str | None, str, set[str]]] = [
-        (
+    items = [
+        _Item(
             f.epic_number,
             f.id,
             f.page.path.name,
@@ -85,36 +95,56 @@ def _backlog(work: Work) -> dict[str, dict[int, list[str]]]:
         for f in work.features
         if f.iteration is None
     ]
+    # A row whose ID has a file in this epic is that feature, however linked.
+    items += [
+        _Item(
+            epic.number,
+            row.id,
+            None,
+            row.state,
+            tag_set(row.tags) or tag_set(epic.page.get("Tags")),
+        )
+        for epic in work.epics
+        for row in epic.rows
+        if (epic.dir, row.id) not in by_id
+    ]
+    return items
+
+
+def _section(state: str, tags: set[str]) -> str | None:
+    """The backlog section for *state* and *tags*, or `None` if not listed."""
+    if state == "Removed":
+        return None
+    if "deferred" in tags:
+        return "Deferred"
+    return "New" if state == "New" else None
+
+
+def _add_empty_epics(work: Work, cells: dict[str, dict[int, list[str]]]) -> None:
+    """Add to *cells* each `New` epic with no feature files and no rows."""
+    with_files = {f.epic_number for f in work.features}
     for epic in work.epics:
-        epic_tags = tag_set(epic.page.get("Tags"))
-        for row in epic.rows:
-            # A row whose ID has a file in this epic is that feature, however linked.
-            if (epic.dir, row.id) not in by_id:
-                items.append(
-                    (
-                        epic.number,
-                        row.id,
-                        None,
-                        row.state,
-                        tag_set(row.tags) or epic_tags,
-                    )
-                )
+        empty = epic.number not in with_files and not epic.rows
+        if empty and epic.page.get("State") == "New":
+            name = _section("New", tag_set(epic.page.get("Tags"))) or "New"
+            cells.setdefault(name, {})[epic.number] = [_NO_FEATURES]
 
-    def section(state: str, tags: set[str]) -> str | None:
-        if "deferred" in tags:
-            return "Deferred"
-        return "New" if state == "New" else None
 
+def _backlog(work: Work) -> dict[str, dict[int, list[str]]]:
+    """Backlog cells by section (`New`, `Deferred`), then by epic number."""
+    epics = {epic.number: epic for epic in work.epics}
     grouped: dict[str, dict[int, list[tuple[tuple[int, ...], str]]]] = {}
-    for number, feature_id, file, state, tags in items:
-        name = section(state, tags) if state != "Removed" else None
+    for item in _unscheduled(work):
+        name = _section(item.state, item.tags)
         if name is None:
             continue
         text = (
-            f"[{feature_id}](epics/{epics[number].dir}/{file})" if file else feature_id
+            f"[{item.id}](epics/{epics[item.epic_number].dir}/{item.file})"
+            if item.file
+            else item.id
         )
-        grouped.setdefault(name, {}).setdefault(number, []).append(
-            (_id_key(feature_id), text)
+        grouped.setdefault(name, {}).setdefault(item.epic_number, []).append(
+            (_id_key(item.id), text)
         )
     cells = {
         name: {
@@ -123,12 +153,32 @@ def _backlog(work: Work) -> dict[str, dict[int, list[str]]]:
         }
         for name, by_epic in grouped.items()
     }
-    for epic in work.epics:
-        has_files = any(f.epic_number == epic.number for f in work.features)
-        if epic.page.get("State") == "New" and not has_files and not epic.rows:
-            name = section("New", tag_set(epic.page.get("Tags"))) or "New"
-            cells.setdefault(name, {})[epic.number] = [_NO_FEATURES]
+    _add_empty_epics(work, cells)
     return cells
+
+
+def _backlog_table(
+    name: str, cells: dict[int, list[str]], epics: dict[int, Epic]
+) -> list[str]:
+    """The lines of the *name* backlog section, one row for each epic in *cells*."""
+    deferred = name == "Deferred"
+    lines = [
+        "",
+        f"### {name}",
+        "",
+        "| Epic | Features | Entry criteria |" if deferred else "| Epic | Features |",
+        "| -- | -- | -- |" if deferred else "| -- | -- |",
+    ]
+    for number in sorted(cells):
+        epic = epics[number]
+        row = f"| [{epic.page.title}](epics/{epic.dir}/index.md) | {', '.join(cells[number])} |"
+        if deferred:
+            criteria = epic.page.get("Entry criteria")
+            row += (
+                f" {_rebase_links(criteria, epic.dir) if criteria else _PER_FEATURE} |"
+            )
+        lines.append(row)
+    return lines
 
 
 def _rebase_links(cell: str, epic_dir: str) -> str:
@@ -162,25 +212,8 @@ def render_board(work: Work) -> str:
     else:
         lines.append("Features with no Iteration, by State and epic.")
     for name in ("New", "Deferred"):
-        if name not in backlog:
-            continue
-        deferred = name == "Deferred"
-        lines += [
-            "",
-            f"### {name}",
-            "",
-            "| Epic | Features | Entry criteria |"
-            if deferred
-            else "| Epic | Features |",
-            "| -- | -- | -- |" if deferred else "| -- | -- |",
-        ]
-        for number in sorted(backlog[name]):
-            epic = epics[number]
-            row = f"| [{epic.page.title}](epics/{epic.dir}/index.md) | {', '.join(backlog[name][number])} |"
-            if deferred:
-                criteria = epic.page.get("Entry criteria")
-                row += f" {_rebase_links(criteria, epic.dir) if criteria else _PER_FEATURE} |"
-            lines.append(row)
+        if name in backlog:
+            lines += _backlog_table(name, backlog[name], epics)
     return _body(lines)
 
 

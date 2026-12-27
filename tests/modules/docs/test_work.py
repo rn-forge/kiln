@@ -271,6 +271,95 @@ def test_a_bare_row_with_a_file_is_listed_once(tmp_path: Path) -> None:
     _stable(BOARD_BLOCK, board)
 
 
+_ROWS_HEAD = "\n| ID | Feature | State | Tags |\n| -- | -- | -- | -- |\n"
+_DEFERRED_E3 = (
+    "# E3 — Three\n\n" + TABLE + "| **State** | New |\n| **Tags** | deferred |\n"
+)
+_E3 = "specs/epics/E1-E10/E3-z/index.md"
+_E3_LINK = "[E3 — Three](epics/E1-E10/E3-z/index.md)"
+
+
+def _feature_page(fid: str, state: str, extra: str = "") -> str:
+    return f"# {fid} — T\n\n" + TABLE + f"| **State** | {state} |\n" + extra
+
+
+def test_a_row_without_tags_takes_its_epics_tags(tmp_path: Path) -> None:
+    epic = _DEFERRED_E3 + _ROWS_HEAD + "| F3.1 | Old | New | |\n"
+    board = render_board(_tree(tmp_path, {_E3: epic}))
+    assert (
+        "### Deferred\n\n| Epic | Features | Entry criteria |\n| -- | -- | -- |\n"
+        f"| {_E3_LINK} | F3.1 | Per feature; see the epic. |\n"
+    ) in board
+    assert "### New" not in board
+
+
+def test_a_feature_file_does_not_take_its_epics_tags(tmp_path: Path) -> None:
+    files = {
+        _E3: _DEFERRED_E3,
+        "specs/epics/E1-E10/E3-z/F3.1-a.md": _feature_page("F3.1", "New"),
+    }
+    board = render_board(_tree(tmp_path, files))
+    assert (
+        "### New\n\n| Epic | Features |\n| -- | -- |\n"
+        f"| {_E3_LINK} | [F3.1](epics/E1-E10/E3-z/F3.1-a.md) |\n"
+    ) in board
+    assert "### Deferred" not in board
+
+
+def test_a_removed_feature_is_not_in_the_backlog(tmp_path: Path) -> None:
+    files = {
+        "specs/epics/E1-E10/E1-x/index.md": EPIC,
+        "specs/epics/E1-E10/E1-x/F1.1-a.md": _feature_page("F1.1", "Removed"),
+        "specs/epics/E1-E10/E1-x/F1.2-b.md": _feature_page(
+            "F1.2", "Removed", "| **Tags** | deferred |\n"
+        ),
+    }
+    board = render_board(_tree(tmp_path, files))
+    assert "Every feature is on a release or Removed." in board
+    assert "F1.1" not in board
+    assert "F1.2" not in board
+
+
+def test_an_active_deferred_row_is_listed_as_deferred(tmp_path: Path) -> None:
+    epic = EPIC + _ROWS_HEAD + "| F1.1 | A | Active | deferred |\n"
+    board = render_board(_tree(tmp_path, {"specs/epics/E1-E10/E1-x/index.md": epic}))
+    assert (
+        "### Deferred\n\n| Epic | Features | Entry criteria |\n| -- | -- | -- |\n"
+        "| [E1 — Epic](epics/E1-E10/E1-x/index.md) | F1.1 "
+        "| Per feature; see the epic. |\n"
+    ) in board
+    assert "### New" not in board
+
+
+def test_a_new_epic_with_no_features_is_listed_by_its_tags(tmp_path: Path) -> None:
+    files = {
+        "specs/epics/E1-E10/E2-y/index.md": (
+            "# E2 — Two\n\n" + TABLE + "| **State** | New |\n"
+        ),
+        _E3: _DEFERRED_E3 + "| **Entry criteria** | when asked |\n",
+    }
+    board = render_board(_tree(tmp_path, files))
+    assert (
+        "### New\n\n| Epic | Features |\n| -- | -- |\n"
+        "| [E2 — Two](epics/E1-E10/E2-y/index.md) | — |\n"
+        "\n### Deferred\n\n| Epic | Features | Entry criteria |\n| -- | -- | -- |\n"
+        f"| {_E3_LINK} | — | when asked |\n"
+    ) in board
+
+
+def test_backlog_features_are_in_number_order(tmp_path: Path) -> None:
+    epic = EPIC + _ROWS_HEAD + "| F1.10 | C | New | |\n| F1.9 | B | New | |\n"
+    files = {
+        "specs/epics/E1-E10/E1-x/index.md": epic,
+        "specs/epics/E1-E10/E1-x/F1.2-a.md": _feature_page("F1.2", "New"),
+    }
+    board = render_board(_tree(tmp_path, files))
+    assert (
+        "| [E1 — Epic](epics/E1-E10/E1-x/index.md) "
+        "| [F1.2](epics/E1-E10/E1-x/F1.2-a.md), F1.9, F1.10 |\n"
+    ) in board
+
+
 def test_render_scope_orders_features_numerically(tmp_path: Path) -> None:
     def feature(fid: str, state: str) -> str:
         return (

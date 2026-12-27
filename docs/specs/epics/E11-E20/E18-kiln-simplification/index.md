@@ -26,7 +26,7 @@
 | [F18.15 — Docs a new reader can follow](F18.15-docs-a-new-reader-can-follow.md) | New | release-1 | 4 New |
 | [F18.16 — A failed command leaves the repository usable](F18.16-a-failed-command-leaves-the-repository-usable.md) | Active | release-1 | 3 New · 1 Closed |
 | [F18.17 — CI runs the checks it implies](F18.17-ci-runs-the-checks-it-implies.md) | New | release-1 | 3 New |
-| [F18.18 — The board renderer is split](F18.18-the-board-renderer-is-split.md) | New | release-1 | 1 New |
+| [F18.18 — The board renderer is split](F18.18-the-board-renderer-is-split.md) | Active | release-1 | 1 Closed |
 
 <!-- END derived features -->
 
