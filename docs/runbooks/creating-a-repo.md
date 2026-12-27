@@ -18,10 +18,10 @@ Ask what the repo *ships*, not what it contains.
 | several independently versioned UI libraries | `node-lib` |
 | a standalone Nx frontend against remote APIs | `node-web-app` *(deferred)* |
 
-Then choose the flags: `--backend django|fastapi` for the web archetypes,
-`--frontend angular|react|svelte` for `python-web-app`. A flag value with no
-golden repo is `untested` and `kiln new` refuses it without `--allow-untested`;
-so is an archetype with no adopter.
+Then choose the flags: `--backend fastapi` for the web archetypes and
+`--frontend angular` for `python-web-app`. `django` is `untested` and has no
+starter code. A flag value with no golden repo is `untested` and `kiln new`
+refuses it without `--allow-untested`; so is an archetype with no adopter.
 
 Rules of thumb for the awkward cases:
 
@@ -44,20 +44,23 @@ real work, but bounded and reviewable. Bending an existing archetype is neither.
 
 ## 2. Generate
 
+If you have no kiln yet, see
+[Get kiln](https://github.com/rn-forge/kiln/blob/feature/v1/README.md#get-kiln).
+
 ```bash
-kiln new ../my-repo --archetype python-app --yes
+kiln new ../my-repo --archetype python-app --owner my-org --yes
 ```
 
-Without `--yes` this previews and writes nothing. Every prompt has a flag, so
-the same command is what an agent runs unattended. `kiln new` refuses a
+Without `--yes`, on a terminal, `kiln new` asks for missing values, previews,
+then asks whether to create the repository, and writes when the answer is yes.
+With `--dry-run`, or with no terminal, it only previews. Every prompt has a
+flag, so the same command is what an agent runs unattended. `kiln new` refuses a
 non-empty directory.
 
-`kiln new` does not initialize Git. Create the repository and make the first
-commit yourself:
+`kiln new` runs `git init` and commits nothing. Make the first commit yourself:
 
 ```bash
 cd ../my-repo
-git init
 git add -A
 git commit -m "Initial commit from kiln new"
 ```
@@ -77,9 +80,9 @@ whole, leaving no directory, if any member does not generate.
 
 What it does, in order, is the apply sequence in
 [the workspace architecture](../architecture/workspace.md#apply-sequence). Step
-2 shells out to `uv init` (and `pnpm create` / `nx g` for the `-ng` archetypes)
-and then reconciles the result; kiln never templates another tool's scaffold
-output.
+2 shells out to `uv init` (and `create-nx-workspace` with `nx g` for
+`python-web-app` and `node-lib`) and then reconciles the result; kiln never
+templates another tool's scaffold output.
 
 ### A node-lib's libraries
 

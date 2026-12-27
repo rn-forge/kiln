@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 MODULE_MARKED = (
+    "tests/test_docs_commands.py",
     "tests/test_docs_reference.py",
     "tests/test_docs_runbooks.py",
     "tests/test_yaml_formatter_choice.py",

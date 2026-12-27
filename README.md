@@ -4,20 +4,39 @@ The rn-forge repository generator, and the canon it generates against.
 
 kiln owns anything deterministic about a repository: the `.rn-forge/` umbrella,
 `Taskfile.yml` and `tasks/**`, the docs tree and its MkDocs site, the workflows,
-and kiln's fenced block in `AGENTS.md`, and seeds `README.md`, `CLAUDE.md` and
-`AGENTS.md`. Every managed file — or every fenced block inside a shared file —
-has exactly one owner, and kiln is it.
+and kiln's fenced block in `AGENTS.md`, and seeds `README.md`. Every managed
+file — or every fenced block inside a shared file — has exactly one owner, and
+kiln is it.
 
-**kiln is a developer tool, and a pinned dev dependency of every repo it
-generates.** CI runs that pinned kiln through `task validate` to check the
-committed `.rn-forge/kiln/state.json` baseline. It never writes a generated file
-([ADR-0006](docs/adr/ADR-0006.md)).
+**kiln is a developer tool, not a dependency.** A repository pins it as
+`[kiln] ref` in `.rn-forge/kiln/config.toml`, and `task` runs that kiln outside
+the repository's lock. CI runs that pinned kiln through `task validate` to check
+the committed `.rn-forge/kiln/state.json` baseline. It never writes a generated
+file ([ADR-0006](docs/adr/ADR-0006.md)).
+
+## Get kiln
+
+`uv` and `task` must be installed. Run kiln once, without installing it:
 
 ```bash
-kiln new ../my-repo --archetype python-tool --yes
-kiln apply
-kiln doctor
+uvx --from "rn-forge-kiln @ git+https://github.com/rn-forge/kiln@feature/v1" \
+  kiln new ../my-repo --archetype python-tool --owner my-org --yes
 ```
+
+Or install it, then use it:
+
+```bash
+uvx --from "rn-forge-kiln @ git+https://github.com/rn-forge/kiln@feature/v1" \
+  kiln self install --ref feature/v1
+source ~/.rn-forge/env.sh
+kiln new ../my-repo --archetype python-tool --owner my-org --yes
+```
+
+`env.sh` puts `kiln` on the path. The `source` line belongs in your shell's rc
+file, before `compinit`; the install prints it too.
+
+In the new repository, run `task setup` and then `task validate`; the details
+are in [Creating a repository](docs/runbooks/creating-a-repo.md).
 
 ## Where kiln is
 
