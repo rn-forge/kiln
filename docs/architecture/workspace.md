@@ -72,8 +72,12 @@ once; the repository and Dependabot own them afterwards, so an additive pykit
 release needs only a new lock, and packages released at different times can be
 taken together. `uv.lock` records exact versions and hashes. kiln raises a floor
 only when its templates call a newer API. kiln's own pykit dependencies are
-ranges too, resolved in kiln's separate environment. The forms the check accepts
-are in [the dependency set](../reference/standard-repo.md#3-the-dependency-set).
+ranges too, resolved in kiln's separate environment. ngkit works the same way:
+`kiln new` adds its npm package to an Angular web app once. The coupling between
+kiln and these libraries is one of releases, not imports, so anything kiln would
+rewrite on each of their releases would turn that release into a kiln commit.
+The forms the check accepts are in
+[the dependency set](../reference/standard-repo.md#3-the-dependency-set).
 
 ## Apply sequence
 

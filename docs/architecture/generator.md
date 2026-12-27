@@ -110,7 +110,13 @@ The `docs` module renders the records that apply to a configuration into
 catalogue in `modules/core/architecture.py` gives each record its condition on
 layout, backend, frontend and CLI table, so a repository gets the union of what
 applies. A record an import contract can enforce is enforced in kiln's block of
-`.importlinter`.
+`.importlinter`: the layers contract for dependencies pointing inward, the edge
+contract for the web framework and the independence contract for command
+modules. The rest is left to review and to the type checker. Every layer is
+optional, because a tier exists only once code needs it. The edge contract
+covers the modules below `domain` and `services`, not an import in either
+package's own `__init__.py`: naming the package would fail every repository that
+has not created it, and a render reads only the configuration.
 
 `kiln new` and `kiln generate package` may also write starter source: working
 plumbing that uses the declared rn-forge libraries. `apply` never writes it

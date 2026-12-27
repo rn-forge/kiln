@@ -245,6 +245,12 @@ generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
 | [F38.7 — Migrations](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.7-migrations.md) | E38 | Closed |
 | [F38.8 — Moving an existing repository onto kiln](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.8-moving-an-existing-repository.md) | E38 | Closed |
 | [F38.9 — A generated repository works as generated](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.9-generated-repository-works.md) | E38 | Closed |
+| [F39.1 — kiln on the rn-forge libraries](../../../specs/epics/E31-E40/E39-dependencies-and-baseline/F39.1-kiln-on-pykit.md) | E39 | Closed |
+| [F39.2 — A repository's rn-forge dependencies](../../../specs/epics/E31-E40/E39-dependencies-and-baseline/F39.2-repository-dependencies.md) | E39 | Closed |
+| [F39.3 — One version, on the package that ships](../../../specs/epics/E31-E40/E39-dependencies-and-baseline/F39.3-one-version.md) | E39 | Closed |
+| [F39.4 — Modules that pykit replaces are banned](../../../specs/epics/E31-E40/E39-dependencies-and-baseline/F39.4-replacement-bans.md) | E39 | Closed |
+| [F39.5 — Import contracts](../../../specs/epics/E31-E40/E39-dependencies-and-baseline/F39.5-import-contracts.md) | E39 | Closed |
+| [F39.6 — The architecture baseline](../../../specs/epics/E31-E40/E39-dependencies-and-baseline/F39.6-architecture-baseline.md) | E39 | Closed |
 | [F40.1 — Versioning and changelogs](../../../specs/epics/E31-E40/E40-releases/F40.1-versioning-and-changelogs.md) | E40 | Closed |
 | [F40.2 — Publishing to PyPI](../../../specs/epics/E31-E40/E40-releases/F40.2-publishing-to-pypi.md) | E40 | Closed |
 | [F40.3 — Releasing a node library](../../../specs/epics/E31-E40/E40-releases/F40.3-releasing-a-node-library.md) | E40 | Closed |
