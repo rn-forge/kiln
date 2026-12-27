@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import shlex
 from pathlib import Path
 from typing import Annotated, Any, NoReturn
 
@@ -94,11 +95,23 @@ def upgrade(
         raise AppException("upgrade.target-failed: the kiln at {} exited {}", new, rc)
 
 
-def _status(root: Path) -> list[str]:
+def _status(root: Path) -> tuple[list[str], list[str]]:
+    """The changed paths: tracked and untracked."""
     status = process.run(
-        "git-status", "git", "status", "--porcelain", "--untracked-files=all", cwd=root
+        "git-status",
+        "git",
+        "status",
+        "--porcelain",
+        "-z",
+        "--no-renames",
+        "--untracked-files=all",
+        cwd=root,
     ).stdout
-    return (status or "").splitlines()
+    tracked: list[str] = []
+    untracked: list[str] = []
+    for entry in filter(None, (status or "").split("\0")):
+        (untracked if entry.startswith("??") else tracked).append(entry[3:])
+    return tracked, untracked
 
 
 def _task(root: Path, verb: str) -> int:
@@ -142,8 +155,24 @@ def _roll_back(root: Path, footprint: cycle.Footprint, verb: str) -> NoReturn:
         if _task(root, "setup")
         else ""
     )
-    paths = ", ".join(line[3:] for line in _status(root))
-    residual = f"; still changed: {paths}" if paths else ""
+    tracked, untracked = _status(root)
+    residual = ""
+    if tracked:
+        command = f"git restore --staged --worktree -- {shlex.join(tracked)}"
+        console.rich.print(
+            "If no other session wrote these files, run this from the repository "
+            f"root to put them back:\n{command}",
+            markup=False,
+            soft_wrap=True,
+        )
+        paths = console.escape(", ".join(tracked))
+        residual += f"; still changed: {paths} (the command above puts them back)"
+    if untracked:
+        paths = console.escape(", ".join(untracked))
+        residual += (
+            f"; still untracked: {paths} "
+            "(commit, move or delete them before the next upgrade)"
+        )
     raise AppException(
         "upgrade.failed: task {} failed; the previous pin, files and locks "
         "are restored{}{}",
@@ -154,7 +183,7 @@ def _roll_back(root: Path, footprint: cycle.Footprint, verb: str) -> NoReturn:
 
 
 def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -> None:
-    if _status(root):
+    if any(_status(root)):
         raise AppException(
             "upgrade.dirty: the working tree has uncommitted or untracked changes "
             "— commit or stash them, so a failed upgrade can be restored"
@@ -176,7 +205,7 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
 
     # The tree was clean before the apply, so a clean tree now means nothing
     # changed and the committed state has already been validated.
-    if not _status(root):
+    if not any(_status(root)):
         console.info("already up to date at {}; nothing to validate", target_ref)
         cycle.prune_backups(root)
         return

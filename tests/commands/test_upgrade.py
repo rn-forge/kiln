@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import tomllib
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
@@ -424,6 +425,120 @@ def test_target_restores_pin_files_and_lock_after_failed_validate(
     assert _files(repo.root) == before
     assert not managed.exists()
     assert ignored.read_text(encoding="utf-8") == "keep me"
+
+
+def _commit_files(root: Path, *names: str) -> None:
+    for name in names:
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("committed\n", encoding="utf-8")
+    _commit(root, "fixture files")
+
+
+def _edit(root: Path, *names: str) -> None:
+    for name in names:
+        with (root / name).open("a", encoding="utf-8") as handle:
+            handle.write("edited\n")
+
+
+def _fail_gate_after(repo: Repo, ref: str, write: Callable[[], object]) -> str:
+    repo.before_validate = lambda: (write(), None)[1]
+    repo.exit_codes[("task", "validate")] = [1]
+    with pytest.raises(AppException, match="upgrade.failed") as failed:
+        upgrade(target_ref=ref)
+    return str(failed.value)
+
+
+def _restore_command(output_text: str) -> str:
+    (command,) = [
+        line for line in output_text.splitlines() if line.startswith("git restore")
+    ]
+    return command
+
+
+def _run_in_shell(root: Path, command: str) -> None:
+    subprocess.run(command, shell=True, cwd=root, check=True)
+
+
+def test_failed_upgrade_lists_tracked_and_untracked_paths_apart(
+    repo: Repo, kiln_remote_sha: str
+) -> None:
+    def write() -> None:
+        _edit(repo.root, "README.md")
+        (repo.root / "notes.txt").write_text("note\n", encoding="utf-8")
+
+    message = _fail_gate_after(repo, kiln_remote_sha, write)
+
+    changed, _, untracked = message.partition("still changed: ")[2].partition(
+        "; still untracked: "
+    )
+    assert "README.md" in changed
+    assert "notes.txt" not in changed
+    assert "notes.txt" in untracked
+
+
+def test_failed_upgrade_restore_command_clears_the_tree(
+    repo: Repo, kiln_remote_sha: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    names = [f"docs/a-rather-long-file-name-number-{n}.md" for n in range(3)]
+    _commit_files(repo.root, *names)
+    capsys.readouterr()
+
+    _fail_gate_after(
+        repo, kiln_remote_sha, lambda: _edit(repo.root, "README.md", *names)
+    )
+
+    command = _restore_command(capsys.readouterr().out)
+    assert len(command) > 80
+    _run_in_shell(repo.root, command)
+    assert git(repo.root, "status", "--porcelain", "--untracked-files=all") == ""
+    repo.before_validate = None
+    upgrade(target_ref=kiln_remote_sha)
+    assert repo.task_calls[-1] == ("task", "validate")
+
+
+def test_failed_upgrade_names_a_path_with_a_space_and_a_renamed_file(
+    repo: Repo, kiln_remote_sha: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _commit_files(repo.root, "docs/a b.md", "docs/old.md")
+    capsys.readouterr()
+
+    def write() -> None:
+        _edit(repo.root, "docs/a b.md")
+        git(repo.root, "mv", "docs/old.md", "docs/new.md")
+
+    message = _fail_gate_after(repo, kiln_remote_sha, write)
+
+    changed = message.partition("still changed: ")[2]
+    for name in ("docs/a b.md", "docs/old.md", "docs/new.md"):
+        assert name in changed
+    assert '"' not in changed
+    assert "->" not in changed
+    _run_in_shell(repo.root, _restore_command(capsys.readouterr().out))
+    assert git(repo.root, "status", "--porcelain", "--untracked-files=all") == ""
+
+
+def test_failed_upgrade_command_keeps_brackets(
+    repo: Repo, kiln_remote_sha: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _commit_files(repo.root, "docs/[draft].md")
+    capsys.readouterr()
+
+    _fail_gate_after(repo, kiln_remote_sha, lambda: _edit(repo.root, "docs/[draft].md"))
+
+    assert "docs/[draft].md" in _restore_command(capsys.readouterr().out)
+
+
+def test_failed_upgrade_that_left_nothing_changed_gives_no_advice(
+    repo: Repo, kiln_remote_sha: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    repo.exit_codes[("task", "validate")] = [1]
+    with pytest.raises(AppException, match="upgrade.failed") as failed:
+        upgrade(target_ref=kiln_remote_sha)
+
+    for text in (str(failed.value), capsys.readouterr().out):
+        assert "still " not in text
+        assert "git restore" not in text
 
 
 FLAT_EPIC = Path("docs/specs/epics/E3-flat")
