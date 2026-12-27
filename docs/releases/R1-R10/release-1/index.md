@@ -43,10 +43,10 @@ generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
 | [F18.12 — The review defects release 1 takes](../../../specs/epics/E11-E20/E18-kiln-simplification/F18.12-release-1-review-defects.md) | E18 | Closed |
 | [F18.13 — Build briefs outside the record](../../../specs/epics/E11-E20/E18-kiln-simplification/F18.13-build-briefs-outside-the-record.md) | E18 | Closed |
 | [F18.14 — A kiln pin is a commit](../../../specs/epics/E11-E20/E18-kiln-simplification/F18.14-a-pin-is-a-commit.md) | E18 | Closed |
-| [F18.15 — Docs a new reader can follow](../../../specs/epics/E11-E20/E18-kiln-simplification/F18.15-docs-a-new-reader-can-follow.md) | E18 | Active |
-| [F18.16 — A failed command leaves the repository usable](../../../specs/epics/E11-E20/E18-kiln-simplification/F18.16-a-failed-command-leaves-the-repository-usable.md) | E18 | Active |
-| [F18.17 — CI runs the checks it implies](../../../specs/epics/E11-E20/E18-kiln-simplification/F18.17-ci-runs-the-checks-it-implies.md) | E18 | Active |
-| [F18.18 — The board renderer is split](../../../specs/epics/E11-E20/E18-kiln-simplification/F18.18-the-board-renderer-is-split.md) | E18 | Active |
+| [F18.15 — Docs a new reader can follow](../../../specs/epics/E11-E20/E18-kiln-simplification/F18.15-docs-a-new-reader-can-follow.md) | E18 | Closed |
+| [F18.16 — A failed command leaves the repository usable](../../../specs/epics/E11-E20/E18-kiln-simplification/F18.16-a-failed-command-leaves-the-repository-usable.md) | E18 | Closed |
+| [F18.17 — CI runs the checks it implies](../../../specs/epics/E11-E20/E18-kiln-simplification/F18.17-ci-runs-the-checks-it-implies.md) | E18 | Closed |
+| [F18.18 — The board renderer is split](../../../specs/epics/E11-E20/E18-kiln-simplification/F18.18-the-board-renderer-is-split.md) | E18 | Closed |
 | [F31.1 — The archetype catalogue and its selectors](../../../specs/epics/E31-E40/E31-archetypes/F31.1-catalogue-and-selectors.md) | E31 | Closed |
 | [F31.2 — A new Python repository](../../../specs/epics/E31-E40/E31-archetypes/F31.2-new-python-repository.md) | E31 | Closed |
 | [F31.3 — A new web repository](../../../specs/epics/E31-E40/E31-archetypes/F31.3-web-repository.md) | E31 | Closed |

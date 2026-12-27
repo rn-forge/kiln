@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- A failed `kiln upgrade` lists the files its gate left changed, tracked and
+  untracked apart, and prints the `git restore` command for the tracked ones.
+  Ctrl-C during the gate now restores the previous pin, files and locks, also
+  with `--force`.
+- `kiln apply --dry-run` no longer crashes on a link to a parent directory, and
+  no longer reports a relink for a linked page.
+- `kiln configure` and `kiln generate package` refuse to run when the config
+  pins another kiln, as `kiln apply` does.
 - The rendered drift runbook and development guide give the commands that work:
   `task kiln:apply`, with `--force <path>` for an edited file. kiln's own
   pages gain an upgrade runbook.
