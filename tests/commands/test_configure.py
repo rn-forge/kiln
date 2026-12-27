@@ -16,6 +16,7 @@ from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
 from rn_forge.kiln.commands.configure import configure
 from rn_forge.kiln.commands.doctor import doctor
 from rn_forge.kiln.composition import cycle
+from rn_forge.kiln.modules.core import kiln_ref
 
 WRITE = "Write config.toml and apply?"
 
@@ -164,3 +165,23 @@ def test_configure_outside_a_repository_fails(
 
     with pytest.raises(AppException):
         configure()
+
+
+def test_configure_refuses_when_the_config_pins_another_kiln(
+    repo: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    fake_install: Callable[..., Path],
+    kiln_remote_sha: str,
+) -> None:
+    fake_install()
+    kiln_ref.write_pin(repo / CONFIG_PATH, kiln_remote_sha, None)
+    terminal = _terminal(monkeypatch)
+    before = snapshot(repo)
+
+    with pytest.raises(AppException) as raised:
+        configure()
+
+    assert "kiln.pin-mismatch" in str(raised.value)
+    assert f"task kiln:pin -- {kiln_remote_sha}" in str(raised.value)
+    assert terminal.questions == []
+    assert snapshot(repo) == before

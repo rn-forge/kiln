@@ -16,7 +16,7 @@ import re
 import shutil
 import subprocess
 import tomllib
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
@@ -34,6 +34,7 @@ from rn_forge.kiln import main
 from rn_forge.kiln.commands.apply import apply
 from rn_forge.kiln.commands.generate import generate_app, generate_package
 from rn_forge.kiln.commands.new import new
+from rn_forge.kiln.modules.core import kiln_ref
 from rn_forge.kiln.modules.docs.nav import NAV_BLOCK
 from rn_forge.kiln.modules.docs.scaffold import PACKAGE_SEEDS
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH, STATE_PATH
@@ -555,3 +556,21 @@ def test_generate_then_validate_an_app(tmp_path: Path) -> None:
     assert done.returncode == 0, done.stderr
     done = _run_task(root, "validate", *_tools())
     assert done.returncode == 0, done.stderr
+
+
+def test_generate_package_refuses_when_the_config_pins_another_kiln(
+    tmp_path: Path,
+    fake_install: Callable[..., Path],
+    kiln_remote_sha: str,
+) -> None:
+    root = _lib(tmp_path, HTTPS)
+    fake_install()
+    kiln_ref.write_pin(root / CONFIG_PATH, kiln_remote_sha, None)
+    before = _tree(root)
+
+    with pytest.raises(AppException) as raised:
+        _generate(root, "golden-extra")
+
+    assert "kiln.pin-mismatch" in str(raised.value)
+    assert f"task kiln:pin -- {kiln_remote_sha}" in str(raised.value)
+    assert _tree(root) == before

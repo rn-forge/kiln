@@ -5,7 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 
 from rn_forge.cli import CliOptions
-from rn_forge.commons.exceptions import AppException
 
 from rn_forge.kiln.commands import ask, output
 from rn_forge.kiln.commands.reconcile import reconcile
@@ -48,8 +47,8 @@ def apply(
     root = umbrella.find_root(Path.cwd())
     force_values = tuple(force or ())
 
-    _refuse_other_kiln(root)
     config = load_config(root)
+    pin.refuse_other_kiln(config, root)
     reconciled = reconcile(
         root,
         config,
@@ -69,17 +68,3 @@ def apply(
         },
         rows,
     )
-
-
-def _refuse_other_kiln(root: Path) -> None:
-    """Refuse to render when `[kiln] ref` pins a kiln other than the running one."""
-    config = load_config(root)
-    for finding in pin.check(config, root):
-        if finding.code == pin.MISMATCH:
-            assert config.kiln_pin is not None
-            raise AppException(
-                "{}: {} — run `task kiln:pin -- {}` to render with the kiln it pins",
-                finding.code,
-                finding.message,
-                config.kiln_pin.ref,
-            )

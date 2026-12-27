@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.findings import Finding, Severity
 
 from rn_forge.kiln import __version__
@@ -17,7 +18,7 @@ from rn_forge.kiln.constants import CONFIG_PATH
 from rn_forge.kiln.modules.core import kiln_ref
 from rn_forge.kiln.product import running_install
 
-__all__ = ["MISMATCH", "MISSING", "NAME", "RELEASE", "check"]
+__all__ = ["MISMATCH", "MISSING", "NAME", "RELEASE", "check", "refuse_other_kiln"]
 
 NAME = "kiln-pin"
 MISMATCH = "kiln.pin-mismatch"
@@ -78,3 +79,20 @@ def check(config: KilnConfig, root: Path) -> list[Finding]:
             path=label,
         )
     ]
+
+
+def refuse_other_kiln(config: KilnConfig, root: Path) -> None:
+    """Refuse to render when `[kiln] ref` pins a kiln other than the running one.
+
+    Raises:
+        AppException: `[kiln] ref` pins a kiln other than the running one.
+    """
+    for finding in check(config, root):
+        if finding.code == MISMATCH:
+            assert config.kiln_pin is not None
+            raise AppException(
+                "{}: {} — run `task kiln:pin -- {}` to render with the kiln it pins",
+                finding.code,
+                finding.message,
+                config.kiln_pin.ref,
+            )

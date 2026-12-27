@@ -14,6 +14,7 @@ from rn_forge.kiln.composition.manager import ConfigManager
 from rn_forge.kiln.config import api_settings, docs_members
 from rn_forge.kiln.constants import CONFIG_PATH
 from rn_forge.kiln.modules.core import umbrella
+from rn_forge.kiln.modules.core.checks import pin
 from rn_forge.kiln.modules.docs import generate as docs_generator
 
 __all__ = ["docs_generate", "generate_app", "generate_package"]
@@ -42,11 +43,13 @@ def generate_package(
             (`generate.unsupported-archetype`), NAME is not a kebab-case
             distribution name (`generate.invalid-name`), `--module` is not a
             dotted import module (`generate.invalid-module`), NAME is already a
-            package or `packages/NAME` exists (`generate.package-exists`),
-            or a step or the apply fails.
+            package or `packages/NAME` exists (`generate.package-exists`), the
+            config's `[kiln] ref` pins a kiln other than the running one, or a
+            step or the apply fails.
     """
     CliOptions.current(json_output=json).apply()
     root = umbrella.find_root(path.resolve())
+    pin.refuse_other_kiln(ConfigManager().load(root), root)
     result = add_package(root, name, module)
     relative = f"packages/{name}"
     api = api_settings(ConfigManager().load(root))

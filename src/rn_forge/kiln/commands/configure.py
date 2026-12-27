@@ -21,6 +21,7 @@ from rn_forge.kiln.composition import catalog, cycle
 from rn_forge.kiln.composition.manager import ConfigManager
 from rn_forge.kiln.constants import CONFIG_PATH
 from rn_forge.kiln.modules.core import umbrella
+from rn_forge.kiln.modules.core.checks import pin
 
 __all__ = ["configure"]
 
@@ -39,8 +40,9 @@ def configure(
     Writes nothing a hand edit of `config.toml` plus `kiln apply` could not.
 
     Raises:
-        AppException: Standard input is not a terminal, or an answer makes the
-            config invalid.
+        AppException: Standard input is not a terminal, the config's
+            `[kiln] ref` pins a kiln other than the running one, or an answer
+            makes the config invalid.
     """
     root = umbrella.find_root(Path.cwd())
     if not sys.stdin.isatty():
@@ -49,6 +51,7 @@ def configure(
             "and run `kiln apply` instead"
         )
     config = ConfigManager().load(root)
+    pin.refuse_other_kiln(config, root)
     committed: dict[str, Any] = DocumentUtils.read(root / CONFIG_PATH)
 
     changes: dict[str, tuple[Any, Any]] = {}
