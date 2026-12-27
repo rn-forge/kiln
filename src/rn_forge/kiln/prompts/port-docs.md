@@ -3,12 +3,11 @@
 Move a pre-v1 repo's specs and decisions into a `kiln new` repo's `docs/specs/`
 and `docs/adr/` as prior art, losing nothing and saying nothing twice.
 
-A pre-v1 repo is rebuilt with `kiln new`, not migrated
-([generator scope](../specs/epics/E1-E10/E4-generator/design.md#scope-and-ownership)):
-its files are not carried over, but its specs and decisions are, as prior art.
-This runbook moves them into the new repo's `docs/specs/` and `docs/adr/` so
-that nothing is lost, nothing is said twice, and a second person doing the same
-move would produce the same tree.
+A pre-v1 repo is rebuilt with `kiln new`, not migrated: its files are not
+carried over, but its specs and decisions are, as prior art. This runbook moves
+them into the new repo's `docs/specs/` and `docs/adr/` so that nothing is lost,
+nothing is said twice, and a second person doing the same move would produce the
+same tree.
 
 The target shape is the new repo's own `docs/_structure.md`, each area's
 `_structure.md`, and its specs board conventions. This runbook is only the

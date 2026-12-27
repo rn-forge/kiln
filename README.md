@@ -21,18 +21,9 @@ kiln doctor
 
 ## Where kiln is
 
-Working towards [release 1](docs/releases/R1-R10/release-1/index.md). The canon
-and the rendered archetype cells match pykit's `feature/upgrade` branch, tool
-lifecycle surface included (E1–E3, done 2026-09-15). The
-[shared CLI integration](docs/specs/epics/E1-E10/E3-realign-goldens-and-canon/index.md#shared-cli-design)
-was proven by the hand-authored golden repos, which have since left git. E4's
-render-free checks, module contract, config manager, apply cycle and concern
-modules exist, and so does the render matrix. E5's FastAPI and Angular cells
-pass their own gates in it. What is left is proving them from a clean clone, the
-owner's approval, and a first real project. Django is deferred until a real
-repository needs it. The order is deliberate — templates reviewed as templates
-are how the fleet ended up with four divergent pipelines, so the standard is
-reviewed as complete runnable repositories.
+kiln renders every archetype in the catalogue, and itself. Release 1 ships when
+`feature/v1` lands on `main`. Django is deferred until a repository needs it.
+The specs are [one epic per area](docs/specs/epics/index.md).
 
 ```bash
 task self:golden:render && task self:golden:validate

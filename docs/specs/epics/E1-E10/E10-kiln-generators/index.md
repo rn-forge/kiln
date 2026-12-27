@@ -11,8 +11,8 @@ backlog, to be elaborated after release-1
 ## Scope, as known today
 
 - **`kiln generate package <name>` for the application archetypes** — moved to
-  [E29](../../E21-E30/E29-internal-packages/index.md) on 2026-12-18, with the
-  web archetypes, and put on release 1.
+  [F31.5](../../E31-E40/E31-archetypes/F31.5-internal-packages.md) on
+  2026-12-18, with the web archetypes, and put on release 1.
 - **Framework code generators** — `kiln generate django app billing` and the
   like. The generators themselves ship as `[codegen]` extras of their runtime
   package, in a subpackage the runtime surface never imports, registered under
@@ -21,7 +21,7 @@ backlog, to be elaborated after release-1
 
 The boundary for these generators is: kiln generates repo structure and, once at
 `kiln new`, a minimal seeded starter inside `src/` and `tests/`
-([F4.9](../E4-generator/F4.9-seeded-starter-source.md),
+([F31.2](../../E31-E40/E31-archetypes/F31.2-new-python-repository.md),
 [ADR-0010](../../../../adr/ADR-0010.md)); ongoing code generation, such as a new
 app or model, stays the frameworks' job. Managed files never go inside `src/`.
 

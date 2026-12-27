@@ -14,9 +14,6 @@ from rn_forge.kiln import archetypes
 from rn_forge.kiln.constants import BACKUPS, RENDERED
 
 ROOT = Path(__file__).resolve().parents[1]
-FEATURE = (
-    ROOT / "docs/specs/epics/E11-E20/E19-formatting-standard/F19.1-yaml-formatter.md"
-)
 BIN = Path(sys.executable).parent
 ARCHETYPES = list(archetypes.shipped())
 PRUNED = {
@@ -35,27 +32,9 @@ PRUNED = {
 IGNORED = (BACKUPS.as_posix(), RENDERED.as_posix())
 
 
-def _settled() -> tuple[dict[str, str], str]:
-    _, _, rest = FEATURE.read_text(encoding="utf-8").partition("### Settled by S19.1.1")
-    rows: dict[str, str] = {}
-    lines = rest.splitlines()
-    end = 0
-    for i, line in enumerate(lines):
-        if line.startswith("|"):
-            cells = [c.strip() for c in line.strip().strip("|").split("|")]
-            if cells[0] not in ("Key", "--"):
-                rows[cells[0]] = cells[1]
-            end = i + 1
-        elif rows:
-            break
-    block = "\n".join(lines[end:]).lstrip().removeprefix("```yaml\n")
-    return rows, block.partition("```")[0]
-
-
-_ROWS, _ = _settled()
-YAML_PACKAGE = _ROWS["Package"].strip("`")
-YAML_EXECUTABLE = _ROWS["Executable"].strip("`")
-YAML_CHECK = tuple(_ROWS["Check command"].strip("`").split()[1:])
+YAML_PACKAGE = "google-yamlfmt"
+YAML_EXECUTABLE = "yamlfmt"
+YAML_CHECK = ("-lint",)
 
 
 def _files(root: Path, *suffixes: str) -> list[str]:

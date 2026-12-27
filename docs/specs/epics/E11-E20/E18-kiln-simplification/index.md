@@ -11,7 +11,7 @@
 | -- | -- | -- | -- |
 | [F18.1 — Tests named by behaviour](F18.1-tests-named-by-behaviour.md) | Closed | release-1 | 4 Closed |
 | [F18.2 — Spec IDs out of the code and the docs outside the specs](F18.2-ids-out-of-code-and-docs.md) | Closed | release-1 | 4 Closed |
-| [F18.3 — One epic per area](F18.3-area-epics.md) | Active | release-1 | 1 New · 13 Closed |
+| [F18.3 — One epic per area](F18.3-area-epics.md) | Closed | release-1 | 14 Closed |
 | [F18.4 — `feature/v1` lands on `main` as one commit](F18.4-one-commit-on-main.md) | New | deferred | 2 New |
 | [F18.5 — Tests that survive a refactor](F18.5-tests-survive-a-refactor.md) | Closed | release-1 | 4 Closed |
 | [F18.6 — `commands` is a package, one module per command](F18.6-commands-package.md) | Closed | release-1 | 3 Closed |
@@ -62,10 +62,9 @@ were needed while smaller models built the stories. Now that the code exists,
 they are redundant and only drift.
 
 The rewrite is the last work in release 1, before the tag
-([F7.2](../../E1-E10/E7-pykit-release-pin-flip/F7.2-kiln-release-and-config-upgrade.md)),
-and it starts once every other release-1 story has closed. Starting earlier
-would mean merging the rewrite against every story still closing in the shared
-checkout.
+([F38.4](../../E31-E40/E38-commands-and-upgrade/F38.4-the-kiln-pin.md)), and it
+starts once every other release-1 story has closed. Starting earlier would mean
+merging the rewrite against every story still closing in the shared checkout.
 
 Source: the owner's decisions of 2026-11-06, refined from the
 kiln-simplification idea.
@@ -95,10 +94,10 @@ kiln-simplification idea.
 | Spec-ID references outside `specs/` | `releases/R1-R10/release-1` 296, `plans/context.md` 34, the ADRs about 70, `README.md` 7, `runbooks/cutover.md` 6, `src/` 15 |
 | Pages linking into `plans/` | 27, plus `mkdocs.yml` and `docs/_areas.yml` |
 
-Re-measured 2026-12-23, by the architecture review that wrote
-[E30](../../E21-E30/E30-a-smaller-kiln/index.md): the specs had grown to 385,869
-words, 159k of them in closed epics, and E19 to E29 had opened since. F18.3
-covers them too, and S18.3.11 keeps the reset from growing back.
+Re-measured 2026-12-23, by the architecture review whose work is now in the area
+epics, such as [E33](../../E31-E40/E33-generator-core/index.md): the specs had
+grown to 385,869 words, 159k of them in closed epics, and E19 to E29 had opened
+since. F18.3 covers them too, and S18.3.11 keeps the reset from growing back.
 
 ### Numbering
 

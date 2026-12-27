@@ -80,12 +80,6 @@ def test_runbook_names_migrate() -> None:
 def test_runbook_pins_prettier_and_the_standard_records_the_revision() -> None:
     assert "prettier@~3.9.10" in _flat()
     assert "Revised 2026-11-09:" in _folded("docs/reference/standard-repo.md")
-    for page in (
-        "docs/specs/epics/E1-E10/E9-node-archetypes/index.md",
-        "docs/specs/epics/E1-E10/E9-node-archetypes/F9.2-one-node-scaffold.md",
-    ):
-        text = " ".join((ROOT / page).read_text(encoding="utf-8").split())
-        assert "Revised 2026-11-09 (S16.7.3)" in text, page
 
 
 def _folded(page: str) -> str:
@@ -103,13 +97,6 @@ def test_runbook_documents_the_library_step() -> None:
     ):
         assert needle in text, needle
     assert not re.search(r"node-lib` \*\(deferred\)\*", text)
-
-
-def test_the_node_scaffold_page_records_the_supersession() -> None:
-    text = _folded(
-        "docs/specs/epics/E1-E10/E9-node-archetypes/F9.2-one-node-scaffold.md"
-    )
-    assert text.count("Revised 2026-11-09 (S16.7.9)") == 1
 
 
 def test_runbook_regenerates_the_nav() -> None:
@@ -130,12 +117,9 @@ def test_the_board_says_acceptance_is_tests() -> None:
         "Every acceptance item a script can check is a test, so "
         "`task validate` is the whole scripted check",
         "with no spec ID in its name, docstring or comments",
-        "Paste the tail of `task validate` into the story's *What the build "
-        "settled* block",
         "holds only what needs the owner's judgement",
         "never holds a shell script",
         "no column-aligned comments",
-        "The owner has accepted F16.8 to F16.10",
     ):
         assert needle in flat
 

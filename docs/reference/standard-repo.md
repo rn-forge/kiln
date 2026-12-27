@@ -972,7 +972,7 @@ or frontend selector when that archetype has no corresponding component, and
 reject implementations outside its supported values. `frontend = "none"` cannot
 turn a web app into an API-only repo. There is no `framework` alias,
 `web_runner`, `stack`, or separate `runtime` selector. Additional ecosystems
-such as Java require new archetypes; they are outside E5's scope.
+such as Java require new archetypes; none is planned.
 
 ### The command set
 
@@ -1014,14 +1014,13 @@ newer kiln is refused with the version it needs.
 ## 10. kiln's architecture baseline
 
 kiln renders its architecture records under `docs/adr/kiln/`, as decided in
-[ADR-0010](../adr/ADR-0010.md);
-[the catalogue](../specs/epics/E11-E20/E12-architecture-baseline/design.md#the-catalogue)
-says which apply where. Record IDs are global and are never renumbered or
-reused. A repository departs from a record through an ADR of its own naming it.
-ARCH-0001 and ARCH-0002 apply to `python-app`, `python-tool` and the API member
-of the web archetypes, ARCH-0003 applies to `python-lib`, ARCH-0004 applies to
-the FastAPI cells (`python-web-api` and `python-web-app` with
-`backend = "fastapi"`), ARCH-0005 applies to `python-web-app` with
-`backend = "fastapi"`, ARCH-0006 applies to every non-workspace repository with
-a `[cli]` table, and `node-lib` has none. The `dependencies-point-inward`
-contract in `.importlinter` renders for every repository.
+[ADR-0010](../adr/ADR-0010.md); the conditions below say which apply where.
+Record IDs are global and are never renumbered or reused. A repository departs
+from a record through an ADR of its own naming it. ARCH-0001 and ARCH-0002 apply
+to `python-app`, `python-tool` and the API member of the web archetypes,
+ARCH-0003 applies to `python-lib`, ARCH-0004 applies to the FastAPI cells
+(`python-web-api` and `python-web-app` with `backend = "fastapi"`), ARCH-0005
+applies to `python-web-app` with `backend = "fastapi"`, ARCH-0006 applies to
+every non-workspace repository with a `[cli]` table, and `node-lib` has none.
+The `dependencies-point-inward` contract in `.importlinter` renders for every
+repository.
