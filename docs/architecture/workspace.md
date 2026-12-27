@@ -91,7 +91,7 @@ The forms the check accepts are in
 4. tasks        Taskfile.yml, tasks/*.yml
 5. cicd         workflows, .github/actions/setup, sonar-project.properties
 6. instructions the kiln block, .rn-forge/kiln/standard.md; prose bodies are seeded
-7. doctor       every check; apply exits non-zero if any error remains
+7. doctor       the ownership checks; apply exits non-zero if any error remains
 ```
 
 Seeded files belong to the repository after scaffolding; doctor does not enforce

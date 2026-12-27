@@ -18,8 +18,9 @@ model is [ADR-0007](../adr/ADR-0007.md); the rules it must meet are in
   `kiln`) holds all of its primitives; a concern (`docs`, `ci`) holds the
   checks that are not kiln's; a service (`api`, `web`) holds how to run it.
 - **Two public surfaces.** The developer surface is the eleven root verbs, the
-  `docs:` verbs, `kiln:diff`, `kiln:apply`, `kiln:pin`, `api:*` and `web:dev`.
-  The CI surface is every public `ci:` task. They are public only because a
+  `docs:` verbs, `kiln:diff`, `kiln:apply`, `kiln:pin`, `kiln:upgrade`,
+  `api:*`, `web:dev`, `web:client`, `sonar:local` and `release:evidence`. The
+  CI surface is every public `ci:` task. They are public only because a
   workflow step runs them from the command line, and go-task refuses to run an
   internal task that way. Each `desc:` starts `CI only:`. Every other task is
   `internal: true`.
@@ -60,7 +61,7 @@ file under its own name.
 | `tasks/sonar.yml` | `sonar` | `local`, the developer's SonarCloud scan, calling `kiln-devops sonar-local` | `sonar:local` | `[ci] sonar` on |
 | `tasks/release.yml` | `release` | `evidence`, rendering a release's security page | `release:evidence` | `[ci.checks] release-evidence` on |
 | `tasks/docs.yml` | `docs` | `build`, `serve`, `generate`, and `clean` (internal) | the first three | every repository |
-| `tasks/node.yml` | `node` | install, lint, `lint:audit` (`node-lib`), `lint:licenses` (`node-lib`), test, build, typecheck, e2e, `version` (`node-lib`; the internal primitive behind the root `version`) | none | `python-web-app`, `node-lib` |
+| `tasks/node.yml` | `node` | install, lint, `lint:audit`, `lint:licenses`, test, build, typecheck, e2e, `version` (`node-lib`; the internal primitive behind the root `version`) | none | `python-web-app`, `node-lib` |
 | `tasks/api.yml` | `api` | `dev`, and `migrate` for Django | `api:dev`, `api:migrate` | `python-web-api`, `python-web-app` |
 | `tasks/web.yml` | `web` | `dev`, and `client` with `client:check` for a backend that generates a client | `web:dev`, `web:client` | `python-web-app` |
 | `<repo's own>` | `[tasks] includes` | whatever the repository puts there | its own | seeded once, then the repository's |
@@ -76,6 +77,7 @@ never again.
 | `docs:build`, `docs:serve`, `docs:generate` | Build, serve and regenerate the MkDocs site | all |
 | `kiln:diff`, `kiln:apply` | Show or apply the difference from a fresh render | all |
 | `kiln:pin -- <ref>` | Move `[kiln] ref` to another ref (tag, branch or SHA), a tag or branch written as its commit with the name in `track`, and re-render with the kiln at that ref: `kiln upgrade --pin-only <ref>`, then `kiln apply` with the kiln at `kiln upgrade --show`. Not rendered in kiln's own repository | all but kiln |
+| `kiln:upgrade -- <ref>` | Move the pin to `<ref>`, apply the new kiln's standard, then run `setup`, `format` and `validate`; a failure restores the previous pin, files and locks unless `FORCE=1`. Not rendered in kiln's own repository | all but kiln |
 | `sonar:local` | Run the coverage tests and scan the checked-out branch on SonarCloud, awaiting the quality gate | all with `[ci] sonar` on |
 | `api:dev` (`api:migrate` for Django) | Run the API service | `python-web-api`, `python-web-app` |
 | `web:dev` | Run the frontend dev server | `python-web-app` |
@@ -106,7 +108,8 @@ a task is read from the golden cells' `task --list`.
 | `ci:dist:resolve`, `ci:dist:verify`, `ci:consumer` | `node-lib`, `python-web-app` |
 | `ci:changes`, `ci:sonar:reports` | `node-lib` |
 | `ci:test`, `ci:test:has-e2e`, `ci:test:playwright`, `ci:test:playwright-deps`, `ci:smoke`, `ci:sonar:test` | `node-lib` |
-| `ci:release:state`, `:author`, `:tag`, `:verify`, `:push`, `:sbom`, `:github`, `:publish`, `:finalize`, `:latest`, and `ci:verify-release` | `node-lib`, with `[ci] release = "nx-dispatch"` |
+| `ci:release:state`, `:author`, `:tag`, `:verify`, `:push`, `:sbom`, `:github`, `:finalize`, `:latest`, and `ci:verify-release` | `node-lib`, with `[ci] release = "nx-dispatch"` or `"npm"`; no `:latest` with independent releases |
+| `ci:release:publish` | `node-lib`, with `[ci] release = "npm"` |
 | `ci:docs:site` | `node-lib` |
 
 Task names are one grammar: `<namespace>:<level>[:<level>]`, with colons between

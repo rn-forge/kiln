@@ -6,10 +6,11 @@ packages may be released. Generated tasks reach it as `kiln-devops` from the
 pinned kiln (`uvx` beside the repository, `uv run` in kiln's own), per
 [ADR-0017](../adr/ADR-0017.md).
 
-Run `kiln-devops` from inside a uv workspace. Its root is the nearest directory
+Run `plan`, `releasable`, `released`, `smoke`, `integration`, `adapters` and
+`verify-release` from inside a uv workspace. Its root is the nearest directory
 at or above the current one whose `pyproject.toml` declares
-`[tool.uv.workspace]`. `sonar-target`, `notes` and the three `release-*`
-subcommands load no workspace and run in any repository.
+`[tool.uv.workspace]`. The other subcommands do not search for one;
+`requirements` with the Python stack reads the uv workspace at `--root`.
 
 | Subcommand | Does |
 | -- | -- |
@@ -27,6 +28,18 @@ subcommands load no workspace and run in any repository.
 | `release-source TAG` | Checks out `TAG` when `origin` has it, and prints the checked-out commit. |
 | `release-publish TAG --title TITLE --target SHA [--notes-file FILE] [--upload {pypi,testpypi}] FILE...` | Publishes the GitHub release for `TAG` unless it is already published. |
 | `notes CHANGELOG VERSION` | Prints the body of the `## [VERSION]` section of a Keep a Changelog file, up to the next `## [` heading. The heading is `## [VERSION]` alone or followed by ` - <date>`; the version matches exactly. A missing heading or an empty body prints the reason to stderr and exits 1. |
+| `changelog CHANGELOG VERSION` | Moves the body of `## [Unreleased]` under a new `## [VERSION] - <today, UTC>` heading, below an emptied `## [Unreleased]`. `VERSION` is `x.y.z`, with an optional `-` or `+` suffix. Exits 1 when there is no `[Unreleased]` heading, its body is empty or `VERSION` already has a heading, and 2 for a bad argument or a file it cannot read or write. |
+| `bump CHANGELOG BUMP [--package NAME]` | Runs `uv version` with `BUMP` (`patch`, `minor`, `major` or `x.y.z`), for `NAME` when given, then stamps `CHANGELOG` with the new version as `changelog` does. A missing `CHANGELOG` is left alone. Exits 1, before any bump, when the `[Unreleased]` section is missing or empty, 1 when `uv version` fails, and 2 for a bad argument. |
+| `publishable [--dirs] [--one-version] [--ordered]` | Prints `project version` for each project whose `project.json` is tagged `publishable`, by project name; `--dirs` prints `project dir`, `--one-version` the one version they all share, and `--ordered` `name version dir package`, dependencies first; the three exclude each other. Exits 1 when `--one-version` does not find exactly one version or `--ordered` finds a cycle, and 2 for a file it cannot read. |
+| `dist-resolve DIST_DIR` | In `DIST_DIR/package.json`, rewrites each `workspace:` range in `dependencies`, `peerDependencies` and `optionalDependencies` from the local package's version, and drops the `workspace-ci` key. Exits 1 when a dependency has no local version or Nx fails, and 2 when the manifest cannot be read. |
+| `dist-verify DIST_DIR` | Checks `DIST_DIR/package.json`: no `workspace:` range, a `name` and a `version`, `module` or `exports`, and `typings` or `exports`. Exits 1 when it finds a problem, and 2 when the manifest cannot be read. |
+| `site-assemble [SITE_DIR]` | Copies each project's `compodoc` output from `dist/compodoc/<project>` to `SITE_DIR/api/<project>` and its `build-storybook` output from `dist/storybook/<project>` to `SITE_DIR/storybook/<project>`, writes `index.html` unless there is one, and `.nojekyll`. `SITE_DIR` defaults to `dist/site`. Exits 1 when an output is missing or Nx fails. |
+| `consumer PROJECT_ROOT [--cell NAME]` | Installs the library's packed tarball per peer cell and smoke-tests each ([the consumer matrix](#the-consumer-matrix)). Exits 0 when every cell passed, 1 when a cell or an Nx command failed, and 2 for bad or missing input. |
+| `licenses --format {pip-licenses,pnpm} [--deny PATTERN]... [--ignore PACKAGE]...` | Reads that tool's JSON from stdin and prints `name version licence` to stderr for each package whose licence matches a deny pattern. `--deny` replaces the default list (`GPL`, `GPL-*`, `AGPL`, `AGPL-*`, `UNKNOWN`); `--ignore` names a package that never offends. Exits 1 when a package is denied, and 2 when the input is not that JSON. |
+| `requirements [--root DIR] [--stack {python,node}]` | Checks that workspace members depend on each other by range. `python` (the default) wants a lower bound that the member's current version meets and no exact pin, in `dependencies` and `optional-dependencies`. `node` reads `pnpm ls -r --depth -1 --json` from stdin and wants `workspace:^` or `workspace:~`, or `workspace:*` when `nx.json` under `--root` releases one fixed group. Exits 1 when it finds a problem, and 2 for input it cannot read. |
+| `umbrella --sha SHA [--releases DIR] [--dry-run] [--evidence]` | Creates the GitHub release, at `SHA`, for the newest release page under `DIR` (default `docs/releases`) marked `shipped`, unless it has one, and names the older shipped releases it skips on stderr. `--dry-run` prints the `gh` command instead. `--evidence` attaches the release's `security.md` and its run's `security-evidence.json`, or says why not. Exits 0 when there is nothing to do, 2 when `DIR` is missing or an argument is bad, and with `gh`'s status when the create fails. |
+| `evidence collect --run ID --sha SHA --controls FILE [--attempt N] [--out FILE]` | Reads the controls file and the run's jobs, tags and releases through the GitHub API, writes the record to `--out` (default `security-evidence.json`) and prints its table. A failed control does not change the exit status; it exits 2 for bad input or when the repository, jobs or tags cannot be read. |
+| `evidence render --run ID --release N [--releases DIR]` | Downloads the run's `security-evidence` artifact and writes `security.md` in release `N`'s folder under `DIR` (default `docs/releases`), filling each `not checked` control from the repository's push-protection setting when it can be read. Prints the page's path to stderr. Exits 2 when the release page or the artifact is missing. |
 
 ## The release subcommands
 
