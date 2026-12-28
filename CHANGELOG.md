@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- `python-web-api` and `python-web-app` take `[archetype] api_port` (default
+  8000), and `python-web-app` takes `web_port` (default 4200), so two
+  generated apps can run at once.
+- `web:dev` now passes `--port`, so a `port` in `project.json` has no effect.
+- The seeded Angular proxy is `proxy.conf.mjs`. An existing repository that
+  changes `api_port` must replace `proxy.conf.json` with a `proxy.conf.mjs`
+  that reads `API_PORT`, and point `proxyConfig` in `project.json` at it.
 - An epic, feature or release page may open with an introduction above its
   metadata table.
 - A failed `kiln upgrade` lists the files its gate left changed, tracked and

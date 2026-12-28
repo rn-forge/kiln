@@ -102,6 +102,15 @@ def _backend_keys(config: KilnConfig) -> dict[str, object]:
     }
 
 
+def _port_keys(config: KilnConfig) -> dict[str, object]:
+    api = api_settings(config)
+    web_ui = web_settings(config)
+    return {
+        "api_port": api.api_port if api else None,
+        "web_port": web_ui.web_port if web_ui else None,
+    }
+
+
 def _gitleaks() -> list[dict[str, str]]:
     pins = cast("dict[str, Any]", load_pins()["gitleaks"])
     return [
@@ -179,6 +188,7 @@ def _context(config: KilnConfig, *, node: bool) -> dict[str, object]:
         "api_dir": api.api_dir if api else None,
         "api_package": api_name,
         "api_module": api_module(config),
+        **_port_keys(config),
         "web_dir": web_ui.web_dir if web_ui else None,
         "web_project": web_project(config),
     }

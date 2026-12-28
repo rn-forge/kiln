@@ -6,9 +6,9 @@ version: "3"
 
 tasks:
   dev:
-    desc: Run the frontend dev server.
+    desc: Run the frontend dev server on port [[ web_port ]].
     cmds:
-      - pnpm nx serve [[ web_project ]]
+      - API_PORT=[[ api_port ]] pnpm nx serve [[ web_project ]] --port [[ web_port ]]
 {% if backend_client %}  client:
     desc: Regenerate the frontend's API client from the API's OpenAPI document.
     cmds:

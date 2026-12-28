@@ -20,7 +20,7 @@ _APP_FILES = {
     "src/app/app.ts": "angular/app.ts.j2",
     "src/app/app.html": "angular/app.html.j2",
     "src/app/app.spec.ts": "angular/app.spec.ts.j2",
-    "proxy.conf.json": "angular/proxy.conf.json.j2",
+    "proxy.conf.mjs": "angular/proxy.conf.mjs.j2",
 }
 
 

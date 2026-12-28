@@ -340,7 +340,7 @@ def test_block_frontend_bullet_names_the_starter_page(tmp_path: Path) -> None:
             "`src/app/app.ts`",
             "`app.html`",
             "`app.config.ts`",
-            "`proxy.conf.json`",
+            "`proxy.conf.mjs`",
         ):
             assert name in text, name
 

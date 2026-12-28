@@ -99,6 +99,9 @@ class ApiPart(ArchetypeSettings):
     api_dir: str = "apps/api"
     """The API member's directory. Changing it moves where `kiln apply` renders
     the member's files; it does not move existing code."""
+    api_port: int = Field(default=8000, ge=1, le=65535)
+    """The port the API dev server listens on. Changing it rewrites `api:dev`
+    and, with a frontend, `web:dev` on `kiln apply`."""
 
 
 class AppSettings(InternalPackagesPart, ModulePart):

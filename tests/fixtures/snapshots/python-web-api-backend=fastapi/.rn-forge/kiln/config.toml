@@ -63,6 +63,11 @@ track = "feature/v1"
 # Default: "apps/api".
 # api_dir = "apps/api"
 
+# The port the API dev server listens on. Changing it rewrites `api:dev`
+# and, with a frontend, `web:dev` on `kiln apply`.
+# Default: 8000.
+# api_port = 8000
+
 # The import module of a member whose name differs from its directory,
 # keyed by the member's path in `packages`. Changing it rewrites the member's
 # build and import-contract settings on `kiln apply`.

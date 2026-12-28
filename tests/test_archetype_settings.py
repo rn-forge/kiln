@@ -210,3 +210,71 @@ def test_a_lib_package_path_is_not_checked(tmp_path: Path) -> None:
         tmp_path, ArchetypeName.PYTHON_LIB, name="demo", packages=["libs/alpha"]
     )
     assert members(load_config(tmp_path)) == ("libs/alpha",)
+
+
+_WEB_APP = {"backend": "fastapi", "frontend": "angular"}
+
+
+def test_dev_ports_default_to_8000_and_4200(tmp_path: Path) -> None:
+    write_config(tmp_path, ArchetypeName.PYTHON_WEB_APP, name="demo", **_WEB_APP)
+    config = load_config(tmp_path)
+    assert api_settings(config).api_port == 8000
+    assert web_settings(config).web_port == 4200
+
+
+@pytest.mark.parametrize("key", ["api_port", "web_port"])
+@pytest.mark.parametrize("port", [0, 65536])
+def test_a_dev_port_out_of_range_is_refused(
+    tmp_path: Path, key: str, port: int
+) -> None:
+    write_config(
+        tmp_path,
+        ArchetypeName.PYTHON_WEB_APP,
+        name="demo",
+        **_WEB_APP,
+        tail=f"{key} = {port}\n",
+    )
+    with pytest.raises(ModelValidationError) as raised:
+        load_config(tmp_path)
+    assert f"archetype.{key}" in raised.value.message
+    assert "Extra inputs" not in raised.value.message
+
+
+def test_equal_dev_ports_are_refused(tmp_path: Path) -> None:
+    write_config(
+        tmp_path,
+        ArchetypeName.PYTHON_WEB_APP,
+        name="demo",
+        **_WEB_APP,
+        tail="api_port = 8010\nweb_port = 8010\n",
+    )
+    with pytest.raises(ModelValidationError) as raised:
+        load_config(tmp_path)
+    for text in ("api_port", "web_port", "8010"):
+        assert text in raised.value.message
+    assert "Extra inputs" not in raised.value.message
+
+
+def test_an_archetype_takes_only_the_ports_it_serves(tmp_path: Path) -> None:
+    api = tmp_path / "api"
+    write_config(
+        api,
+        ArchetypeName.PYTHON_WEB_API,
+        name="demo",
+        backend="fastapi",
+        tail="api_port = 8010\n",
+    )
+    assert api_settings(load_config(api)).api_port == 8010
+    refused = [
+        (ArchetypeName.PYTHON_WEB_API, "web_port"),
+        (ArchetypeName.PYTHON_APP, "api_port"),
+        (ArchetypeName.PYTHON_APP, "web_port"),
+    ]
+    for archetype, key in refused:
+        root = tmp_path / f"{archetype}-{key}"
+        write_config(
+            root, archetype, name="demo", tail=f"\n[archetype]\n{key} = 8010\n"
+        )
+        with pytest.raises(ModelValidationError) as raised:
+            load_config(root)
+        assert f"archetype.{key}" in raised.value.message

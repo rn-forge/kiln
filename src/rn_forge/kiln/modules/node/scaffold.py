@@ -327,7 +327,7 @@ def _wire_starter(root: Path, web_dir: str) -> None:
     project_path = root / web_dir / "project.json"
     project = DocumentUtils.read(project_path)
     serve = project.setdefault("targets", {}).setdefault("serve", {})
-    serve.setdefault("options", {})["proxyConfig"] = f"{web_dir}/proxy.conf.json"
+    serve.setdefault("options", {})["proxyConfig"] = f"{web_dir}/proxy.conf.mjs"
     DocumentUtils.write(project_path, project)
     (root / web_dir / "src" / "app" / "nx-welcome.ts").unlink(missing_ok=True)
 

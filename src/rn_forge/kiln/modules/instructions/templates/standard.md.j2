@@ -32,7 +32,7 @@ a developer has no reason to call it:
 Nx project at `{{ web_dir }}` (project `{{ web_project }}`). Every file the
 frontend scaffold wrote is repo-owned; kiln renders nothing under
 `{{ web_dir }}`{% if frontend_starter %}, and seeded a starter page that calls the API (`src/app/app.ts`,
-`app.html`, their specs, `app.config.ts` and `proxy.conf.json`) once at `kiln new`{% endif %}.
+`app.html`, their specs, `app.config.ts` and `proxy.conf.mjs`) once at `kiln new`{% endif %}.
 
 {% if backend_client %}**API client:** generated, never written by hand. `task web:client` writes
 the API's OpenAPI document to `{{ web_dir }}/src/app/api/openapi.json` and

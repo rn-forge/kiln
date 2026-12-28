@@ -63,6 +63,11 @@ track = "feature/v1"
 # Default: "apps/web".
 # web_dir = "apps/web"
 
+# The port the frontend dev server listens on. Changing it rewrites
+# `web:dev` on `kiln apply`.
+# Default: 4200.
+# web_port = 4200
+
 # The backend framework. Changing it re-renders the API member's
 # dependencies and starter files on `kiln apply`.
 # One of: "fastapi", "django".
@@ -73,6 +78,11 @@ track = "feature/v1"
 # the member's files; it does not move existing code.
 # Default: "apps/api".
 # api_dir = "apps/api"
+
+# The port the API dev server listens on. Changing it rewrites `api:dev`
+# and, with a frontend, `web:dev` on `kiln apply`.
+# Default: 8000.
+# api_port = 8000
 
 # The import module of a member whose name differs from its directory,
 # keyed by the member's path in `packages`. Changing it rewrites the member's

@@ -785,3 +785,32 @@ def test_client_check_fails_on_a_stale_client_and_passes_before_the_first_commit
     stale = run_check()
     assert stale.returncode != 0
     assert "the API client is stale" in stale.stdout + stale.stderr
+
+
+@pytest.mark.parametrize(
+    ("backend", "suffix"),
+    [("fastapi", "--port 8010"), ("django", "runserver 8010")],
+)
+def test_api_dev_serves_on_the_configured_port(
+    tmp_path: Path, backend: str, suffix: str
+) -> None:
+    root = _web_root(
+        tmp_path, ArchetypeName.PYTHON_WEB_API, backend, extra="api_port = 8010"
+    )
+    rendered = {a.path: a.content for a in TASKS.artifacts(load_config(root), root)}
+    dev = YamlUtils.load(rendered["tasks/api.yml"])["tasks"]["dev"]
+    assert dev["cmds"][-1].endswith(suffix)
+    assert "8010" in dev["desc"]
+
+
+def test_web_dev_serves_on_its_port_and_passes_the_api_port(tmp_path: Path) -> None:
+    root = _web_root(
+        tmp_path,
+        ArchetypeName.PYTHON_WEB_APP,
+        "fastapi",
+        extra='frontend = "angular"\napi_port = 8010\nweb_port = 4210',
+    )
+    rendered = {a.path: a.content for a in TASKS.artifacts(load_config(root), root)}
+    dev = YamlUtils.load(rendered["tasks/web.yml"])["tasks"]["dev"]
+    assert dev["cmds"] == ["API_PORT=8010 pnpm nx serve web --port 4210"]
+    assert "4210" in dev["desc"]

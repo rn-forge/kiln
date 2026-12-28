@@ -508,7 +508,7 @@ def test_reconcile_node_writes_no_angular_starter(tmp_path: Path) -> None:
 
     reconcile_node(root, workspace, config)
 
-    assert not (root / "apps" / "web" / "proxy.conf.json").exists()
+    assert not (root / "apps" / "web" / "proxy.conf.mjs").exists()
     assert (root / "apps" / "web" / "project.json").read_bytes() == before
 
 

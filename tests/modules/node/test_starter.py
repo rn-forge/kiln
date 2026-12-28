@@ -88,7 +88,7 @@ def _paths(web_dir: str) -> set[str]:
         f"{web_dir}/src/app/app.ts",
         f"{web_dir}/src/app/app.html",
         f"{web_dir}/src/app/app.spec.ts",
-        f"{web_dir}/proxy.conf.json",
+        f"{web_dir}/proxy.conf.mjs",
     }
 
 
@@ -131,8 +131,6 @@ def test_starter_paths(tmp_path: Path) -> None:
     assert "HttpClient" not in app_ts
     assert "interface ItemsPage" not in app_ts
     assert "interface Problem" not in app_ts
-    proxy = json.loads(by_path["apps/web/proxy.conf.json"])
-    assert proxy["/v1"]["target"] == "http://localhost:8000"
 
 
 def test_node_starters_include_the_proxy_config(tmp_path: Path) -> None:
@@ -140,8 +138,17 @@ def test_node_starters_include_the_proxy_config(tmp_path: Path) -> None:
     config = _config(tmp_path, extra='frontend = "angular"')
     _stock(tmp_path, "apps/web")
     paths = NODE.starters(config, tmp_path)
-    assert "apps/web/proxy.conf.json" in paths
+    assert "apps/web/proxy.conf.mjs" in paths
     assert set(paths) == _paths("apps/web")
+
+
+def test_the_proxy_follows_api_port(tmp_path: Path) -> None:
+    config = _config(tmp_path, extra='frontend = "angular"')
+    _stock(tmp_path, "apps/web")
+    by_path = {a.path: a.content for a in _starter(config, tmp_path)}
+    proxy = by_path["apps/web/proxy.conf.mjs"]
+    assert "process.env.API_PORT ?? 8000" in proxy
+    assert "'/v1'" in proxy
 
 
 def test_web_dir_moves_the_paths(tmp_path: Path) -> None:
@@ -220,10 +227,10 @@ def test_reconcile_wires_the_proxy(tmp_path: Path, web_dir: str) -> None:
     project = json.loads((root / web_dir / "project.json").read_text(encoding="utf-8"))
     assert (
         project["targets"]["serve"]["options"]["proxyConfig"]
-        == f"{web_dir}/proxy.conf.json"
+        == f"{web_dir}/proxy.conf.mjs"
     )
     assert project["targets"]["serve"]["executor"] == "@angular/build:dev-server"
-    assert (root / web_dir / "proxy.conf.json").is_file()
+    assert (root / web_dir / "proxy.conf.mjs").is_file()
     assert not (root / web_dir / "src" / "app" / "nx-welcome.ts").exists()
     app_ts = (root / web_dir / "src" / "app" / "app.ts").read_text(encoding="utf-8")
     assert "NxWelcome" not in app_ts
@@ -236,7 +243,7 @@ def test_no_starter_no_proxy(tmp_path: Path) -> None:
     )
     assert "proxyConfig" not in project["targets"]["serve"].get("options", {})
     assert (root / "apps/web" / "src" / "app" / "nx-welcome.ts").is_file()
-    assert not (root / "apps/web" / "proxy.conf.json").exists()
+    assert not (root / "apps/web" / "proxy.conf.mjs").exists()
 
 
 def test_add_ngkit_adds_the_ngkit_dependency(tmp_path: Path) -> None:

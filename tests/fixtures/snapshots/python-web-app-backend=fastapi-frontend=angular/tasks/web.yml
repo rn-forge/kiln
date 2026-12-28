@@ -6,9 +6,9 @@ version: "3"
 
 tasks:
   dev:
-    desc: Run the frontend dev server.
+    desc: Run the frontend dev server on port 4200.
     cmds:
-      - pnpm nx serve web
+      - API_PORT=8000 pnpm nx serve web --port 4200
   client:
     desc: Regenerate the frontend's API client from the API's OpenAPI document.
     cmds:

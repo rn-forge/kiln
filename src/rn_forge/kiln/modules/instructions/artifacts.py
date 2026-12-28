@@ -240,7 +240,7 @@ def _frontend_bullet(config: KilnConfig) -> str:
         "Every file the frontend scaffold wrote is repo-owned; kiln renders "
         f"nothing under `{web_dir}`, and seeded a starter page that calls the "
         "API (`src/app/app.ts`, `app.html`, their specs, `app.config.ts` and "
-        "`proxy.conf.json`) once at `kiln new`."
+        "`proxy.conf.mjs`) once at `kiln new`."
     )
 
 

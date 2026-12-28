@@ -217,8 +217,8 @@ def test_web_yml_holds_the_dev_and_client_tasks(tmp_path: Path) -> None:
     cycle.apply(root)
     tasks = _load(root, "tasks/web.yml")["tasks"]
     assert set(tasks) == {"dev", "client", "client:check"}
-    assert tasks["dev"]["desc"] == "Run the frontend dev server."
-    assert tasks["dev"]["cmds"] == ["pnpm nx serve web"]
+    assert tasks["dev"]["desc"] == "Run the frontend dev server on port 4200."
+    assert tasks["dev"]["cmds"] == ["API_PORT=8000 pnpm nx serve web --port 4200"]
     assert "internal" not in tasks["dev"]
 
 

@@ -941,6 +941,7 @@ lint = ["self:check:dist"]
 # packages = []                  # internal-only; never published; the API depends on each
 # backend = "fastapi"            # fastapi (shipped) | django (untested)
 # api_dir = "apps/api"
+# api_port = 8000                # the API dev server's port
 #
 # python-web-app:
 # packages = []                  # internal-only; never published; the API depends on each
@@ -948,6 +949,8 @@ lint = ["self:check:dist"]
 # frontend = "angular"           # angular (shipped) | react | svelte (untested)
 # api_dir = "apps/api"
 # web_dir = "apps/web"
+# api_port = 8000                # the API dev server's port
+# web_port = 4200                # the frontend dev server's port; differs from api_port
 
 [cli]                            # shared CLI design; read by rn-forge-cli, not by kiln
 name = "my-tool"

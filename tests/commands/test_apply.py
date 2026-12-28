@@ -24,7 +24,7 @@ from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.generation import Action
 from rn_forge.commons.runtime.console import OutputMode, console
 
-from tests.conftest import new_repo, snapshot
+from tests.conftest import new_repo, snapshot, write_config
 
 from rn_forge.kiln.constants import ArchetypeName, BACKUPS, CONFIG_PATH, STATE_PATH
 from rn_forge.kiln import archetypes, checks
@@ -665,3 +665,30 @@ def test_a_failed_apply_leaves_the_ledger(
         apply()
 
     assert (repo / STATE_PATH).read_bytes() == before
+
+
+def test_apply_leaves_an_existing_json_proxy_alone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write_config(
+        tmp_path,
+        ArchetypeName.PYTHON_WEB_APP,
+        name="demo",
+        backend="fastapi",
+        frontend="angular",
+    )
+    (tmp_path / "package.json").write_text(
+        json.dumps({"dependencies": {"@rn-forge/ng": "^0.9.0"}}), encoding="utf-8"
+    )
+    web = tmp_path / "apps" / "web"
+    (web / "src" / "app").mkdir(parents=True)
+    (web / "src" / "app" / "app.config.ts").write_text("// stock\n", encoding="utf-8")
+    proxy = web / "proxy.conf.json"
+    proxy.write_bytes(b'{"/v1": {"target": "http://localhost:9999"}}\n')
+    before = proxy.read_bytes()
+    monkeypatch.chdir(tmp_path)
+
+    apply()
+
+    assert proxy.read_bytes() == before
+    console.set_mode(OutputMode.PLAIN)

@@ -45,7 +45,7 @@ The developer surface for this repo is exactly:
 | `task validate` | The aggregate gate — lint, typecheck, test, docs build. Any failure fails. |
 | `task version` | Print the package version, or bump it, stamp its CHANGELOG.md [Unreleased] section and format it (pass -- patch\|minor\|major\|x.y.z). |
 | `task web:client` | Regenerate the frontend's API client from the API's OpenAPI document. |
-| `task web:dev` | Run the frontend dev server. |
+| `task web:dev` | Run the frontend dev server on port 4200. |
 
 The CI surface, `ci:*`, is public only because a workflow step runs it from the
 command line, which go-task refuses for an internal task. It is CI's; a
@@ -74,7 +74,7 @@ developer has no reason to call it:
 project at `apps/web` (project `web`). Every file the frontend scaffold wrote is
 repo-owned; kiln renders nothing under `apps/web`, and seeded a starter page
 that calls the API (`src/app/app.ts`, `app.html`, their specs, `app.config.ts`
-and `proxy.conf.json`) once at `kiln new`.
+and `proxy.conf.mjs`) once at `kiln new`.
 
 **API client:** generated, never written by hand. `task web:client` writes the
 API's OpenAPI document to `apps/web/src/app/api/openapi.json` and regenerates

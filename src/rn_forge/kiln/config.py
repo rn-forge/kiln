@@ -11,7 +11,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from pydantic import Field, SerializeAsAny, ValidationInfo, field_validator
+from pydantic import (
+    Field,
+    SerializeAsAny,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
 
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.archetypes import RN_FORGE_PREFIX, Archetype, Dependencies
@@ -79,6 +85,12 @@ _MKDOCS_VALIDATE = ("docs:build",)
 
 class WebAppSettings(ApiPart, WebPart, InternalPackagesPart):
     """The `python-web-app` archetype's settings: the API, the frontend, internal packages and raw imports."""
+
+    @model_validator(mode="after")
+    def _ports_differ(self) -> WebAppSettings:
+        if self.api_port == self.web_port:
+            raise ValueError(f"api_port and web_port are both {self.api_port}")
+        return self
 
 
 SETTINGS_MODELS: dict[str, type[ArchetypeSettings]] = {

@@ -22,7 +22,7 @@ changing anything structural.
   Every file the frontend scaffold wrote is repo-owned; kiln renders nothing
   under `apps/web`, and seeded a starter page that calls the API
   (`src/app/app.ts`, `app.html`, their specs, `app.config.ts` and
-  `proxy.conf.json`) once at `kiln new`.
+  `proxy.conf.mjs`) once at `kiln new`.
 - **Generated files** carry a provenance header naming kiln. They are owned by
   kiln, not by this repo: edit `.rn-forge/kiln/config.toml` and run
   `task kiln:apply`. An edit in place is drift, and `task lint` fails on it.
