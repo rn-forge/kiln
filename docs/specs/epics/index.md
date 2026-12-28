@@ -27,6 +27,7 @@ Jump to:
 | Epic | State | Features | Iterations |
 | -- | -- | -- | -- |
 | [E8 — The Azure DevOps CI provider](E1-E10/E8-ado-provider/index.md) | New | 5 New | release-2 |
+| [E41 — Docs written for people](E41-E50/E41-docs-for-people/index.md) | New | 12 New | release-1 |
 
 ### Deferred
 
@@ -71,5 +72,11 @@ Jump to:
 | [E38 — Commands, install and upgrade](E31-E40/E38-commands-and-upgrade/index.md) | Closed | 9 Closed | release-1 |
 | [E39 — Dependencies and the architecture baseline](E31-E40/E39-dependencies-and-baseline/index.md) | Closed | 6 Closed | release-1 |
 | [E40 — Releases](E31-E40/E40-releases/index.md) | Closed | 6 Closed | release-1 |
+
+### E41–E50
+
+| Epic | State | Features | Iterations |
+| -- | -- | -- | -- |
+| [E41 — Docs written for people](E41-E50/E41-docs-for-people/index.md) | New | 12 New | release-1 |
 
 <!-- END derived epics -->
