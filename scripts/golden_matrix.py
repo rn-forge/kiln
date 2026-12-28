@@ -19,6 +19,7 @@ from rn_forge.kiln.config import docs_members
 import copy
 import difflib
 import json
+import os
 import shlex
 import shutil
 import subprocess
@@ -111,7 +112,9 @@ CELLS: tuple[Cell, ...] = (
 
 def run(cmd: list[str], cwd: Path) -> bool:
     """Run *cmd* in *cwd*, streaming its output; True when it exits 0."""
-    return subprocess.run(cmd, cwd=cwd, check=False).returncode == 0
+    # The `uv run` around this script holds the uv cache's lock, so a cell must not prune it.
+    env = {**os.environ, "KILN_SKIP_PRUNE": "1"}
+    return subprocess.run(cmd, cwd=cwd, env=env, check=False).returncode == 0
 
 
 def ref_dir(ref: str) -> str:

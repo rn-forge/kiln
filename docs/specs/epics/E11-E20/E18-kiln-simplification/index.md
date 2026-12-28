@@ -25,7 +25,7 @@
 | [F18.14 — A kiln pin is a commit](F18.14-a-pin-is-a-commit.md) | Closed | release-1 | 4 Closed |
 | [F18.15 — Docs a new reader can follow](F18.15-docs-a-new-reader-can-follow.md) | Closed | release-1 | 4 Closed |
 | [F18.16 — A failed command leaves the repository usable](F18.16-a-failed-command-leaves-the-repository-usable.md) | Closed | release-1 | 4 Closed |
-| [F18.17 — CI runs the checks it implies](F18.17-ci-runs-the-checks-it-implies.md) | Active | release-1 | 1 Active · 4 Closed |
+| [F18.17 — CI runs the checks it implies](F18.17-ci-runs-the-checks-it-implies.md) | Active | release-1 | 5 Closed |
 | [F18.18 — The board renderer is split](F18.18-the-board-renderer-is-split.md) | Closed | release-1 | 1 Closed |
 
 <!-- END derived features -->

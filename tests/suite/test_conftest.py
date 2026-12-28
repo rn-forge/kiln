@@ -234,6 +234,7 @@ def test_no_test_loads_another_by_path() -> None:
         not in (
             "test_conftest.py",
             "test_golden_matrix.py",
+            "test_golden_matrix_run.py",
             "test_changelog_check.py",
             "test_adr_length_check.py",
             "test_docs_facts.py",
