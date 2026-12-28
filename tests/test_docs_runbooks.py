@@ -166,7 +166,12 @@ def test_runbook_names_the_mdformat_config() -> None:
 def test_kiln_s_releasing_steps_say_how_to_read_the_ledger() -> None:
     text = (ROOT / "docs/runbooks/releasing-repo.md").read_text(encoding="utf-8")
 
-    for needle in ("### Removing a migration", "gh api", ".metadata.migrations"):
+    for needle in (
+        "### Removing a migration",
+        "gh api",
+        ".metadata.migrations",
+        "git -C <checkout> show <default-branch>:.rn-forge/kiln/state.json",
+    ):
         assert needle in text, needle
 
 

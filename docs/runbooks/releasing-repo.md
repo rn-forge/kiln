@@ -18,6 +18,15 @@ gh api 'repos/<owner>/<repo>/contents/.rn-forge/kiln/state.json' \
     --jq '.content | @base64d | fromjson | .metadata.migrations // [] | .[]'
 ```
 
+A repository with no remote can only be read from a checkout. Read its default
+branch, not the working tree, because an upgrade that is not merged does not
+count:
+
+```bash
+git -C <checkout> show <default-branch>:.rn-forge/kiln/state.json |
+    jq -r '.metadata.migrations // [] | .[]'
+```
+
 - Remove the migration only if every one of them prints its ID. One that does
   not has not run a kiln that records it: run `task kiln:upgrade` there (name
   a ref when its pin has no `track`), merge, and read it again.
