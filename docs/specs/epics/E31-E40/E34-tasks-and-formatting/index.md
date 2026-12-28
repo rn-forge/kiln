@@ -1,5 +1,18 @@
 # E34 — Tasks and formatting
 
+People who work in several repositories should not have to learn each one again.
+If every repository invented its own commands, you, an agent and CI would each
+have to find out how to test it before doing anything else. If each formatted
+its files in its own way, no file that kiln writes into all of them could be
+clean everywhere.
+
+This part of kiln settles both. You drive every repository kiln generates
+through one program, `task`, with a small fixed set of commands called *root
+verbs*, such as `task test` and `task lint`. One of them, `task validate`, is
+the gate: it runs every check that must pass before work moves on. Each file
+type that kiln formats has one formatter, whatever the *archetype* (the kind of
+repository), and what kiln writes is already clean under it.
+
 |  |  |
 | -- | -- |
 | **State** | Active |
@@ -21,14 +34,25 @@ Replaces: F4.10, F4.12, F17.1, F17.2, F17.3, F17.4, F17.5, F19.1
 
 <!-- END derived features -->
 
-A generated repository is driven through `task`: a fixed set of root verbs that
-call task files, each owned by the toolchain or concern whose work it does. One
-gate, `task validate`, runs every check. `task sync` and `task clean` look after
-the environments. Each file type has one formatter, in every archetype the type
-occurs in, and a fresh render is already clean under it.
+The features, in order:
+
+- [F34.1](F34.1-the-task-surface.md) fixes the commands, and says which file
+  holds the work behind each one.
+- [F34.2](F34.2-extending-the-task-surface.md) lets a repository add to those
+  commands without editing a file kiln owns.
+- [F34.3](F34.3-the-gate.md) makes sure `task validate` cannot quietly lose a
+  check.
+- [F34.4](F34.4-sync-and-clean.md) looks after what is installed: `task sync`
+  brings it up to date and `task clean` removes it.
+- [F34.5](F34.5-one-formatter-for-each-file-type.md) chooses the formatter for
+  each file type.
+- [F34.6](F34.6-a-fast-gate.md) keeps the gate short enough that people run it.
+- [F34.7](F34.7-dev-server-ports.md) gives each repository its own ports, so
+  that two apps can run on one machine.
 
 [Tasks](../../../../architecture/tasks.md) and
-[Formatting](../../../../architecture/formatting.md) describe how these work.
-The decisions are the task vocabulary ([ADR-0007](../../../../adr/ADR-0007.md)),
-the formatter for each file type ([ADR-0021](../../../../adr/ADR-0021.md)) and
-the `sync` and `clean` verbs ([ADR-0026](../../../../adr/ADR-0026.md)).
+[Formatting](../../../../architecture/formatting.md) describe how these work
+today. Three decisions stand behind them: the task vocabulary
+([ADR-0007](../../../../adr/ADR-0007.md)), the formatter for each file type
+([ADR-0021](../../../../adr/ADR-0021.md)) and the `sync` and `clean` verbs
+([ADR-0026](../../../../adr/ADR-0026.md)).
