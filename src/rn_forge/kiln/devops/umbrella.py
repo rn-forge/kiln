@@ -33,15 +33,23 @@ class Release:
 def _read(page: Path, tag: str) -> Release | None:
     """Return the release for a shipped `page`, or None for any other status."""
     lines = page.read_text(encoding="utf-8").splitlines()
-    title = next((m.group(1) for m in map(_TITLE_RE.match, lines) if m), None)
-    if title is None:
+    found = next(
+        ((n, m.group(1)) for n, m in enumerate(map(_TITLE_RE.match, lines)) if m),
+        None,
+    )
+    if found is None:
         return None
+    heading, title = found
     status = None
-    end = 0
+    start = end = 0
     seen = False
     for n, line in enumerate(lines):
         row = _ROW_RE.match(line)
         if row:
+            if not seen:
+                start = n
+                while lines[start - 1].startswith("|"):
+                    start -= 1
             seen = True
             if row.group(1) == "Status":
                 status = row.group(2)
@@ -52,7 +60,9 @@ def _read(page: Path, tag: str) -> Release | None:
         end = len(lines)
     if status != "shipped":
         return None
-    return Release(tag, title, "\n".join(lines[end:]).strip("\n") + "\n")
+    parts = (lines[heading + 1 : start], lines[end:])
+    notes = "\n\n".join(filter(None, ("\n".join(p).strip("\n") for p in parts)))
+    return Release(tag, title, notes + "\n")
 
 
 def release_folder(releases: Path, number: int) -> Path:

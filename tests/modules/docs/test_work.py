@@ -87,8 +87,15 @@ def test_read_metadata_accepts_both_table_styles(tmp_path: Path) -> None:
     assert _release_meta(tmp_path / "mdformat", mdformat) == expected
 
 
-def test_read_metadata_none_after_a_paragraph(tmp_path: Path) -> None:
-    text = "# T\n\ntext\n\n" + TABLE + "| **State** | New |\n"
+def test_read_metadata_after_an_introduction(tmp_path: Path) -> None:
+    text = "# T\n\nfirst\n\nsecond\n\n" + TABLE + "| **State** | New |\n"
+    assert _release_meta(tmp_path, text) == (("State", "New"),)
+
+
+def test_read_metadata_none_when_the_table_is_in_a_later_section(
+    tmp_path: Path,
+) -> None:
+    text = "# T\n\ntext\n\n## Later\n\n" + TABLE + "| **State** | New |\n"
     assert _release_meta(tmp_path, text) == ()
 
 
@@ -105,7 +112,7 @@ R = "releases/R1-R10/release-1/index.md"
 @pytest.mark.parametrize(
     ("code", "name", "old", "new"),
     [
-        ("no-metadata", F1, TABLE, "text\n\n" + TABLE),
+        ("no-metadata", F1, TABLE, "text\n\n## Later\n\n" + TABLE),
         (
             "unknown-key",
             F1,
@@ -148,6 +155,27 @@ def test_each_rule_reports_one_finding(
 ) -> None:
     assert old in VALID[name]
     assert broken(tmp_path, name, old, new) == [f"docs.work-{code}"]
+
+
+def test_an_introduction_changes_nothing_derived(tmp_path: Path) -> None:
+    introduced = {
+        name: text.replace("\n\n", "\n\nAn introduction.\n\n", 1)
+        for name, text in VALID.items()
+    }
+    plain = _tree(tmp_path / "plain", VALID)
+    work = _tree(tmp_path / "introduced", introduced)
+
+    def rendered(tree: Work) -> list[str]:
+        return [
+            render_board(tree),
+            render_epics(tree),
+            *(render_features(tree, epic) for epic in tree.epics),
+            *(render_stories(feature) for feature in tree.features),
+            *(render_scope(tree, release) for release in tree.releases),
+        ]
+
+    assert validate(work, tmp_path / "introduced") == []
+    assert rendered(work) == rendered(plain)
 
 
 def test_duplicate_ids(tmp_path: Path) -> None:

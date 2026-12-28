@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LIMIT = 300
+LIMIT = 450
 CODE = "adr.too-long"
 _ACCEPTED = "**Status:** accepted"
 

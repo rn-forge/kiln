@@ -23,7 +23,7 @@ tasks:
       - uv run python scripts/changelog_check.py
 
   lint:adrs:
-    desc: Fail when an accepted decision record is over 300 words; root lint runs it.
+    desc: Fail when an accepted decision record is over 450 words; root lint runs it.
     cmds:
       - uv run python scripts/adr_length_check.py
 

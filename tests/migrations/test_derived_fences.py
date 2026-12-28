@@ -62,6 +62,19 @@ def test_a_feature_without_a_fence_gets_one_after_its_table(
     assert derived_fences.migrate(context(root, tmp_path)).written == frozenset()
 
 
+def test_a_fence_goes_after_the_table_of_a_page_with_an_introduction(
+    repo, tmp_path: Path
+) -> None:
+    intro = "An introduction.\n\n"
+    body = FEATURE.replace(TABLE, intro + TABLE) + STORY
+    root = _specs(repo, **{f"{PAGES}F1.1-a.md": body})
+    derived_fences.migrate(context(root, tmp_path))
+    text = _feature(root).read_text("utf-8")
+    table_end = text.index(ROW) + len(ROW)
+    assert text.index(intro) < text.index(TABLE)
+    assert text[table_end:].startswith("\n" + STORIES.split("\n")[0] + "\n")
+
+
 def test_a_dry_run_reports_the_pages_and_writes_nothing(repo, tmp_path: Path) -> None:
     root = _specs(repo)
     before = _feature(root).read_bytes()

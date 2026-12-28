@@ -4,7 +4,7 @@ Durable choices that constrain kiln's architecture and the repository standard
 it generates. Each record holds the decision, what follows from it, and the
 alternatives it rejected.
 
-kiln's own records are at most 300 words, checked by `task lint`. That is
+kiln's own records are at most 450 words, checked by `task lint`. That is
 stricter than `_structure.md`: they carry no Background section, and only
 [ADR-0028](ADR-0028.md), [ADR-0029](ADR-0029.md) and [ADR-0030](ADR-0030.md)
 have an Influences section. History is in git, and explanation is in

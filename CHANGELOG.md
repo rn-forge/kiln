@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- An epic, feature or release page may open with an introduction above its
+  metadata table.
 - A failed `kiln upgrade` lists the files its gate left changed, tracked and
   untracked apart, and prints the `git restore` command for the tracked ones.
   Ctrl-C during the gate now restores the previous pin, files and locks, also

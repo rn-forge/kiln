@@ -101,6 +101,33 @@ def test_generate_writes_the_regions_and_then_nothing_is_stale(repo) -> None:
     assert generate.generate(root) == ([], [])
 
 
+def _introduced(text: str) -> str:
+    return text.replace("\n\n", f"\n\n{INTRO}\n\n", 1)
+
+
+INTRO = "An introduction."
+
+
+def test_generate_keeps_an_introduction(repo) -> None:
+    pages = {
+        "docs__specs__epics__E1-E10__E1-x__index.md": _introduced(FENCED_EPIC),
+        "docs__specs__epics__E1-E10__E1-x__F1.1-a.md": _introduced(FENCED_FEATURE),
+        "docs__releases__R1-R10__release-1__index.md": _introduced(RELEASE),
+    }
+    root = _specs(repo, **pages)
+    _, findings = generate.generate(root)
+    assert findings == []
+    for name, before in pages.items():
+        text = (root / name.replace("__", "/")).read_text(encoding="utf-8")
+        head = before.partition("<!--")[0]
+        assert text.startswith(head)
+        assert text.index(INTRO) < text.index(TABLE.split("\n")[0])
+        assert "<!-- END derived" in text
+        assert text != before
+    assert generate.stale(root) == []
+    assert generate.generate(root) == ([], [])
+
+
 def test_a_hand_edited_board_row_is_stale(repo) -> None:
     root = _specs(repo)
     generate.generate(root)

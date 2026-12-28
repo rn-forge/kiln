@@ -108,19 +108,16 @@ class Work:
 def _metadata(lines: list[str]) -> tuple[list[tuple[str, str]], int] | None:
     """The metadata pairs and the index of the first line after the table."""
     text = "\n".join(lines)
-    title = next((h for h in parsed.headings(text) if h.level == 1), None)
+    headings = parsed.headings(text)
+    title = next((h for h in headings if h.level == 1), None)
     if title is None:
         return None
-    first = next(
-        (n for n in range(title.line + 1, len(lines)) if lines[n].strip()), None
-    )
-    if first is None:
-        return None
+    stop = next((h.line for h in headings if h.line > title.line), len(lines))
     table = next(
         (
             t
             for t in MarkdownUtils.tables(text)
-            if t.start == first and t.header == ("", "")
+            if title.line < t.start < stop and t.header == ("", "")
         ),
         None,
     )

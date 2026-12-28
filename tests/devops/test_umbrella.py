@@ -69,6 +69,24 @@ def test_shipped_page_makes_a_release(
     assert NOTES == ["Body line.\n\n## Entry criteria\n\n- one\n"]
 
 
+def test_the_notes_open_with_the_introduction(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    NOTES.clear()
+    page = _repo(tmp_path, "shipped")
+    text = page.read_text(encoding="utf-8")
+    page.write_text(
+        text.replace("\n\n", "\n\nWhat it means for you.\n\n", 1), encoding="utf-8"
+    )
+    monkeypatch.chdir(tmp_path)
+    _gh(monkeypatch, exists=False)
+    assert _umbrella() == 0
+    assert NOTES == [
+        "What it means for you.\n\nBody line.\n\n## Entry criteria\n\n- one\n"
+    ]
+    assert "|" not in NOTES[0]
+
+
 @pytest.mark.parametrize("status", ["planned", "in progress"])
 def test_planned_page_is_skipped(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, status: str
