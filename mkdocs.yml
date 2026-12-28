@@ -72,6 +72,8 @@ nav:
   - Guides:
       - guides/index.md
       - Development: guides/development.md
+      - Writing docs: guides/writing-docs.md
+      - kiln's words: guides/terms.md
   - Runbooks:
       - runbooks/index.md
       - Creating a repository: runbooks/creating-a-repo.md

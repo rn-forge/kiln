@@ -32,6 +32,8 @@ text.
 
 ## Do and don't
 
+- Before you write or rewrite a page under `docs/` or `README.md`, read
+  [the writing guide](docs/guides/writing-docs.md).
 - An ADR carries a decision and the alternatives rejected. The moment it starts
   enumerating — verbs, paths, dependency sets — it has become a spec and
   belongs in `docs/reference/standard-repo.md`.
