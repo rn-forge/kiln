@@ -2,9 +2,8 @@
 
 |  |  |
 | -- | -- |
-| **State** | Closed |
+| **State** | Active |
 | **Start Date** | 2026-09-16 |
-| **Closed Date** | 2026-12-25 |
 
 Replaces: F4.5, F6.6, F7.2, F7.4, F7.7, F7.8, F7.10, F16.1, F16.3, F16.5, F16.6,
 F16.7, F16.8, F16.9, F16.11, F23.1, F23.2, F23.3, F23.4, F23.5, F23.6, F23.8,
@@ -23,6 +22,7 @@ F23.10, F23.12, F23.13, F23.14, F28.2, F30.1, F30.10
 | [F38.7 — Migrations](F38.7-migrations.md) | Closed | release-1 | 3 Closed |
 | [F38.8 — Moving an existing repository onto kiln](F38.8-moving-an-existing-repository.md) | Closed | release-1 | 2 Closed |
 | [F38.9 — A generated repository works as generated](F38.9-generated-repository-works.md) | Closed | release-1 | 6 Closed |
+| [F38.10 — Every repository current, then no migrations](F38.10-retiring-the-migrations.md) | New | release-1 | 2 New |
 
 <!-- END derived features -->
 

@@ -203,6 +203,7 @@ nav:
               - F38.7 — Migrations: specs/epics/E31-E40/E38-commands-and-upgrade/F38.7-migrations.md
               - F38.8 — Moving an existing repository onto kiln: specs/epics/E31-E40/E38-commands-and-upgrade/F38.8-moving-an-existing-repository.md
               - F38.9 — A generated repository works as generated: specs/epics/E31-E40/E38-commands-and-upgrade/F38.9-generated-repository-works.md
+              - F38.10 — Every repository current, then no migrations: specs/epics/E31-E40/E38-commands-and-upgrade/F38.10-retiring-the-migrations.md
           - E39 — Dependencies and the architecture baseline:
               - specs/epics/E31-E40/E39-dependencies-and-baseline/index.md
               - F39.1 — kiln on the rn-forge libraries: specs/epics/E31-E40/E39-dependencies-and-baseline/F39.1-kiln-on-pykit.md
