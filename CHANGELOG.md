@@ -8,6 +8,9 @@
   8000), and `python-web-app` takes `web_port` (default 4200), so two
   generated apps can run at once.
 - `web:dev` now passes `--port`, so a `port` in `project.json` has no effect.
+- `[tasks.command_overrides]` takes `api:dev` and `web:dev`. An override
+  replaces the whole command, so an overridden `web:dev` must set `API_PORT`
+  for the proxy.
 - The seeded Angular proxy is `proxy.conf.mjs`. An existing repository that
   changes `api_port` must replace `proxy.conf.json` with a `proxy.conf.mjs`
   that reads `API_PORT`, and point `proxyConfig` in `project.json` at it.

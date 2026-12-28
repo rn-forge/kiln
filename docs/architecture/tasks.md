@@ -148,7 +148,7 @@ A repository reaches the generated tasks only through `config.toml`.
 | -- | -- |
 | `[tasks] includes` | Wires a repository-owned namespace file (`namespace`, `taskfile`) into the root file. A namespace kiln generates is refused when the config is loaded |
 | `[tasks.extra_refs]` | Appends a call to a root verb, keyed by the verb. A target must be a root verb, or a task in a namespace kiln generates or `includes` declares |
-| `[tasks.command_overrides]` | Replaces one toolchain primitive's command, keyed by the task name: install, ruff, `lint-imports`, format, pyright, pytest, build, version, each toolchain's cleanup (`workspace:clean`, `python:clean`, `node:clean`, `docs:clean`), the formatters, the workflow linters and the docs verbs. A key for a task the archetype does not render is an error that lists the keys it does |
+| `[tasks.command_overrides]` | Replaces one toolchain primitive's command, keyed by the task name: install, ruff, `lint-imports`, format, pyright, pytest, build, version, each toolchain's cleanup (`workspace:clean`, `python:clean`, `node:clean`, `docs:clean`), the formatters, the workflow linters, the docs verbs and the two dev servers (`api:dev`, `web:dev`); an override of `web:dev` replaces `API_PORT` too. A key for a task the archetype does not render is an error that lists the keys it does |
 
 Check policy lives in `[ci.checks]`, not in `[tasks]`, which holds wiring only:
 the licences policy (`[ci.checks] licenses`) and the audit's accepted advisories

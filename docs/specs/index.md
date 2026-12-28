@@ -44,8 +44,8 @@ Every epic, by number, is on [the epic list](epics/index.md).
   and [F41.2](epics/E41-E50/E41-docs-for-people/F41.2-tests-check-facts.md),
   and comes before F18.4.
 - [F34.7](epics/E31-E40/E34-tasks-and-formatting/F34.7-dev-server-ports.md),
-  ports a repository can choose for its dev servers, release 1: S34.7.3 is
-  left.
+  ports a repository can choose for its dev servers, release 1: its stories
+  are closed, and it waits for the owner to run two web apps side by side.
 - [F18.4](epics/E11-E20/E18-kiln-simplification/F18.4-one-commit-on-main.md),
   `feature/v1` as one commit on `main`: the owner picks it up.
 - [F5.4](epics/E1-E10/E5-web-archetypes/F5.4-django-scaffold.md), deferred: a

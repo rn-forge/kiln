@@ -54,6 +54,8 @@ OVERRIDABLE = (
     "python:build",
     "python:version",
     "ci:lint:workflows",
+    "api:dev",
+    "web:dev",
     *DOCS_VERBS,
     "node:install",
     "node:lint",
@@ -210,6 +212,8 @@ def render(config: KilnConfig) -> list[Artifact]:
         for name in OVERRIDABLE
         if name.split(":", 1)[0] in _KNOWN_NAMESPACES
         or name.startswith("docs:")
+        or (web and name.startswith("api:"))
+        or (web_app and name.startswith("web:"))
         or (node and name.startswith("node:"))
     }
     _validate_overrides(config, known)

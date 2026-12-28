@@ -8,7 +8,7 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.tasks import TASKS, artifacts
 from tests.conftest import requires
-from tests.modules.tasks.support import _load, _root, _run_task
+from tests.modules.tasks.support import _load, _root, _run_task, _web_root
 from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.composition.manager import load as load_config
 
@@ -117,3 +117,87 @@ def test_an_overridden_docs_serve_names_no_address(tmp_path: Path) -> None:
     )
     assert serve["cmds"] == ["echo hi"]
     assert "127.0.0.1" not in serve["desc"]
+
+
+def _overrides(commands: dict[str, str]) -> str:
+    lines = "".join(f'"{name}" = "{text}"\n' for name, text in commands.items())
+    return f"\n[tasks]\n[tasks.command_overrides]\n{lines}"
+
+
+def _web_app_root(tmp_path: Path, extra: str) -> Path:
+    return _web_root(
+        tmp_path,
+        ArchetypeName.PYTHON_WEB_APP,
+        "fastapi",
+        extra='frontend = "angular"' + extra,
+    )
+
+
+@pytest.mark.parametrize("backend", ["fastapi", "django"])
+def test_an_overridden_api_dev_is_only_the_override(
+    tmp_path: Path, backend: str
+) -> None:
+    root = _web_root(
+        tmp_path,
+        ArchetypeName.PYTHON_WEB_API,
+        backend,
+        extra=_overrides({"api:dev": "echo hi"}),
+    )
+    cycle.apply(root)
+    dev = _load(root, "tasks/api.yml")["tasks"]["dev"]
+    assert dev["cmds"] == ["echo hi"]
+    assert "preconditions" not in dev
+    assert not re.search(r"\d", dev["desc"])
+
+
+def test_an_overridden_web_dev_is_only_the_override(tmp_path: Path) -> None:
+    root = _web_app_root(tmp_path, _overrides({"web:dev": "echo hi"}))
+    cycle.apply(root)
+    dev = _load(root, "tasks/web.yml")["tasks"]["dev"]
+    assert dev["cmds"] == ["echo hi"]
+    assert not re.search(r"\d", dev["desc"])
+
+
+@requires("task")
+def test_dev_runs_the_overridden_servers(tmp_path: Path) -> None:
+    root = _web_app_root(
+        tmp_path,
+        _overrides({"api:dev": "echo api-mine", "web:dev": "echo web-mine"}),
+    )
+    cycle.apply(root)
+    result = _run_task(root, "dev")
+    assert result.returncode == 0
+    assert "api-mine" in result.stdout
+    assert "web-mine" in result.stdout
+
+
+@pytest.mark.parametrize(
+    ("key", "archetype"),
+    [
+        ("api:dev", ArchetypeName.PYTHON_TOOL),
+        ("web:dev", ArchetypeName.PYTHON_TOOL),
+        ("web:dev", ArchetypeName.PYTHON_WEB_API),
+    ],
+)
+def test_a_dev_override_is_refused_where_nothing_serves_it(
+    tmp_path: Path, key: str, archetype: ArchetypeName
+) -> None:
+    extra = _overrides({key: "echo hi"})
+    if archetype == ArchetypeName.PYTHON_TOOL:
+        root = _root(tmp_path, archetype, extra=extra)
+    else:
+        root = _web_root(tmp_path, archetype, "fastapi", extra=extra)
+    with pytest.raises(AppException) as error:
+        TASKS.artifacts(load_config(root), root)
+    message = str(error.value)
+    assert f"tasks.command_overrides.{key}" in message
+    assert "python:test" in message
+    if archetype == ArchetypeName.PYTHON_WEB_API:
+        assert "api:dev" in message
+
+
+@pytest.mark.parametrize("key", ["api:migrate", "web:client", "web:client:check"])
+def test_the_other_api_and_web_tasks_take_no_override(tmp_path: Path, key: str) -> None:
+    root = _web_app_root(tmp_path, _overrides({key: "echo hi"}))
+    with pytest.raises(AppException, match=re.escape(f"command_overrides.{key}")):
+        TASKS.artifacts(load_config(root), root)
