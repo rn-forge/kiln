@@ -1,5 +1,11 @@
 # E33 — The generator: config, modules, render and apply
 
+Whatever you ask kiln to do to a repository, it has to read what the repository
+chose, work out which files that means, and write them without destroying
+anything a person wrote. This part of kiln is that core, which every command
+stands on. If it gets ownership wrong, someone loses work, or nobody can tell a
+hand edit from an out-of-date file.
+
 |  |  |
 | -- | -- |
 | **State** | Closed |
@@ -23,17 +29,18 @@ F28.9, F30.3, F30.8, F30.9, F30.12
 
 <!-- END derived features -->
 
-This epic covers the core that every kiln command stands on. It holds the
+The core is the
 [config file and its schema](../../../../architecture/generator.md#configuration),
 the [modules and the composer](../../../../architecture/generator.md#modules)
-that turn an archetype into files, the templates,
-[ownership](../../../../architecture/generator.md#ownership) and drift, recovery
-of a failed apply, and kiln generating itself.
+that turn an archetype (a kind of repository) into files, the templates,
+[ownership](../../../../architecture/generator.md#ownership) and drift (an edit
+to something kiln owns), recovery of a failed apply, and kiln generating itself.
 
-kiln is one distribution of modules ([ADR-0001](../../../../adr/ADR-0001.md))
-under import contracts, with the composer in a layer above the concern modules
-([ADR-0030](../../../../adr/ADR-0030.md)). A file is kiln's completely or not at
-all ([ADR-0003](../../../../adr/ADR-0003.md)), a render reads only committed
-configuration ([ADR-0004](../../../../adr/ADR-0004.md)), and one footprint of
-the paths to be written recovers a failed apply
+kiln is one distribution of modules ([ADR-0001](../../../../adr/ADR-0001.md)).
+Rules about which package may import which keep the modules apart, with the
+composer in a layer above them ([ADR-0030](../../../../adr/ADR-0030.md)). A file
+is kiln's completely or not at all ([ADR-0003](../../../../adr/ADR-0003.md)), a
+render reads only committed configuration
+([ADR-0004](../../../../adr/ADR-0004.md)), and one footprint, the list of paths
+about to be written, recovers a failed apply
 ([ADR-0029](../../../../adr/ADR-0029.md)).

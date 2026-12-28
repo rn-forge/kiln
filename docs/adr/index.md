@@ -49,6 +49,7 @@ it generates.
 | [0028](ADR-0028.md) | A kiln release is a tag, and the pin stays a commit | kiln's releases, and the `[kiln]` pin of every generated repository |
 | [0029](ADR-0029.md) | One footprint, sized from what will be written, recovers an apply | `kiln apply`, `kiln upgrade` and every migration |
 | [0030](ADR-0030.md) | kiln's composer sits in a layer above the concern modules | kiln's own packages and import contracts |
+| [0031](ADR-0031.md) | Docs are written for people first, and agents read the same pages | kiln's own docs, and the pages kiln writes into other repositories |
 
 <!-- BEGIN rn-forge kiln -->
 

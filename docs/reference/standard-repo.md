@@ -156,11 +156,11 @@ Every path kiln writes or reads has exactly one of these kinds:
 - **Seeded** and **scaffolded** differ only in who writes them. A seeded file is
   an apply artifact, so a later `kiln apply` recreates it if it is absent and
   never touches it if present. Starter source is the exception: only
-  `kiln new` and `kiln generate package` write it (`kiln new` generates the
-  packages its config lists, and `kiln generate package` adds the rest one at
-  a time; *Revised 2026-11-09*), and a later `kiln apply` does not recreate
-  it. A scaffolded file (`pyproject.toml`, `README.md`, the first `src/` and
-  `tests/`) is written by `kiln new` before its first apply, and never again.
+  `kiln new` writes it, and a later `kiln apply` does not recreate it. A
+  package that `kiln generate package` adds is a bare skeleton with no starter
+  source. A scaffolded file (`pyproject.toml`, `README.md`, the first `src/`
+  and `tests/`) is written by `kiln new` before its first apply, and never
+  again.
 - A derived region is computed from the repository's own inputs, and its fence
   name starts with `derived`.
 - `.tmp/` is the repo's scratch root: disposable, gitignored, removed by

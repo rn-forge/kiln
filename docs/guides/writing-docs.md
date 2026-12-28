@@ -72,8 +72,8 @@ every link to them, because other pages link to them.
 
 ## Before and after
 
-Each "before" is the current text of one of kiln's own pages. Each "after" says
-the same thing in the voice above.
+Each "before" is text from one of kiln's own pages before its rewrite. Each
+"after" says the same thing in the voice above.
 
 ### A decision
 

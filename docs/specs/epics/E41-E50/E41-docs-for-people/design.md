@@ -38,7 +38,7 @@ alone. When a sentence adds nothing the reader needs, it goes.
 
 ### An example
 
-Story S33.4.4 today:
+Story S33.4.4 before this epic:
 
 > A second `[importlinter]` section breaks the file, so kiln does not append
 > one.
