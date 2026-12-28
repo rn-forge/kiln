@@ -120,6 +120,7 @@ def seed_context(config: KilnConfig) -> dict[str, object]:
         "release": config.release,
         "release_group": release_group(config),
         "work": config.docs.work,
+        "docs_port": config.docs.port,
         "workspace": workspace,
         "node_lib": node_lib,
         "node": manifest.frontend or node_lib,

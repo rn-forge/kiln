@@ -16,10 +16,10 @@ tasks:
         site=$(mktemp -d) && uv run --group docs mkdocs build --strict -f [[ dir ]]/mkdocs.yml --site-dir "$site"; rc=$?; rm -rf "$site"; exit $rc
 {% endfor %}{% endif %}{% endif %}
   serve:
-    desc: Serve the docs site locally with live reload on http://127.0.0.1:8080.
+    desc: Serve the docs site locally with live reload{% if not overrides.get("docs:serve") %} on http://127.0.0.1:[[ docs_port ]]{% endif %}.
     cmds:
 {% if overrides.get("docs:serve") %}      - [[ override("docs:serve") ]]
-{% else %}      - uv run --group docs mkdocs serve -a 127.0.0.1:8080
+{% else %}      - uv run --group docs mkdocs serve -a 127.0.0.1:[[ docs_port ]]
 {% endif %}
   generate:
     desc: Regenerate the docs' derived regions.

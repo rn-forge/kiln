@@ -1046,3 +1046,30 @@ def test_the_dependabot_lockfile_step_names_pnpm_only_for_a_node_repo(
         assert name in page
     for name in ("pnpm-lock.yaml", "package.json"):
         assert (name in page) is node
+
+
+@pytest.mark.parametrize(
+    "archetype",
+    [
+        ArchetypeName.PYTHON_TOOL,
+        ArchetypeName.PYTHON_LIB,
+        ArchetypeName.DOCS_SITE,
+    ],
+)
+def test_the_development_guide_names_the_docs_port(
+    tmp_path: Path, archetype: str
+) -> None:
+    docs_site = archetype == ArchetypeName.DOCS_SITE
+    root = write_config(
+        tmp_path,
+        archetype,
+        name="demo",
+        docs_extra="port = 8090",
+        sonar=False if docs_site else None,
+        release="none" if docs_site else None,
+        packages=LIB_PACKAGES if archetype == ArchetypeName.PYTHON_LIB else None,
+    )
+    rendered = {a.key: a.content for a in DOCS.artifacts(load_config(root), root)}
+    guide = rendered["docs/guides/development.md"]
+    assert "http://127.0.0.1:8090" in guide
+    assert "8080" not in guide

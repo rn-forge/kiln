@@ -883,6 +883,7 @@ track = "v0.1.0"           # the release tag or branch it was taken from
 
 [docs]
 site_dir = ".docs-site"
+port = 8080                # the port `task docs:serve` listens on, on 127.0.0.1
 work = true                # false turns the work-item model off (section 2)
 
 [ci]

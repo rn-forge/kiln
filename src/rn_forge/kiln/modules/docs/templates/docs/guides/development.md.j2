@@ -8,7 +8,7 @@ build if a workflow step does.
 task setup       # install the docs tooling
 task validate    # the whole gate: lint, docs build
 task format      # Markdown, TOML and YAML, in place
-task docs:serve  # live docs on http://127.0.0.1:8080
+task docs:serve  # live docs on http://127.0.0.1:{{ docs_port }}
 ```
 {% else %}Everything goes through `task`. Nobody — human, agent or CI — invokes `uv`,
 `pytest`, `ruff`, `pyright`, `mkdocs` or `kiln` directly; `kiln doctor`'s
@@ -20,7 +20,7 @@ task validate              # the whole gate: lint, typecheck, test, docs build
 task format                # ruff format + fix, in place, per package
 task version -- <package>  # one package's version
 task build -- <package>    # one package's wheel and sdist
-task docs:serve            # live docs on http://127.0.0.1:8080
+task docs:serve            # live docs on http://127.0.0.1:{{ docs_port }}
 ```
 
 The per-package tools run from each package's own directory, so a package's
@@ -30,7 +30,7 @@ at the root.
 {% else %}task setup       # sync the venv with the dev and docs groups
 task validate    # the whole gate: lint, typecheck, test, docs build
 task format      # ruff format + fix, in place
-task docs:serve  # live docs on http://127.0.0.1:8080
+task docs:serve  # live docs on http://127.0.0.1:{{ docs_port }}
 ```
 {% endif %}{% endif %}
 {% if archetype == "docs-site" %}## The seven root verbs

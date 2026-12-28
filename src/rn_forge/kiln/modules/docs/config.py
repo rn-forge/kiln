@@ -63,6 +63,9 @@ class DocsConfig(ConfigModel):
     """Where `mkdocs` builds the site. It is ignored by git and cleaned by
     `task clean`; changing it rewrites `.gitignore`, the docs tasks and the CI
     workflows on `kiln apply`."""
+    port: int = Field(default=8080, ge=1, le=65535)
+    """The port `task docs:serve` listens on. Changing it rewrites `docs:serve`
+    on `kiln apply`."""
     work: bool = True
     """Whether kiln manages the work-item model. Off, `kiln apply` seeds no
     `docs/specs/` or `docs/releases/`, derives no board, scope or nav for them

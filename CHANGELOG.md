@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- `[docs] port` (default 8080) sets the port `task docs:serve` listens on, so
+  two repositories' docs sites can be served at once.
 - `python-web-api` and `python-web-app` take `[archetype] api_port` (default
   8000), and `python-web-app` takes `web_port` (default 4200), so two
   generated apps can run at once.

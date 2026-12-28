@@ -97,3 +97,23 @@ def test_a_retired_override_key_is_refused(tmp_path: Path, key: str) -> None:
     )
     with pytest.raises(AppException, match=re.escape(key)):
         TASKS.artifacts(load_config(root), root)
+
+
+def _serve(tmp_path: Path, extra: str) -> dict:
+    root = _root(tmp_path, extra=extra)
+    cycle.apply(root)
+    return _load(root, "tasks/docs.yml")["tasks"]["serve"]
+
+
+def test_docs_serve_listens_on_the_configured_port(tmp_path: Path) -> None:
+    serve = _serve(tmp_path, "port = 8090")
+    assert serve["cmds"][0].endswith("-a 127.0.0.1:8090")
+    assert "http://127.0.0.1:8090" in serve["desc"]
+
+
+def test_an_overridden_docs_serve_names_no_address(tmp_path: Path) -> None:
+    serve = _serve(
+        tmp_path, '\n[tasks]\n[tasks.command_overrides]\n"docs:serve" = "echo hi"\n'
+    )
+    assert serve["cmds"] == ["echo hi"]
+    assert "127.0.0.1" not in serve["desc"]

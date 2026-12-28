@@ -978,3 +978,11 @@ def test_standard_tabulates_the_tasks_it_is_given(tmp_path: Path) -> None:
     standard = {a.key: a.content for a in module.artifacts(load_config(root), root)}
 
     assert "| `task only-task` | The only one. |" in standard[STANDARD]
+
+
+def test_the_standard_names_the_docs_port(tmp_path: Path) -> None:
+    standard = _rendered(_root(tmp_path, docs_extra="port = 8090"))[STANDARD]
+    row = next(
+        line for line in standard.splitlines() if line.startswith("| `task docs:serve`")
+    )
+    assert "http://127.0.0.1:8090" in row

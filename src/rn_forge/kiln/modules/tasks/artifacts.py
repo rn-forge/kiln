@@ -106,6 +106,7 @@ def _port_keys(config: KilnConfig) -> dict[str, object]:
     api = api_settings(config)
     web_ui = web_settings(config)
     return {
+        "docs_port": config.docs.port,
         "api_port": api.api_port if api else None,
         "web_port": web_ui.web_port if web_ui else None,
     }
