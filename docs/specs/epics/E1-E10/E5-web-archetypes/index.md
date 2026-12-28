@@ -1,5 +1,15 @@
 # E5 — The web archetypes
 
+When you start a web repository, you choose the Python framework behind its API.
+Choose FastAPI and kiln gives you an API that runs. Choose Django, the other
+framework kiln knows, and you get no starter code, so you would have to set up
+the Django project yourself. The work left in this epic would close that gap.
+
+It concerns two *archetypes*, which are the kinds of repository kiln can create:
+`python-web-api`, an API on its own, and `python-web-app`, an API with a
+frontend beside it. The rest of the epic has shipped and is part of
+[E31](../../E31-E40/E31-archetypes/index.md).
+
 |  |  |
 | -- | -- |
 | **State** | Active |
@@ -13,7 +23,5 @@
 
 <!-- END derived features -->
 
-The open work is the Django backend for the web archetypes,
-[F5.4](F5.4-django-scaffold.md). What shipped of this epic is now part of
-[E31](../../E31-E40/E31-archetypes/index.md). F5.4 waits for a real repository
-that needs Django.
+[F5.4](F5.4-django-scaffold.md) is the one open feature. It waits for a real
+repository that needs Django. Until there is one, this epic asks nothing of you.

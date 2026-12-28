@@ -1,5 +1,18 @@
 # E7 — pykit releases, and the pin flip
 
+A repository made with kiln follows a branch of kiln, and looks there when you
+ask it to move to a newer version. Today that branch is `feature/v1`, where
+release 1 is being built. Once release 1 is on `main`, `feature/v1` stops
+moving, and a repository that still follows it would find nothing new there. The
+work left in this epic would move every repository on kiln, and every one that
+`kiln new` creates, to `main`.
+
+The *pin flip* in the title was an earlier step: kiln's default source for the
+rn-forge libraries, which live in pykit, changed from a branch to a release.
+That and the rest of the epic have shipped and are part of
+[E38](../../E31-E40/E38-commands-and-upgrade/index.md) and
+[E39](../../E31-E40/E39-dependencies-and-baseline/index.md).
+
 |  |  |
 | -- | -- |
 | **State** | Active |
@@ -13,8 +26,5 @@
 
 <!-- END derived features -->
 
-The open work is moving `kiln new` and every repository to track `main`,
-[F7.9](F7.9-repos-follow-main.md). What shipped of this epic is now part of
-[E38](../../E31-E40/E38-commands-and-upgrade/index.md) and
-[E39](../../E31-E40/E39-dependencies-and-baseline/index.md). F7.9 waits for
-release 1 to land on `main`, and for the owner to pick it up.
+[F7.9](F7.9-repos-follow-main.md) is the one open feature. It waits for two
+things: release 1 has to land on `main`, and then you have to pick it up.
