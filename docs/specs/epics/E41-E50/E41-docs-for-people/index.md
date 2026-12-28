@@ -16,7 +16,7 @@
 | [F41.5 — A reference you can read as well as search](F41.5-reference.md) | New | release-1 | 4 New |
 | [F41.6 — Runbooks you can follow under pressure](F41.6-runbooks.md) | New | release-1 | 2 New |
 | [F41.7 — Decisions that tell their story](F41.7-decisions.md) | New | release-1 | 4 New |
-| [F41.8 — Epics, features and stories people can read](F41.8-epics-features-stories.md) | Active | release-1 | 10 New · 2 Closed |
+| [F41.8 — Epics, features and stories people can read](F41.8-epics-features-stories.md) | Active | release-1 | 9 New · 3 Closed |
 | [F41.9 — The board, the releases and the ideas](F41.9-board-and-releases.md) | New | release-1 | 2 New |
 | [F41.10 — The pages kiln writes into other repositories](F41.10-rendered-pages.md) | New | release-1 | 3 New |
 | [F41.11 — The final read](F41.11-final-read.md) | New | release-1 | 1 New |
