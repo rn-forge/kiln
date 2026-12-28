@@ -1,5 +1,18 @@
 # E35 — CI
 
+CI is what GitHub runs on every change to a repository: it checks the change
+before you merge it, and publishes the release and the docs afterwards. If each
+kind of repository had a pipeline of its own, a fix to one would never reach the
+others, and you would have to learn each of them separately.
+
+So kiln generates the CI, and checks that nobody has edited what it generated.
+Every *archetype* (kind of repository) follows one contract: the same triggers,
+the same order of stages, one barrier that every check must pass before a
+release, and one required check. What differs is the work under each `task`
+command ([ADR-0016](../../../../adr/ADR-0016.md)). A stage with nothing to do is
+left out: a docs site has no code to test, and a Node library needs no plan of
+its own, because its build tool, Nx, already works out what a change affects.
+
 |  |  |
 | -- | -- |
 | **State** | Closed |
@@ -26,13 +39,30 @@ F25.3, F30.4, F30.11, F30.13, F30.14
 
 <!-- END derived features -->
 
-kiln generates a repository's CI and checks that it stays generated. Every
-archetype follows one contract: the same triggers, stages, barrier before
-release and single required check, with only the tool under each `task`
-differing ([ADR-0016](../../../../adr/ADR-0016.md)). CI runs the committed
-workflows read-only, with kiln at the commit the repository pins
-([ADR-0006](../../../../adr/ADR-0006.md)), and the logic a workflow cannot hold
-lives in `kiln-devops` ([ADR-0017](../../../../adr/ADR-0017.md)).
+The features fall into three groups:
+
+- **The shared shape.** [F35.1](F35.1-one-workflow-and-its-stages.md) is the
+  workflow and its stages.
+  [F35.2](F35.2-the-check-registry-and-dependency-checks.md) lists the checks
+  in one place and adds the ones on dependencies.
+  [F35.3](F35.3-workflow-and-supply-chain-security.md) secures the workflows
+  themselves, and [F35.4](F35.4-extending-the-generated-ci.md) is how you add
+  to them.
+- **What runs in it.** [F35.5](F35.5-the-kiln-devops-planner.md) is the
+  *planner*, the program behind the CI tasks.
+  [F35.6](F35.6-what-a-python-run-selects-and-tests.md) and
+  [F35.8](F35.8-node-library-ci.md) cover the tests of a Python repository and
+  of a Node library, and [F35.7](F35.7-coverage-and-the-sonar-gate.md) covers
+  the Sonar scan.
+- **What comes out.** [F35.9](F35.9-publishing-from-ci.md) publishes a release.
+
+You commit the generated workflows, and CI only runs them. It never changes a
+generated file, and it uses the kiln at the commit your repository *pins* (names
+in its configuration), so a new kiln changes nothing until you move that pin
+([ADR-0006](../../../../adr/ADR-0006.md)). Logic that is more than calling a
+`task` does not go into a workflow. It lives in the planner, `kiln-devops`
+([ADR-0017](../../../../adr/ADR-0017.md)).
 
 [CI](../../../../architecture/ci.md) explains how the stages, checks and
-extension points work. This epic records what was promised in each part and why.
+extension points work today. This epic records what was promised in each part
+and why.
