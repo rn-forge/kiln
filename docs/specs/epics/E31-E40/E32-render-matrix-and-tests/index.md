@@ -1,5 +1,18 @@
 # E32 — The render matrix, the snapshots and the tests
 
+A mistake in one of kiln's templates reaches every repository that uses it.
+Reading the template does not always show the mistake, because what comes out
+also depends on the *archetype* (the kind of repository) and on the options it
+was created with. The documents that describe kiln's standard can go wrong too,
+by falling behind the code.
+
+This epic is how kiln checks its own output, so that most mistakes show up
+before a repository meets them. kiln *renders* repositories (generates their
+files from the templates) and runs their own checks. It keeps a committed copy
+of what the templates produce, compares its documents with its code, and holds
+its own tests to a few rules. The epic also covers what a freshly rendered
+repository starts with.
+
 |  |  |
 | -- | -- |
 | **State** | Closed |
@@ -21,19 +34,27 @@ F28.10
 
 <!-- END derived features -->
 
-kiln states the repository standard in written documents and renders it from
-templates. This epic covers how that output is proven: the documents held to the
-code, the render matrix, the committed snapshots, the shape of the test suite,
-and what a freshly rendered repository starts with.
+The features, in order:
 
-The
-[generator page](../../../../architecture/generator.md#how-renders-are-proven)
-says how the proofs fit together. kiln builds on the rn-forge libraries instead
-of copying their mechanisms ([ADR-0002](../../../../adr/ADR-0002.md)), which is
-why a new program declares its command line rather than carrying code that
-builds it.
+- [F32.1](F32.1-the-canon.md) keeps the written standard short and in step with
+  the code.
+- [F32.2](F32.2-the-render-matrix.md) renders whole repositories and runs their
+  checks. Its
+  [review policy](F32.2-the-render-matrix.md#template-review-policy) says how
+  a template change is approved.
+- [F32.3](F32.3-render-snapshots.md) commits the rendered files, so you review a
+  template change as a diff of real output.
+- [F32.4](F32.4-a-suite-that-follows-the-code.md) keeps kiln's tests about
+  behaviour, and gives them the same result on any machine.
+- [F32.5](F32.5-what-a-new-repository-starts-with.md) says what a new repository
+  holds on its first day, including a command line that is declared and built
+  by the rn-forge libraries, not by copied code
+  ([ADR-0002](../../../../adr/ADR-0002.md)).
+
+[The generator page](../../../../architecture/generator.md#how-renders-are-proven)
+describes how these proofs work together today.
 
 ## Considered and rejected
 
-- An application framework inside kiln: it would couple a running application to
-  the generator that made its repository.
+- **An application framework inside kiln.** It would tie a running application
+  to the generator that made its repository.
