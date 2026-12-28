@@ -27,6 +27,11 @@ tasks:
     cmds:
       - uv run python scripts/adr_length_check.py
 
+  docs:facts:
+    desc: List the facts a rewritten page no longer holds (CLI_ARGS is [--repo <path>] <git-ref> <page>...).
+    cmds:
+      - uv run python scripts/docs_facts.py {{.CLI_ARGS}}
+
   golden:parity:
     desc: Fail when the node-lib and python-web-app cells differ in the files they share, apart from @rn-forge/ng; run golden:render first.
     cmds:
