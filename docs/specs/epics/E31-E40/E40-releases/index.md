@@ -1,5 +1,19 @@
 # E40 — Releases
 
+Publishing a version is hard to take back, because people start to depend on it
+at once. They need to know what changed. As the maintainer, you need the same
+steps every time and a record of what was checked. If each repository worked
+this out alone, each would write nearly the same release steps, and they would
+go stale whenever the pipeline changed.
+
+So kiln gives every repository that releases one way to do it. You write the
+notes by hand and raise the version in a pull request. A push to the default
+branch then publishes that version once every check has passed
+([ADR-0016](../../../../adr/ADR-0016.md)). The `[ci] release` key in
+`.rn-forge/kiln/config.toml` says where it goes: to a GitHub Release alone, or
+also to PyPI or npm, the public package indexes for Python and Node
+([ADR-0006](../../../../adr/ADR-0006.md)).
+
 |  |  |
 | -- | -- |
 | **State** | Closed |
@@ -22,15 +36,24 @@ F24.2, F24.3, F24.4, F24.5
 
 <!-- END derived features -->
 
-This area is how a repository versions, publishes and records a release. A
-version is bumped in a pull request, its notes are written by hand, and a push
-to the default branch publishes it ([ADR-0016](../../../../adr/ADR-0016.md)): to
-a GitHub Release, to PyPI or to npm, as `[ci] release` says
-([ADR-0006](../../../../adr/ADR-0006.md)). A `node-lib` releases its libraries
-as one group by default ([ADR-0015](../../../../adr/ADR-0015.md)). A repository
-may also publish one GitHub Release per shipped release page, record the result
-of its security controls for a release, and gets a runbook for all of it
-([ADR-0023](../../../../adr/ADR-0023.md)).
+The features follow a release from the version number to the runbook:
+
+- **Preparing it.** [F40.1](F40.1-versioning-and-changelogs.md) raises the
+  version and turns your notes into its changelog section.
+- **Publishing it.** [F40.2](F40.2-publishing-to-pypi.md) uploads the packages
+  of a Python library workspace to PyPI.
+  [F40.3](F40.3-releasing-a-node-library.md) releases the libraries of a
+  `node-lib` repository, as one group by default
+  ([ADR-0015](../../../../adr/ADR-0015.md)), and can publish them to npm.
+- **Recording it.** [F40.4](F40.4-the-umbrella-release.md) can make one GitHub
+  Release for a whole release page marked `shipped`, and
+  [F40.5](F40.5-security-evidence.md) can record the result of each security
+  control for a release. Both are off until you turn them on.
+- **Doing it again.** [F40.6](F40.6-the-releasing-runbook.md) gives the
+  repository a runbook for all of it
+  ([ADR-0023](../../../../adr/ADR-0023.md)).
 
 [CI](../../../../architecture/ci.md) explains how the release stages work and
-how a release is decided. This epic records what was promised and why.
+how a release is decided. [F35.9](../E35-ci/F35.9-publishing-from-ci.md) covers
+the release job itself: when it runs and how a failed release resumes. This epic
+records what was promised and why.
