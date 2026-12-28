@@ -18,20 +18,29 @@ the explanation and not instead of it.
 ## How it should sound
 
 - **Say why before what.** Start with the problem or the question, then give the
-  answer, then the rules.
+  answer, then the rules. Finish the reason: say what would go wrong, not only
+  that something is harder. If the reason sits in a note further down, such as
+  a story's **Settled** note, open with it and do not say it twice.
 - **Write as you would explain it to a colleague.** Use whole sentences that
   follow from one another. Keep lists for things that really are lists.
 - **Say who does what.** Write "kiln rewrites the file", not "the file is
   rewritten".
 - **Use ordinary words, and explain kiln's own.** Where a page first uses a word
-  such as *archetype*, *drift* or *seeded*, explain it or link to
-  [kiln's words](terms.md).
-- **Show an example** where a rule is hard to picture.
+  such as *archetype*, *drift* or *seeded*, say what it means in a few words,
+  right there. You can also link to [kiln's words](terms.md), but a link alone
+  makes the reader leave the page.
+- **Call the reader "you"** when they are the one acting, and keep to it.
+- **Show an example** where a rule is hard to picture, and the exact syntax
+  where you first mention a command or an argument:
+  `task kiln:upgrade -- <ref>`.
 - **Draw it** when the reader must hold several connected parts in their head. A
   diagram supports the text and never replaces it.
 - **Describe today.** What changed, and when, belongs in git, in a decision
   record's context or in a spec.
 - **Put exceptions last.** The common case comes first and stands by itself.
+- **Never let a summary promise more than the rules below it.** If a failed
+  upgrade is undone unless you pass `--force`, the introduction says "by
+  default" or names the exception.
 
 Friendly does not mean chatty, and readable does not mean longer. There are no
 jokes, no selling and no padding. If a sentence adds nothing the reader needs,
@@ -59,6 +68,16 @@ metadata table and the derived table, which kiln builds from the features or
 stories below the page. Leave the tables, IDs, states, dates and keys exactly as
 they are, because kiln builds the spec board, the status page in
 [docs/specs/index.md](../specs/index.md), from them.
+
+Each acceptance line is a whole sentence. It says who acts and what happens, and
+it gives the order and the exceptions where they matter. Leave out internal
+detail that changes nothing for the reader, both here and in introductions. A
+`## Design` section and the architecture pages are where that detail belongs.
+
+A story that is already closed is different, because its acceptance records what
+was promised. You may make a line clearer, but it must not promise more or less
+than it did. If the code does something the line never promised, say so in the
+story's introduction.
 
 A feature whose work is finished keeps its explanation. When you close it,
 remove only the notes that served the person or agent who built it: build steps,
@@ -226,9 +245,16 @@ After:
 
 1. Read it as the developer above. Can they say what the page is about, why it
    matters and what to do next, without opening another page?
+1. For a feature or a command, answer three questions from the page alone. What
+   problem does it solve? What happens to my work if it fails? What does each
+   option change, and what does it leave alone? If you have to guess or read
+   twice, revise the page.
+1. Compare the introduction with the rules, one claim at a time. Does it leave
+   out an exception?
 1. If you rewrote a page, compare it with the old one. Is every rule, number,
    command and path still there or linked, and is nothing new promised?
-1. Check the facts against the code where you are unsure.
+1. Where you are unsure of a fact, check the code. If it is still unclear,
+   report it instead of guessing.
 1. Cut each sentence that adds nothing.
 1. Run `task docs:build`. It fails on a broken link. After adding a page, run
    `task docs:generate` first so it appears in the navigation.

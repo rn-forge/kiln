@@ -102,12 +102,25 @@ The writer reads the old page, the pages it links to and the code it describes,
 then writes the new page from that understanding. Editing sentence by sentence
 tends to keep the old structure, which is most of the problem.
 
+Before writing, the writer notes who has each problem, what goes wrong without
+the feature and why each rule is the way it is. A reason comes from the old
+page, a decision or the code. Where none of them gives one, the page leaves it
+out.
+
 Then two separate reviews follow, because they catch different mistakes:
 
 - **The facts review** has both versions. It starts from the comparison that
   [S41.2.2](F41.2-tests-check-facts.md) prints, and looks for anything lost,
   changed or invented.
-- **The cold read** has only the new page.
+- **The cold read** has only the new page. The reader has a fresh context and
+  answers the questions in
+  [the writing guide](../../../../guides/writing-docs.md#checking-your-page).
+  They quote every term nobody explained, every sentence they read twice,
+  every reason that comes late or is missing, and every summary that claims
+  too much.
+
+The writer fixes what the reviews found, once. A page that still fails goes to a
+stronger model or to the owner, not into another round.
 
 The owner reads the five pilot pages, and later a sample from each feature.
 
