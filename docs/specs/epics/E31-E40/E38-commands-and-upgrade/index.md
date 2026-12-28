@@ -1,5 +1,16 @@
 # E38 — Commands, install and upgrade
 
+kiln writes and checks much of a repository, but you decide when it acts: when
+to create a repository, change a setting or take a newer kiln. If it were
+unclear what a command touches, or if each machine ran whichever kiln happened
+to be installed, those moments would be risky. You could lose work of your own,
+or get different files from the same configuration.
+
+This epic covers what a person or an agent does with kiln at each of those
+moments. They create a repository, keep its generated files current, *pin* the
+kiln it runs (name one exact version in its configuration), move it to a newer
+one, install kiln as a tool, and bring an older repository onto the standard.
+
 |  |  |
 | -- | -- |
 | **State** | Active |
@@ -26,15 +37,24 @@ F23.10, F23.12, F23.13, F23.14, F28.2, F30.1, F30.10
 
 <!-- END derived features -->
 
-This epic covers what a person or an agent does with kiln. They create a
-repository, keep its generated files current, pin the kiln it runs, move it to a
-newer one, install kiln as a tool, and bring an older repository onto the
-standard. The
+[F38.1](F38.1-command-set.md) sets the shape of the commands. The
 [command set](../../../../architecture/generator.md#the-command-set) acts on the
 repository it runs in, and everything about the installed tool sits under `self`
-([ADR-0022](../../../../adr/ADR-0022.md)).
+([ADR-0022](../../../../adr/ADR-0022.md)). [F38.6](F38.6-kiln-as-a-tool.md)
+covers that installed tool.
 
-A repository with an earlier lineage moves onto kiln by overlaying a freshly
-generated reference ([ADR-0019](../../../../adr/ADR-0019.md)). A repository
-compares kiln releases by name and pins a commit
+The next features follow a repository through its life.
+[F38.2](F38.2-creating-a-repository.md) creates it,
+[F38.9](F38.9-generated-repository-works.md) makes sure it works as created, and
+[F38.3](F38.3-changing-a-repository.md) keeps its files current.
+[F38.4](F38.4-the-kiln-pin.md) fixes which kiln it runs, and
+[F38.5](F38.5-kiln-upgrade.md) moves it to a newer one. The pin is a commit, and
+kiln's releases have names, so you can compare them
 ([ADR-0028](../../../../adr/ADR-0028.md)).
+
+An older repository gets here in one of two ways. One that an older kiln made is
+converted by *migrations*, which [F38.7](F38.7-migrations.md) describes and
+[F38.10](F38.10-retiring-the-migrations.md) retires. One with a history from
+before kiln goes through a *cutover*, which lays a freshly generated reference
+repository over it ([F38.8](F38.8-moving-an-existing-repository.md),
+[ADR-0019](../../../../adr/ADR-0019.md)).
