@@ -191,6 +191,7 @@ nav:
               - F37.1 — The check registry and the ownership boundary: specs/epics/E31-E40/E37-doctor/F37.1-check-registry-and-ownership.md
               - F37.2 — The doctor report: specs/epics/E31-E40/E37-doctor/F37.2-doctor-report.md
               - F37.3 — Where doctor runs: specs/epics/E31-E40/E37-doctor/F37.3-where-doctor-runs.md
+              - F37.4 — Your own content never stops an apply: specs/epics/E31-E40/E37-doctor/F37.4-your-content-never-stops-an-apply.md
           - E38 — Commands, install and upgrade:
               - specs/epics/E31-E40/E38-commands-and-upgrade/index.md
               - F38.1 — The command set: specs/epics/E31-E40/E38-commands-and-upgrade/F38.1-command-set.md

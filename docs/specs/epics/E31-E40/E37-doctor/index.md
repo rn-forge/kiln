@@ -15,9 +15,8 @@ defines. Content that no rule covers is left alone
 
 |  |  |
 | -- | -- |
-| **State** | Closed |
+| **State** | Active |
 | **Start Date** | 2026-09-13 |
-| **Closed Date** | 2026-12-10 |
 
 Replaces: F4.1, F4.6, F23.7, F23.11
 
@@ -28,14 +27,16 @@ Replaces: F4.1, F4.6, F23.7, F23.11
 | [F37.1 — The check registry and the ownership boundary](F37.1-check-registry-and-ownership.md) | Closed | release-1 | 5 Closed |
 | [F37.2 — The doctor report](F37.2-doctor-report.md) | Closed | release-1 | 4 Closed |
 | [F37.3 — Where doctor runs](F37.3-where-doctor-runs.md) | Closed | release-1 | 4 Closed |
+| [F37.4 — Your own content never stops an apply](F37.4-your-content-never-stops-an-apply.md) | Active | release-1 | 1 Active |
 
 <!-- END derived features -->
 
 [F37.1](F37.1-check-registry-and-ownership.md) decides what a check may look at,
 [F37.2](F37.2-doctor-report.md) is the report you read, and
-[F37.3](F37.3-where-doctor-runs.md) covers the places doctor runs. In a
-repository, `task validate` and CI run it with the *pinned* kiln, the version
-the repository names in its configuration
+[F37.3](F37.3-where-doctor-runs.md) covers the places doctor runs.
+[F37.4](F37.4-your-content-never-stops-an-apply.md) keeps a mistake in your own
+content from undoing an apply. In a repository, `task validate` and CI run it
+with the *pinned* kiln, the version the repository names in its configuration
 ([ADR-0006](../../../../adr/ADR-0006.md)).
 
 The standard says what `task validate` proves
