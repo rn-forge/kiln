@@ -1,5 +1,12 @@
 # E36 — Docs and work items
 
+A repository's documentation goes wrong quietly. A page is added and nobody can
+find it, a link breaks, or a feature is finished but the release page still says
+it is open. This part of kiln gives every repository one documentation site and
+one set of rules for what goes in it. It builds what can be worked out from the
+pages, such as the navigation and the status tables, and checks that your pages
+keep to the rules a program can judge.
+
 |  |  |
 | -- | -- |
 | **State** | Closed |
@@ -24,19 +31,37 @@ F30.2, F30.5
 
 <!-- END derived features -->
 
-kiln gives every repository one documentation site and a set of rules for what
-goes in it. This epic covers the site and its navigation, the area rules and the
-checks that hold pages to them, package docs sites, the work-item model with the
-tables derived from it, and the instruction files that lead a reader or an agent
-to those rules.
+The features divide the work like this:
+
+- [F36.1](F36.1-site-configuration.md) is `mkdocs.yml`, the file that configures
+  the site, and [F36.2](F36.2-navigation.md) is the navigation in it.
+- [F36.3](F36.3-rules-and-checks.md) covers the rules for what belongs where,
+  and the checks that hold your pages to them.
+- [F36.4](F36.4-package-sites.md) gives each package of a library repository a
+  site of its own.
+- [F36.5](F36.5-work-items.md) covers how epics, features, stories and releases
+  are written down, and [F36.6](F36.6-derived-regions.md) the tables kiln
+  builds from them.
+- [F36.7](F36.7-instruction-files.md) covers `README.md` and `AGENTS.md`, the
+  files that lead a person or an agent to all of this.
 
 [The docs model](../../../../architecture/docs-model.md) explains how the parts
-fit together. The decisions are [ADR-0008](../../../../adr/ADR-0008.md),
-[ADR-0009](../../../../adr/ADR-0009.md),
-[ADR-0011](../../../../adr/ADR-0011.md),
-[ADR-0012](../../../../adr/ADR-0012.md), [ADR-0013](../../../../adr/ADR-0013.md)
-and [ADR-0020](../../../../adr/ADR-0020.md). The layout of epic and release
-folders is in
+fit together today. The decisions behind them are:
+
+- [ADR-0008](../../../../adr/ADR-0008.md): only published packages get their own
+  site.
+- [ADR-0009](../../../../adr/ADR-0009.md): everything a repository's specs
+  promise can be checked in that repository, without looking at another one.
+- [ADR-0011](../../../../adr/ADR-0011.md): work is tracked in the shape Azure
+  DevOps uses.
+- [ADR-0012](../../../../adr/ADR-0012.md): every repository has one MkDocs site,
+  whatever its language.
+- [ADR-0013](../../../../adr/ADR-0013.md): the site has a tab for each area, and
+  work pages open with a summary.
+- [ADR-0020](../../../../adr/ADR-0020.md): instructions for agents live in
+  `AGENTS.md`.
+
+The layout of epic and release folders is in
 [the standard](../../../../reference/standard-repo.md#epic-and-release-folders),
 which replaced [ADR-0024](../../../../adr/ADR-0024.md) and
 [ADR-0027](../../../../adr/ADR-0027.md).
