@@ -517,19 +517,25 @@ module directly, such as one process adapter, is listed in the archetype table's
 
 CI runs the pinned kiln read-only ([ADR-0006](../adr/ADR-0006.md)): it never
 runs `kiln apply` and never writes a generated file. `task validate` runs every
-render-free `kiln doctor` check. The ownership checks read only kiln-owned files
-and blocks: `generated`, `banned-api`, `task-layout`, `ci-entrypoint`,
-`ci-pins`, `ci-hooks` and `docs-generate`. The quality checks hold a
-repository-owned file to a rule this standard defines: `kiln-pin` (`[kiln] ref`
-names the running kiln; run kiln through `task`, or `task kiln:pin`),
-`config-comments` (`config.toml`'s comments are the ones kiln writes;
-`task kiln:apply`), `rn-forge-deps` (the dependency set, §3; edit the
+render-free `kiln doctor` check. The ownership checks are `generated`,
+`banned-api`, `task-layout` and `ci-hooks`. They read what kiln owns and what
+the configuration connects to it: `task-layout` the task files, `ci-hooks` the
+actions and workflows. kiln writes those names into its own files, so a missing
+one would leave a generated file that calls something that does not exist. The
+quality checks hold a repository-owned file to a rule this standard defines:
+`kiln-pin` (`[kiln] ref` names the running kiln; run kiln through `task`, or
+`task kiln:pin`), `config-comments` (`config.toml`'s comments are the ones kiln
+writes; `task kiln:apply`), `rn-forge-deps` (the dependency set, §3; edit the
 `pyproject.toml` that holds the requirement), `workspace-ci` (a `python-lib`
 member's `[tool.workspace-ci]` tables; edit the member's `pyproject.toml`),
 `nx-version` (a node-lib's `nx` is not behind kiln's pin; `nx migrate`, which
-the finding names), `docs-structure` and `docs-site` (the docs area model and
-its links; `task docs:generate`) and `release-evidence` (the newest shipped
-release has its `security.md`; `task release:evidence`)
+the finding names), `ci-entrypoint` (a workflow step calls `task`, never a
+wrapped tool; edit the workflow), `ci-pins` (an action is fixed to a commit and
+a job states its permissions; edit the workflow or action), `docs-generate` (the
+derived regions are current and the work pages' metadata is valid;
+`task docs:generate`, or edit the page), `docs-structure` and `docs-site` (the
+docs area model and its links; `task docs:generate`) and `release-evidence` (the
+newest shipped release has its `security.md`; `task release:evidence`)
 ([ADR-0003](../adr/ADR-0003.md)). The root `lint` runs them once, through the
 internal task `kiln:doctor`. It also runs the workflow linters `zizmor` and
 `actionlint` (`lint:workflows`) and the dependency audit (`lint:audit`, which
@@ -622,18 +628,22 @@ kiln is modules under one contract ([ADR-0001](../adr/ADR-0001.md)): `core`,
 config section, its `kiln new` options, its `artifacts()` and its `checks()`.
 `kiln doctor` collects every module's `Finding` rows into one report; a module's
 render-free checks are the ones `kiln doctor` runs by default. The ownership
-checks are those that read only kiln-owned files and blocks, and `kiln new`,
-`kiln apply` and `kiln upgrade` fail on them alone. The quality checks read
-repository-owned content against a rule this standard defines and kiln supplies
-the means to meet: `kiln-pin` (run kiln through `task`, or `task kiln:pin`),
-`config-comments` (`task kiln:apply`), `rn-forge-deps` (the dependency set, §3;
-edit the `pyproject.toml` that holds the requirement), `workspace-ci` (the
-service tables `task ci:plan` reads, in the member's `pyproject.toml`),
-`nx-version` (`nx migrate`, which the finding names), `docs-structure` and
-`docs-site` (the area model and the links; `task docs:generate`) and
-`release-evidence` (`task release:evidence`). `kiln doctor` runs every check, so
-a broken link or a dependency edit fails `task validate` and never a
-regeneration.
+checks are those that read what kiln owns and what the configuration connects to
+it, and `kiln new`, `kiln apply` and `kiln upgrade` fail on them alone. The
+quality checks read repository-owned content against a rule this standard
+defines and kiln supplies the means to meet: `kiln-pin` (run kiln through
+`task`, or `task kiln:pin`), `config-comments` (`task kiln:apply`),
+`rn-forge-deps` (the dependency set, §3; edit the `pyproject.toml` that holds
+the requirement), `workspace-ci` (the service tables `task ci:plan` reads, in
+the member's `pyproject.toml`), `nx-version` (`nx migrate`, which the finding
+names), `ci-entrypoint` (a workflow step calls `task`, never a wrapped tool;
+edit the workflow), `ci-pins` (an action is fixed to a commit and a job states
+its permissions; edit the workflow or action), `docs-generate` (the derived
+regions are current and the work pages' metadata is valid; `task docs:generate`,
+or edit the page), `docs-structure` and `docs-site` (the area model and the
+links; `task docs:generate`) and `release-evidence` (`task release:evidence`).
+`kiln doctor` runs every check, so an unpinned action, a broken link or a
+dependency edit fails `task validate` and never a regeneration.
 
 | Code prefix | Check |
 | -- | -- |

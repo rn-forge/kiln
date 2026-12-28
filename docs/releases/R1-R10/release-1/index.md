@@ -91,7 +91,7 @@ generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
 | [F37.1 — The check registry and the ownership boundary](../../../specs/epics/E31-E40/E37-doctor/F37.1-check-registry-and-ownership.md) | E37 | Closed |
 | [F37.2 — The doctor report](../../../specs/epics/E31-E40/E37-doctor/F37.2-doctor-report.md) | E37 | Closed |
 | [F37.3 — Where doctor runs](../../../specs/epics/E31-E40/E37-doctor/F37.3-where-doctor-runs.md) | E37 | Closed |
-| [F37.4 — Your own content never stops an apply](../../../specs/epics/E31-E40/E37-doctor/F37.4-your-content-never-stops-an-apply.md) | E37 | Active |
+| [F37.4 — Your own content never stops an apply](../../../specs/epics/E31-E40/E37-doctor/F37.4-your-content-never-stops-an-apply.md) | E37 | Closed |
 | [F38.1 — The command set](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.1-command-set.md) | E38 | Closed |
 | [F38.2 — Creating a repository](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.2-creating-a-repository.md) | E38 | Closed |
 | [F38.3 — Keeping a repository current](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.3-changing-a-repository.md) | E38 | Closed |

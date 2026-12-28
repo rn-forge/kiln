@@ -85,7 +85,10 @@ def test_quality_checks_run_by_default(repo) -> None:
         "rn-forge-deps",
         "workspace-ci",
         "nx-version",
+        "ci-entrypoint",
+        "ci-pins",
         "docs-structure",
+        "docs-generate",
         ArchetypeName.DOCS_SITE,
         "release-evidence",
     ]

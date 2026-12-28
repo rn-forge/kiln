@@ -692,3 +692,76 @@ def test_apply_leaves_an_existing_json_proxy_alone(
 
     assert proxy.read_bytes() == before
     console.set_mode(OutputMode.PLAIN)
+
+
+def _change_doctor_full(repo: Path) -> None:
+    config = repo / CONFIG_PATH
+    text = config.read_text(encoding="utf-8")
+    edited = text.replace(
+        '# doctor_full = "every-run"', 'doctor_full = "default-branch"'
+    )
+    assert edited != text
+    config.write_text(edited, encoding="utf-8")
+
+
+_OWN_JOB = "jobs:\n  a:\n    permissions: {}\n    steps:\n      - "
+
+
+@pytest.mark.parametrize(
+    ("path", "text", "code"),
+    [
+        (
+            ".github/workflows/own.yml",
+            _OWN_JOB + "uses: actions/checkout@v4\n",
+            "ci.unpinned",
+        ),
+        (".github/workflows/own.yml", _OWN_JOB + "run: pytest\n", "ci.entrypoint"),
+        (
+            "docs/specs/epics/E1-E10/E2-x/index.md",
+            "# E2 — X\n\n| | |\n| -- | -- |\n| **State** | Bogus |\n\nText.\n",
+            "docs.work-invalid-state",
+        ),
+    ],
+)
+def test_a_mistake_in_repository_content_does_not_stop_an_apply(
+    repo: Path, path: str, text: str, code: str
+) -> None:
+    page = repo / path
+    page.parent.mkdir(parents=True, exist_ok=True)
+    page.write_text(text, encoding="utf-8")
+    _change_doctor_full(repo)
+    workflow = repo / ".github" / "workflows" / "ci.yml"
+    before = workflow.read_text(encoding="utf-8")
+
+    apply()
+
+    assert workflow.read_text(encoding="utf-8") != before
+    assert code in {f.code for f in checks.run(repo) if f.is_error}
+
+
+@pytest.mark.parametrize(
+    ("default", "broken"),
+    [
+        (
+            "# includes = []",
+            'includes = [{ namespace = "own", taskfile = "tasks/own.yml" }]\n'
+            'extra_refs = { test = ["own:ghost"] }',
+        ),
+        ("# setup = []", 'setup = ["./.github/actions/ghost"]'),
+    ],
+)
+def test_a_config_naming_something_missing_stops_an_apply(
+    repo: Path, default: str, broken: str
+) -> None:
+    config = repo / CONFIG_PATH
+    text = config.read_text(encoding="utf-8")
+    assert default in text
+    config.write_text(text.replace(default, broken, 1), encoding="utf-8")
+    _change_doctor_full(repo)
+    workflow = repo / ".github" / "workflows" / "ci.yml"
+    before = workflow.read_text(encoding="utf-8")
+
+    with pytest.raises(AppException, match=r"check\(s\) failed"):
+        apply()
+
+    assert workflow.read_text(encoding="utf-8") == before

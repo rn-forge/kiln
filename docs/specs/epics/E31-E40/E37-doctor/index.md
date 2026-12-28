@@ -15,8 +15,9 @@ defines. Content that no rule covers is left alone
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-09-13 |
+| **Closed Date** | 2026-12-28 |
 
 Replaces: F4.1, F4.6, F23.7, F23.11
 
@@ -27,7 +28,7 @@ Replaces: F4.1, F4.6, F23.7, F23.11
 | [F37.1 — The check registry and the ownership boundary](F37.1-check-registry-and-ownership.md) | Closed | release-1 | 5 Closed |
 | [F37.2 — The doctor report](F37.2-doctor-report.md) | Closed | release-1 | 4 Closed |
 | [F37.3 — Where doctor runs](F37.3-where-doctor-runs.md) | Closed | release-1 | 4 Closed |
-| [F37.4 — Your own content never stops an apply](F37.4-your-content-never-stops-an-apply.md) | Active | release-1 | 1 Active |
+| [F37.4 — Your own content never stops an apply](F37.4-your-content-never-stops-an-apply.md) | Closed | release-1 | 1 Closed |
 
 <!-- END derived features -->
 

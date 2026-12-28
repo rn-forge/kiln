@@ -40,8 +40,8 @@ CheckFunction = Callable[[KilnConfig, Path], list[Finding]]
 class Check:
     """One render-free check, and the module that owns it.
 
-    An `ownership` check reads only kiln-owned files and blocks;
-    `kiln new`, `kiln apply` and `kiln upgrade` fail on these
+    An `ownership` check reads what kiln owns and what `config.toml` connects
+    to it; `kiln new`, `kiln apply` and `kiln upgrade` fail on these
     alone. A `quality` check reads repository-owned content against a rule the
     standard defines; `kiln doctor` runs it with the rest.
     """
@@ -61,11 +61,11 @@ CHECKS: tuple[Check, ...] = (
     Check(workspace_ci.NAME, "python", workspace_ci.check, "quality"),
     Check(nx_version.NAME, "node", nx_version.check, "quality"),
     Check(layout.NAME, "tasks", layout.check),
-    Check(entrypoint.NAME, "cicd", entrypoint.check),
-    Check(pins.NAME, "cicd", pins.check),
+    Check(entrypoint.NAME, "cicd", entrypoint.check, "quality"),
+    Check(pins.NAME, "cicd", pins.check, "quality"),
     Check(hooks.NAME, "cicd", hooks.check),
     Check(structure.NAME, "docs", structure.check, "quality"),
-    Check(derived.NAME, "docs", derived.check),
+    Check(derived.NAME, "docs", derived.check, "quality"),
     Check(site.NAME, "docs", site.check, "quality"),
     Check(evidence.NAME, "docs", evidence.check, "quality"),
 )

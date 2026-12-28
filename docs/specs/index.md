@@ -13,7 +13,7 @@ Backlog sections below are derived from the epic, feature and release pages by
 | Release | Status | Features |
 | -- | -- | -- |
 | [Release 2 — repositories on kiln's `main`](../releases/R1-R10/release-2/index.md) | planned | 5 New |
-| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/R1-R10/release-1/index.md) | in progress | 5 Active · 9 New · 81 Closed |
+| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/R1-R10/release-1/index.md) | in progress | 4 Active · 9 New · 82 Closed |
 | [Release 0 — the canon and the hand-authored goldens](../releases/release-0/index.md) | shipped (2026-09-12) | — |
 
 ## Backlog
@@ -46,9 +46,6 @@ Every epic, by number, is on [the epic list](epics/index.md).
 - [F34.7](epics/E31-E40/E34-tasks-and-formatting/F34.7-dev-server-ports.md),
   ports a repository can choose for its dev servers, release 1: its stories
   are closed, and it waits for the owner to run two web apps side by side.
-- [F37.4](epics/E31-E40/E37-doctor/F37.4-your-content-never-stops-an-apply.md),
-  checks on your own content that can undo an apply, release 1: S37.4.1 is
-  next.
 - [F18.4](epics/E11-E20/E18-kiln-simplification/F18.4-one-commit-on-main.md),
   `feature/v1` as one commit on `main`: the owner picks it up.
 - [F5.4](epics/E1-E10/E5-web-archetypes/F5.4-django-scaffold.md), deferred: a

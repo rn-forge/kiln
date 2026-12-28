@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- An unpinned action, a direct tool call in a workflow or bad metadata on a work
+  page no longer makes `kiln apply` fail and undo its changes; `kiln doctor`
+  and `task validate` still report it.
 - `[docs] port` (default 8080) sets the port `task docs:serve` listens on, so
   two repositories' docs sites can be served at once.
 - `python-web-api` and `python-web-app` take `[archetype] api_port` (default

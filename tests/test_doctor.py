@@ -200,7 +200,15 @@ BREAKS: dict[str, tuple[Callable[[Path], None], str]] = {
 # outside the nav is reported by more than one of them.
 DOCS = frozenset({"docs-structure", "docs-generate", ArchetypeName.DOCS_SITE})
 QUALITY = frozenset(
-    {"config-comments", "rn-forge-deps", "docs-structure", ArchetypeName.DOCS_SITE}
+    {
+        "config-comments",
+        "rn-forge-deps",
+        "ci-entrypoint",
+        "ci-pins",
+        "docs-structure",
+        "docs-generate",
+        ArchetypeName.DOCS_SITE,
+    }
 )
 
 
