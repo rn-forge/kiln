@@ -129,9 +129,11 @@ def test_the_drift_runbook_s_command_restores_the_file(repo: Path) -> None:
     runbook = Path(__file__).resolve().parents[2] / (
         "docs/runbooks/recovering-from-drift.md"
     )
-    [path] = re.findall(
+    paths = re.findall(
         r"`task kiln:apply -- --force\s+([^`]+)`", runbook.read_text(encoding="utf-8")
     )
+    assert paths, "`task kiln:apply -- --force <path>`"
+    path = paths[0]
     target = repo / path
     original = target.read_bytes()
     target.write_bytes(original + b"\n# edit\n")

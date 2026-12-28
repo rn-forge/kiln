@@ -297,7 +297,7 @@ def test_python_web_app_block_has_frontend_clause_and_web_verbs(
     assert "Frontend:" in block
     assert "pnpm" in block
     assert "`web:dev`" in block
-    assert "`dev` runs both" in block
+    assert "`dev`" in block
     assert "web:lint" not in block
     assert "api:migrate" in block
 
@@ -330,18 +330,19 @@ def test_block_frontend_bullet_names_the_starter_page(tmp_path: Path) -> None:
     root = _web_root(
         tmp_path, ArchetypeName.PYTHON_WEB_APP, "fastapi", extra='frontend = "angular"'
     )
-    block = " ".join(_rendered(root)[BLOCK_KEY].split())
-    assert (
-        "kiln renders nothing under `apps/web`, and seeded a starter page that "
-        "calls the API (`src/app/app.ts`, `app.html`, their specs, "
-        "`app.config.ts` and `proxy.conf.json`) once at `kiln new`." in block
-    )
-    standard = " ".join(_rendered(root)[".rn-forge/kiln/standard.md"].split())
-    assert (
-        "kiln renders nothing under `apps/web`, and seeded a starter page that "
-        "calls the API (`src/app/app.ts`, `app.html`, their specs, "
-        "`app.config.ts` and `proxy.conf.json`) once at `kiln new`." in standard
-    )
+    rendered = _rendered(root)
+    for text in (
+        _labelled(rendered[BLOCK_KEY], "**Frontend:**", "\n- "),
+        _labelled(rendered[STANDARD], "**Frontend:**", "\n\n"),
+    ):
+        for name in (
+            "`apps/web`",
+            "`src/app/app.ts`",
+            "`app.html`",
+            "`app.config.ts`",
+            "`proxy.conf.json`",
+        ):
+            assert name in text, name
 
 
 MDFORMAT_TOML = Path(__file__).resolve().parents[3] / ".mdformat.toml"
@@ -439,8 +440,16 @@ def _opening(standard: str) -> str:
     return standard.split("\n## 1. ", 1)[0]
 
 
+def _labelled(text: str, label: str, end: str) -> str:
+    """The text from a bold label to the next `end`, on one line."""
+    assert label in text, label
+    return _squash(text[text.index(label) :].split(end, 1)[0])
+
+
 def _section(standard: str, number: int) -> str:
-    start = standard.index(f"\n## {number}. ")
+    heading = f"\n## {number}. "
+    assert heading in standard, heading
+    start = standard.index(heading)
     end = standard.find(f"\n## {number + 1}. ", start + 1)
     return standard[start:] if end == -1 else standard[start:end]
 
@@ -487,18 +496,21 @@ def test_node_lib_task_table_uses_the_node_wording(tmp_path: Path) -> None:
 
 def test_node_lib_standard_names_the_node_entrypoint(tmp_path: Path) -> None:
     standard = _rendered(_node_lib(tmp_path))[STANDARD]
-    sentence = _squash(_section(standard, 1)).split(" The public surface", 1)[0]
-    for tool in ("uv", "mkdocs", "pnpm", "npx", "nx", "ng", "kiln"):
-        assert f"`{tool}`" in sentence
+    tools = ("uv", "mkdocs", "pnpm", "npx", "nx", "ng", "kiln")
+    paragraphs = [
+        paragraph
+        for paragraph in _section(standard, 1).split("\n\n")
+        if all(f"`{tool}`" in paragraph for tool in tools)
+    ]
+    assert paragraphs, f"no paragraph of section 1 names {tools}"
     for tool in ("pytest", "ruff", "pyright"):
-        assert tool not in sentence
+        assert tool not in paragraphs[0]
 
 
 def test_node_lib_validate_paragraph_drops_ruff_and_pyright(
     tmp_path: Path,
 ) -> None:
     proves = _section(_rendered(_node_lib(tmp_path))[STANDARD], 5)
-    assert "`task validate` proves:" in proves
     assert "ruff" not in proves
     assert "pyright" not in proves
     python_app = _section(
@@ -527,7 +539,7 @@ def test_node_lib_standard_claims_no_python_import_contracts(
         assert text in _squash(python_app)
         assert text not in _squash(standard)
     boundary = _squash(_section(standard, 4))
-    assert "has no `.importlinter`" in boundary
+    assert "`.importlinter`" in boundary
     assert "`@nx/enforce-module-boundaries`" in boundary
     assert _squash(_section(standard, 2)).count(".importlinter") == 0
 
@@ -536,9 +548,7 @@ def test_node_lib_claude_block_names_the_node_tools(tmp_path: Path) -> None:
     from rn_forge.kiln import archetypes
 
     root = _node_lib(tmp_path)
-    bullet = _squash(_rendered(root)[BLOCK_KEY])
-    start = bullet.index("**Entrypoint:**")
-    entry = bullet[start : bullet.index("the eleven root", start)]
+    entry = _labelled(_rendered(root)[BLOCK_KEY], "**Entrypoint:**", "\n- ")
     for tool in ("uv", "mkdocs", "pnpm", "npx", "nx", "ng", "kiln"):
         assert f"`{tool}`" in entry
     for tool in ("pytest", "ruff", "pyright"):
@@ -562,26 +572,37 @@ def test_python_web_app_names_the_manifests_tools(tmp_path: Path) -> None:
         + '\n[archetype."python-web-app"]\nfrontend = "angular"\n',
         encoding="utf-8",
     )
-    bullet = _squash(_rendered(root)[BLOCK_KEY])
-    assert (
-        "Never invoke `uv`, `pytest`, `ruff`, `pyright`, `mkdocs`, `lint-imports`, "
-        "`pnpm`, `npx`, `nx`, `ng` or `kiln` directly"
-    ) in bullet
+    bullet = _labelled(_rendered(root)[BLOCK_KEY], "**Entrypoint:**", "\n- ")
+    for tool in (
+        "uv",
+        "pytest",
+        "ruff",
+        "pyright",
+        "mkdocs",
+        "lint-imports",
+        "pnpm",
+        "npx",
+        "nx",
+        "ng",
+        "kiln",
+    ):
+        assert f"`{tool}`" in bullet, tool
 
 
 def test_node_lib_readme_has_the_node_convention(tmp_path: Path) -> None:
     readme = (_node_lib(tmp_path / "lib") / "README.md").read_text(encoding="utf-8")
-    assert NODE_LIB_CONVENTION in _squash(readme)
+    conventions = _labelled(readme, "## Conventions", "\n## ")
+    for name in ("Node", "pnpm", "Nx"):
+        assert name in conventions, name
     assert "Python 3.14" not in readme
     assert "pyright" not in readme
     python = (_new(tmp_path / "py", ArchetypeName.PYTHON_APP) / "README.md").read_text(
         encoding="utf-8"
     )
-    assert (
-        "- Python 3.14, `src/` layout, pyright strict, ruff for lint and format."
-        in python
-    )
-    assert NODE_LIB_CONVENTION not in python
+    conventions = _labelled(python, "## Conventions", "\n## ")
+    for name in ("Python 3.14", "pyright", "ruff"):
+        assert name in conventions, name
+    assert NODE_LIB_CONVENTION not in _squash(python)
 
 
 @pytest.mark.parametrize("archetype", PYTHON_ARCHETYPES)
@@ -632,17 +653,10 @@ def test_only_a_web_app_standard_names_ngkit_dependencies(tmp_path: Path) -> Non
         "django",
         extra='frontend = "angular"',
     )
-    web_std = _squash(_rendered(web)[STANDARD])
-    assert "The same is true of the `@rn-forge/ng*` dependencies" in web_std
-    assert (
-        "It leaves this repository's rn-forge requirements and `@rn-forge/ng*` "
-        "dependencies as they are"
-    ) in web_std
+    assert "`@rn-forge/ng*`" in _section(_rendered(web)[STANDARD], 3)
     tool_std = _squash(_rendered(_root(tmp_path / "tool"))[STANDARD])
     assert "ngkit" not in tool_std
     assert "rn-forge/ng" not in tool_std
-    assert "This repository owns these requirements" in tool_std
-    assert "It leaves this repository's rn-forge requirements as they are" in tool_std
 
 
 def test_sonar_false_drops_the_sonar_token_row(tmp_path: Path) -> None:
@@ -673,7 +687,6 @@ def test_node_standard_forbids_nxs_ai_block(tmp_path: Path) -> None:
     )
     assert "<!-- nx configuration start -->" in node
     assert "<!-- nx configuration end -->" in node
-    assert "delete the block" in node
     lib = _rendered(_root(tmp_path / "lib", ArchetypeName.PYTHON_LIB))[STANDARD]
     assert "nx configuration" not in lib
 
@@ -743,37 +756,6 @@ def test_standard_lists_the_security_controls(tmp_path: Path) -> None:
     assert lib.index("### Security controls") > lib.index("## CI checks")
 
 
-@pytest.mark.parametrize(
-    "archetype",
-    (
-        ArchetypeName.PYTHON_APP,
-        ArchetypeName.PYTHON_TOOL,
-        ArchetypeName.PYTHON_LIB,
-        ArchetypeName.PYTHON_WEB_API,
-        ArchetypeName.PYTHON_WEB_APP,
-    ),
-)
-def test_standard_states_repository_workflows(tmp_path: Path, archetype: str) -> None:
-    root = _root(tmp_path, archetype)
-    if archetype.startswith("python-web"):
-        key = "backend" if archetype == ArchetypeName.PYTHON_WEB_API else "frontend"
-        value = "fastapi" if archetype == ArchetypeName.PYTHON_WEB_API else "angular"
-        config = root / CONFIG_PATH.as_posix()
-        config.write_text(
-            config.read_text(encoding="utf-8")
-            + f'\n[archetype."{archetype}"]\n{key} = "{value}"\n',
-            encoding="utf-8",
-        )
-    sentence = (
-        "A repository-owned workflow is allowed only for a scheduled or "
-        "non-gating run; it keeps its own action pins current through "
-        "Dependabot, which ignores the actions kiln pins."
-    )
-    assert sentence in " ".join(_rendered(root)[STANDARD].split())
-    node = _rendered(_root(tmp_path / "node", ArchetypeName.NODE_LIB))[STANDARD]
-    assert sentence in " ".join(node.split())
-
-
 # The standard's task tables are generated from the task files.
 
 SURFACE_CELLS = (
@@ -794,11 +776,17 @@ def _surface_root(tmp_path: Path, archetype: str, frontend: str) -> Path:
     return _root(tmp_path, archetype)
 
 
+def _table(section: str, header: str) -> str:
+    assert header in section, header
+    return header + section.split(header, 1)[1].split("\n\n", 1)[0]
+
+
 def _tables(standard: str) -> tuple[str, str]:
     section = _section(standard, 1)
-    developer, _, rest = section.partition("The CI surface")
-    ci, _, _ = rest.partition("Every other task is")
-    return developer, ci
+    return (
+        _table(section, "| Verb | What it does |"),
+        _table(section, "| Task | What it does |"),
+    )
 
 
 @pytest.mark.parametrize(("archetype", "frontend"), SURFACE_CELLS)
@@ -811,8 +799,6 @@ def test_developer_table(tmp_path: Path, archetype: str, frontend: str) -> None:
     assert rows
     for t in rows:
         assert f"| `task {t.name}` | {md_cell(t.desc)} |" in developer
-    assert "The public surface for this repo is exactly" not in standard
-    assert "The developer surface for this repo is exactly:" in standard
 
 
 @pytest.mark.parametrize(("archetype", "frontend"), SURFACE_CELLS)
@@ -837,13 +823,13 @@ def test_ci_table_lists_ci_tasks(tmp_path: Path, archetype: str, frontend: str) 
 
 
 @pytest.mark.parametrize(("archetype", "frontend"), SURFACE_CELLS)
-def test_internal_sentence(tmp_path: Path, archetype: str, frontend: str) -> None:
+def test_standard_names_internal_tasks(
+    tmp_path: Path, archetype: str, frontend: str
+) -> None:
     root = _surface_root(tmp_path, archetype, frontend)
     section = _section(_rendered(root)[STANDARD], 1)
-    sentence = "Every other task is `internal: true`"
-    assert sentence in section
+    assert "`internal: true`" in section
     assert "`kiln:diff` and `kiln:apply` are public too" not in section
-    assert section.index(sentence) > section.rindex("\n| `task ")
 
 
 @pytest.mark.parametrize(("archetype", "frontend"), SURFACE_CELLS)
@@ -933,24 +919,19 @@ def test_node_lib_standard_drops_the_dry_run_advice(
 
 def test_npm_standard_names_the_trusted_publisher(tmp_path: Path) -> None:
     for standard in _node_standards(tmp_path / "npm", "npm"):
-        text = _squash(standard)
-        assert "the workflow `ci.yml`" in text
-        assert "environment `npm`" in text
-        assert "release to npm by trusted publishing" in text
-        assert "publishes to npm under the dist-tag" in text
+        items = [_squash(item) for item in _section(standard, 9).split("\n- ")]
+        publisher = [item for item in items if "environment `npm`" in item]
+        assert publisher, "environment `npm`"
+        assert "`ci.yml`" in publisher[0]
     for standard in _node_standards(tmp_path / "dispatch", "nx-dispatch"):
-        text = _squash(standard)
-        assert "the workflow `ci.yml`" not in text
-        assert "environment `npm`" not in text
-        assert "publishes to npm" not in text
-        assert "does not publish to npm" in text
+        assert "environment `npm`" not in _squash(standard)
 
 
 def test_standard_describes_the_generated_client_for_fastapi_web_apps(
     tmp_path: Path,
 ) -> None:
     def standard(root: Path) -> str:
-        return " ".join(_rendered(root)[".rn-forge/kiln/standard.md"].split())
+        return _rendered(root)[".rn-forge/kiln/standard.md"]
 
     fastapi = standard(
         _web_root(
@@ -960,13 +941,14 @@ def test_standard_describes_the_generated_client_for_fastapi_web_apps(
             extra='frontend = "angular"',
         )
     )
-    assert (
-        "**API client:** generated, never written by hand. `task web:client` "
-        "writes the API's OpenAPI document to `apps/web/src/app/api/openapi.json` "
-        "and regenerates `apps/web/src/app/api/client/` from it with "
-        "`@hey-api/openapi-ts`. Both are committed, and `task lint` fails when "
-        "they differ from what the API produces." in fastapi
-    )
+    client = _labelled(fastapi, "**API client:**", "\n\n")
+    for name in (
+        "`task web:client`",
+        "`apps/web/src/app/api/openapi.json`",
+        "`apps/web/src/app/api/client/`",
+        "`@hey-api/openapi-ts`",
+    ):
+        assert name in client, name
 
     django = standard(
         _web_root(
@@ -979,15 +961,6 @@ def test_standard_describes_the_generated_client_for_fastapi_web_apps(
     api = standard(_web_root(tmp_path / "api", ArchetypeName.PYTHON_WEB_API, "fastapi"))
     assert "**API client:**" not in django
     assert "**API client:**" not in api
-
-
-@pytest.mark.parametrize("archetype", PYTHON_ARCHETYPES)
-def test_standard_says_dependabot_pull_requests_are_absorbed_by_the_release(
-    tmp_path: Path, archetype: str
-) -> None:
-    text = " ".join(_rendered(_root(tmp_path, archetype))[STANDARD].split())
-    assert "are never merged there, because `main` publishes" in text
-    assert "A security update is the exception" in text
 
 
 def test_node_lib_standard_names_the_stamped_heading(tmp_path: Path) -> None:

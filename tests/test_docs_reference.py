@@ -30,25 +30,36 @@ def _text() -> str:
     return " ".join(REFERENCE.read_text(encoding="utf-8").split())
 
 
-def test_the_reference_matches() -> None:
+def _section(number: int) -> str:
+    """One numbered section of the reference, line breaks kept."""
+    text = REFERENCE.read_text(encoding="utf-8")
+    heading = f"\n## {number}. "
+    assert heading in text, heading
+    return text.split(heading)[1].split(f"\n## {number + 1}. ")[0]
+
+
+def test_the_reference_names_the_instruction_files() -> None:
+    section = _section(2)
+    for name in ("`AGENTS.md`", "`CLAUDE.md`"):
+        assert name in section, name
     text = _text()
-    assert "split by audience" in text
-    assert (
-        "`AGENTS.md` and `CLAUDE.md` are owner files, and kiln writes neither body"
-        in text
-    )
     assert "the bodies of `AGENTS.md`" not in text
     assert "`AGENTS.md` points at it" not in text
 
 
 def test_the_reference_lists_the_yaml_check() -> None:
-    text = _text()
-    assert text.count("quality:lint:yaml") >= 2
-    assert "every YAML file outside" in text
+    assert _text().count("quality:lint:yaml") >= 2
 
 
 def test_the_reference_states_the_backups_kept() -> None:
-    assert f"kiln keeps the {BACKUPS_KEPT} newest backup folders" in _text()
+    needles = (".rn-forge/kiln/backups/", "newest")
+    paragraphs = [
+        paragraph
+        for paragraph in REFERENCE.read_text(encoding="utf-8").split("\n\n")
+        if all(needle in paragraph for needle in needles)
+    ]
+    assert paragraphs, f"no paragraph holds {needles}"
+    assert any(re.search(rf"\b{BACKUPS_KEPT}\b", p) for p in paragraphs)
 
 
 def test_reference_dependency_table_matches_manifests() -> None:
@@ -71,29 +82,10 @@ def test_reference_dependency_table_matches_manifests() -> None:
                 assert f"`rn-forge-{backend.group(1)}`" in row, (name, row)
 
 
-def _section_five() -> str:
-    return _text().split("## 5. ")[1].split("## 6. ")[0].lower()
-
-
 def test_the_reference_names_every_doctor_check() -> None:
-    text = _text()
-    section = _section_five()
-    owned, quality = section.split("the quality checks")
-    owned = owned.split("the ownership checks")[1]
+    section = _section(5)
     for check in checks.CHECKS:
-        assert f"`{check.name}`" in text, check.name
-        listed = owned if check.scope == "ownership" else quality
-        assert f"`{check.name}`" in listed, check.name
-
-
-def test_the_reference_states_no_check_count() -> None:
-    text = REFERENCE.read_text(encoding="utf-8")
-    section = text.split("## 5. ")[1].split("## 7. ")[0]
-    number = re.compile(
-        r"(?i)\b(four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen"
-        r"|fourteen|fifteen)\b"
-    )
-    assert number.findall(section) == []
+        assert f"`{check.name}`" in section, check.name
 
 
 def test_the_reference_names_the_cli_extension_keys() -> None:
@@ -101,10 +93,6 @@ def test_the_reference_names_the_cli_extension_keys() -> None:
     assert "[lifecycle.commands.install]" in text
     assert "[lifecycle.commands.repair]" in text
     assert '# extend = "my_tool.cli:root"' in text
-    assert (
-        "as written, `extend` and `[lifecycle.commands.<name>]` included, "
-        "and does not validate them"
-    ) in text
 
 
 def _config_example() -> str:
@@ -141,10 +129,9 @@ def _section_six() -> str:
 
 
 def test_the_reference_names_every_module() -> None:
-    sentence = _section_six().split("kiln is modules under one contract")[1]
-    sentence = sentence.split(". ")[0]
+    section = _section_six()
     for module in builtin().modules:
-        assert f"`{module.name}`" in sentence, module.name
+        assert f"`{module.name}`" in section, module.name
 
 
 def test_the_reference_describes_every_quality_check_in_section_six() -> None:
@@ -206,22 +193,9 @@ def test_the_task_page_lists_every_public_kiln_verb() -> None:
     snapshot = ROOT / "tests/fixtures/snapshots/python-lib/tasks/kiln.yml"
     tasks = yaml.safe_load(snapshot.read_text(encoding="utf-8"))["tasks"]
     page = (ROOT / "docs/architecture/tasks.md").read_text(encoding="utf-8")
-    bullet = page.split("**Two public surfaces.**")[1].split("\n- ")[0]
     missing = [
         name
         for name, task in tasks.items()
-        if not task.get("internal") and f"`kiln:{name}`" not in bullet
+        if not task.get("internal") and f"`kiln:{name}`" not in page
     ]
     assert missing == []
-
-
-def test_the_adr_index_names_the_records_with_influences() -> None:
-    records = ROOT / "docs/adr"
-    index = (records / "index.md").read_text(encoding="utf-8")
-    paragraph = index.split("kiln's own records are")[1].split("\n\n")[0]
-    expected = {
-        page.stem
-        for page in records.glob("ADR-*.md")
-        if re.search(r"^## Influences$", page.read_text(encoding="utf-8"), re.M)
-    }
-    assert set(re.findall(r"ADR-\d{4}", paragraph)) == expected

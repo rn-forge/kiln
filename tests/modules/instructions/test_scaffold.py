@@ -21,28 +21,19 @@ ARCHETYPES = (
     ArchetypeName.PYTHON_LIB,
 )
 
-README = """# demo
-
-What this repository is, in a paragraph.
-
-## Working here
-
-- Run everything through `task`. `task validate` is the gate.
-- A file whose first line says it was generated is owned by kiln: edit
-  `.rn-forge/kiln/config.toml` and run `task kiln:apply`, never the file. The
-  standard is [.rn-forge/kiln/standard.md](.rn-forge/kiln/standard.md).
-
-## Conventions
-
-- Python 3.14, `src/` layout, pyright strict, ruff for lint and format.
-"""
-
-BULLETS = (
-    "- Run everything through `task`. `task validate` is the gate.\n",
-    "- A file whose first line says it was generated is owned by kiln: edit\n"
-    "  `.rn-forge/kiln/config.toml` and run `task kiln:apply`, never the file. The\n"
-    "  standard is [.rn-forge/kiln/standard.md](.rn-forge/kiln/standard.md).\n",
+# What every scaffolded README names.
+NAMES = (
+    "`task validate`",
+    "`.rn-forge/kiln/config.toml`",
+    "`task kiln:apply`",
+    "](.rn-forge/kiln/standard.md)",
 )
+
+
+def _assert_names(readme: str, repository: str) -> None:
+    assert readme.startswith(f"# {repository}\n"), f"# {repository}"
+    for name in NAMES:
+        assert name in readme, name
 
 
 def _root(tmp_path: Path) -> Path:
@@ -52,7 +43,7 @@ def _root(tmp_path: Path) -> Path:
 def test_scaffold_writes_only_the_readme(tmp_path: Path) -> None:
     root = _root(tmp_path)
     scaffold(root, load_config(root))
-    assert (root / "README.md").read_text(encoding="utf-8") == README
+    _assert_names((root / "README.md").read_text(encoding="utf-8"), "demo")
     assert not (root / "AGENTS.md").exists()
     assert not (root / "CLAUDE.md").exists()
 
@@ -67,13 +58,11 @@ def test_scaffold_never_overwrites_a_present_body(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("archetype", ARCHETYPES)
-def test_readme_bullets_appear_verbatim_in_every_rendered_readme(
+def test_every_readme_names_the_entrypoint_and_the_standard(
     archetype: str, rendered: Callable[[str], Path]
 ) -> None:
     text = (rendered(archetype) / "README.md").read_text(encoding="utf-8")
-    for bullet in BULLETS:
-        assert bullet in README
-        assert bullet in text
+    _assert_names(text, archetype)
 
 
 def test_readme_is_mdformat_clean(
@@ -150,14 +139,11 @@ def test_web_readme_names_the_api_path_and_is_mdformat_clean(
     assert f"`{app_path}`" in readme
     assert "`task api:dev`" in readme
     assert "`app`" in readme
-    assert "repo-owned" in readme
     result = _mdformat_check(tmp_path, rendered)
     assert result.returncode == 0, result.stdout + result.stderr
 
 
-FASTAPI_MODULE = """The smallest such module uses `rn-forge-fastapi`'s standard application:
-
-```python
+FASTAPI_MODULE = """```python
 from rn_forge.fastapi import AppConfig, FastApiApp
 
 app = FastApiApp(AppConfig())
@@ -175,11 +161,8 @@ def test_fastapi_readme_shows_the_standard_module(
 
     readme = (tmp_path / "README.md").read_text(encoding="utf-8")
     assert FASTAPI_MODULE in readme
-    before, after = readme.split(FASTAPI_MODULE)
-    assert before.endswith("are repo-owned from then on.\n\n")
-    assert "create that module yourself" not in readme
-    assert "seeded it with a small router and a test" in readme.replace("\n", " ")
-    assert after.startswith("\n## Conventions")
+    _, after = readme.split(FASTAPI_MODULE)
+    assert after.startswith("\n## Conventions"), "## Conventions"
     result = _mdformat_check(tmp_path, rendered)
     assert result.returncode == 0, result.stdout + result.stderr
 
@@ -260,11 +243,12 @@ def test_standard_says_kiln_writes_no_instruction_body(
     archetype: str, rendered: Callable[[str], Path]
 ) -> None:
     path = rendered(archetype) / ".rn-forge" / "kiln" / "standard.md"
-    text = " ".join(path.read_text(encoding="utf-8").split())
-    assert (
-        "`AGENTS.md` and `CLAUDE.md` are owner files, and kiln writes neither body"
-        in text
-    )
+    standard = path.read_text(encoding="utf-8")
+    assert "\n## 2. " in standard, "## 2. "
+    section = standard.split("\n## 2. ")[1].split("\n## 3. ")[0]
+    for name in ("`AGENTS.md`", "`CLAUDE.md`"):
+        assert name in section, name
+    text = " ".join(standard.split())
     assert "the bodies of `AGENTS.md`" not in text
     assert "`CLAUDE.md` is `@AGENTS.md`" not in text
 

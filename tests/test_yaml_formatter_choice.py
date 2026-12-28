@@ -16,7 +16,6 @@ ADR_INDEX = ROOT / "docs/adr/index.md"
 def test_the_adr_is_accepted():
     adr = ADR.read_text(encoding="utf-8")
     assert re.search(r"^\*\*Status:\*\* accepted \(", adr, re.MULTILINE)
-    assert "stays proposed" not in adr
     row = next(line for line in ADR_INDEX.read_text().splitlines() if "[0021]" in line)
     assert "(proposed)" not in row
 

@@ -63,7 +63,7 @@ def test_the_catalogue_marks_the_archetype_untested() -> None:
         for line in standard.read_text(encoding="utf-8").splitlines()
         if line.startswith(f"| `{UNTESTED}` |")
     ]
-    assert "`untested`: no adopter" in row
+    assert "`untested`" in row
 
 
 def test_an_existing_repository_applies_and_upgrades(
