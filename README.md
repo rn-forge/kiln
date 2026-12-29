@@ -61,6 +61,8 @@ choices and the details.
 
 ## Where to go next
 
+- [The docs home](docs/index.md): where to start, whether you want to try kiln,
+  use it, understand it or work on it
 - [Creating a repository](docs/runbooks/creating-a-repo.md): choose an archetype
   and generate it
 - [The standard repository](docs/reference/standard-repo.md): the rules every

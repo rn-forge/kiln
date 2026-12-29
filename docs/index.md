@@ -1,43 +1,74 @@
 # kiln
 
-kiln is the rn-forge repository generator, and it carries the standard it
-generates against. Both halves live here: the decisions and the spec are this
-site, the archetypes are the fixtures, and the CLI renders one into the other.
+Every repository needs the same things around its code: a task runner, CI
+workflows, linters and a docs site. Set up by hand, each copy soon changes in
+its own way. kiln generates a repository with all of that in place, to one
+standard. Later it checks that the files it owns still match what it wrote, and
+it updates them when you move to a newer kiln. The code you write stays yours.
 
-## Read in this order
+## Try kiln
 
-1. **[Specs](specs/index.md)** — the board: what is shipped, what is next, and
-   which release it belongs to. Start here in a new session.
-1. **[The standard repository](reference/standard-repo.md)** — the normative
-   text: the verb list, the ownership table, the dependency sets, the doctor
-   codes, the CI shape, the config schema. kiln renders this into every repo
-   it generates as `.rn-forge/kiln/standard.md`.
-1. **[Decisions](adr/index.md)** — the ADR log, each decision with the
-   alternatives that were rejected.
-1. **[The rn-forge workspace](architecture/workspace.md)** — the components,
-   what each owns, and the dependency graphs.
-1. **[Creating a repository](runbooks/creating-a-repo.md)** — `kiln new`, and
-   the three points where it cannot decide for you.
+You need `uv` and `task`. The README has
+[one command that creates a repository](https://github.com/rn-forge/kiln/blob/feature/v1/README.md#get-kiln)
+without installing kiln. Run it in a scratch folder to see what you get. Before
+you create one to keep, read
+[Creating a repository](runbooks/creating-a-repo.md). It helps you choose an
+*archetype*, the kind of repository you want, and says what to do when none
+fits.
+
+## Look after a repository that uses kiln
+
+Some files in your repository, and marked parts of a few others, belong to kiln.
+kiln writes them again whenever it runs, so an edit made there by hand would be
+lost. Such an edit is called *drift*, and it makes `task lint` fail. You change
+those files through `.rn-forge/kiln/config.toml` instead.
+
+- [Configuration](reference/standard-repo.md#9-configuration) lists the settings
+  you can change.
+- [Recovering from drift](runbooks/recovering-from-drift.md) is for when someone
+  has edited a file that kiln owns.
+- [Upgrading a repository](runbooks/upgrading-a-repo.md) moves you to a newer
+  kiln.
+- [Releasing](runbooks/releasing.md) covers publishing a version of your
+  repository, and what to do when that fails.
+
+If your repository does not use kiln yet,
+[Cutting a repository over to kiln](runbooks/cutover.md) says how to move it.
+
+## Understand kiln
+
+Start with [the generator](architecture/generator.md), which explains how kiln
+turns your settings into files and tells its own files from yours. Then go where
+your question leads:
+
+- [The standard repository](reference/standard-repo.md) has the exact rules: the
+  commands, who owns each file, the dependencies, the checks, the shape of CI
+  and the configuration.
+- [Decisions](adr/index.md) says why the rules are what they are, and what else
+  was considered.
+- [The rn-forge workspace](architecture/workspace.md) shows the other
+  repositories around kiln, such as the shared libraries, what each one owns
+  and how they depend on each other.
+- [kiln's words](guides/terms.md) explains the terms that kiln uses in its own
+  way.
+
+## Work on kiln
+
+[Development](guides/development.md) covers working in kiln's own repository.
+[The specs](specs/index.md) show what is planned, being built and finished, and
+which release each piece belongs to. Read [Writing docs](guides/writing-docs.md)
+before you change a page.
 
 ## What each area is for
+
+Each area has its own tab on the site.
 
 | Area | Holds |
 | -- | -- |
 | [Architecture](architecture/index.md) | how the system works today |
 | [Guides](guides/index.md) | how to use and develop kiln |
-| [Runbooks](runbooks/index.md) | procedures with decision points |
-| Reference | the normative standard, and the generated API reference |
+| [Runbooks](runbooks/index.md) | step-by-step procedures for a job or a problem, with the decisions you make on the way |
+| [Reference](reference/index.md) | the exact rules of the standard, the commands of `kiln-devops`, the program CI uses, and the generated API reference |
 | [Releases](releases/index.md) | what ships when, by feature |
 | [Specs](specs/index.md) | work: epics, features, stories, their design and open questions |
 | [Decisions](adr/index.md) | choices between real alternatives |
-
-## Where kiln is
-
-The canon, the generator and the render matrix exist. The hand-authored golden
-repos that bootstrapped the templates have left git; the oracle now is the
-owner's review of the rendered cells (see [ADR-0005](adr/ADR-0005.md)). Render
-and validate every cell, and read one as the finished product:
-
-```bash
-task self:golden:render && task self:golden:validate
-```

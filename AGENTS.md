@@ -5,11 +5,17 @@ This file holds what an agent needs beyond that.
 
 ## Start here
 
-**Picking this up in a new session?** Read [the spec board](docs/specs/index.md)
-for status — what is done and what is next — then the epic you are starting. The
-[decision log](docs/adr/index.md) records why, so you do not re-derive it.
-[The standard repository](docs/reference/standard-repo.md) is the normative
-text.
+In a new session, read in this order, so that you do not repeat work or reopen a
+settled decision:
+
+1. [The spec board](docs/specs/index.md) says what is done and what is next.
+   Read it before you add an epic, start a feature or cut a release.
+1. The epic you are starting says how the work is to be done.
+1. [The decision log](docs/adr/index.md) says why things are as they are. Read
+   the records your epic names.
+
+[The standard repository](docs/reference/standard-repo.md) has the exact rules
+for every repository kiln generates, and it is the text that counts.
 
 ## Rules
 
