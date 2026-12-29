@@ -854,8 +854,9 @@ to ruff's `TID251` rule.
 
 *Ownership check.* It protects the calls from kiln's task files into yours,
 which would otherwise fail only when someone runs the task. Renaming or moving a
-task or a task file without changing `config.toml` usually sets it off. It
-reports nothing if `[tasks] includes` is empty.
+task or a task file without changing `config.toml` usually sets it off. It also
+finds a loop that `[tasks.extra_refs]` closes with kiln's own calls, such as
+`validate` added to `lint`, because `validate` already calls `lint`.
 
 | The message says | Code | How to fix it |
 | -- | -- | -- |

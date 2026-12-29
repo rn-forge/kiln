@@ -280,6 +280,25 @@ def test_config_layer_merges_beneath_flags(tmp_path: Path) -> None:
     assert written["ci"]["sonar"] is False
 
 
+def test_new_refuses_a_circle_in_extra_refs(tmp_path: Path) -> None:
+    layer_dir = tmp_path / "layer"
+    layer_dir.mkdir()
+    (layer_dir / "config.toml").write_text(
+        '[tasks]\nextra_refs = { lint = ["validate"] }\n', encoding="utf-8"
+    )
+    directory = tmp_path / "demo-circle"
+
+    with pytest.raises(AppException):
+        new_repo(
+            directory,
+            archetype=ArchetypeName.PYTHON_TOOL,
+            config=str(layer_dir),
+            yes=True,
+        )
+
+    assert not directory.exists()
+
+
 def test_new_with_a_local_config_records_no_source(tmp_path: Path) -> None:
     layer_dir = tmp_path / "layer"
     layer_dir.mkdir()

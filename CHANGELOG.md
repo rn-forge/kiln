@@ -4,6 +4,8 @@
 
 ### You may have to act
 
+- **Tasks that call each other in a loop through `[tasks.extra_refs]` now fail**
+  `task lint` and `kiln apply`. `task` could never finish them.
 - **CI of a `python-web-app` now runs the frontend's tests**, in a job called
   `test-frontend`, so a failing one fails CI. A `[[ci.jobs]]` job of your own
   with that name has to be renamed.

@@ -767,6 +767,25 @@ def test_a_config_naming_something_missing_stops_an_apply(
     assert workflow.read_text(encoding="utf-8") == before
 
 
+def test_a_circle_in_extra_refs_stops_an_apply(repo: Path) -> None:
+    config = repo / CONFIG_PATH
+    text = config.read_text(encoding="utf-8")
+    default = "# includes = []"
+    assert default in text
+    config.write_text(
+        text.replace(default, 'extra_refs = { lint = ["validate"] }', 1),
+        encoding="utf-8",
+    )
+    _change_doctor_full(repo)
+    workflow = repo / ".github" / "workflows" / "ci.yml"
+    before = workflow.read_text(encoding="utf-8")
+
+    with pytest.raises(AppException, match=r"check\(s\) failed"):
+        apply()
+
+    assert workflow.read_text(encoding="utf-8") == before
+
+
 @pytest.mark.parametrize(
     ("default", "broken", "code"),
     [

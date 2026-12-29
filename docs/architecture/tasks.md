@@ -327,17 +327,19 @@ audit always stays on.
 
 ## What `task-layout` checks
 
-A task file of your own can break `task` in ways kiln's tests never see, so
-`kiln doctor` has a `task-layout` check. It reads only what you own, the files
-in `[tasks] includes` and the calls in `[tasks.extra_refs]`, and it reports
-nothing in a repository without includes. kiln's own tests hold the shape of the
+A task file or an extra call of your own can break `task` in ways kiln's tests
+never see, so `kiln doctor` has a `task-layout` check. It reads the files in
+`[tasks] includes` and the calls in `[tasks.extra_refs]`. A loop can also run
+through kiln's own calls, for example when you add `validate` to `lint`, so the
+check reads your committed `Taskfile.yml` and the task files it includes too.
+With neither setting it reports nothing. kiln's own tests hold the shape of the
 generated files, and in your repository the drift check does.
 
 | Finding | What it means |
 | -- | -- |
 | `taskgraph.missing-include` | A declared include names a file that does not exist |
 | `taskgraph.unresolved` | An `extra_refs` target names a task its include does not define |
-| `taskgraph.cycle` | Your tasks and the root verbs call each other in a loop |
+| `taskgraph.cycle` | Tasks and root verbs call each other in a loop |
 
 ## For people changing kiln
 

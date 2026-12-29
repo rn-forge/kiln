@@ -10,7 +10,13 @@ from pathlib import Path
 
 import pytest
 from rn_forge.commons.fs.documents import DocumentUtils
-from rn_forge.kiln.constants import ArchetypeName, ROOT_VERBS, STATE_PATH, WEB_APP_VERBS
+from rn_forge.kiln.constants import (
+    CONFIG_PATH,
+    STATE_PATH,
+    ROOT_VERBS,
+    WEB_APP_VERBS,
+    ArchetypeName,
+)
 from rn_forge.kiln.config import for_config
 from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.core.steps import step_commands
@@ -185,5 +191,20 @@ def test_task_layout_accepts_the_rendered_files(
     tmp_path: Path, archetype: str, extra: str
 ) -> None:
     root = _ci_root(tmp_path, archetype, extra)
+    cycle.apply(root)
+    assert _codes(root) == []
+
+
+@pytest.mark.parametrize(("archetype", "extra"), ALL_CELLS)
+def test_extra_refs_that_close_no_circle_pass_on_the_rendered_files(
+    tmp_path: Path, archetype: str, extra: str
+) -> None:
+    root = _ci_root(tmp_path, archetype, extra)
+    config = root / CONFIG_PATH
+    config.write_text(
+        config.read_text(encoding="utf-8")
+        + '\n[tasks.extra_refs]\nvalidate = ["kiln:doctor"]\n',
+        encoding="utf-8",
+    )
     cycle.apply(root)
     assert _codes(root) == []

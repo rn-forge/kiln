@@ -28,7 +28,7 @@ Replaces: F4.1, F4.6, F23.7, F23.11
 | [F37.2 — The doctor report](F37.2-doctor-report.md) | Closed | release-1 | 4 Closed |
 | [F37.3 — Where doctor runs](F37.3-where-doctor-runs.md) | Closed | release-1 | 4 Closed |
 | [F37.4 — Your own content never stops an apply](F37.4-your-content-never-stops-an-apply.md) | Closed | release-1 | 1 Closed |
-| [F37.5 — Two checks that miss a mistake](F37.5-checks-that-miss-mistakes.md) | Active | release-1 | 1 New · 1 Closed |
+| [F37.5 — Two checks that miss a mistake](F37.5-checks-that-miss-mistakes.md) | Closed | release-1 | 2 Closed |
 
 <!-- END derived features -->
 

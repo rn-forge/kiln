@@ -1,15 +1,16 @@
-"""`task-layout` — the repository's own task files, against the config.
+"""`task-layout` — the calls from kiln's task files into the repository's own.
 
 kiln's rendered Taskfiles are held to their shape by the render tests and by
-`generated`; this check reads only what the repository owns: the
-`tasks.includes` files and each root verb's `tasks.extra_refs`.
+`generated`. This check reads the repository's `tasks.includes` files and
+`tasks.extra_refs`, and, to follow a call into kiln's own tasks, the committed
+`Taskfile.yml` and the files it includes. With neither setting it reads nothing.
 
 1. Every owned include's `taskfile` exists.
 2. Every `extra_refs` target into an owned namespace names a task the owned
    file defines.
-3. The owned tasks and the root verbs form no reference cycle. A root verb's
-   edges are its `extra_refs`; an owned task's `task:` call to a root verb is an
-   edge to that verb.
+3. Tasks and root verbs form no reference cycle. A root verb's edges are the
+   calls of its task in `Taskfile.yml` and its `extra_refs`; a `task:` call to
+   a root verb from any other task is an edge to that verb.
 """
 
 from __future__ import annotations
@@ -20,7 +21,8 @@ from rn_forge.commons.findings import Finding, Severity
 from rn_forge.commons.fs.documents import YamlUtils
 
 from rn_forge.kiln.config import KilnConfig, root_verbs
-from rn_forge.kiln.modules.tasks.taskfile import task_refs, task_specs
+from rn_forge.kiln.constants import CONFIG_PATH
+from rn_forge.kiln.modules.tasks.taskfile import include_map, task_refs, task_specs
 
 __all__ = ["CODE", "NAME", "check"]
 
@@ -34,37 +36,43 @@ def _split(target: str) -> tuple[str | None, str]:
     return (namespace, task) if sep else (None, namespace)
 
 
-def _owned_graph(
-    root: Path, config: KilnConfig
-) -> tuple[dict[str, str], dict[str, object]]:
-    """Each owned namespace's file, and every owned task by qualified name."""
-    files = {i.namespace: Path(i.taskfile).as_posix() for i in config.tasks.includes}
-    graph: dict[str, object] = {}
-    for namespace, path in files.items():
-        if (root / path).is_file():
-            specs = task_specs(YamlUtils.read_file(root / path, encoding="utf-8"))
-            graph.update({f"{namespace}:{name}": spec for name, spec in specs.items()})
-    return files, graph
+def _document(path: Path) -> object:
+    """The Taskfile at *path*, or `None` if there is no file."""
+    if not path.is_file():
+        return None
+    return YamlUtils.read_file(path, encoding="utf-8")
+
+
+def _graph(root: Path, files: dict[str, str]) -> dict[str, object]:
+    """Every task of `Taskfile.yml` and the files it and the config include, by qualified name."""
+    document = _document(root / "Taskfile.yml")
+    graph = dict(task_specs(document))
+    for namespace, path in {**include_map(document), **files}.items():
+        specs = task_specs(_document(root / path))
+        graph.update({f"{namespace}:{name}": spec for name, spec in specs.items()})
+    return graph
 
 
 def _edges(
     config: KilnConfig, graph: dict[str, object], verbs: tuple[str, ...]
 ) -> dict[str, list[str]]:
-    """The reference graph: owned tasks, and one node per root verb."""
-    edges: dict[str, list[str]] = {}
-    for verb in verbs:
-        targets = (t.removeprefix(":") for t in config.tasks.extra_refs.get(verb, []))
-        edges[verb] = [t for t in targets if t in graph or t in verbs]
+    """The reference graph: every task, and one node per root verb."""
+    calls: dict[str, list[str]] = {}
     for name, spec in graph.items():
-        namespace = name.split(":", 1)[0]
-        resolved = (
-            ref.removeprefix(":")
-            if ref.startswith(":") or f"{namespace}:{ref}" not in graph
-            else f"{namespace}:{ref}"
+        namespace, sep, _ = name.partition(":")
+        calls[name] = [
+            f"{namespace}:{ref}"
+            if sep and not ref.startswith(":") and f"{namespace}:{ref}" in graph
+            else ref.removeprefix(":")
             for ref in task_refs(spec)
-        )
-        edges[name] = [ref for ref in resolved if ref in graph or ref in verbs]
-    return edges
+        ]
+    for verb in verbs:
+        extra = (t.removeprefix(":") for t in config.tasks.extra_refs.get(verb, []))
+        calls[verb] = list(dict.fromkeys([*calls.get(verb, []), *extra]))
+    return {
+        name: [ref for ref in refs if ref in graph or ref in verbs]
+        for name, refs in calls.items()
+    }
 
 
 def _cycles(edges: dict[str, list[str]], files: dict[str, str]) -> list[Finding]:
@@ -78,15 +86,19 @@ def _cycles(edges: dict[str, list[str]], files: dict[str, str]) -> list[Finding]
             if frozenset(cycle) not in reported:
                 reported.add(frozenset(cycle))
                 owned = next(
-                    (m.split(":", 1)[0] for m in cycle if m.split(":", 1)[0] in files),
-                    None,
+                    (
+                        files[namespace]
+                        for namespace, sep, _ in (m.partition(":") for m in cycle)
+                        if sep and namespace in files
+                    ),
+                    CONFIG_PATH.as_posix(),
                 )
                 findings.append(
                     Finding(
                         f"{CODE}.cycle",
                         Severity.ERROR,
                         f"task reference cycle: {' -> '.join(cycle)}",
-                        path=files[owned] if owned else "Taskfile.yml",
+                        path=owned,
                     )
                 )
             return
@@ -102,10 +114,11 @@ def _cycles(edges: dict[str, list[str]], files: dict[str, str]) -> list[Finding]
 
 
 def check(config: KilnConfig, root: Path) -> list[Finding]:
-    """Hold the repository's own includes to the config that declares them."""
-    if not config.tasks.includes:
+    """Hold the repository's own includes and extra calls to the config."""
+    if not config.tasks.includes and not config.tasks.extra_refs:
         return []
-    files, graph = _owned_graph(root, config)
+    files = {i.namespace: Path(i.taskfile).as_posix() for i in config.tasks.includes}
+    graph = _graph(root, files)
     findings = [
         Finding(
             f"{CODE}.missing-include",
