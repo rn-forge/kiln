@@ -76,11 +76,8 @@ def _entry(result: str, url: str | None, detail: str) -> tuple[str, dict[str, An
     return result, {"url": url, "detail": detail}
 
 
-def _job(
-    control: dict[str, Any], jobs: list[dict[str, Any]]
-) -> tuple[str, dict[str, Any]]:
-    wanted = control["job"]
-    found = next(
+def _find(jobs: list[dict[str, Any]], wanted: str) -> dict[str, Any] | None:
+    return next(
         (
             j
             for j in jobs
@@ -88,18 +85,34 @@ def _job(
         ),
         None,
     )
-    conclusion = found["conclusion"] if found else None
-    result = (
-        "passed"
-        if conclusion == "success"
-        else "failed"
-        if conclusion in _FAILED
-        else "not run"
+
+
+def _outcome(job: dict[str, Any] | None) -> str:
+    conclusion = job["conclusion"] if job else None
+    if conclusion == "success":
+        return "passed"
+    return "failed" if conclusion in _FAILED else "not run"
+
+
+def _job(
+    control: dict[str, Any], jobs: list[dict[str, Any]]
+) -> tuple[str, dict[str, Any]]:
+    wanted: list[str] = control.get("jobs") or [control["job"]]
+    ran = [(name, _find(jobs, name)) for name in wanted]
+    # A failure outranks a success; with neither, no job decided the result.
+    name, found = next(
+        (
+            entry
+            for outcome in ("failed", "passed")
+            for entry in ran
+            if _outcome(entry[1]) == outcome
+        ),
+        (" or ".join(wanted), ran[0][1] if len(ran) == 1 else None),
     )
-    detail = f"job {wanted}"
+    detail = f"job {name}"
     if control["source"] == "lint-job":
         detail += f", step {control['step']}"
-    return _entry(result, found["html_url"] if found else None, detail)
+    return _entry(_outcome(found), found["html_url"] if found else None, detail)
 
 
 def _sbom(

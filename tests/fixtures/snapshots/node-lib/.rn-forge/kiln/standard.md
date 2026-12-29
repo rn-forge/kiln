@@ -416,18 +416,15 @@ says what a control does when it finds a problem.
 
 | Control | Effect | Result from | Evidence |
 | -- | -- | -- | -- |
-| Dependency audit (`pnpm-audit`) | fails the build | the conclusion of the job that runs `task lint` | that job's URL and the step name |
-| Licence inventory (`licenses`) | fails the build | the conclusion of the job that runs `task lint` | that job's URL and the step name, with the deny list in force |
-| Source scan (Nx lint, test, build) | fails the build | the conclusion of the job that runs `task lint` | that job's URL and the step name |
+| Dependency audit (`pnpm-audit`) | fails the build | the `validate` job's conclusion | that job's URL and the step name |
+| Licence inventory (`licenses`) | fails the build | the `validate` job's conclusion | that job's URL and the step name, with the deny list in force |
+| Source scan (Nx lint, test, build) | fails the build | the conclusion of `test-cloud` or `test-local`, whichever ran | that job's URL and name |
 | Secret scan (`secret-scan`) | fails the build | the `secret-scan` job's conclusion | the job's URL |
 | Push protection | blocks the push | not read by CI: recorded `not checked` and filled when the page is rendered | the API call and its date |
 | SBOM | reports only | a `*.cdx.json` asset on each package's GitHub release | the release URL and the asset names |
 | Attestation | reports only | `gh attestation verify` on each released artifact, or the PyPI integrity API for each wheel when `[ci] release = "pypi"` | the HTTP status per file |
 | `SECURITY.md` | reports only | the file exists at the repository root at the pushed commit | its path |
 | Scorecard (`scorecard`) | reports only | the newest `scorecard.yml` run on the default branch | its run URL, score, version and the commit it scored |
-
-The record takes the first three from the `validate` job, which runs none of
-them here, so for these it does not show that the check passed.
 
 ## 9. Configuration
 

@@ -251,3 +251,77 @@ def test_api_reads_the_status_from_gh(monkeypatch: pytest.MonkeyPatch) -> None:
     ok = subprocess.CompletedProcess(["gh"], 0, stdout='{"a": 1}', stderr="")
     monkeypatch.setattr(proc.subprocess, "run", lambda *_a, **_k: ok)
     assert github.api("x") == (200, {"a": 1})
+
+
+def _two_job_controls(tmp_path: Path) -> Path:
+    body = _load("controls.json")
+    scan = next(c for c in body["controls"] if c["name"] == "Source scan")
+    del scan["job"], scan["step"]
+    scan.update(source="job", jobs=["test-cloud", "test-local"])
+    return _controls(tmp_path, controls=body["controls"])
+
+
+def _url(name: str) -> str:
+    return f"https://github.com/rn-forge/kiln/actions/runs/123/job/{name}"
+
+
+def _scan(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, **conclusions: str
+) -> dict[str, Any]:
+    api = _api()
+    jobs = copy.deepcopy(_load("jobs.json"))
+    jobs["jobs"] += [
+        {"name": name, "conclusion": conclusion, "html_url": _url(name)}
+        for name, conclusion in (
+            (key.replace("_", "-"), value) for key, value in conclusions.items()
+        )
+    ]
+    api[f"{R}/actions/runs/123/attempts/1/jobs?per_page=100"] = (200, jobs)
+    _install(monkeypatch, api)
+    assert _collect(tmp_path, _two_job_controls(tmp_path)) == 0
+    return next(c for c in _record(tmp_path)["controls"] if c["name"] == "Source scan")
+
+
+@pytest.mark.parametrize(
+    ("ran", "cloud", "local"),
+    [
+        ("test-cloud", "success", "skipped"),
+        ("test-local", "skipped", "success"),
+    ],
+)
+def test_a_control_with_two_jobs_reads_the_one_that_ran(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, ran: str, cloud: str, local: str
+) -> None:
+    scan = _scan(monkeypatch, tmp_path, test_cloud=cloud, test_local=local)
+    assert scan["result"] == "passed"
+    assert scan["evidence"] == {"url": _url(ran), "detail": f"job {ran}"}
+
+
+def test_a_control_with_two_jobs_fails_when_either_failed(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    scan = _scan(monkeypatch, tmp_path, test_cloud="success", test_local="failure")
+    assert scan["result"] == "failed"
+    assert scan["evidence"] == {"url": _url("test-local"), "detail": "job test-local"}
+
+
+def test_a_control_with_two_jobs_is_not_run_when_both_were_skipped(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    scan = _scan(monkeypatch, tmp_path, test_cloud="skipped", test_local="skipped")
+    assert scan["result"] == "not run"
+    assert scan["evidence"] == {"url": None, "detail": "job test-cloud or test-local"}
+
+
+def test_collect_still_reads_one_job_per_control(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    _install(monkeypatch, _api())
+    assert _collect(tmp_path) == 0
+    validate, secrets = _load("jobs.json")["jobs"]
+    evidences = [c["evidence"] for c in _record(tmp_path)["controls"][:4]]
+    assert evidences == [
+        *[{"url": validate["html_url"], "detail": "job validate, step Validate"}] * 3,
+        {"url": secrets["html_url"], "detail": "job secret-scan"},
+    ]
+    assert list(_results(tmp_path).values())[:4] == ["passed"] * 4

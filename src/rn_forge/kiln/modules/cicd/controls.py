@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 
+from rn_forge.kiln.archetypes import load
 from rn_forge.kiln.constants import CONFIG_PATH
 from rn_forge.kiln.modules.cicd import registry
 
@@ -63,7 +65,7 @@ CONTROLS: tuple[SecurityControl, ...] = (
         "Dependency audit",
         Effect.FAILS,
         Source.LINT_JOB,
-        "the conclusion of the job that runs `task lint`",
+        f"the `{LINT_JOB}` job's conclusion",
         "that job's URL and the step name",
         ("pip-audit", "pnpm-audit"),
     ),
@@ -71,7 +73,7 @@ CONTROLS: tuple[SecurityControl, ...] = (
         "Licence inventory",
         Effect.FAILS,
         Source.LINT_JOB,
-        "the conclusion of the job that runs `task lint`",
+        f"the `{LINT_JOB}` job's conclusion",
         "that job's URL and the step name, with the deny list in force",
         ("licenses",),
     ),
@@ -79,7 +81,7 @@ CONTROLS: tuple[SecurityControl, ...] = (
         "Source scan",
         Effect.FAILS,
         Source.LINT_JOB,
-        "the conclusion of the job that runs `task lint`",
+        f"the `{LINT_JOB}` job's conclusion",
         "that job's URL and the step name",
         ("ruff check and format", "Nx lint, typecheck, test, build"),
     ),
@@ -131,6 +133,27 @@ CONTROLS: tuple[SecurityControl, ...] = (
 )
 """Every security control, in the order the catalog lists them."""
 
+_ROW_JOBS: Mapping[tuple[str, str], tuple[str, ...]] = {
+    ("Source scan", "node"): ("test-cloud", "test-local"),
+}
+"""The `ci.yml` jobs a control's result comes from in one layout, where that is not
+the job its source names. One of them runs."""
+
+
+def _jobs(control: SecurityControl, archetype: str) -> tuple[str, ...]:
+    return _ROW_JOBS.get((control.name, load(archetype).layout), ())
+
+
+def _result_cells(control: SecurityControl, archetype: str) -> list[str]:
+    jobs = _jobs(control, archetype)
+    if not jobs:
+        return [control.result_from, control.evidence]
+    named = " or ".join(f"`{job}`" for job in jobs)
+    return [
+        f"the conclusion of {named}, whichever ran",
+        "that job's URL and name",
+    ]
+
 
 def _control_cell(control: SecurityControl, archetype: str) -> str:
     by_name = {c.name: c for c in registry.CHECKS}
@@ -148,15 +171,16 @@ def render_catalog(archetype: str) -> str:
         [
             _control_cell(c, archetype),
             c.effect.value,
-            c.result_from,
-            c.evidence,
+            *_result_cells(c, archetype),
         ]
         for c in CONTROLS
     ]
     return registry.table(["Control", "Effect", "Result from", "Evidence"], rows)
 
 
-def manifest(enabled: frozenset[str], release: str) -> dict[str, object]:
+def manifest(
+    enabled: frozenset[str], release: str, archetype: str
+) -> dict[str, object]:
     """The controls file `kiln-devops evidence collect` reads, for a repository running *enabled* checks."""
     by_name = {c.name: c for c in registry.CHECKS}
     rows: list[dict[str, object]] = []
@@ -167,7 +191,11 @@ def manifest(enabled: frozenset[str], release: str) -> dict[str, object]:
             "source": control.source.value,
             "runs": not control.checks or any(n in enabled for n in control.checks),
         }
-        if control.source is Source.LINT_JOB:
+        jobs = _jobs(control, archetype)
+        if jobs:
+            row["source"] = Source.JOB.value
+            row["jobs"] = list(jobs)
+        elif control.source is Source.LINT_JOB:
             row["job"] = LINT_JOB
             row["step"] = LINT_STEP
         elif control.source is Source.JOB:

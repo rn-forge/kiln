@@ -72,6 +72,9 @@
 
 ### Changed
 
+- **In a Node library, the evidence record takes the source scan from the job
+  that ran it**, `test-cloud` or `test-local`, not from `validate`, which runs
+  no Nx target.
 - **`BASE=HEAD~1 task ci:plan` works.** `BASE` also takes forms such as `HEAD~1`
   and `HEAD^`, which selected every package before.
 - Every generated file changes once with this upgrade, because the header no

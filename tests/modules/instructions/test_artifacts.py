@@ -1049,3 +1049,10 @@ def test_the_node_standard_says_how_to_accept_a_vulnerability(
 def test_the_node_standard_marks_no_check_as_missing_from_ci(tmp_path: Path) -> None:
     standard = _rendered(_root(tmp_path, ArchetypeName.NODE_LIB))[STANDARD]
     assert "not in ci" not in " ".join(standard.split()).lower()
+
+
+def test_the_node_standard_does_not_warn_about_its_evidence_record(
+    tmp_path: Path,
+) -> None:
+    standard = _rendered(_root(tmp_path, ArchetypeName.NODE_LIB))[STANDARD]
+    assert "runs none of them" not in " ".join(standard.split())

@@ -262,7 +262,9 @@ def render(config: KilnConfig) -> list[Artifact]:
     )
     if "release-evidence" in checks:
         text = JsonUtils.serialize(
-            controls.manifest(checks, release), indent=2, ensure_ascii=False
+            controls.manifest(checks, release, config.archetype),
+            indent=2,
+            ensure_ascii=False,
         )
         artifacts.append(
             Artifact(

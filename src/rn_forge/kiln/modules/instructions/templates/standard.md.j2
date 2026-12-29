@@ -459,10 +459,7 @@ says what a control does when it finds a problem.{% else %}The second column say
 say what a release would record about it, and this repository makes none.{% endif %}
 
 {{ security_controls }}
-{% if node_lib %}
-The record takes the first three from the `validate` job, which runs none of them
-here, so for these it does not show that the check passed.
-{% endif %}
+
 ## 9. Configuration
 
 One file, `.rn-forge/kiln/config.toml`, says what this repository is. Edit it and run `task kiln:apply`.
