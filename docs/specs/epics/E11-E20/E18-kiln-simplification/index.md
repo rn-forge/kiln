@@ -32,7 +32,7 @@ to E40, on the [epics page](../../index.md).
 | [F18.1 — Tests named by behaviour](F18.1-tests-named-by-behaviour.md) | Closed | release-1 | 4 Closed |
 | [F18.2 — Spec IDs out of the code and the docs outside the specs](F18.2-ids-out-of-code-and-docs.md) | Closed | release-1 | 4 Closed |
 | [F18.3 — One epic per area](F18.3-area-epics.md) | Closed | release-1 | 14 Closed |
-| [F18.4 — `feature/v1` lands on `main` as one commit](F18.4-one-commit-on-main.md) | New | deferred | 2 New |
+| [F18.4 — `feature/v1` lands on `main` as one commit](F18.4-one-commit-on-main.md) | New | deferred | 3 New |
 | [F18.5 — Tests that survive a refactor](F18.5-tests-survive-a-refactor.md) | Closed | release-1 | 4 Closed |
 | [F18.6 — `commands` is a package, one module per command](F18.6-commands-package.md) | Closed | release-1 | 3 Closed |
 | [F18.7 — One owner per concept](F18.7-one-owner-per-concept.md) | Closed | release-1 | 4 Closed |
@@ -219,9 +219,8 @@ and for the work its page lists as predecessors.
 F18.4 is not in the scope of
 [release 1](../../../../releases/R1-R10/release-1/index.md), because the owner
 took it off when parking it. Release 1 still depends on it: the owner decided on
-2026-11-19 that the release ships when `feature/v1` lands on `main`. The release
-1 tag is to be cut from `main` after that. So there is no tag until the owner
-takes up F18.4.
+2026-11-19 that the release ships when `feature/v1` lands on `main`. CI then
+tags that commit `v0.1.0`. So there is no tag until the owner takes up F18.4.
 
 ## Open questions
 

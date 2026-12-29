@@ -7,8 +7,12 @@ would write Azure Pipelines for it, with the same `task` commands and the same
 stage names as on GitHub. A few GitHub jobs have no Azure DevOps counterpart,
 and [the epic](../../../specs/epics/E1-E10/E8-ado-provider/index.md) lists them.
 
-If you are on GitHub, you have nothing to do. `github` stays the default, and
-the files kiln writes for it do not change.
+If you are on GitHub, your CI does not change. `github` stays the default, and
+the files kiln writes for it stay the same.
+
+Every repository on kiln has one thing to do. It takes newer versions of kiln
+from the branch `feature/v1`, which stops moving once release 1 ships. So each
+one is switched to `main`, before the work on Azure DevOps.
 
 None of this is built yet.
 
@@ -22,7 +26,8 @@ None of this is built yet.
 
 ## Scope
 
-All five features belong to one epic, E8. The first settles how kiln lays out
+F7.9 comes first and switches the repositories on kiln to `main`. The other five
+features belong to one epic, E8. The first of those settles how kiln lays out
 Azure Pipelines. The next three cover the *archetypes*, the kinds of repository
 kiln makes. The last adds dependency updates and checks on the pipeline files.
 
@@ -30,6 +35,7 @@ kiln makes. The last adds dependency updates and checks on the pipeline files.
 
 | Feature | Epic | State |
 | -- | -- | -- |
+| [F7.9 — Repositories follow kiln's `main` after release 1](../../../specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.9-repos-follow-main.md) | E7 | New |
 | [F8.1 — `ci.provider`, and how kiln renders Azure Pipelines](../../../specs/epics/E1-E10/E8-ado-provider/F8.1-provider-decision.md) | E8 | New |
 | [F8.2 — `docs-site` on Azure DevOps](../../../specs/epics/E1-E10/E8-ado-provider/F8.2-docs-site-on-ado.md) | E8 | New |
 | [F8.3 — The Python archetypes on Azure DevOps](../../../specs/epics/E1-E10/E8-ado-provider/F8.3-python-on-ado.md) | E8 | New |
@@ -48,9 +54,9 @@ None planned.
 
 ## Progress
 
-Two things come before the work starts:
+Release 1 has to ship before any of the work starts. F7.9 needs nothing more.
+The work on Azure DevOps needs one more thing:
 
-- Release 1 has to ship.
 - The owner has to answer the
   [open questions](../../../specs/epics/E1-E10/E8-ado-provider/index.md#open-questions)
   on the epic, and those on its features. The first is which Azure DevOps
@@ -68,8 +74,7 @@ git log --format='%h %ad %s' --date=short -E --grep='[FS](7\.9|8\.[1-5])'
 
 - [F7.9](../../../specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.9-repos-follow-main.md)'s
   acceptance holds: every repository on kiln tracks `main`, which means that
-  it takes new versions of kiln from there. F7.9 is deferred and belongs to no
-  release, so the owner still has to decide whether release 2 waits for it.
+  it takes new versions of kiln from there.
 - E8's features are closed: every archetype renders Azure Pipelines when
   `[ci] provider` is `ado`.
 

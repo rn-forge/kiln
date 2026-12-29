@@ -188,6 +188,7 @@ nav:
               - F36.5 — Work items: specs/epics/E31-E40/E36-docs-and-work-items/F36.5-work-items.md
               - F36.6 — Derived tables: specs/epics/E31-E40/E36-docs-and-work-items/F36.6-derived-regions.md
               - F36.7 — Instruction files: specs/epics/E31-E40/E36-docs-and-work-items/F36.7-instruction-files.md
+              - F36.8 — Acceptance without scripts: specs/epics/E31-E40/E36-docs-and-work-items/F36.8-acceptance-without-scripts.md
           - E37 — Doctor and checks:
               - specs/epics/E31-E40/E37-doctor/index.md
               - F37.1 — The check registry and the ownership boundary: specs/epics/E31-E40/E37-doctor/F37.1-check-registry-and-ownership.md

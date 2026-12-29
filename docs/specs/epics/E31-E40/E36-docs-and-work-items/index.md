@@ -9,9 +9,8 @@ keep to the rules a program can judge.
 
 |  |  |
 | -- | -- |
-| **State** | Closed |
+| **State** | Active |
 | **Start Date** | 2026-09-26 |
-| **Closed Date** | 2026-12-26 |
 
 Replaces: F11.1, F11.2, F11.3, F11.4, F11.5, F13.1, F13.2, F13.3, F13.4, F14.1,
 F14.2, F16.2, F16.10, F19.2, F19.3, F20.1, F20.2, F26.1, F26.2, F26.3, F28.12,
@@ -28,6 +27,7 @@ F30.2, F30.5
 | [F36.5 — Work items](F36.5-work-items.md) | Closed | release-1 | 5 Closed |
 | [F36.6 — Derived tables](F36.6-derived-regions.md) | Closed | release-1 | 4 Closed |
 | [F36.7 — Instruction files](F36.7-instruction-files.md) | Closed | release-1 | 4 Closed |
+| [F36.8 — Acceptance without scripts](F36.8-acceptance-without-scripts.md) | New | release-1 | 1 New |
 
 <!-- END derived features -->
 
@@ -41,7 +41,8 @@ The features divide the work like this:
   site of its own.
 - [F36.5](F36.5-work-items.md) covers how epics, features, stories and releases
   are written down, and [F36.6](F36.6-derived-regions.md) the tables kiln
-  builds from them.
+  builds from them. [F36.8](F36.8-acceptance-without-scripts.md), still to be
+  built, changes one of the rules: a feature's acceptance holds no script.
 - [F36.7](F36.7-instruction-files.md) covers `README.md` and `AGENTS.md`, the
   files that lead a person or an agent to all of this.
 

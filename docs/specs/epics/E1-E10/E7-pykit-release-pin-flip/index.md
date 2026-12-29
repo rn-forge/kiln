@@ -22,9 +22,10 @@ That and the rest of the epic have shipped and are part of
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F7.9 — Repositories follow kiln's `main` after release 1](F7.9-repos-follow-main.md) | New | deferred | 1 New |
+| [F7.9 — Repositories follow kiln's `main` after release 1](F7.9-repos-follow-main.md) | New | release-2 | 2 New |
 
 <!-- END derived features -->
 
-[F7.9](F7.9-repos-follow-main.md) is the one open feature. It waits for two
-things: release 1 has to land on `main`, and then you have to pick it up.
+[F7.9](F7.9-repos-follow-main.md) is the one open feature. It is the first work
+of [release 2](../../../../releases/R1-R10/release-2/index.md), and starts once
+release 1 is on `main`.

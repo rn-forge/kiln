@@ -121,6 +121,7 @@ yet, so `kiln new` creates one only with `--allow-untested`.
 | [F36.5 — Work items](../../../specs/epics/E31-E40/E36-docs-and-work-items/F36.5-work-items.md) | E36 | Closed |
 | [F36.6 — Derived tables](../../../specs/epics/E31-E40/E36-docs-and-work-items/F36.6-derived-regions.md) | E36 | Closed |
 | [F36.7 — Instruction files](../../../specs/epics/E31-E40/E36-docs-and-work-items/F36.7-instruction-files.md) | E36 | Closed |
+| [F36.8 — Acceptance without scripts](../../../specs/epics/E31-E40/E36-docs-and-work-items/F36.8-acceptance-without-scripts.md) | E36 | New |
 | [F37.1 — The check registry and the ownership boundary](../../../specs/epics/E31-E40/E37-doctor/F37.1-check-registry-and-ownership.md) | E37 | Closed |
 | [F37.2 — The doctor report](../../../specs/epics/E31-E40/E37-doctor/F37.2-doctor-report.md) | E37 | Closed |
 | [F37.3 — Where doctor runs](../../../specs/epics/E31-E40/E37-doctor/F37.3-where-doctor-runs.md) | E37 | Closed |
@@ -236,8 +237,8 @@ The release ships when the owner, who decides what goes into kiln, lands
 `feature/v1` on `main`
 ([F18.4](../../../specs/epics/E11-E20/E18-kiln-simplification/F18.4-one-commit-on-main.md)).
 That feature is deferred until the owner picks it up and belongs to no release,
-so it is not in the Scope table, but the release cannot ship without it. The
-release does not wait for a tag, and there is none.
+so it is not in the Scope table, but the release cannot ship without it. When
+the commit reaches `main`, CI tags it `v0.1.0` and publishes the release.
 
 [The board](../../../specs/index.md#where-kiln-stands) explains what is still
 open. In short:
@@ -258,11 +259,13 @@ open. In short:
   ([F38.11](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.11-messages-you-can-act-on.md))
 - kiln ignores or replaces some of the settings you give it
   ([F38.12](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.12-settings-kiln-honours.md))
+- kiln's rules disagree on how a feature is proved done
+  ([F36.8](../../../specs/epics/E31-E40/E36-docs-and-work-items/F36.8-acceptance-without-scripts.md))
 
 Once the release has shipped, `feature/v1` stops moving. Repositories that
-follow it are to follow `main` instead, but that work
-([F7.9](../../../specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.9-repos-follow-main.md))
-is deferred and belongs to no release.
+follow it are to follow `main` instead, which is the first work of
+[release 2](../release-2/index.md)
+([F7.9](../../../specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.9-repos-follow-main.md)).
 
 ## Commits
 
