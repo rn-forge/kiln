@@ -167,6 +167,8 @@ nav:
               - F34.5 — One formatter for each file type: specs/epics/E31-E40/E34-tasks-and-formatting/F34.5-one-formatter-for-each-file-type.md
               - F34.6 — A fast gate: specs/epics/E31-E40/E34-tasks-and-formatting/F34.6-a-fast-gate.md
               - F34.7 — Dev servers that run side by side: specs/epics/E31-E40/E34-tasks-and-formatting/F34.7-dev-server-ports.md
+              - F34.8 — Upgrading one locked package: specs/epics/E31-E40/E34-tasks-and-formatting/F34.8-upgrading-one-package.md
+              - F34.9 — ruff checks `scripts/` too: specs/epics/E31-E40/E34-tasks-and-formatting/F34.9-ruff-checks-scripts.md
           - E35 — CI:
               - specs/epics/E31-E40/E35-ci/index.md
               - F35.1 — One workflow and its stages: specs/epics/E31-E40/E35-ci/F35.1-one-workflow-and-its-stages.md
@@ -255,6 +257,7 @@ nav:
           - An expected error while creating a `node-lib`: specs/ideas/node-scaffold-ignored-builds.md
           - The pnpm layout warning in CI: specs/ideas/node-setup-pnpm-layout.md
           - Reuse the coverage from Nx Cloud: specs/ideas/nx-cloud-coverage-reuse.md
+          - Reasons for old decisions: specs/ideas/reasons-for-old-decisions.md
           - An install section in a tool's README: specs/ideas/tool-install-section.md
           - The uv cache in CI: specs/ideas/uv-cache-in-ci.md
   - Decisions: adr/index.md

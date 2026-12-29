@@ -77,6 +77,9 @@ git log --format='%h %ad %s' --date=short -E --grep='[FS](7\.9|8\.[1-5])'
   it takes new versions of kiln from there.
 - E8's features are closed: every archetype renders Azure Pipelines when
   `[ci] provider` is `ado`.
+- No Dependabot pull request is open against the default branch, or each open
+  one is listed on this page under `## Deferred Dependabot pull requests`,
+  with its reason.
 
 intellibuild is not in this release; it is built on its own schedule from the
 intellibuild plan once this release has shipped.

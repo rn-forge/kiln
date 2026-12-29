@@ -20,10 +20,6 @@ that branch on `main`, and it is then tagged `v0.1.0`.
 This work is still open, and comes before that. Together it covers every feature
 the table below counts as Active or New in release 1:
 
-- **The docs, rewritten for human readers**
-  ([E41](epics/E41-E50/E41-docs-for-people/index.md)). The owner reads a
-  sample of each part before it closes. It comes before the branch lands, so
-  that `main` starts with readable docs.
 - **Every repository on kiln, brought up to date**
   ([F38.10](epics/E31-E40/E38-commands-and-upgrade/F38.10-retiring-the-migrations.md)).
   kiln still carries code that converts repositories made by older versions.
@@ -42,6 +38,12 @@ the table below counts as Active or New in release 1:
   and
   [F38.12](epics/E31-E40/E38-commands-and-upgrade/F38.12-settings-kiln-honours.md)).
   They were found while the docs were rewritten.
+- **A command that upgrades one package**
+  ([F34.8](epics/E31-E40/E34-tasks-and-formatting/F34.8-upgrading-one-package.md)),
+  for when CI finds a vulnerable package that you did not list yourself.
+- **ruff on `scripts/`**
+  ([F34.9](epics/E31-E40/E34-tasks-and-formatting/F34.9-ruff-checks-scripts.md)),
+  which `task lint` skips today.
 - **One rule for how a feature is proved done**
   ([F36.8](epics/E31-E40/E36-docs-and-work-items/F36.8-acceptance-without-scripts.md)).
   kiln's own rule and the one it gives other repositories contradict each
@@ -86,7 +88,7 @@ page.
 | Release | Status | Features |
 | -- | -- | -- |
 | [Release 2 — Azure DevOps as a second CI provider](../releases/R1-R10/release-2/index.md) | planned | 6 New |
-| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/R1-R10/release-1/index.md) | in progress | 12 Active · 5 New · 84 Closed |
+| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/R1-R10/release-1/index.md) | in progress | 2 Active · 7 New · 94 Closed |
 | [Release 0 — the canon and the hand-authored goldens](../releases/release-0/index.md) | shipped (2026-09-12) | — |
 
 ## Backlog

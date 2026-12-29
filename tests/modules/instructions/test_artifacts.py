@@ -24,7 +24,7 @@ from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.docs import DOCS, generate
 from rn_forge.kiln.modules.base import PublicTask
 from rn_forge.kiln.modules.instructions import InstructionsModule
-from rn_forge.kiln.modules.instructions.artifacts import KILN_BLOCK, md_cell
+from rn_forge.kiln.modules.instructions.artifacts import KILN_BLOCK, md_cell, render
 from rn_forge.kiln.modules.instructions.scaffold import scaffold
 from rn_forge.kiln.modules.tasks import TASKS, surface
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
@@ -986,3 +986,35 @@ def test_the_standard_names_the_docs_port(tmp_path: Path) -> None:
         line for line in standard.splitlines() if line.startswith("| `task docs:serve`")
     )
     assert "http://127.0.0.1:8090" in row
+
+
+def test_block_says_kilns_own_repository_runs_kiln_from_its_checkout() -> None:
+    root = Path(__file__).parents[3]
+    block = next(
+        a
+        for a in render(load_config(root), TASKS.public_tasks)
+        if a.path == "AGENTS.md"
+    ).content
+    assert "kiln runs from this checkout" in block
+    assert "outside this repo's lock" not in block
+
+
+@pytest.mark.parametrize("pinned", [True, False])
+def test_block_claims_a_pin_only_when_the_config_has_one(
+    tmp_path: Path, pinned: bool
+) -> None:
+    root = _root(tmp_path)
+    if pinned:
+        config_path = root / CONFIG_PATH.as_posix()
+        config_path.write_text(
+            config_path.read_text(encoding="utf-8") + '\n[kiln]\nref = "v0.0.1"\n',
+            encoding="utf-8",
+        )
+    block = next(
+        a
+        for a in render(load_config(root), TASKS.public_tasks)
+        if a.path == "AGENTS.md"
+    ).content
+    assert ("pinned by `[kiln] ref`" in block) is pinned
+    assert "outside this repo's lock" in block
+    assert "It never runs `task kiln:apply`." in " ".join(block.split())

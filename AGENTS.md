@@ -99,9 +99,9 @@ Read it before changing anything structural.
 - **Briefs:** a story ready to build gets a brief under its epic's `_briefs/`,
   deleted when the story closes
   ([docs/specs/\_structure.md](docs/specs/_structure.md#briefs)).
-- **kiln is pinned by `[kiln] ref`** in `.rn-forge/kiln/config.toml`, and runs
-  in its own environment, outside this repo's lock. CI only reads: it runs
-  `kiln doctor` through `task validate` on every run, and `kiln doctor --full`
-  where the workflow asks. It never runs `task kiln:apply`.
+- **kiln runs from this checkout** and its lock, because this is its own
+  repository. CI only reads: it runs `kiln doctor` through `task validate` on
+  every run, and `kiln doctor --full` where the workflow asks. It never runs
+  `task kiln:apply`.
 
 <!-- END rn-forge kiln -->

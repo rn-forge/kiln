@@ -85,6 +85,14 @@
 
 None of these needs anything from you beyond the upgrade.
 
+- `releasing.md` says to add a pending trusted publisher on PyPI for a new
+  package, not to create an empty project first.
+- `AGENTS.md` says kiln is pinned by `[kiln] ref` only when your repository has
+  a pin.
+- The specs rules no longer let a story have its own file, which kiln never
+  read, and they list `Security Evidence` among a release's keys.
+- A `python-lib`'s `standard.md` says that at least one package must declare
+  `rn-forge-commons`, which is what the check asks.
 - `.rn-forge/kiln/standard.md` can be read by someone who has never heard of
   kiln. It opens with what kiln does for the repository, says how to fix each
   failed check, and describes only that kind of repository. Its sections from

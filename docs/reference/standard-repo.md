@@ -521,7 +521,7 @@ An archetype carries the libraries that a repository of its shape is built on
 
 | Archetype | Required | Allowed | Dev |
 | -- | -- | -- | -- |
-| `python-lib` | `rn-forge-commons`, in each published package | `rn-forge-commons`, `rn-forge-tooling` | the `docs` group adds `mkdocs-monorepo-plugin` |
+| `python-lib` | `rn-forge-commons`, in at least one published package | `rn-forge-commons`, `rn-forge-tooling` | the `docs` group adds `mkdocs-monorepo-plugin` |
 | `python-app` | `rn-forge-commons`, `rn-forge-cli` | the required set, plus `rn-forge-data` | — |
 | `python-tool` | `rn-forge-commons`, `rn-forge-cli`, `rn-forge-tooling` | the required set, plus `rn-forge-data` | — |
 | `python-web-api` · `python-web-app`, `backend = "django"` | `rn-forge-commons`, `rn-forge-cli`, `rn-forge-web`, `rn-forge-django` | the required set, plus `rn-forge-auth`, `rn-forge-sqlalchemy`, `rn-forge-data` | — |

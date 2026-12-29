@@ -204,12 +204,13 @@ and `docs/releases/R1-R10/`. The `_structure.md` in `docs/specs/` and
 ## 3. The dependency set
 
 These packages are built on the rn-forge libraries, which come from pykit,
-rn-forge's repository of shared Python code. Each package declares
-`rn-forge-commons`, which holds what suits any program, in its own
+rn-forge's repository of shared Python code. A package that uses
+`rn-forge-commons`, which holds what suits any program, declares it in its own
 `pyproject.toml`, because it is published on its own and whoever installs it has
-only its own metadata. The root declares none. A package may also use
-`rn-forge-tooling`, which holds what a program needs to install, upgrade and
-remove itself. Take the highest layer you need and no more.
+only its own metadata. At least one package must declare it. The root declares
+none. A package may also use `rn-forge-tooling`, which holds what a program
+needs to install, upgrade and remove itself. Take the highest layer you need and
+no more.
 
 **How to write a requirement.** Use a version range with an upper limit, so that
 no breaking release arrives untested:

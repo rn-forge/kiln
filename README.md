@@ -32,6 +32,9 @@ the same version through `task validate`, which checks your files against the
 record of what kiln wrote, `.rn-forge/kiln/state.json`. CI never writes a
 generated file ([ADR-0006](docs/adr/ADR-0006.md)).
 
+kiln is free to use under the [MIT licence](LICENSE). There is no promise of
+support, and things may change between versions.
+
 ## Get kiln
 
 You need `uv` and `task` installed. To try kiln without installing it, create a

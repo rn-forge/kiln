@@ -9,6 +9,5 @@ When you run `kiln new --archetype node-lib`, one of its steps,
 them.
 
 kiln expects this. It then allows the four in `pnpm-workspace.yaml` and installs
-again, and the finished repository passes its own checks. Listing the four
-packages under `onlyBuiltDependencies` before that step would keep the log
-quiet.
+again, and the finished repository passes its own checks. Allowing the four
+packages under `allowBuilds` before that step would keep the log quiet.

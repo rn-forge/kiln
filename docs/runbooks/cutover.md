@@ -243,12 +243,17 @@ How you treat a file depends on its *class*. The first four are
 
 1. **Rebuild the reference and re-run the overlay.** Move `[kiln] ref` in your
    config to the kiln that has the absorbed work, and rebuild the reference as
-   in step 1. Then take the cutover branch back to the formatted commit.
+   in step 1. First delete the old reference and the `.staging/<name>/` folder
+   beside it, because `kiln new` refuses to run while either exists. Then take
+   the cutover branch back to the formatted commit.
 
     **This throws the last overlay away.** You lose:
 
-    - every uncommitted change and untracked file in this checkout, except files
-      git ignores. git cannot bring these back.
+    - every uncommitted change in this checkout. git cannot bring these back.
+    - every untracked file, except those that your repository's own `.gitignore`
+      ignores. The reset brings that file back to how it was before the
+      overlay. So files that only kiln's lines ignored, such as the built docs
+      site, go too.
     - any commit you made on `feature/kiln-cutover`. `git switch -C` moves the
       branch back to `feature/kiln-format`, so those commits are no longer on
       it. Until git cleans them up, you can still find them with `git reflog`.
@@ -264,10 +269,14 @@ How you treat a file depends on its *class*. The first four are
     git switch -C feature/kiln-cutover feature/kiln-format
     ```
 
+    `git clean` leaves a folder that is itself a git repository. If `git status`
+    still lists one, move it out.
+
     Repeat from step 4. Compared with the last run, you should see only the
-    absorbed behaviour change. If the repository needs a difference inside a
-    managed file or a block, that is another absorb or extend row. Never edit
-    the copy, because kiln would report the edit as drift.
+    absorbed behaviour change and the new kiln commit in kiln's own files. If
+    the repository needs a difference inside a managed file or a block, that is
+    another absorb or extend row. Never edit the copy, because kiln would
+    report the edit as drift.
 
     Record each run in the cutover story: the date, the kiln commit, the
     reference commit, and the exit status of the checks in step 9.

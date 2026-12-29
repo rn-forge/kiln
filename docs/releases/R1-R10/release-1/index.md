@@ -104,6 +104,8 @@ yet, so `kiln new` creates one only with `--allow-untested`.
 | [F34.5 — One formatter for each file type](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.5-one-formatter-for-each-file-type.md) | E34 | Closed |
 | [F34.6 — A fast gate](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.6-a-fast-gate.md) | E34 | Closed |
 | [F34.7 — Dev servers that run side by side](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.7-dev-server-ports.md) | E34 | Active |
+| [F34.8 — Upgrading one locked package](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.8-upgrading-one-package.md) | E34 | New |
+| [F34.9 — ruff checks `scripts/` too](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.9-ruff-checks-scripts.md) | E34 | New |
 | [F35.1 — One workflow and its stages](../../../specs/epics/E31-E40/E35-ci/F35.1-one-workflow-and-its-stages.md) | E35 | Closed |
 | [F35.2 — The check registry and the dependency checks](../../../specs/epics/E31-E40/E35-ci/F35.2-the-check-registry-and-dependency-checks.md) | E35 | Closed |
 | [F35.3 — Workflow and supply-chain security](../../../specs/epics/E31-E40/E35-ci/F35.3-workflow-and-supply-chain-security.md) | E35 | Closed |
@@ -152,17 +154,17 @@ yet, so `kiln new` creates one only with `--allow-untested`.
 | [F40.5 — Security evidence for a release](../../../specs/epics/E31-E40/E40-releases/F40.5-security-evidence.md) | E40 | Closed |
 | [F40.6 — The releasing runbook and Dependabot](../../../specs/epics/E31-E40/E40-releases/F40.6-the-releasing-runbook.md) | E40 | Closed |
 | [F41.1 — A voice and a shape for every page](../../../specs/epics/E41-E50/E41-docs-for-people/F41.1-voice-and-page-shapes.md) | E41 | Closed |
-| [F41.2 — Tests that check facts, not phrases](../../../specs/epics/E41-E50/E41-docs-for-people/F41.2-tests-check-facts.md) | E41 | Active |
+| [F41.2 — Tests that check facts, not phrases](../../../specs/epics/E41-E50/E41-docs-for-people/F41.2-tests-check-facts.md) | E41 | Closed |
 | [F41.3 — The front door](../../../specs/epics/E41-E50/E41-docs-for-people/F41.3-front-door.md) | E41 | Closed |
-| [F41.4 — Architecture pages that explain](../../../specs/epics/E41-E50/E41-docs-for-people/F41.4-architecture.md) | E41 | Active |
-| [F41.5 — A reference you can read as well as search](../../../specs/epics/E41-E50/E41-docs-for-people/F41.5-reference.md) | E41 | Active |
-| [F41.6 — Runbooks you can follow under pressure](../../../specs/epics/E41-E50/E41-docs-for-people/F41.6-runbooks.md) | E41 | Active |
-| [F41.7 — Decisions that tell their story](../../../specs/epics/E41-E50/E41-docs-for-people/F41.7-decisions.md) | E41 | Active |
-| [F41.8 — Epics, features and stories people can read](../../../specs/epics/E41-E50/E41-docs-for-people/F41.8-epics-features-stories.md) | E41 | Active |
-| [F41.9 — The board, the releases and the ideas](../../../specs/epics/E41-E50/E41-docs-for-people/F41.9-board-and-releases.md) | E41 | Active |
-| [F41.10 — The pages kiln writes into other repositories](../../../specs/epics/E41-E50/E41-docs-for-people/F41.10-rendered-pages.md) | E41 | Active |
-| [F41.11 — The final read](../../../specs/epics/E41-E50/E41-docs-for-people/F41.11-final-read.md) | E41 | Active |
-| [F41.12 — Other repositories can do the same](../../../specs/epics/E41-E50/E41-docs-for-people/F41.12-other-repositories.md) | E41 | Active |
+| [F41.4 — Architecture pages that explain](../../../specs/epics/E41-E50/E41-docs-for-people/F41.4-architecture.md) | E41 | Closed |
+| [F41.5 — A reference you can read as well as search](../../../specs/epics/E41-E50/E41-docs-for-people/F41.5-reference.md) | E41 | Closed |
+| [F41.6 — Runbooks you can follow under pressure](../../../specs/epics/E41-E50/E41-docs-for-people/F41.6-runbooks.md) | E41 | Closed |
+| [F41.7 — Decisions that tell their story](../../../specs/epics/E41-E50/E41-docs-for-people/F41.7-decisions.md) | E41 | Closed |
+| [F41.8 — Epics, features and stories people can read](../../../specs/epics/E41-E50/E41-docs-for-people/F41.8-epics-features-stories.md) | E41 | Closed |
+| [F41.9 — The board, the releases and the ideas](../../../specs/epics/E41-E50/E41-docs-for-people/F41.9-board-and-releases.md) | E41 | Closed |
+| [F41.10 — The pages kiln writes into other repositories](../../../specs/epics/E41-E50/E41-docs-for-people/F41.10-rendered-pages.md) | E41 | Closed |
+| [F41.11 — The final read](../../../specs/epics/E41-E50/E41-docs-for-people/F41.11-final-read.md) | E41 | Closed |
+| [F41.12 — Other repositories can do the same](../../../specs/epics/E41-E50/E41-docs-for-people/F41.12-other-repositories.md) | E41 | Closed |
 
 <!-- END derived scope -->
 
@@ -243,8 +245,6 @@ the commit reaches `main`, CI tags it `v0.1.0` and publishes the release.
 [The board](../../../specs/index.md#where-kiln-stands) explains what is still
 open. In short:
 
-- the docs are being rewritten for human readers
-  ([E41](../../../specs/epics/E41-E50/E41-docs-for-people/index.md))
 - every repository on kiln is being upgraded, so that the old conversion code
   can go
   ([F38.10](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.10-retiring-the-migrations.md))
@@ -313,11 +313,16 @@ under the tag `specs-before-F18.3`.
 - E16's acceptance blocks pass: `init` is retired and the cutover SOP is the
   *overlay*: you lay a new repository's files over a branch of the old one
   ([ADR-0019](../../../adr/ADR-0019.md)).
+- No Dependabot pull request is open against the default branch, or each open
+  one is listed on this page under `## Deferred Dependabot pull requests`,
+  with its reason.
 
 ## Shipped
 
 The release has not shipped. This is the evidence gathered so far. It has no
 rows for E15, E16, F12.1, F12.2 or F5.5.
+[F18.4](../../../specs/epics/E11-E20/E18-kiln-simplification/F18.4-one-commit-on-main.md)
+gathers that evidence on the commit that ships.
 
 Proved 2026-11-03 at `be9429e` on `feature/v1`. kiln's CI at that commit:
 [run 41590472355](https://github.com/rn-forge/kiln/actions/runs/41590472355),

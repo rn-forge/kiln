@@ -31,6 +31,8 @@ Replaces: F4.10, F4.12, F17.1, F17.2, F17.3, F17.4, F17.5, F19.1
 | [F34.5 — One formatter for each file type](F34.5-one-formatter-for-each-file-type.md) | Closed | release-1 | 4 Closed |
 | [F34.6 — A fast gate](F34.6-a-fast-gate.md) | Closed | release-1 | 6 Closed |
 | [F34.7 — Dev servers that run side by side](F34.7-dev-server-ports.md) | Active | release-1 | 3 Closed |
+| [F34.8 — Upgrading one locked package](F34.8-upgrading-one-package.md) | New | release-1 | 1 New |
+| [F34.9 — ruff checks `scripts/` too](F34.9-ruff-checks-scripts.md) | New | release-1 | 1 New |
 
 <!-- END derived features -->
 
@@ -49,6 +51,10 @@ The features, in order:
 - [F34.6](F34.6-a-fast-gate.md) keeps the gate short enough that people run it.
 - [F34.7](F34.7-dev-server-ports.md) gives each repository its own ports, so
   that two apps can run on one machine.
+- [F34.8](F34.8-upgrading-one-package.md) adds a command that upgrades one
+  package, for when the audit finds a vulnerable one.
+- [F34.9](F34.9-ruff-checks-scripts.md) makes ruff check `scripts/` as well as
+  `src` and `tests`.
 
 [Tasks](../../../../architecture/tasks.md) and
 [Formatting](../../../../architecture/formatting.md) describe how these work

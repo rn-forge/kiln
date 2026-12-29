@@ -88,7 +88,7 @@ no trailing period and no commit hash. `—` means none.
 | -- | -- |
 | Epic | `State`, `Tags`, `Start Date`, `Closed Date`, `Entry criteria` |
 | Feature | `State`, `Parent`, `Iteration`, `Tags`, `Start Date`, `Closed Date`, `Predecessors`, `Source`, `Entry criteria` |
-| Release | `Status`, `Start Date`, `Finish Date` ([releases/\_structure.md](../releases/_structure.md)) |
+| Release | `Status`, `Start Date`, `Finish Date`, `Security Evidence` ([releases/\_structure.md](../releases/_structure.md)) |
 
 Two keys need a word more:
 
@@ -325,8 +325,7 @@ unless the owner asks. A dropped idea's row and page are deleted.
    and page are deleted.
 1. Create `epics/E<a>-E<b>/E<n>-<slug>/index.md`, `State` `New`. Tag it
    `deferred`, with `Entry criteria`, when it is not scheduled.
-1. Write one feature file per feature, stories inline. Give a story its own file
-   only when its acceptance runs past about a screen.
+1. Write one feature file per feature, stories inline.
 1. Open each page and each story with its introduction, as
    [What each page says](#what-each-page-says) describes.
 1. Put design at the lowest level that fits: the feature's `## Design`; the

@@ -273,6 +273,7 @@ def context(config: KilnConfig) -> dict[str, object]:
         "stack_part": _stack_part(config),
         "entrypoint_part": _entrypoint_part(config),
         "name": config.name,
+        "pinned": config.kiln_pin is not None,
         "display_archetype": config.archetype,
         "lifecycle": config.lifecycle,
         "workspace": manifest.layout == "workspace",

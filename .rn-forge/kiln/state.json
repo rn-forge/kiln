@@ -130,7 +130,7 @@
     },
     "AGENTS.md#rn-forge kiln": {
       "begin_marker": "<!-- BEGIN rn-forge kiln -->",
-      "content_hash": "63c95345a5854a6e50ad238c754401878ed4dd6ccb6a4979dcb29d483fa6b7e0",
+      "content_hash": "4117708d6c6c1670120a73b69af8bfcd6957409fc25cf92d00c55786063cc435",
       "end_marker": "<!-- END rn-forge kiln -->",
       "key_paths": null,
       "kind": "block",
@@ -338,7 +338,7 @@
     },
     "docs/specs/_structure.md": {
       "begin_marker": null,
-      "content_hash": "089a0e5ff1917057cf1245d1ba08dd4c0ca7a2bb5eef76531643e0945bb742f1",
+      "content_hash": "3eb333b3b7a5f87f651a75999f8b21927312348f1388ad547ef766a15e462bc5",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",

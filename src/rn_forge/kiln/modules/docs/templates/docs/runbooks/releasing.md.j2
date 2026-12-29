@@ -327,9 +327,12 @@ otherwise.
   the two names. Nothing tests the app itself before the first release. If the
   app or a credential is wrong, `release` fails before it publishes anything:
   correct it and run the job again.
-{% endif %}{% if release == "pypi" %}- **On PyPI, for each package:** create the empty project before the package's
-  first upload. Then add a trusted publisher, which lets this repository's CI
-  upload without a password: workflow `ci.yml`, environment `pypi`.
+{% endif %}{% if release == "pypi" %}- **On PyPI, for each package:** add a trusted publisher, which lets this
+  repository's CI upload without a password: workflow `ci.yml`, environment
+  `pypi`. For a new package, add a
+  [*pending* publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/),
+  which creates the project on its first upload. It does not reserve the name
+  until then. For a project that exists, add an ordinary trusted publisher.
 {% endif %}{% if release == "npm" %}- **On npm, for each package:** add a trusted publisher, which lets this
   repository's CI upload without a password: workflow `ci.yml`.
 {% endif %}

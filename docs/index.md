@@ -19,6 +19,10 @@ Nothing has been released yet. What you can use today is on the branch
 it is. CI for Azure DevOps is [planned](releases/R1-R10/release-2/index.md), not
 built.
 
+kiln is free to use under the
+[MIT licence](https://github.com/rn-forge/kiln/blob/feature/v1/LICENSE). There
+is no promise of support, and things may change between versions.
+
 ## Try kiln
 
 You need `uv` and `task`. The README has
