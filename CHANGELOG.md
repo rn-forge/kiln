@@ -110,6 +110,13 @@
 - The Sonar job is skipped when a job it waits for is cancelled or times out, as
   it was when one failed.
 
+### Fixed
+
+- **The tables of CI checks match what CI runs.** "Services, smoke, suites" is
+  marked for every Python archetype, the Nx check is called "Nx lint, test,
+  build" and names the frontend's tests in a `python-web-app`, and
+  `internal-ranges` says that it always runs in a `node-lib`.
+
 ### Docs that kiln writes
 
 None of these needs anything from you beyond the upgrade.

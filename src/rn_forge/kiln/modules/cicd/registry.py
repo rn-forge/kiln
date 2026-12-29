@@ -27,7 +27,6 @@ __all__ = [
     "for_archetype",
     "name_cell",
     "render_matrix",
-    "row_name",
     "table",
 ]
 
@@ -141,7 +140,7 @@ CHECKS: tuple[CiCheck, ...] = (
     ),
     replace(
         _std(
-            "Nx lint, typecheck, test, build",
+            "Nx lint, test, build",
             "`task node:*`, `task ci:test`",
             _where(lambda m: "node" in m.stack),
         ),
@@ -151,7 +150,7 @@ CHECKS: tuple[CiCheck, ...] = (
     CiCheck(
         "Services, smoke, suites",
         "ci:*",
-        _lib(),
+        _PY,
         Switch.STANDARD,
         "D: a package declares them",
     ),
@@ -219,7 +218,7 @@ CHECKS: tuple[CiCheck, ...] = (
         "ci:internal-ranges",
         _where(lambda m: m.layout in ("workspace", "node")),
         Switch.DERIVED,
-        "D: two or more workspace members",
+        "S in a `node-lib`; D in a `python-lib`: two or more members",
     ),
     CiCheck(
         "umbrella-release",
@@ -310,27 +309,17 @@ def _verb_cell_all(check: CiCheck) -> str:
     )
 
 
-_NX = "Nx lint, typecheck, test, build"
-
-_ROW_NAMES: Mapping[tuple[str, str], str] = {
-    (_NX, "web"): "Nx lint and typecheck",
-    (_NX, "node"): "Nx lint, test, build",
-}
-"""What a check covers in one layout's CI, where that is less than its name says."""
+_NX = "Nx lint, test, build"
 
 _ROW_VERBS: Mapping[tuple[str, str], str] = {
-    (_NX, "web"): "`task lint`, `task typecheck`",
+    (_NX, "web"): "`task lint`, `task typecheck`, `task ci:test:frontend`",
     (_NX, "node"): "`task ci:test`",
 }
 
 _ROW_NOTES: Mapping[tuple[str, str], str] = {
     ("internal-ranges", "node"): "S",
+    ("internal-ranges", "workspace"): "D: two or more workspace members",
 }
-
-
-def row_name(name: str, archetype: str) -> str:
-    """The name of the check *name* as a cell of *archetype*'s own tables."""
-    return _ROW_NAMES.get((name, load(archetype).layout), name_cell(name))
 
 
 def _row(check: CiCheck, archetype: str) -> list[str]:
@@ -345,7 +334,7 @@ def _row(check: CiCheck, archetype: str) -> list[str]:
         default, *others = load(archetype).releases
         choices = " or ".join(f"`{mode}`" for mode in others)
         note = f"C: `[ci] release`, default `{default}`; the other {'choice is' if len(others) == 1 else 'choices are'} {choices}"
-    return [row_name(check.name, archetype), verb, note]
+    return [name_cell(check.name), verb, note]
 
 
 def table(header: list[str], rows: list[list[str]]) -> str:

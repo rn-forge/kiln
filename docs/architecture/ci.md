@@ -269,16 +269,20 @@ folder that `api_dir` under `[archetype]` names.
   is the API's suite.
 - **`test-frontend`**, in a `python-web-app`, runs the frontend's own tests with
   `task ci:test:frontend`, which calls `node:test`. It runs once, whenever
-  `plan` selects any package, so a change to the API alone runs it too. With
-  Sonar on, it hands the frontend's coverage to `sonar`. If you override
+  `plan` selects any package, so a change to the API alone runs it too. So
+  does a change to the frontend alone: a change outside every package selects
+  them all, the API package included, unless it is only to documentation. With
+  Sonar on, the job hands the frontend's coverage to `sonar`. If you override
   `node:test`, CI runs your command, and the job passes even if the command
   writes no coverage report.
 - **`sonar`** gets its coverage from the `test`, `integration` and `suites`
-  jobs, and runs only the tests of the packages `plan` did not select. If you
-  override `python:test` or `python:test:coverage`, kiln cannot know what your
-  command measures, so `sonar` runs `task test:coverage` instead. With one
-  package, `test` then runs `task test`, and `test-frontend` hands over no
-  coverage, because `task test:coverage` runs the frontend's tests itself.
+  jobs, and in a `python-web-app` from `test-frontend`. It runs only the tests
+  of the packages `plan` did not select. If you override `python:test` or
+  `python:test:coverage`, kiln cannot know what your command measures, so
+  `sonar` runs `task test:coverage` instead. In a repository with one package,
+  that override also changes the `test` job, which then runs `task test`, and
+  `test-frontend` hands over no coverage, because `task test:coverage` runs
+  the frontend's tests itself.
 - **`release`** with one package asks `task ci:release:state` whether the
   version is new, on every push to `main`.
 
@@ -522,9 +526,9 @@ A blank cell means the archetype does not run the check. In the `lib` column,
 | zizmor, actionlint | `task lint` | yes | yes | yes | yes | yes | yes | yes | S |
 | `pip-audit` | `task lint` | yes | yes | yes | yes | yes |  |  | S; ignore list `[ci.checks] pip-audit` |
 | `pnpm-audit` | `task node:lint:audit` |  |  |  |  | yes | yes |  | S |
-| Nx lint, typecheck, test, build | `task node:*`, `task ci:test` |  |  |  |  | yes | yes |  | S |
+| Nx lint, test, build | `task node:*`, `task ci:test` |  |  |  |  | yes | yes |  | S |
 | pytest | `task test` | test | yes | yes | yes | yes |  |  | S |
-| Services, smoke, suites | `task ci:*` | yes |  |  |  |  |  |  | D: a package declares them |
+| Services, smoke, suites | `task ci:*` | yes | yes | yes | yes | yes |  |  | D: a package declares them |
 | Adapters check | `task ci:adapters` | yes |  |  |  |  |  |  | S |
 | Docs strict build | `task docs:build` | yes | yes | yes | yes | yes | yes | yes | D: every repository |
 | `dependency-review` | action | yes | yes | yes | yes | yes | yes | yes | S |
@@ -536,16 +540,12 @@ A blank cell means the archetype does not run the check. In the `lib` column,
 | `ci-ok` | none | yes | yes | yes | yes | yes | yes | yes | S |
 | `licenses` | `task python:lint:licenses`; `node-lib`: `task node:lint:licenses` | yes | yes | yes | yes | yes | yes |  | C: `[ci.checks] licenses`, default `true`; a table sets `deny` and `ignore` |
 | `secret-scan` | `task ci:secret-scan` | yes | yes | yes | yes | yes | yes | yes | C: `[ci.checks] secret-scan`, default `true` |
-| `internal-ranges` | `task ci:internal-ranges` | yes |  |  |  |  | yes |  | D: two or more workspace members |
+| `internal-ranges` | `task ci:internal-ranges` | yes |  |  |  |  | yes |  | S in a `node-lib`; D in a `python-lib`: two or more members |
 | `umbrella-release` | `task ci:release:umbrella` | yes | yes | yes | yes | yes | yes |  | C: `[ci.checks] umbrella-release`, default `false` |
 | `release-evidence` | `task ci:release:evidence` | yes | yes | yes | yes | yes | yes |  | C: `[ci.checks] release-evidence`, default `false` |
 | `scorecard` | none | yes | yes | yes | yes | yes | yes | yes | C: `[ci.checks] scorecard`, default `false`; public repositories only |
 
 <!-- END derived ci-matrix -->
-
-Two rows differ from what CI does. The other Python archetypes also have the
-"Services, smoke, suites" jobs. In a `node-lib`, `internal-ranges` runs whatever
-the number of members.
 
 The same table, cut to your archetype, is under "CI checks" in
 `.rn-forge/kiln/standard.md`.

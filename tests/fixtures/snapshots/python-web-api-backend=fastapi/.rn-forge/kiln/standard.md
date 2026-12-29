@@ -418,6 +418,7 @@ release_ is one GitHub release for a whole release page in `docs/releases/`.
 | zizmor, actionlint | `task lint` | S |
 | `pip-audit` | `task lint` | S; ignore list `[ci.checks] pip-audit` |
 | pytest | `task test` | S |
+| Services, smoke, suites | `task ci:*` | D: a package declares them |
 | Docs strict build | `task docs:build` | D: every repository |
 | `dependency-review` | action | S |
 | Sonar | `sonar` job | C: `[ci] sonar`, default `true` |

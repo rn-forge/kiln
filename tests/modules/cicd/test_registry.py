@@ -2,15 +2,27 @@
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
 from typing import Any
 
 import pytest
 
 from rn_forge.kiln import archetypes
+from rn_forge.kiln.composition import cycle
+from rn_forge.kiln.composition.manager import load as load_config
 from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.cicd import registry
 from rn_forge.kiln.modules.cicd.config import CiConfig
 from rn_forge.kiln.modules.cicd.registry import Switch
+from tests.conftest import LIB_PACKAGES
+from tests.modules.cicd.support import (
+    _ci_jobs,
+    _ci_tasks_text_of,
+    _root,
+    _sonar_root,
+)
+from tests.modules.tasks.graph import TASK_CALL, load_graph, reachable_from
 
 COLUMNS = (
     "lib",
@@ -128,9 +140,12 @@ def test_matrix_for_one_archetype() -> None:
     assert all(a in ALL for c in registry.CHECKS for a in c.archetypes)
 
 
-def test_a_web_apps_matrix_claims_no_frontend_tests() -> None:
+def test_a_web_apps_matrix_names_the_frontend_tests() -> None:
     table = registry.render_matrix(ArchetypeName.PYTHON_WEB_APP)
-    assert "| Nx lint and typecheck | `task lint`, `task typecheck` | S |" in table
+    assert (
+        "| Nx lint, test, build | `task lint`, `task typecheck`, "
+        "`task ci:test:frontend` | S |"
+    ) in table
     assert "default `tag-exists`; the other choice is `none`" in table
 
 
@@ -238,7 +253,7 @@ ENABLED = {
             "Docs deploy",
             "Docs strict build",
             "Markdown, TOML and YAML formatting",
-            "Nx lint, typecheck, test, build",
+            "Nx lint, test, build",
             "Package tarballs",
             "Release",
             "Sonar",
@@ -323,7 +338,7 @@ ENABLED = {
             "Docs deploy",
             "Docs strict build",
             "Markdown, TOML and YAML formatting",
-            "Nx lint, typecheck, test, build",
+            "Nx lint, test, build",
             "Package tarballs",
             "Release",
             "Sonar",
@@ -402,7 +417,7 @@ ENABLED = {
             "Docs deploy",
             "Docs strict build",
             "Markdown, TOML and YAML formatting",
-            "Nx lint, typecheck, test, build",
+            "Nx lint, test, build",
             "Package tarballs",
             "Release",
             "Sonar",
@@ -470,3 +485,145 @@ def test_matrix_for_docs_site_lists_only_its_checks() -> None:
     assert "ruff" not in table
     assert "Sonar" not in table
     assert "`task docs:build`" in table
+
+
+ARCHETYPES = tuple(archetype for _, archetype in registry.COLUMNS)
+
+
+def _rendered_root(tmp_path: Path, archetype: str) -> Path:
+    if archetype == ArchetypeName.DOCS_SITE:
+        return _root(tmp_path, archetype, sonar=False, release="none")
+    return _sonar_root(tmp_path, archetype)
+
+
+def _cells(line: str) -> list[str]:
+    return [cell.strip() for cell in line.strip("|").split(" | ")]
+
+
+def _rows(archetype: str) -> dict[str, list[str]]:
+    """The rows of *archetype*'s own matrix, keyed by check name."""
+    lines = registry.render_matrix(archetype).splitlines()[2:]
+    checks = registry.for_archetype(archetype)
+    return {c.name: _cells(line) for c, line in zip(checks, lines, strict=True)}
+
+
+def _full_rows(archetype: str) -> list[list[str]]:
+    """The rows of the full matrix that are marked for *archetype*."""
+    lines = registry.render_matrix(None).splitlines()[2:]
+    column = 2 + ARCHETYPES.index(archetype)
+    cells = [[c.strip() for c in line.split("|")[1:-1]] for line in lines]
+    return [row for row in cells if row[column]]
+
+
+def _runs(root: Path) -> list[str]:
+    return [
+        str(step.get("run", ""))
+        for job in _ci_jobs(root).values()
+        for step in job["steps"]  # type: ignore[attr-defined]
+    ]
+
+
+@pytest.mark.parametrize("archetype", ARCHETYPES)
+def test_services_row_marks_every_archetype_whose_ci_has_the_jobs(
+    tmp_path: Path, archetype: str
+) -> None:
+    runs = "\n".join(_runs(_rendered_root(tmp_path, archetype)))
+    has = [
+        re.search(pattern, runs) is not None
+        for pattern in (
+            r"task ci:integration\b",
+            r"task ci:smoke -- ",
+            r"task ci:suites\b",
+        )
+    ]
+    marked = archetype in _check("Services, smoke, suites").archetypes
+    assert has == [marked] * 3
+
+
+def _strings(node: object) -> list[str]:
+    if isinstance(node, str):
+        return [node]
+    if isinstance(node, dict):
+        return [s for value in node.values() for s in _strings(value)]  # pyright: ignore[reportUnknownVariableType]
+    if isinstance(node, list):
+        return [s for item in node for s in _strings(item)]  # pyright: ignore[reportUnknownVariableType]
+    return []
+
+
+_NX_COMMAND = re.compile(r"pnpm (?:exec )?nx (?:affected|run-many) -t ([^\n]*)")
+
+
+def _nx_targets(root: Path) -> set[str]:
+    """The Nx targets of every command a job of `ci.yml` reaches."""
+    graph, namespaces = load_graph(root)
+    found: set[str] = set()
+    for run in _runs(root):
+        passed = run.partition(" -- ")[2].strip()
+        for name in TASK_CALL.findall(run):
+            for task in reachable_from(name, graph, namespaces):
+                for text in _strings(graph.get(task)):
+                    for tail in _NX_COMMAND.findall(
+                        text.replace("{{.CLI_ARGS}}", passed)
+                    ):
+                        for word in tail.split():
+                            if word.startswith("-"):
+                                break
+                            found.add(word)
+    return found
+
+
+@pytest.mark.parametrize(
+    "archetype", [ArchetypeName.PYTHON_WEB_APP, ArchetypeName.NODE_LIB]
+)
+def test_the_nx_row_names_the_targets_ci_runs(tmp_path: Path, archetype: str) -> None:
+    root = _rendered_root(tmp_path, archetype)
+    cycle.apply(root)
+    (name,) = [
+        cells[0] for cells in _rows(archetype).values() if cells[0].startswith("Nx ")
+    ]
+    known = {"lint", "test", "build"}
+    assert _nx_targets(root) & known == set(re.findall(r"\w+", name)) & known
+
+
+def test_internal_ranges_says_when_it_runs() -> None:
+    ranges = _check("internal-ranges")
+    (full,) = [
+        _cells(line)[-1]
+        for line in registry.render_matrix(None).splitlines()
+        if line.startswith("| `internal-ranges` |")
+    ]
+    assert full == "S in a `node-lib`; D in a `python-lib`: two or more members"
+    node = _rows(ArchetypeName.NODE_LIB)["internal-ranges"][-1]
+    lib = _rows(ArchetypeName.PYTHON_LIB)["internal-ranges"][-1]
+    assert node == "S"
+    assert lib == "D: two or more workspace members"
+    assert registry.enabled(ranges, _ci({}), ArchetypeName.NODE_LIB, 1)
+    assert not registry.enabled(ranges, _ci({}), ArchetypeName.PYTHON_LIB, 1)
+    assert registry.enabled(ranges, _ci({}), ArchetypeName.PYTHON_LIB, 2)
+
+
+@pytest.mark.parametrize("archetype", ARCHETYPES)
+def test_both_tables_mark_the_same_checks(archetype: str) -> None:
+    def check(cell: str) -> list[str]:
+        return re.findall(r"[\w-]+", cell)[:2]
+
+    lines = registry.render_matrix(archetype).splitlines()[2:]
+    assert [check(_cells(line)[0]) for line in lines] == [
+        check(row[0]) for row in _full_rows(archetype)
+    ]
+
+
+@pytest.mark.parametrize("archetype", ARCHETYPES)
+def test_every_task_a_row_names_is_in_the_rendered_ci(
+    tmp_path: Path, archetype: str
+) -> None:
+    root = _rendered_root(tmp_path, archetype)
+    tasks = _ci_tasks_text_of(root)["tasks"]
+    ci = load_config(root).ci
+    members = len(LIB_PACKAGES) if archetype == ArchetypeName.PYTHON_LIB else 1
+    for name, cells in _rows(archetype).items():
+        if not registry.enabled(_check(name), ci, archetype, members):
+            continue
+        for task in re.findall(r"task ci:([\w:*-]+)", cells[1]):
+            pattern = re.escape(task).replace(r"\*", ".+")
+            assert any(re.fullmatch(pattern, t) for t in tasks), (name, task)  # type: ignore[attr-defined]

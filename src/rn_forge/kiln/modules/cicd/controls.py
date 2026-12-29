@@ -83,7 +83,7 @@ CONTROLS: tuple[SecurityControl, ...] = (
         Source.LINT_JOB,
         f"the `{LINT_JOB}` job's conclusion",
         "that job's URL and the step name",
-        ("ruff check and format", "Nx lint, typecheck, test, build"),
+        ("ruff check and format", "Nx lint, test, build"),
     ),
     SecurityControl(
         "Secret scan",
@@ -140,6 +140,17 @@ _ROW_JOBS: Mapping[tuple[str, str], tuple[str, ...]] = {
 the job its source names. One of them runs."""
 
 
+_CHECK_NAMES: Mapping[tuple[str, str], str] = {
+    ("Nx lint, test, build", "web"): "Nx lint and typecheck",
+    ("Nx lint, test, build", "node"): "Nx lint",
+}
+"""How a control names a check in one layout: only the part that scans source."""
+
+
+def _check_name(name: str, archetype: str) -> str:
+    return _CHECK_NAMES.get((name, load(archetype).layout), registry.name_cell(name))
+
+
 def _jobs(control: SecurityControl, archetype: str) -> tuple[str, ...]:
     return _ROW_JOBS.get((control.name, load(archetype).layout), ())
 
@@ -158,7 +169,7 @@ def _result_cells(control: SecurityControl, archetype: str) -> list[str]:
 def _control_cell(control: SecurityControl, archetype: str) -> str:
     by_name = {c.name: c for c in registry.CHECKS}
     run = [
-        registry.row_name(name, archetype)
+        _check_name(name, archetype)
         for name in control.checks
         if archetype in by_name[name].archetypes
     ]

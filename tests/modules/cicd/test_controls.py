@@ -142,7 +142,7 @@ def test_each_control_names_a_job_that_runs_its_checks(
         "ruff check and format": ["python:lint"],
         "secret-scan": ["ci:secret-scan"],
         "Nx lint and typecheck": ["node:lint", "node:typecheck"],
-        "Nx lint, test, build": {"lint", "test", "build"},
+        "Nx lint": {"lint"},
     }
     rows = json.loads(
         (root / CONTROLS_PATH).read_text(encoding="utf-8"),

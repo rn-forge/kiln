@@ -420,7 +420,7 @@ says what a control does when it finds a problem.
 | -- | -- | -- | -- |
 | Dependency audit (`pnpm-audit`) | fails the build | the `validate` job's conclusion | that job's URL and the step name |
 | Licence inventory (`licenses`) | fails the build | the `validate` job's conclusion | that job's URL and the step name, with the deny list in force |
-| Source scan (Nx lint, test, build) | fails the build | the conclusion of `test-cloud` or `test-local`, whichever ran | that job's URL and name |
+| Source scan (Nx lint) | fails the build | the conclusion of `test-cloud` or `test-local`, whichever ran | that job's URL and name |
 | Secret scan (`secret-scan`) | fails the build | the `secret-scan` job's conclusion | the job's URL |
 | Push protection | blocks the push | not read by CI: recorded `not checked` and filled when the page is rendered | the API call and its date |
 | SBOM | reports only | a `*.cdx.json` asset on each package's GitHub release | the release URL and the asset names |
