@@ -11,6 +11,7 @@ from __future__ import annotations
 import inspect
 import json
 import re
+import shlex
 import subprocess
 from collections.abc import Callable
 import shutil
@@ -32,6 +33,7 @@ from rn_forge.kiln.commands.apply import apply
 from rn_forge.kiln.composition import catalog
 from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.instructions.artifacts import KILN_BLOCK
+from rn_forge.kiln.modules.python.artifacts import IMPORTLINTER_BLOCK
 from rn_forge.kiln.composition.manager import load as load_config
 
 
@@ -837,3 +839,117 @@ def test_an_apply_names_the_severity_of_what_stopped_it(
 
     printed = capsys.readouterr().err.splitlines()
     assert any(line.startswith("error: ") for line in printed)
+
+
+def _append(root: Path, relative: str, text: str = "\n# edit\n") -> None:
+    path = root / relative
+    path.write_text(path.read_text(encoding="utf-8") + text, encoding="utf-8")
+
+
+def _edit_block(root: Path) -> None:
+    path = root / "AGENTS.md"
+    text = path.read_text(encoding="utf-8")
+    path.write_text(KILN_BLOCK.render(text, "edited\n"), encoding="utf-8")
+
+
+def _remove_block(root: Path) -> None:
+    path = root / "AGENTS.md"
+    path.write_text(
+        KILN_BLOCK.remove(path.read_text(encoding="utf-8")), encoding="utf-8"
+    )
+
+
+def _forced(message: str) -> list[str]:
+    """The `--force` values of the command *message* quotes last."""
+    command = re.findall(r"`(task kiln:apply -- [^`]+)`", message)[-1]
+    words = shlex.split(command)
+    assert words[:3] == ["task", "kiln:apply", "--"]
+    assert set(words[3::2]) == {"--force"}
+    return words[4::2]
+
+
+def _findings(root: Path, relative: str) -> list[str]:
+    return [f.message for f in checks.run(root) if f.path == relative]
+
+
+@pytest.mark.parametrize(
+    ("relative", "damage"),
+    [
+        ("Taskfile.yml", lambda root: _append(root, "Taskfile.yml")),
+        ("AGENTS.md", _edit_block),
+        ("Taskfile.yml", lambda root: (root / "Taskfile.yml").unlink()),
+        ("AGENTS.md", _remove_block),
+        ("AGENTS.md", lambda root: (root / "AGENTS.md").unlink()),
+    ],
+    ids=[
+        "edited-file",
+        "edited-block",
+        "missing-file",
+        "missing-block",
+        "missing-file-holding-a-block",
+    ],
+)
+def test_the_command_doctor_prints_restores_the_file(
+    repo: Path, relative: str, damage: Callable[[Path], None]
+) -> None:
+    damage(repo)
+    (message,) = [m for m in _findings(repo, relative) if "managed" in m]
+
+    apply(force=_forced(message))
+
+    assert _findings(repo, relative) == []
+
+
+def test_a_refused_apply_names_a_command_that_works(repo: Path) -> None:
+    _append(repo, "Taskfile.yml")
+    _append(repo, ".editorconfig")
+    (repo / "tasks" / "quality.yml").unlink()
+    before = snapshot(repo)
+
+    with pytest.raises(AppException) as raised:
+        apply()
+
+    message = raised.value.message
+    assert message.startswith("Refusing to apply: 3 unapproved change(s): ")
+    assert "Taskfile.yml (drift)" in message
+    assert "`task kiln:diff`" in message
+    forced = _forced(message)
+    assert sorted(forced) == [".editorconfig", "Taskfile.yml", "tasks/quality.yml"]
+    assert snapshot(repo) == before
+
+    apply(force=forced)
+
+
+def test_a_refusal_after_a_partial_approval_names_every_file(repo: Path) -> None:
+    _append(repo, "Taskfile.yml")
+    _append(repo, ".editorconfig")
+
+    with pytest.raises(AppException) as raised:
+        apply(force=["Taskfile.yml"])
+
+    message = raised.value.message
+    assert message.startswith("Refusing to apply: 1 unapproved change(s): ")
+    forced = _forced(message)
+    assert sorted(forced) == [".editorconfig", "Taskfile.yml"]
+
+    apply(force=forced)
+
+
+def test_a_missing_importlinter_block_says_to_restore_the_markers(
+    repo: Path,
+) -> None:
+    path = repo / ".importlinter"
+    text = IMPORTLINTER_BLOCK.remove(path.read_text(encoding="utf-8"))
+    own = "\n[importlinter:contract:own]\nname = own\ntype = independence\n"
+    path.write_text(text + own, encoding="utf-8")
+
+    (message,) = _findings(repo, ".importlinter")
+
+    begin, end = "# BEGIN rn-forge kiln", "# END rn-forge kiln"
+    assert f"`{begin}`" in message
+    assert f"`{end}`" in message
+
+    path.write_text(f"{begin}\n{end}\n{text}{own}", encoding="utf-8")
+    apply(force=_forced(message))
+
+    assert _findings(repo, ".importlinter") == []

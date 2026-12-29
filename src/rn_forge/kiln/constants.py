@@ -14,6 +14,7 @@ __all__ = [
     "KILN_GIT",
     "KILN_REPO",
     "NODE_DEPENDENCY_FIELDS",
+    "NO_APPEND",
     "PYKIT_GIT",
     "PYKIT_REPO",
     "RENDERED",
@@ -44,6 +45,10 @@ BACKUPS = UMBRELLA / "backups"
 BACKUPS_KEPT = 10
 """How many backup folders stay after an apply succeeds."""
 RENDERED = UMBRELLA / "rendered"
+
+NO_APPEND = frozenset({".importlinter"})
+"""Files a block may not be appended to: a second `[importlinter]` section is
+a `configparser` error, so an unfenced file is refused instead."""
 
 KILN_REPO = "https://github.com/rn-forge/kiln"
 PYKIT_REPO = "https://github.com/rn-forge/pykit"

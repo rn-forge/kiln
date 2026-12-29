@@ -14,6 +14,7 @@ from rn_forge.kiln import checks
 from rn_forge.kiln.commands import output
 from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.utils import printing
+from rn_forge.kiln.utils.advice import force_command
 
 __all__ = ["doctor", "full"]
 
@@ -139,8 +140,8 @@ def full(root: Path) -> list[Finding]:
             continue
         if change.action in BLOCKING_ACTIONS:
             message = (
-                f"is {change.action.value} against a fresh render; "
-                "resolve it, then run kiln apply"
+                f"is {change.action.value} against a fresh render — run "
+                f"`{force_command(change.path)}`, which overwrites what is there"
             )
         else:
             message = (

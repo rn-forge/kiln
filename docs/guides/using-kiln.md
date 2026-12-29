@@ -227,7 +227,7 @@ task lint
 
 ```text
 ...
-✗ mkdocs.yml: [artifact.drift] managed artifact has drifted from the committed state (...) — run `kiln apply` or revert the edit
+✗ mkdocs.yml: [artifact.drift] managed artifact has drifted from the committed state (...) — revert the edit, or overwrite it with `task kiln:apply -- --force mkdocs.yml`, which discards the edit
 1 check(s) failed in .
 ...
 ```
@@ -261,8 +261,9 @@ mkdocs.yml managed drift
 
 Here `drift` means that kiln found the edit and overwrote it. It keeps the
 edited copy in the newest folder under `.rn-forge/kiln/backups/`. Without
-`--force`, kiln asks you about the file, or stops without writing anything when
-there is no terminal to ask on.
+`--force`, kiln asks you about the file. When there is no terminal to ask on, it
+stops without writing anything and prints the `task kiln:apply -- --force`
+command that would discard the edit.
 
 ### Keep the change
 

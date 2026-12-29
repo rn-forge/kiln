@@ -77,6 +77,9 @@
 
 ### Changed
 
+- **The message for an edited or missing file gives a command that also works in
+  a script:** `task kiln:apply -- --force <path>`. A refused apply names one
+  such command for all the files.
 - **In a Node library, the evidence record takes the source scan from the job
   that ran it**, `test-cloud` or `test-local`, not from `validate`, which runs
   no Nx target.

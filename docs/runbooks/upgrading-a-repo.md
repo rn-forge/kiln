@@ -91,7 +91,7 @@ that the upgrade stopped.
 | `upgrade.dirty` | The tree was not clean, so kiln changed nothing | Commit or stash, then run it again |
 | `kiln.ref-unknown` | kiln has no branch or tag with that name, and nothing changed | Correct the ref |
 | `kiln.track-missing` | You gave no ref and the repository records no `track`. Nothing changed | Name a ref |
-| `Refusing to apply: … unapproved change(s)` | Someone edited or deleted a generated file. An upgrade never asks, so it put everything back | [Settle the edit](recovering-from-drift.md), commit, then run it again |
+| `Refusing to apply: … unapproved change(s)` | Someone edited or deleted a generated file. An upgrade never asks, so it put everything back | [Settle the edit](recovering-from-drift.md), commit, then run it again. The command in the message discards the edits, so look at each one first |
 | `upgrade.failed: task … failed` | The new version was applied and then a check failed. kiln restored the previous pin, the files it wrote and the lock files (`uv.lock`, `pnpm-lock.yaml`) | Read on |
 
 After `upgrade.failed`, the output above the message shows what the check found.

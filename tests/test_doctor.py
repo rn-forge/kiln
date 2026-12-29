@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -765,3 +766,24 @@ def test_doctor_prints_the_code_of_each_finding(
 
     captured = capsys.readouterr()
     assert ": [artifact.drift] " in " ".join((captured.out + captured.err).split())
+
+
+def test_a_full_run_names_the_command_for_a_blocking_change(copy: Path) -> None:
+    _forget(copy, ".editorconfig")
+    (finding,) = [f for f in doctor_full(copy) if f.path == ".editorconfig"]
+    assert finding.code == "artifact.conflict"
+    command = re.findall(r"`(task kiln:apply -- [^`]+)`", finding.message)
+    assert command, finding.message
+    words = shlex.split(command[0])
+
+    apply(force=words[4::2])
+
+    assert [f for f in doctor_full(copy) if f.path == ".editorconfig"] == []
+
+
+def test_this_repository_passes_paths_to_apply() -> None:
+    tasks = DocumentUtils.read(
+        Path(__file__).resolve().parents[1] / "tasks" / "kiln.yml"
+    )
+    commands = tasks["tasks"]["apply"]["cmds"]
+    assert any("{{.CLI_ARGS}}" in command for command in commands)

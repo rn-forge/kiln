@@ -64,9 +64,9 @@ the block and leaves your own lines alone.
 If you see `Refusing to apply: … unapproved change(s)`, other files were edited
 or deleted too, and kiln has written nothing. **Look at each file it names, as
 in [step 1](#1-find-out-what-changed), before you approve it**, because
-approving one discards its edit. Then repeat `--force <path>` for each.
-`-- --force-all` approves every file at once, including any you have not looked
-at.
+approving one discards its edit. The message ends with one command that names
+every such file after `--force`. `-- --force-all` approves every file at once,
+including any you have not looked at.
 
 Without `--force`, `task kiln:apply` asks about each file on a terminal: `y`
 overwrites it, `n` leaves it and `d` shows the difference first. `a` overwrites

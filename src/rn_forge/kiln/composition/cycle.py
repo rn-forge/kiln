@@ -20,6 +20,7 @@ from rn_forge.commons.fs.hashing import ContentHash
 from rn_forge.commons.fs.paths import PathUtils
 from rn_forge.commons.fs.state import StateStore
 from rn_forge.commons.generation import (
+    BLOCKING_ACTIONS,
     ApplyResult,
     Plan,
     StateEntry,
@@ -34,12 +35,14 @@ from rn_forge.kiln.constants import (
     BACKUPS,
     BACKUPS_KEPT,
     CONFIG_PATH,
+    NO_APPEND,
     RENDERED,
     STATE_PATH,
 )
 from rn_forge.kiln.modules.base import ModuleRegistry, StarterModule
 from rn_forge.kiln.modules.core import settle, umbrella
 from rn_forge.kiln.modules.core.process import run
+from rn_forge.kiln.utils.advice import force_command
 
 __all__ = [
     "SCAFFOLDED_KEY",
@@ -60,10 +63,6 @@ LEDGER_KEY = "migrations"
 PIN_KEY = "kiln_ref"
 
 UNFENCED_CODE = "core.block-unfenced"
-
-_NO_APPEND = frozenset({".importlinter"})
-"""Files a block may not be appended to: a second `[importlinter]` section is
-a `configparser` error, so an unfenced file is refused instead."""
 
 _BACKUP_STAMP = re.compile(r"\d{8}T\d{6}Z")
 
@@ -266,12 +265,17 @@ def execute(
     After a success it prunes the backups, unless `prune` is false because the
     caller can still roll the apply back. A caller passes its own `footprint` to
     add what it writes; a failure here restores it.
+
+    Raises:
+        AppException: A blocking change is unapproved, and nothing was written;
+            or a write or a callback failed.
     """
     held: Footprint | None = None
     if not dry_run:
         held = footprint if footprint is not None else Footprint(root)
         held.add(prepared.write_paths())
     try:
+        _refuse_unapproved(prepared.plan)
         if prepared.candidate and not dry_run:
             catalog.write(root, prepared.config)
         result = generation.apply(
@@ -292,6 +296,27 @@ def execute(
     if prune and not dry_run:
         prune_backups(root)
     return result
+
+
+def _refuse_unapproved(planned: Plan) -> None:
+    """Refuse a plan with an unapproved blocking change, naming the way out.
+
+    Takes the place of the engine's own refusal. The command also names the
+    changes already approved, or running it would be refused for those.
+    """
+    blocking = planned.blocking
+    if not blocking:
+        return
+    command = force_command(
+        *(c.path for c in planned.changes if c.action in BLOCKING_ACTIONS)
+    )
+    raise AppException(
+        "Refusing to apply: {} unapproved change(s): {}. Look at each edit with "
+        "`task kiln:diff`. To discard them all, run `{}`",
+        len(blocking),
+        ", ".join(f"{c.path} ({c.action})" for c in blocking),
+        command,
+    )
 
 
 def prune_backups(root: Path) -> None:
@@ -420,7 +445,7 @@ def _artifacts(
 
 
 def _unfenced(root: Path, artifacts: Sequence[generation.Artifact]) -> list[Finding]:
-    """A `core.block-unfenced` error for each `_NO_APPEND` file with content but no markers.
+    """A `core.block-unfenced` error for each `NO_APPEND` file with content but no markers.
 
     A blank file holds nothing the block could duplicate, so it is appended to.
     """
@@ -435,7 +460,7 @@ def _unfenced(root: Path, artifacts: Sequence[generation.Artifact]) -> list[Find
         path = root / artifact.path
         if (
             artifact.block is None
-            or artifact.path not in _NO_APPEND
+            or artifact.path not in NO_APPEND
             or not path.is_file()
         ):
             continue

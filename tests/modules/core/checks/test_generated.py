@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from tests.conftest import run_check
 
 from rn_forge.kiln import checks
@@ -130,3 +131,57 @@ def test_a_malformed_block_is_reported(repo, write_state) -> None:
 
 def test_a_repo_with_no_state_is_not_a_kiln_repo(repo) -> None:
     assert any("not a kiln repo" in line for line in run(repo()))
+
+
+@pytest.mark.parametrize(
+    ("files", "entry", "path", "discards"),
+    [
+        (
+            {".editorconfig": "edited by hand\n"},
+            managed_entry(".editorconfig", "root = true\n"),
+            ".editorconfig",
+            True,
+        ),
+        (
+            {"CLAUDE.md": f"body\n{BEGIN}\nedited\n{END}\n"},
+            block_entry("CLAUDE.md", "x\n"),
+            "CLAUDE.md",
+            True,
+        ),
+        (
+            {},
+            managed_entry(".editorconfig", "root = true\n"),
+            ".editorconfig",
+            False,
+        ),
+        (
+            {"CLAUDE.md": "body with no fence\n"},
+            block_entry("CLAUDE.md", "x\n"),
+            "CLAUDE.md",
+            False,
+        ),
+        ({}, block_entry("CLAUDE.md", "x\n"), "CLAUDE.md", False),
+    ],
+    ids=[
+        "edited-file",
+        "edited-block",
+        "missing-file",
+        "missing-block",
+        "missing-file-holding-a-block",
+    ],
+)
+def test_each_message_names_the_command_that_restores_the_file(
+    repo,
+    write_state,
+    files: dict[str, str],
+    entry: dict[str, object],
+    path: str,
+    discards: bool,
+) -> None:
+    root = repo(**files)
+    write_state({f"{path}#entry": entry})
+
+    (reported,) = run(root)
+
+    assert f"`task kiln:apply -- --force {path}`" in reported
+    assert ("discards the edit" in reported) is discards

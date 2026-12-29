@@ -831,8 +831,8 @@ hand usually sets it off.
 | The message says | Code | How to fix it |
 | -- | -- | -- |
 | "has drifted" | `artifact.drift` | see the edit with `task kiln:diff -- <path>`. `task kiln:apply -- --force <path>` discards it and keeps a backup. [To keep it](../runbooks/recovering-from-drift.md), change kiln |
-| "is malformed" | `artifact.drift` | the markers around kiln's part are damaged; the same |
-| "is missing" | `artifact.missing` | `task kiln:apply -- --force <path>` |
+| "is malformed" | `artifact.drift` | the markers around kiln's part are damaged. For a whole file, the same as "has drifted". For a block, put the markers back by hand, because kiln cannot tell where its part ends |
+| "is missing" | `artifact.missing` | `task kiln:apply -- --force <path>`. If your configuration no longer asks for the deleted file, a plain `task kiln:apply` settles it. In `.importlinter` with other content, first put the two markers back around kiln's part |
 | "this is not a kiln repo" | `state.missing` | restore `.rn-forge/kiln/state.json` from git |
 | "schema_version is …, and this kiln understands" | `state.schema-version` | `task kiln:upgrade -- <ref>`, to a kiln that reads this `state.json` |
 | "has unknown kind" | `state.unknown-kind` | restore `state.json` from git |
