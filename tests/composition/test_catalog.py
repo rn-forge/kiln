@@ -2,16 +2,19 @@
 
 from __future__ import annotations
 
+import tomllib
 from importlib.util import find_spec
 from pathlib import Path
 
 import pytest
+import yaml
 
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.composition import catalog
 from rn_forge.kiln.composition.manager import ConfigManager
 from rn_forge.kiln.modules.core.config.schema import RootConfig
+from rn_forge.kiln.modules.docs import artifacts as docs_artifacts
 from tests.conftest import write_config
 from tests.test_config_owners import CELLS
 from rn_forge.kiln.constants import ArchetypeName
@@ -254,3 +257,65 @@ def test_archetype_options_are_flat() -> None:
     assert "archetype.frontend" in paths
     assert "archetype.api_dir" in paths
     assert not [path for path in paths if path.startswith("archetype.python-")]
+
+
+def _site_description(config: KilnConfig, root: Path) -> str:
+    mkdocs = docs_artifacts.render(config, root)[0]
+    line = next(
+        line
+        for line in mkdocs.content.splitlines()
+        if line.startswith("site_description:")
+    )
+    return yaml.safe_load(line)["site_description"]
+
+
+@pytest.mark.parametrize(
+    "name",
+    [ArchetypeName.PYTHON_APP, ArchetypeName.NODE_LIB, ArchetypeName.DOCS_SITE],
+)
+def test_an_unset_repository_description_is_written_commented(
+    tmp_path: Path, name: str
+) -> None:
+    sections: dict[str, object] = (
+        {"ci": {"sonar": False}} if name == ArchetypeName.DOCS_SITE else {}
+    )
+    config = _config(name, **sections)
+    lines = _written(tmp_path, config).splitlines()
+
+    spec = {s.path: s for s in catalog.for_archetype(name)}["repository.description"]
+    (at,) = [i for i, line in enumerate(lines) if line.startswith("# description = ")]
+    assert f"# {spec.description.splitlines()[0]}" in lines[:at]
+    assert tomllib.loads(lines[at].removeprefix("# "))["description"] == (
+        _site_description(config, tmp_path)
+    )
+
+    chosen = _config(
+        name,
+        repository={
+            "name": "demo",
+            "owner": "rn-forge",
+            "archetype": name,
+            "description": "A demo.",
+        },
+        **sections,
+    )
+    assert 'description = "A demo."' in _written(tmp_path, chosen).splitlines()
+
+
+def test_the_comment_for_required_names_both_checks() -> None:
+    specs = {
+        spec.path: spec for spec in catalog.for_archetype(ArchetypeName.PYTHON_TOOL)
+    }
+
+    description = specs["ci.jobs[].required"].description
+    assert "`checks-ok`" in description
+    assert "`ci-ok`" in description
+
+
+def test_a_commented_description_does_not_become_a_setting(tmp_path: Path) -> None:
+    first = _written(tmp_path, _config())
+
+    loaded = load_config(tmp_path)
+
+    assert loaded.document.repository.description is None
+    assert _render(tmp_path) == first

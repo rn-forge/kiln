@@ -72,6 +72,7 @@ __all__ = [
     "pyproject_paths",
     "raw_imports",
     "release_group",
+    "repository_description",
     "root_verbs",
     "settings_model",
     "web_project",
@@ -288,6 +289,14 @@ def package_module(config: KilnConfig) -> str:
 def program_name(config: KilnConfig) -> str:
     """The name the repository's program runs under: `[cli] name`, else the repository name."""
     return (config.document.cli or {}).get("name") or config.name
+
+
+def repository_description(config: KilnConfig) -> str:
+    """What the repository is: `[repository] description`, else a text naming it."""
+    return (
+        config.document.repository.description
+        or f"{config.name} — architecture, guides, and API reference."
+    )
 
 
 def docs_members(config: KilnConfig) -> tuple[str, ...]:

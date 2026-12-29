@@ -102,7 +102,9 @@ class CiJob(ConfigModel):
     """The job's `contents` permission; `write` for a job that creates releases.
     Changing it rewrites the job's permissions in `ci.yml` on `kiln apply`."""
     required: bool = True
-    """`False` keeps the job out of `ci-ok`'s `needs`."""
+    """`False` keeps the job out of what `checks-ok` and `ci-ok` wait for, so its
+    failure stops neither a merge nor a release. Changing it rewrites what
+    `checks-ok` waits for in `ci.yml` on `kiln apply`."""
     scoped: bool = False
     """`True` skips the job on a change only to documentation. Not available for
     `docs-site`."""

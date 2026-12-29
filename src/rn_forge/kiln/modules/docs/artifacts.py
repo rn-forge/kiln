@@ -18,6 +18,7 @@ from rn_forge.kiln.config import (
     members,
     package_module,
     release_group,
+    repository_description,
 )
 from rn_forge.kiln.modules.core.architecture import records_for
 from rn_forge.kiln.modules.core.derived import NAV_BLOCK
@@ -142,10 +143,6 @@ def _mkdocs_yml(engine: TemplateEngine, config: KilnConfig, root: Path) -> Artif
         if config.manifest.layout == "workspace"
         else ["src", *(f"{package}/src" for package in members(config))]
     )
-    description = (
-        config.document.repository.description
-        or f"{config.name} — architecture, guides, and API reference."
-    )
     text = engine.render(
         "mkdocs.yml.j2",
         {
@@ -156,7 +153,9 @@ def _mkdocs_yml(engine: TemplateEngine, config: KilnConfig, root: Path) -> Artif
             "python_product": config.manifest.python_product,
             "source_paths": ", ".join(sources),
             "site_dir": config.docs.site_dir,
-            "site_description_line": _yaml({"site_description": description}).rstrip(),
+            "site_description_line": _yaml(
+                {"site_description": repository_description(config)}
+            ).rstrip(),
             "theme_extra": _indent(_yaml(extra.theme)) if extra.theme else "",
             "plugins_extra": _indent(_yaml(extra.plugins)),
             "markdown_extensions_extra": _indent(_yaml(extra.markdown_extensions)),

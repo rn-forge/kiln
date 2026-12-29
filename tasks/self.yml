@@ -8,7 +8,7 @@ tasks:
       - uv run python scripts/golden_matrix.py render {{.REF}} {{if .ARCHETYPE}}--archetype {{.ARCHETYPE}}{{end}}
 
   golden:validate:
-    desc: Run uv sync, task validate, actionlint and the strict docs build in every rendered cell (REF=<git-ref>; ARCHETYPE=<name> for one).
+    desc: Run task setup, task validate, actionlint and the strict docs build in every rendered cell (REF=<git-ref>; ARCHETYPE=<name> for one).
     cmds:
       - uv run python scripts/golden_matrix.py validate {{.REF}} {{if .ARCHETYPE}}--archetype {{.ARCHETYPE}}{{end}}
 

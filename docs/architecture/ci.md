@@ -633,7 +633,7 @@ kiln writes a job that calls your reusable workflow after `validate`.
 | `uses` | your workflow file | none |
 | `events` | the events it runs on | all three |
 | `contents` | `read` or `write` | `read` |
-| `required` | whether `checks-ok` waits for it | `true` |
+| `required` | whether `checks-ok` and `ci-ok` wait for it | `true` |
 | `scoped` | whether a docs-only change skips it | `false` |
 
 - `name` may not be a job kiln generates.

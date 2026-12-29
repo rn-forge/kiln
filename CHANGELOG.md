@@ -145,6 +145,10 @@
   marked for every Python archetype, the Nx check is called "Nx lint, test,
   build" and names the frontend's tests in a `python-web-app`, and
   `internal-ranges` says that it always runs in a `node-lib`.
+- **The comments in `config.toml` are true.** The one for `required` in
+  `[[ci.jobs]]` says that neither `checks-ok` nor `ci-ok` waits for a job with
+  `False`. While `[repository] description` is unset, its commented line shows
+  the text kiln writes in `mkdocs.yml`.
 
 ### Docs that kiln writes
 

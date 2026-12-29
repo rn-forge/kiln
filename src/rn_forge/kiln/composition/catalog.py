@@ -26,6 +26,7 @@ from rn_forge.kiln.config import (
     ConfigDocument,
     KilnConfig,
     package_module,
+    repository_description,
     settings_model,
 )
 from rn_forge.kiln.constants import CONFIG_PATH, UMBRELLA
@@ -82,12 +83,13 @@ def render(config: KilnConfig, *, header: str) -> str:
 
     Only the keys the config's source document set are active; every other key
     is commented out with its default, so it keeps following the running kiln.
-    `ci.release` and the archetype's `module`, when unset, are commented out
-    with the value they resolve to.
+    `ci.release`, `repository.description` and the archetype's `module`, when
+    unset, are commented out with the value they resolve to.
     """
     resolved: dict[str, Callable[[], str]] = {
         "ci.release": lambda: config.release,
         "archetype.module": lambda: package_module(config),
+        "repository.description": lambda: repository_description(config),
     }
     document = _prune(
         config.document.model_dump(by_alias=True, mode="json"), "", resolved
