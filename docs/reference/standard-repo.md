@@ -1252,12 +1252,13 @@ This section holds the rules. [CI](../architecture/ci.md) explains how the jobs
 work, what each event runs and
 [which checks each archetype has](../architecture/ci.md#checks-by-archetype).
 
-**The stages.** They run in this order, and the four from `test` to `suites`
-side by side. `plan` picks the packages a change affects, and `suites` runs the
-tests you declare for the whole repository:
+**The stages.** They run in this order, and those from `test` to `suites` side
+by side. `plan` picks the packages a change affects, and `suites` runs the tests
+you declare for the whole repository. A `python-web-app` also has
+`test-frontend`, which runs the frontend's tests:
 
 ```text
-validate  plan  test  integration  smoke  suites  sonar  release  verify-release  docs  ci-ok
+validate  plan  test  test-frontend  integration  smoke  suites  sonar  release  verify-release  docs  ci-ok
 ```
 
 - Each stage that does work calls a `task` command, as

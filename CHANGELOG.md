@@ -4,6 +4,9 @@
 
 ### You may have to act
 
+- **CI of a `python-web-app` now runs the frontend's tests**, in a job called
+  `test-frontend`, so a failing one fails CI. A `[[ci.jobs]]` job of your own
+  with that name has to be renamed.
 - **A feature page needs the right start date.** A feature that is `Active` with
   no `Start Date`, or `New` with one, now fails `task lint`. Add the date the
   work started, or remove it.

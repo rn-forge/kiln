@@ -121,6 +121,11 @@ tasks:
         uv run --directory apps/api --package python-web-app-backend-fastapi-frontend-angular-api
         coverage run --branch --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q
 
+  test:frontend:
+    desc: "CI only: Run the frontend's tests."
+    cmds:
+      - task: :node:test
+
   integration:
     desc: "CI only: A member's tests against the service containers it declares (-- <package>)."
     silent: true

@@ -83,6 +83,24 @@ def _web_root(tmp_path: Path, archetype: str, extra: str = "") -> Path:
     return tmp_path
 
 
+def _make(tmp_path: Path, archetype: str, override: str | None = None) -> Path:
+    if archetype in (ArchetypeName.PYTHON_WEB_API, ArchetypeName.PYTHON_WEB_APP):
+        extra = (
+            'frontend = "angular"' if archetype == ArchetypeName.PYTHON_WEB_APP else ""
+        )
+        root = _web_root(tmp_path, archetype, extra)
+    else:
+        root = _root(tmp_path, archetype)
+    if override is not None:
+        config = root / ".rn-forge" / "kiln" / "config.toml"
+        config.write_text(
+            config.read_text(encoding="utf-8")
+            + f'\n[tasks]\n[tasks.command_overrides]\n"{override}" = "echo hi"\n',
+            encoding="utf-8",
+        )
+    return root
+
+
 SETUP_ACTION = "./.github/actions/setup"
 
 

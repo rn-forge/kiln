@@ -97,7 +97,10 @@ def job_needs(config: KilnConfig, checks: frozenset[str]) -> dict[str, list[str]
     if node_lib:
         before += ["test-cloud", "test-local", "smoke"]
     if not node_lib and not docs_site:
-        before += ["plan", "test", "integration", "smoke", "suites"]
+        before += ["plan", "test"]
+        if config.manifest.frontend:
+            before.append("test-frontend")
+        before += ["integration", "smoke", "suites"]
     if config.ci.sonar:
         before.append("sonar")
     before += _check_jobs(checks)
@@ -199,6 +202,7 @@ def render(config: KilnConfig) -> list[Artifact]:
         "organization": config.owner,
         "web": web,
         "web_app": web_app,
+        "node_test_overridden": bool(config.tasks.command_overrides.get("node:test")),
         "node_lib": node_lib,
         "docs_site": docs_site,
         "release_group": release_group(config),

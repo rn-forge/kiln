@@ -189,9 +189,9 @@ the [jobs you declare as required](#cijobs-and-required).
 
 ## The stages
 
-The stages run from top to bottom, except that the four from `test` to `suites`
-run side by side. The table shows the command each one calls. "One package"
-stands for `python-tool`, `python-app`, `python-web-api` and `python-web-app`. A
+The stages run from top to bottom, except that those from `test` to `suites` run
+side by side. The table shows the command each one calls. "One package" stands
+for `python-tool`, `python-app`, `python-web-api` and `python-web-app`. A
 `docs-site` has only two of these stages: `validate` (`task ci:validate`) and
 `docs` (`task docs:build`).
 
@@ -200,6 +200,7 @@ stands for `python-tool`, `python-app`, `python-web-api` and `python-web-app`. A
 | `validate` | `task lint`, `task ci:adapters`, `task docs:build` | `task ci:validate` | `task ci:validate` |
 | `plan` | `task ci:plan` | `task ci:plan` | none |
 | `test` | `task ci:test` | `task ci:test` | `task ci:test` |
+| `test-frontend` | none | `task ci:test:frontend`, in `python-web-app` only | none |
 | `integration` | `task ci:integration` | `task ci:integration` | none |
 | `smoke` | `task ci:smoke` | `task ci:smoke` | `task ci:smoke` |
 | `suites` | `task ci:suites` | `task ci:suites` | none |
@@ -221,10 +222,11 @@ with no task.
   `main`, for which SonarQube Cloud's free plan keeps no readable result. It
   is also skipped when a job it waits on failed or was cancelled, because that
   job's coverage is missing.
-- **A change only to documentation** skips `test`, `integration`, `smoke` and
-  `sonar`. Documentation means `docs/`, `mkdocs.yml` and top-level Markdown,
-  at the root or in a package's own folder. `validate`, `dependency-review`,
-  `secret-scan` and `suites` still run, and `ci-ok` passes.
+- **A change only to documentation** skips `test`, `test-frontend`,
+  `integration`, `smoke` and `sonar`. Documentation means `docs/`,
+  `mkdocs.yml` and top-level Markdown, at the root or in a package's own
+  folder. `validate`, `dependency-review`, `secret-scan` and `suites` still
+  run, and `ci-ok` passes.
 - **`release`, `verify-release` and `docs`** run only after a merge, apart from
   a [TestPyPI trial](#how-a-release-is-decided). `[ci] release = "none"`
   removes the first two.
@@ -264,13 +266,19 @@ folder that `api_dir` under `[archetype]` names.
   `task docs:build`. For `python-web-app` that includes the frontend's lint
   and its type check, which is the Angular build.
 - **`test`** with one package runs its pytest suite. In a `python-web-app` that
-  is the API's suite. By default no CI job runs the frontend's own tests.
-  `task test` does, so run it before you push.
+  is the API's suite.
+- **`test-frontend`**, in a `python-web-app`, runs the frontend's own tests with
+  `task ci:test:frontend`, which calls `node:test`. It runs once, whenever
+  `plan` selects any package, so a change to the API alone runs it too. With
+  Sonar on, it hands the frontend's coverage to `sonar`. If you override
+  `node:test`, CI runs your command, and the job passes even if the command
+  writes no coverage report.
 - **`sonar`** gets its coverage from the `test`, `integration` and `suites`
   jobs, and runs only the tests of the packages `plan` did not select. If you
   override `python:test` or `python:test:coverage`, kiln cannot know what your
   command measures, so `sonar` runs `task test:coverage` instead. With one
-  package, `test` then runs `task test`.
+  package, `test` then runs `task test`, and `test-frontend` hands over no
+  coverage, because `task test:coverage` runs the frontend's tests itself.
 - **`release`** with one package asks `task ci:release:state` whether the
   version is new, on every push to `main`.
 
@@ -535,10 +543,9 @@ A blank cell means the archetype does not run the check. In the `lib` column,
 
 <!-- END derived ci-matrix -->
 
-Three rows differ from what CI does. The other Python archetypes also have the
-"Services, smoke, suites" jobs. In a `python-web-app`, CI runs the frontend's
-lint and type check, but not its tests. In a `node-lib`, `internal-ranges` runs
-whatever the number of members.
+Two rows differ from what CI does. The other Python archetypes also have the
+"Services, smoke, suites" jobs. In a `node-lib`, `internal-ranges` runs whatever
+the number of members.
 
 The same table, cut to your archetype, is under "CI checks" in
 `.rn-forge/kiln/standard.md`.

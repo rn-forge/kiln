@@ -10,7 +10,8 @@ from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.core.pins import load_pins
 
 from tests.modules.cicd.support import _ci_jobs, _rendered
-from tests.modules.cicd.test_sonar_coverage import CI, PYTHON, SONAR, _make
+from tests.modules.cicd.support import _make
+from tests.modules.cicd.test_sonar_coverage import CI, PYTHON, SONAR
 
 INTEGRATION = ".github/workflows/_integration.yml"
 UPLOAD = "Upload the coverage"

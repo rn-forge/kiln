@@ -196,22 +196,15 @@ def test_validate_task(tmp_path: Path, archetype: str) -> None:
 @pytest.mark.parametrize("archetype", SINGLE)
 def test_single_package_sonar_needs(tmp_path: Path, archetype: str) -> None:
     jobs = workflows.jobs(_render_single(tmp_path, archetype))
-    assert jobs["sonar"]["needs"] == [
-        "validate",
-        "plan",
-        "test",
-        "integration",
-        "smoke",
-        "suites",
-    ]
+    web_app = archetype == ArchetypeName.PYTHON_WEB_APP
+    tests = ["test", *(["test-frontend"] if web_app else [])]
+    stages = [*tests, "integration", "smoke", "suites"]
+    assert jobs["sonar"]["needs"] == ["validate", "plan", *stages]
     assert jobs["checks-ok"]["needs"] == [
         "validate",
         "dependency-review",
         "plan",
-        "test",
-        "integration",
-        "smoke",
-        "suites",
+        *stages,
         "sonar",
         "secret-scan",
     ]
@@ -607,7 +600,15 @@ SONAR_IF = (
     "|| (github.event_name != 'pull_request' "
     "&& github.ref == 'refs/heads/main')) }}"
 )
-TEST_STAGES = ("test", "test-cloud", "test-local", "integration", "smoke", "suites")
+TEST_STAGES = (
+    "test",
+    "test-frontend",
+    "test-cloud",
+    "test-local",
+    "integration",
+    "smoke",
+    "suites",
+)
 
 
 @pytest.mark.parametrize("archetype", ALL_ARCHETYPES)

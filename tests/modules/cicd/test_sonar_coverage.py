@@ -11,7 +11,7 @@ from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.core.pins import load_pins
 
 from tests.conftest import write_config
-from tests.modules.cicd.support import _ci_jobs, _rendered, _root, _web_root
+from tests.modules.cicd.support import _ci_jobs, _make, _rendered, _root
 
 PYTHON = [
     ArchetypeName.PYTHON_LIB,
@@ -22,24 +22,6 @@ PYTHON = [
 ]
 CI = ".github/workflows/ci.yml"
 SONAR = ".github/workflows/_sonar.yml"
-
-
-def _make(tmp_path: Path, archetype: str, override: str | None = None) -> Path:
-    if archetype in (ArchetypeName.PYTHON_WEB_API, ArchetypeName.PYTHON_WEB_APP):
-        extra = (
-            'frontend = "angular"' if archetype == ArchetypeName.PYTHON_WEB_APP else ""
-        )
-        root = _web_root(tmp_path, archetype, extra)
-    else:
-        root = _root(tmp_path, archetype)
-    if override is not None:
-        config = root / ".rn-forge" / "kiln" / "config.toml"
-        config.write_text(
-            config.read_text(encoding="utf-8")
-            + f'\n[tasks]\n[tasks.command_overrides]\n"{override}" = "echo hi"\n',
-            encoding="utf-8",
-        )
-    return root
 
 
 def _sonar_steps(root: Path) -> dict[str, dict]:
@@ -89,6 +71,11 @@ def test_sonar_workflow_combines_instead_of_retesting(
     at = expected.index("Test with coverage")
     expected[at : at + 1] = [
         "Download the coverage",
+        *(
+            ["Download the frontend's coverage"]
+            if archetype == ArchetypeName.PYTHON_WEB_APP
+            else []
+        ),
         "Cover the packages no job measured, and combine",
     ]
     assert names == expected

@@ -214,7 +214,10 @@ def _barrier(archetype: str, sonar: bool) -> list[str]:
     if archetype == ArchetypeName.NODE_LIB:
         needs += ["test-cloud", "test-local", "smoke"]
     else:
-        needs += ["plan", "test", "integration", "smoke", "suites"]
+        needs += ["plan", "test"]
+        if archetype == ArchetypeName.PYTHON_WEB_APP:
+            needs.append("test-frontend")
+        needs += ["integration", "smoke", "suites"]
     return needs + (["sonar"] if sonar else []) + ["secret-scan"]
 
 

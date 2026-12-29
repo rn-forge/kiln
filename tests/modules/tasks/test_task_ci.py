@@ -148,7 +148,7 @@ def test_only_python_lib_has_the_pipeline_tasks(
         assert not any("internal" in document["tasks"][k] for k in others)
     else:
         dist = (
-            {"dist:resolve", "dist:verify", "consumer"}
+            {"dist:resolve", "dist:verify", "consumer", "test:frontend"}
             if archetype == ArchetypeName.PYTHON_WEB_APP
             else set()
         )

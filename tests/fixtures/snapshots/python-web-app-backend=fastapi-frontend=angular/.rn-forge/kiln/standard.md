@@ -97,6 +97,7 @@ refuses to run an internal task from the command line:
 | `task ci:sonar:target` | CI only: Print the Sonar branch argument for this run as a $GITHUB_OUTPUT line. |
 | `task ci:suites` | CI only: Run one workspace-wide pytest suite. |
 | `task ci:test` | CI only: Run the repository's tests, measuring coverage (the plan's one member). |
+| `task ci:test:frontend` | CI only: Run the frontend's tests. |
 | `task ci:validate` | CI only: Run the repository-wide checks — lint, typecheck, docs build; `test` runs the tests. |
 | `task ci:verify-release` | CI only: Install the release from its git tag, outside the repository, and import it (-- \<tag>). |
 
@@ -379,12 +380,11 @@ There is one workflow, `ci.yml`, and one check for branch protection to require
 before a merge: `ci-ok`, and nothing else. Nothing is released until every
 required check has passed.
 
-The stages run in this order: `validate`, `plan`, then `test`, `integration`,
-`smoke` and `suites` side by side, `sonar`, `release`, `verify-release`, `docs`
-and `ci-ok`. `plan` picks what to test, and `suites` runs the tests you declare
-for the whole repository. A change only to documentation skips the test and
-Sonar jobs. CI does not run the frontend's tests, so a failing one does not stop
-a merge: run `task test` first.
+The stages run in this order: `validate`, `plan`, then `test`, `test-frontend`,
+`integration`, `smoke` and `suites` side by side, `sonar`, `release`,
+`verify-release`, `docs` and `ci-ok`. `plan` picks what to test, and `suites`
+runs the tests you declare for the whole repository. A change only to
+documentation skips the test and Sonar jobs.
 
 CI runs the pinned kiln read-only. It never runs `task kiln:apply`, never writes
 a generated file or a lock file, and never commits to `main`.

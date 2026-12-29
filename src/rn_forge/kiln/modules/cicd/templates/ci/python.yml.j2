@@ -8,7 +8,8 @@ name: CI
 # plan:     reads the uv workspace (here a workspace of one member, the root project) and selects the changed packages and their
 #           dependents, as the outputs every later job reads.
 # test:     one job per selected package — `task test`.
-# integration, smoke, suites: the jobs a package or the workspace declares —
+{% if web_app %}# test-frontend: the frontend's tests, once, whichever package was selected.
+{% endif %}# integration, smoke, suites: the jobs a package or the workspace declares —
 #           tests against the service containers a package declares, one extra
 #           installed alone, workspace-wide pytest.
 # sonar:    the scan, once test, integration and smoke have passed.

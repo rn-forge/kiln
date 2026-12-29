@@ -36,6 +36,7 @@ GENERATED_JOBS = frozenset(
         "secret-scan",
         "plan",
         "test",
+        "test-frontend",
         "test-cloud",
         "test-local",
         "suites",

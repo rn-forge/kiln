@@ -57,7 +57,15 @@ jobs:
           pattern: coverage-*
           merge-multiple: true
           path: .
-
+{% if web_app %}
+      # `pattern` and not `name`: a `name` that does not exist fails the step.
+      - name: Download the frontend's coverage
+        uses: [[ pins["download-artifact"].uses ]]@[[ pins["download-artifact"].sha ]] # [[ pins["download-artifact"].version ]]
+        with:
+          pattern: frontend-coverage
+          merge-multiple: true
+          path: coverage/[[ web_project ]]
+{% endif %}
       - name: Cover the packages no job measured, and combine
         env:
           SELECTED: ${{ inputs.packages }}

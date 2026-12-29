@@ -326,6 +326,15 @@ def test_standard_md_web_app_has_web_verb_rows_and_frontend_clause(
     assert "**Frontend:** `angular`" in standard
 
 
+def test_the_web_app_standard_says_ci_tests_the_frontend(tmp_path: Path) -> None:
+    root = _web_root(
+        tmp_path, ArchetypeName.PYTHON_WEB_APP, "fastapi", extra='frontend = "angular"'
+    )
+    standard = " ".join(_rendered(root)[STANDARD].split())
+    assert "test-frontend" in standard
+    assert "does not run the frontend's tests" not in standard
+
+
 def test_block_frontend_bullet_names_the_starter_page(tmp_path: Path) -> None:
     root = _web_root(
         tmp_path, ArchetypeName.PYTHON_WEB_APP, "fastapi", extra='frontend = "angular"'

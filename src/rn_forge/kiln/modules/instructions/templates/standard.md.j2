@@ -370,7 +370,7 @@ required check has passed.{% endif %}
 
 {% if docs_site %}CI runs the gate, a review of new dependencies and a scan for secrets. On `main` it
 then publishes the docs site.{% else %}The stages run in this order: `validate`, {% if node_lib %}then `test-local` or `test-cloud`,
-`smoke`{% else %}`plan`, then `test`, `integration`, `smoke` and
+`smoke`{% else %}`plan`, then `test`, {% if web_app %}`test-frontend`, {% endif %}`integration`, `smoke` and
 `suites` side by side{% endif %}{% if sonar %}, `sonar`{% endif %}{% if release != "none" %}, `release`, `verify-release`{% endif %}, `docs` and `ci-ok`.
 {% if node_lib %}`validate` checks formatting, the workflows, kiln's checks, the
 dependency audit{% if "licenses" in checks %}, the licence check{% endif %} and the docs build, and the next stage runs
@@ -378,8 +378,7 @@ Nx's lint, tests and build on the projects a change affects, on a GitHub runner
 or on Nx Cloud's machines. The two Nx Cloud commands CI calls directly are
 `nx start-ci-run` and `nx fix-ci`.{% else %}`plan` picks {% if workspace %}the packages a change affects{% else %}what to test{% endif %}, and `suites` runs the tests you
 declare for the whole repository.{% endif %} A change only to documentation skips the test{% if sonar %} and
-Sonar{% endif %} jobs.{% if web_app %} CI does not run the frontend's tests, so a failing one does not stop a
-merge: run `task test` first.{% endif %}{% endif %}
+Sonar{% endif %} jobs.{% endif %}
 
 CI runs {% if kiln_own %}kiln{% else %}the pinned kiln{% endif %} read-only. It never runs `task kiln:apply`, never writes a
 generated file or a lock file, and never commits to `main`.

@@ -213,6 +213,7 @@ in every archetype, and an archetype renders only its own commands behind it.
 | `ci:validate` | all but `python-lib` |
 | `ci:plan`, `ci:test`, `ci:integration`, `ci:smoke`, `ci:suites`, `ci:verify-release`, `ci:release:publish` | the Python archetypes |
 | `ci:sonar:coverage` | the Python archetypes, with `[ci] sonar` on |
+| `ci:test:frontend` | `python-web-app` |
 | `ci:release:state`, `ci:release:source` | the Python archetypes but `python-lib` |
 | `ci:adapters`, `ci:release:build`, `ci:docs:publish` | `python-lib` |
 | `ci:release:sign` | `python-lib`, with `[ci] release = "pypi"` |
