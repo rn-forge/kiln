@@ -585,10 +585,9 @@ that one. Two cases differ:
 - Any other change outside the members, such as one to the root
   `pyproject.toml`, selects every package.
 
-`BASE` must be the name of a branch or a tag, or a commit SHA, and an ancestor
-of `HEAD`. Otherwise, or if it is empty, the planner cannot know what changed
-and selects every package. It does not accept a form such as `HEAD~1`, so that
-also selects every package.
+`BASE` must be a branch, a tag, a commit SHA or a form such as `HEAD~1`, and an
+ancestor of `HEAD`. Otherwise, or if it is empty, the planner cannot know what
+changed and selects every package.
 
 ## What a repository declares
 

@@ -69,6 +69,8 @@
 
 ### Changed
 
+- **`BASE=HEAD~1 task ci:plan` works.** `BASE` also takes forms such as `HEAD~1`
+  and `HEAD^`, which selected every package before.
 - Every generated file changes once with this upgrade, because the header no
   longer names a kiln version. Later upgrades change only files whose content
   changes. `state.json` records `migrations` and `kiln_ref` in place of

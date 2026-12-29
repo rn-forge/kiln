@@ -35,7 +35,7 @@ F25.3, F30.4, F30.11, F30.13, F30.14
 | [F35.7 — Coverage and the Sonar gate](F35.7-coverage-and-the-sonar-gate.md) | Closed | release-1 | 4 Closed |
 | [F35.8 — CI for a Node library](F35.8-node-library-ci.md) | Closed | release-1 | 7 Closed |
 | [F35.9 — Publishing from CI](F35.9-publishing-from-ci.md) | Closed | release-1 | 5 Closed |
-| [F35.10 — CI runs every check it claims](F35.10-ci-runs-every-check-it-claims.md) | Active | release-1 | 4 New · 1 Closed |
+| [F35.10 — CI runs every check it claims](F35.10-ci-runs-every-check-it-claims.md) | Active | release-1 | 3 New · 2 Closed |
 
 <!-- END derived features -->
 

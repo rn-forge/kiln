@@ -8,11 +8,11 @@ from pathlib import Path
 from rn_forge.kiln.devops import proc
 
 # A revision name never starts with `-`, so it cannot be read as a git option.
-REVISION = r"[A-Za-z0-9_][A-Za-z0-9_./@-]*"
+REVISION = r"[A-Za-z0-9_][A-Za-z0-9_./@~^-]*"
 
 
 def usable_base(root: Path, base: str) -> bool:
-    """Return whether `base` is a plain revision name for a commit that is an ancestor of `HEAD`."""
+    """Return whether `base` is a revision for a commit that is an ancestor of `HEAD`."""
     if re.fullmatch(REVISION, base) is None:
         return False
     exists = ["git", "cat-file", "-e", "--end-of-options", f"{base}^{{commit}}"]
@@ -27,7 +27,7 @@ def changed_files(root: Path, base: str) -> list[str]:
     """Return the paths changed between `base` and `HEAD`.
 
     Raises:
-        ValueError: When `base` is not a plain revision name.
+        ValueError: When `base` is not a revision.
     """
     if not re.fullmatch(REVISION, base):
         raise ValueError(f"invalid base {base!r}")

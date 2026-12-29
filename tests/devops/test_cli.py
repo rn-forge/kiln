@@ -612,6 +612,41 @@ def test_plan_warns_on_an_unusable_base_and_selects_all(
     assert '"name": "data"' in captured.out
 
 
+def test_plan_selects_from_a_relative_base(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    def run_git(*args: str) -> None:
+        subprocess.run(
+            ["git", "-c", "user.name=t", "-c", "user.email=t@t", *args],
+            cwd=tmp_path,
+            check=True,
+            capture_output=True,
+        )
+
+    (tmp_path / "pyproject.toml").write_text(
+        '[tool.uv.workspace]\nmembers = ["pkgs/*"]\n'
+    )
+    for name in ("a", "b"):
+        member = tmp_path / "pkgs" / name
+        member.mkdir(parents=True)
+        (member / "pyproject.toml").write_text(
+            f'[project]\nname = "{name}"\nversion = "1"\n'
+        )
+    run_git("init", "-q")
+    run_git("add", ".")
+    run_git("commit", "-q", "-m", "one")
+    (tmp_path / "pkgs" / "a" / "f.txt").write_text("1")
+    run_git("add", ".")
+    run_git("commit", "-q", "-m", "two")
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(["plan", "--", "HEAD~1"]) == 0
+    captured = capsys.readouterr()
+    assert captured.err == ""
+    assert 'packages=[{"name":"a","dir":"pkgs/a"}]\n' in captured.out.replace(" ", "")
+
+
 def test_cli_changelog_stamps_the_unreleased_section(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -221,14 +221,45 @@ def test_select_uses_valid_base(tmp_path: Path) -> None:
     assert select(workspace, None) == {"a", "b"}
 
 
+@pytest.mark.parametrize("base", ["HEAD~1", "HEAD^"])
+def test_a_relative_base_selects_what_changed_since(tmp_path: Path, base: str) -> None:
+    workspace = _git_workspace(tmp_path)
+    assert git_adapter.usable_base(tmp_path, base)
+    assert select(workspace, git_adapter.changed_files(tmp_path, base)) == {"a"}
+
+
+@pytest.mark.parametrize("base", ["HEAD~9", "nope"])
+def test_a_base_that_does_not_exist_is_unusable(tmp_path: Path, base: str) -> None:
+    _git_workspace(tmp_path)
+    assert not git_adapter.usable_base(tmp_path, base)
+
+
+def test_a_base_on_another_branch_is_unusable(tmp_path: Path) -> None:
+    def git(*args: str) -> None:
+        subprocess.run(
+            ["git", "-c", "user.name=t", "-c", "user.email=t@t", *args],
+            cwd=tmp_path,
+            check=True,
+            capture_output=True,
+        )
+
+    _git_workspace(tmp_path)
+    git("checkout", "-q", "-b", "side")
+    git("commit", "-q", "--allow-empty", "-m", "three")
+    git("checkout", "-q", "-")
+    assert not git_adapter.usable_base(tmp_path, "side")
+    assert not git_adapter.usable_base(tmp_path, "side~0")
+
+
+@pytest.mark.parametrize("base", ["--output=x", "-~1", "^HEAD"])
 def test_option_like_base_is_unusable_without_running_git(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, base: str
 ) -> None:
     def fail(*args: object, **kwargs: object) -> None:
         raise AssertionError("git must not run for an invalid base")
 
     monkeypatch.setattr(proc.subprocess, "run", fail)
-    assert not git_adapter.usable_base(tmp_path, "--output=x")
+    assert not git_adapter.usable_base(tmp_path, base)
 
 
 def test_changed_files_rejects_option_like_base(tmp_path: Path) -> None:
