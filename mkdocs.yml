@@ -71,6 +71,7 @@ nav:
       - The docs model: architecture/docs-model.md
   - Guides:
       - guides/index.md
+      - Using kiln: guides/using-kiln.md
       - Development: guides/development.md
       - Writing docs: guides/writing-docs.md
       - kiln's words: guides/terms.md

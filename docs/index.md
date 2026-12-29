@@ -10,8 +10,9 @@ it updates them when you move to a newer kiln. The code you write stays yours.
 
 You need `uv` and `task`. The README has
 [one command that creates a repository](https://github.com/rn-forge/kiln/blob/feature/v1/README.md#get-kiln)
-without installing kiln. Run it in a scratch folder to see what you get. Before
-you create one to keep, read
+without installing kiln. Run it in a scratch folder to see what you get, or
+follow [Using kiln](guides/using-kiln.md), which takes one repository from that
+command to its first upgrade. Before you create one to keep, read
 [Creating a repository](runbooks/creating-a-repo.md). It helps you choose an
 *archetype*, the kind of repository you want, and says what to do when none
 fits.
@@ -23,6 +24,8 @@ kiln writes them again whenever it runs, so an edit made there by hand would be
 lost. Such an edit is called *drift*, and it makes `task lint` fail. You change
 those files through `.rn-forge/kiln/config.toml` instead.
 
+- [Using kiln](guides/using-kiln.md) shows a changed setting, a recovered file
+  and an upgrade on one example repository.
 - [Configuration](reference/standard-repo.md#9-configuration) lists the settings
   you can change.
 - [Recovering from drift](runbooks/recovering-from-drift.md) is for when someone

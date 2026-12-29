@@ -18,7 +18,11 @@ ROOT = Path(__file__).resolve().parents[1]
 pytestmark = pytest.mark.docs
 README = ROOT / "README.md"
 CREATING = ROOT / "docs/runbooks/creating-a-repo.md"
-PAGES = (README, *sorted((ROOT / "docs/runbooks").glob("*.md")))
+PAGES = (
+    README,
+    ROOT / "docs/guides/using-kiln.md",
+    *sorted((ROOT / "docs/runbooks").glob("*.md")),
+)
 FENCE = re.compile(r"^[ \t]*```[^\n]*\n(.*?)^[ \t]*```", re.MULTILINE | re.DOTALL)
 OPTIONS = (
     "archetype",
