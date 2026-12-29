@@ -68,6 +68,7 @@ __all__ = [
     "members",
     "package_module",
     "part",
+    "program_name",
     "pyproject_paths",
     "raw_imports",
     "release_group",
@@ -282,6 +283,11 @@ def package_module(config: KilnConfig) -> str:
     single = part(config, ModulePart)
     declared = single.module if single is not None else None
     return declared or module_name(config.name)
+
+
+def program_name(config: KilnConfig) -> str:
+    """The name the repository's program runs under: `[cli] name`, else the repository name."""
+    return (config.document.cli or {}).get("name") or config.name
 
 
 def docs_members(config: KilnConfig) -> tuple[str, ...]:

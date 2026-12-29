@@ -1860,9 +1860,18 @@ anything, not to edit the repository until it finishes.
 **Starting from a file.** `kiln new --config <path>` takes a local `config.toml`
 as the repository's first choices, and does not record where they came from.
 Flags win over the file. A list is replaced, never merged, so whichever sets a
-list last sets all of it. For a `python-app` or `python-tool`, `kiln new` writes
-the name, help, distribution and commands of `[cli]` itself, over the ones in
-your file.
+list last sets all of it.
+
+For a `python-app` or `python-tool`, your file may give the program a name and
+help of its own in `[cli]`. kiln keeps both, and the program runs under that
+name. A `python-tool` also installs under it, while its package and repository
+URL keep the repository's name.
+
+kiln refuses three other keys with `new.config-later` when they differ from what
+it creates, because they would name code or a package that the new repository
+does not have yet: `[cli] distribution`, `[cli] commands` and, for a
+`python-tool`, `[lifecycle] product`. Leave them out, and set them after kiln
+has created the repository.
 
 **Being asked.** `kiln configure [PREFIX]` asks for keys one by one on a
 terminal, shows what would change and applies it. A prefix such as `ci` limits

@@ -4,9 +4,12 @@ from __future__ import annotations
 
 from collections.abc import Collection, Mapping
 from pathlib import Path
+from typing import Any
 
+from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.generation import Artifact, ArtifactKind
 from rn_forge.commons.generation.templated import TemplateArtifact, render_artifacts
+from rn_forge.commons.lang.collections import DictUtils
 from rn_forge.commons.text.templates import TemplateEngine
 
 from rn_forge.kiln import archetypes
@@ -18,6 +21,7 @@ from rn_forge.kiln.config import (
     member_module,
     members,
     package_module,
+    program_name,
 )
 
 __all__ = ["render", "seedable", "starter_flags"]
@@ -79,7 +83,11 @@ def render(config: KilnConfig, root: Path) -> list[Artifact]:
             module=package,
             src=_TOOL_SRC if tool else _APP_SRC,
             tests=_TOOL_TESTS if tool else _APP_TESTS,
-            context={"name": config.name, "package": package},
+            context={
+                "name": config.name,
+                "program": program_name(config),
+                "package": package,
+            },
         )
     if config.manifest.layout == "workspace":
         artifacts: list[Artifact] = []
@@ -139,19 +147,64 @@ def _render(
     )
 
 
-def starter_flags(archetype: str, name: str, package: str) -> dict[str, object]:
-    """The `cli`, `lifecycle` and `ci` config a new *archetype* repository starts with."""
+def starter_flags(
+    archetype: str,
+    name: str,
+    package: str,
+    start: Mapping[str, Any] | None = None,
+) -> dict[str, object]:
+    """The `cli` and `lifecycle` config a new *archetype* repository starts with.
+
+    *start* is the contents of the `--config` file. Its `cli.name` and
+    `cli.help` are left out, so that they survive the merge.
+
+    Raises:
+        AppException: *start* sets `cli.distribution`, `cli.commands` or
+            `lifecycle.product` to something else than the repository starts
+            with (`new.config-later`).
+    """
     flags: dict[str, object] = {}
+    later: list[str] = []
     manifest = archetypes.load(archetype)
+    given = start or {}
     if manifest.layout == "single":
-        flags["cli"] = {
+        program = DictUtils.get(given, "cli.name") or name
+        cli: dict[str, object] = {
             "name": name,
-            "help": f"The {name} command line.",
+            "help": f"The {program} command line.",
             "distribution": name,
             "commands": [
                 {"name": "hello", "target": f"{package}.commands.hello:hello"}
             ],
         }
+        later += _differing(given, "cli", cli, ("distribution", "commands"))
+        for key in ("name", "help"):
+            if DictUtils.get(given, f"cli.{key}") is not None:
+                del cli[key]
+        flags["cli"] = cli
     if manifest.lifecycle:
-        flags["lifecycle"] = {"product": f"{package}.product:PRODUCT"}
+        lifecycle = {"product": f"{package}.product:PRODUCT"}
+        later += _differing(given, "lifecycle", lifecycle, ("product",))
+        flags["lifecycle"] = lifecycle
+    if later:
+        raise AppException(
+            f"new.config-later: {', '.join(later)} in --config names something "
+            "that this repository does not have yet — leave it out, and set it "
+            "after kiln has created the repository"
+        )
     return flags
+
+
+def _differing(
+    given: Mapping[str, Any],
+    table: str,
+    created: Mapping[str, object],
+    keys: tuple[str, ...],
+) -> list[str]:
+    """The dotted *keys* of *table* that *given* sets to another value than *created*."""
+    found: list[str] = []
+    for key in keys:
+        value = DictUtils.get(given, f"{table}.{key}")
+        if value is not None and value != created[key]:
+            found.append(f"{table}.{key}")
+    return found

@@ -18,7 +18,7 @@ def check_home(home: ToolHome) -> list[Finding]:
     """Report where this tool is, or would be, installed."""
     return [
         Finding(
-            "{{ name }}.home",
+            "{{ program }}.home",
             Severity.INFO,
             f"home is {home.product_dir}",
         ),
@@ -26,7 +26,7 @@ def check_home(home: ToolHome) -> list[Finding]:
 
 
 class Tool(PythonTool):
-    """`{{ name }}`: installed with `uv tool install`, one check of its own."""
+    """`{{ program }}`: installed with `uv tool install`, one check of its own."""
 
     def checks(self) -> Sequence[Check]:
         """Check the install's home."""
@@ -34,7 +34,7 @@ class Tool(PythonTool):
 
 
 PRODUCT = Tool(
-    name="{{ name }}",
+    name="{{ program }}",
     version=version("{{ name }}"),
     repo="rn-forge/{{ name }}",
 )

@@ -255,7 +255,8 @@ def resolve_config(
     if module is not None:
         DictUtils.set(flags, "archetype.module", module)
     package = module or module_name(name)
-    for key, value in python_starter.starter_flags(archetype, name, package).items():
+    seeded = python_starter.starter_flags(archetype, name, package, start)
+    for key, value in seeded.items():
         DictUtils.set(flags, key, value)
     if manifest.layout == "docs":
         DictUtils.set(flags, "ci", {"sonar": False, "release": "none"})

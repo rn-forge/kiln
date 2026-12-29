@@ -81,6 +81,12 @@
 
 ### Changed
 
+- **`kiln new` keeps the program name and help of your `--config` file.** The
+  `[cli] name` and `help` of a `python-app` or `python-tool` used to be
+  replaced. The program now runs, and a tool installs, under that name. kiln
+  refuses a `[cli] distribution`, `[cli] commands` or `[lifecycle] product`
+  that differs from what it creates, with `new.config-later`, because the new
+  repository does not have it yet.
 - **The message for an edited or missing file gives a command that also works in
   a script:** `task kiln:apply -- --force <path>`. A refused apply names one
   such command for all the files.

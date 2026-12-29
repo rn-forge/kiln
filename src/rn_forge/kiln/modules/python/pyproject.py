@@ -28,6 +28,7 @@ from rn_forge.kiln.config import (
     is_virtual_root,
     member_module,
     package_module,
+    program_name,
     pyproject_paths,
 )
 from rn_forge.kiln.modules.core.names import module_name
@@ -151,15 +152,18 @@ def reconcile_pyproject(
         DocumentUtils.write_document(path, document)
         tidy(path)
     if scripted and is_root:
-        DocumentUtils.update(
-            path,
-            {
-                "project": {
-                    "scripts": {config.name: f"{package_module(config)}.main:app"}
-                }
-            },
-        )
-        tidy(path)
+        _write_script(path, config)
+
+
+def _write_script(path: Path, config: KilnConfig) -> None:
+    """Make the program's console script the only one in *path*."""
+    document = DocumentUtils.read_document(path)
+    # Replaced whole: `uv init` wrote a script under the repository's name.
+    document["project"].pop("scripts", None)
+    DocumentUtils.write_document(path, document)
+    target = f"{package_module(config)}.main:app"
+    DocumentUtils.update(path, {"project": {"scripts": {program_name(config): target}}})
+    tidy(path)
 
 
 def _is_internal(config: KilnConfig, directory: str) -> bool:

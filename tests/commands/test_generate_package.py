@@ -558,6 +558,41 @@ def test_generate_then_validate_an_app(tmp_path: Path) -> None:
     assert done.returncode == 0, done.stderr
 
 
+@requires("task")
+@pytest.mark.network
+def test_a_repository_with_its_own_program_name_passes_validate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("RNF_HOME", str(tmp_path / "home"))
+    config = tmp_path / "start.toml"
+    config.write_text('[cli]\nname = "bill"\n', encoding="utf-8")
+    root = tmp_path / "app"
+    monkeypatch.chdir(tmp_path)
+    new(
+        root,
+        archetype=ArchetypeName.PYTHON_TOOL,
+        config=str(config),
+        owner="rn-forge",
+        yes=True,
+    )
+    git(root, "init", "-q")
+    git(root, "add", ".")
+    git(root, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "init")
+    done = _run_task(root, "setup")
+    assert done.returncode == 0, done.stderr
+    done = _run_task(root, "validate", *_tools())
+    assert done.returncode == 0, done.stderr
+    for args in (("--help",), ("self", "status")):
+        ran = subprocess.run(
+            ["uv", "run", "bill", *args],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert ran.returncode == 0, ran.stderr
+
+
 def test_generate_package_refuses_when_the_config_pins_another_kiln(
     tmp_path: Path,
     fake_install: Callable[..., Path],

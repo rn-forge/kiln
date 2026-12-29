@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.generation import Artifact, ArtifactKind
 
 from tests.conftest import new_repo, write_config
@@ -373,24 +374,81 @@ def test_python_starters_are_its_starter_paths(tmp_path: Path) -> None:
 
 
 def test_starter_flags_leave_docs_site_to_new() -> None:
-    assert starter.starter_flags(ArchetypeName.DOCS_SITE, "demo", "demo") == {}
+    assert (
+        starter.starter_flags(ArchetypeName.DOCS_SITE, "demo", "demo", start=None) == {}
+    )
 
 
-def test_starter_flags_seed_cli_and_lifecycle() -> None:
+def test_starter_flags_without_a_file_are_unchanged() -> None:
     cli = {
         "name": "demo",
         "help": "The demo command line.",
         "distribution": "demo",
         "commands": [{"name": "hello", "target": "demo.commands.hello:hello"}],
     }
-    assert starter.starter_flags(ArchetypeName.PYTHON_TOOL, "demo", "demo") == {
-        "cli": cli,
+    assert starter.starter_flags(
+        ArchetypeName.PYTHON_TOOL, "demo", "demo", start=None
+    ) == {"cli": cli, "lifecycle": {"product": "demo.product:PRODUCT"}}
+    assert starter.starter_flags(
+        ArchetypeName.PYTHON_APP, "demo", "demo", start=None
+    ) == {"cli": cli}
+    assert (
+        starter.starter_flags(ArchetypeName.PYTHON_LIB, "demo", "demo", start=None)
+        == {}
+    )
+
+
+def test_starter_flags_keep_the_name_and_help_of_the_file() -> None:
+    start = {"cli": {"name": "bill", "help": "Bill things."}}
+
+    cli = starter.starter_flags(ArchetypeName.PYTHON_TOOL, "demo", "demo", start=start)[
+        "cli"
+    ]
+
+    assert cli == {
+        "distribution": "demo",
+        "commands": [{"name": "hello", "target": "demo.commands.hello:hello"}],
+    }
+
+
+_OTHER_VALUES = {
+    "cli.distribution": "other",
+    "cli.commands": [{"name": "bye", "target": "demo.commands.bye:bye"}],
+    "lifecycle.product": "demo.other:PRODUCT",
+}
+
+
+@pytest.mark.parametrize(
+    "keys", [[key] for key in _OTHER_VALUES] + [list(_OTHER_VALUES)]
+)
+def test_starter_flags_refuse_what_the_repository_does_not_have(
+    keys: list[str],
+) -> None:
+    start: dict[str, dict[str, object]] = {}
+    for key in keys:
+        table, name = key.split(".")
+        start.setdefault(table, {})[name] = _OTHER_VALUES[key]
+
+    with pytest.raises(AppException) as raised:
+        starter.starter_flags(ArchetypeName.PYTHON_TOOL, "demo", "demo", start=start)
+
+    assert "new.config-later" in str(raised.value)
+    for key in _OTHER_VALUES:
+        assert (key in str(raised.value)) is (key in keys)
+
+
+def test_starter_flags_pass_a_value_equal_to_the_one_kiln_creates() -> None:
+    start = {
+        "cli": {
+            "distribution": "demo",
+            "commands": [{"name": "hello", "target": "demo.commands.hello:hello"}],
+        },
         "lifecycle": {"product": "demo.product:PRODUCT"},
     }
-    assert starter.starter_flags(ArchetypeName.PYTHON_APP, "demo", "demo") == {
-        "cli": cli
-    }
-    assert starter.starter_flags(ArchetypeName.PYTHON_LIB, "demo", "demo") == {}
+
+    assert starter.starter_flags(
+        ArchetypeName.PYTHON_TOOL, "demo", "demo", start=start
+    ) == starter.starter_flags(ArchetypeName.PYTHON_TOOL, "demo", "demo", start=None)
 
 
 def test_tool_main_reads_the_packaged_declaration(tmp_path: Path) -> None:
