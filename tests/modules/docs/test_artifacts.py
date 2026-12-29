@@ -29,7 +29,7 @@ from rn_forge.kiln.commands.apply import apply
 from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.core.checks import generated
 from rn_forge.kiln.modules.core.derived import managed_digest
-from rn_forge.kiln.modules.docs import DOCS, generate
+from rn_forge.kiln.modules.docs import DOCS, generate, links
 from rn_forge.kiln.modules.docs.artifacts import ADR_INDEX, SEEDS
 from rn_forge.kiln.modules.docs.nav import NAV_BLOCK, build_nav
 from rn_forge.kiln.modules.docs.scaffold import scaffold_adr_index
@@ -187,6 +187,125 @@ def _is_subsequence(needle: list[str], haystack: list[str]) -> bool:
 
 def test_checks_pass_on_the_rendered_output(tmp_path: Path) -> None:
     assert _codes(_new(tmp_path)) == []
+
+
+_TABLE = "|  |  |\n| -- | -- |\n"
+_EPIC = (
+    "# E1 — Import\n\n{intro}" + _TABLE + "| **State** | Closed |\n"
+    "| **Start Date** | 2026-01-01 |\n| **Closed Date** | 2026-02-01 |\n\n"
+    "<!-- BEGIN derived features -->\n<!-- END derived features -->\n"
+)
+_FEATURE = (
+    "# F1.1 — Read a file\n\n{intro}" + _TABLE + "| **State** | Closed |\n"
+    "| **Parent** | [E1](index.md) |\n"
+    "| **Iteration** | [Release 1](../../../../releases/R1-R10/release-1/index.md) |\n"
+    "| **Start Date** | 2026-01-01 |\n| **Closed Date** | 2026-02-01 |\n"
+    "| **Predecessors** | — |\n\n"
+    "<!-- BEGIN derived stories -->\n<!-- END derived stories -->\n\n"
+    "## S1.1.1 — Read one\n\n**State:** Closed (2026-02-01)\n\n{intro}"
+    "**Acceptance:**\n\n- The file is read.\n"
+)
+_RELEASE = (
+    "# Release 1 — First\n\n{intro}" + _TABLE + "| **Status** | planned |\n\n"
+    "## Scope\n\n<!-- BEGIN derived scope -->\n<!-- END derived scope -->\n"
+)
+_STATUS = "**Status:** accepted (2026-01-01) · **Scope:** the importer"
+_OLD_DECISION = (
+    f"# ADR-0001 — Read files whole\n\n{_STATUS}\n\n## Decision\n\nWhole.\n\n"
+    "## Consequences\n\nMemory.\n\n## Background\n\nOlder.\n"
+)
+_NEW_DECISION = _OLD_DECISION.replace(
+    "## Decision", "## Context\n\nFiles are small.\n\n## Decision"
+)
+
+
+@pytest.mark.parametrize(
+    ("intro", "decision"),
+    [
+        pytest.param("", _OLD_DECISION, id="old-shape"),
+        pytest.param("Someone needs it.\n\n", _NEW_DECISION, id="new-shape"),
+    ],
+)
+def test_apply_keeps_and_accepts_pages_in_either_shape(
+    tmp_path: Path, intro: str, decision: str
+) -> None:
+    root = _new(tmp_path)
+    docs = root / "docs"
+    epic = docs / "specs/epics/E1-E10/E1-import"
+    release = docs / "releases/R1-R10/release-1/index.md"
+    pages = {
+        epic / "index.md": _EPIC.format(intro=intro),
+        epic / "F1.1-read-a-file.md": _FEATURE.format(intro=intro),
+        release: _RELEASE.format(intro=intro),
+        docs / "adr/ADR-0001.md": decision,
+    }
+    for path, text in pages.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    for index, link in (
+        (docs / "adr/index.md", "ADR-0001.md"),
+        (docs / "releases/index.md", "R1-R10/release-1/index.md"),
+    ):
+        text = index.read_text(encoding="utf-8")
+        index.write_text(f"{text}\n- [First]({link})\n", encoding="utf-8")
+
+    cycle.apply(root)
+    generate.generate(root)
+
+    assert _codes(root) == []
+    for path, text in pages.items():
+        written = path.read_text(encoding="utf-8")
+        assert _without_regions(written) == _without_regions(text)
+
+
+def _without_regions(text: str) -> str:
+    return re.sub(r"(?s)<!-- BEGIN derived.*?<!-- END derived[^>]*-->", "", text)
+
+
+def _structures(root: Path) -> dict[str, str]:
+    """Every `_structure.md` *root*'s configuration renders, by path."""
+    return {
+        a.key: a.content
+        for a in DOCS.artifacts(load_config(root), root)
+        if a.key.endswith("_structure.md")
+    }
+
+
+def test_decision_rules_open_a_record_with_its_context(tmp_path: Path) -> None:
+    rules = _structures(_root(tmp_path))["docs/adr/_structure.md"]
+    shape = re.findall(r"^ *1\. `## (.+?)`", rules, flags=re.M)
+    assert shape[:3] == ["Context", "Decision", "Consequences"]
+    assert "Alternatives considered" in shape
+
+
+@pytest.mark.parametrize("area", ["specs", "releases"])
+def test_work_page_templates_introduce_the_page_before_its_table(
+    tmp_path: Path, area: str
+) -> None:
+    rules = _structures(_root(tmp_path))[f"docs/{area}/_structure.md"]
+    templates = [
+        block
+        for block in re.findall(r"(?s)```markdown\n(.*?)```", rules)
+        if re.search(r"^\| \*\*(State|Status)\*\* ", block, flags=re.M)
+    ]
+    assert len(templates) == (2 if area == "specs" else 1)
+    for template in templates:
+        _title, introduction, *_ = template.split("\n\n")
+        assert introduction.startswith("<")
+
+
+@pytest.mark.parametrize("archetype", ARCHETYPES)
+@pytest.mark.parametrize("work", [True, False])
+def test_structure_files_link_only_to_pages_the_repository_has(
+    tmp_path: Path, archetype: str, work: bool
+) -> None:
+    off = "" if work else "work = false"
+    root = _config_root(tmp_path, archetype, docs_extra=off)
+    config = load_config(root)
+    present = {(root / a.key).resolve() for a in DOCS.artifacts(config, root)}
+    for name, text in _structures(root).items():
+        for link in links.local_paths(text):
+            assert ((root / name).parent / link).resolve() in present, (name, link)
 
 
 def test_structure_fails_on_a_missing_area(tmp_path: Path) -> None:

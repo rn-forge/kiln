@@ -2,11 +2,16 @@
 
 # architecture/ — what belongs here
 
+These pages explain how the repository works today, to someone about to change
+it or trying to understand what it does. They describe only what exists, so that
+a reader never has to ask whether a page is a plan.
+
 ## Belongs here
 
 - How the repo is put together as it is *now*: components, boundaries, and the
   mechanisms that hold them.
-- The reasoning that survived a decision, once the decision itself is an ADR.
+- The reasoning that survived a decision, once the decision itself is an ADR, a
+  decision record under `adr/`.
 
 ## Does not belong here
 
@@ -18,5 +23,13 @@
 
 ## Naming and shape
 
-- One kebab-case `.md` per subject; `index.md` links them in reading order,
-  which is also the nav order.
+Write one kebab-case `.md` (lower-case words joined by hyphens) per subject.
+`index.md` links them in reading order, which is also the nav order.
+
+A page goes from the idea to the detail, so that a reader can stop as soon as
+they know enough:
+
+1. The idea in a few paragraphs: what problem this part solves, and how.
+1. A diagram, where the reader must hold several connected parts in their head.
+1. How it works.
+1. The details and the exceptions.

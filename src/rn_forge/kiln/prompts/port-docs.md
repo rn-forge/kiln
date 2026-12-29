@@ -90,9 +90,9 @@ agreement before writing anything in the new repo.
     - **A chain of superseding decisions on one topic becomes one ADR.** Its
       Decision is the latest; what the earlier ones said, and what changed the
       answer, becomes dated prose under its `## Background`.
-    - Write each one in the shape `adr/_structure.md` sets: decision first, then
-      consequences and what it influences, with alternatives and history below
-      them.
+    - Write each one in the shape `adr/_structure.md` sets: context first, then
+      the decision, its consequences and what it influences, with alternatives
+      and history below them.
 - **No redirect stubs.** Delete nothing in the new repo that points back at the
   old one; fix the references instead.
 

@@ -2,11 +2,17 @@
 
 # reference/ — what belongs here
 
+This area is for looking something up: an exact name, a signature or an option.
+Most of it is generated from the code, because a description written by hand
+goes out of date when the code changes.
+
 ## Belongs here
 
-`index.md`, which links to the generated API reference, to any component catalog
-the repository builds, and to each entry point's `README.md`. Pages the
-repository's reference tools generate into this area.
+- `index.md`, which links to the generated API reference, to any component
+  catalog the repository builds (a browsable site of its user interface
+  components), and to each entry point's `README.md`. An entry point is a part
+  of the code that others import or run directly.
+- Pages the repository's reference tools generate into this area.
 
 ## Does not belong here
 
@@ -15,3 +21,10 @@ repository's reference tools generate into this area.
 | Hand-written API descriptions | the entry point's `README.md`, or its doc comments, which the API reference renders |
 | How the site is built | `architecture/` |
 | How to use what the repo builds | `guides/` |
+
+## Naming and shape
+
+Each section opens with a short, plain summary of what it covers, and then gives
+the complete rules and tables. A reader who knows what they want can skip the
+summary, and one who does not can tell whether they are in the right place. On a
+generated page the summary is the doc comment, so write it in the code.

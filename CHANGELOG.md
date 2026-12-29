@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- The docs rules (`_structure.md`) ask for pages a newcomer can read. They carry
+  a short guide to how a page should sound and a shape for each kind of page.
+  An epic, feature, release or story opens by saying what it is for, a closed
+  feature keeps its explanation, and a decision opens with `## Context`. Pages
+  in the old shape still pass the checks.
 - An unpinned action, a direct tool call in a workflow or bad metadata on a work
   page no longer makes `kiln apply` fail and undo its changes; `kiln doctor`
   and `task validate` still report it.
@@ -33,9 +38,6 @@
 - The standard kiln renders (`.rn-forge/kiln/standard.md`) now says what kiln
   does: owned files, quality checks, importable packages, dependency rules and
   releases.
-- The specs standard says a closed feature is cut to its record: metadata,
-  scope, each story's acceptance and outcome, the acceptance block and what
-  was rejected.
 - `rn-forge-deps` no longer warns that a floor is behind kiln's seed
   (`deps.behind`). A floor below the minimum kiln's templates need is now an
   error (`deps.below-minimum`): raise it before `task kiln:upgrade`. Minimums:

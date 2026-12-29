@@ -2,14 +2,21 @@
 
 # docs/ — what belongs here
 
-The rules for the tree as a whole: which area a statement belongs in, and where
-new material goes. `docs/index.md` is the reader's entry point; this file is the
-agent's — they are not copies of each other.
+This page is for anyone, person or agent, who adds or changes a page under
+`docs/`. It says where new material goes, how a page should sound, and what kiln
+checks. kiln is the tool that generates this repository's standard files, this
+page among them. If you came to read the docs and not to write them, start at
+`docs/index.md`. The two pages have different readers, so neither copies the
+other.
 
 ## Belongs here
 
-- The area table below, and nothing about any one area's content.
-- The "where new material goes" routing rule.
+This page holds only what is true of the whole tree:
+
+- The table of areas, the folders directly under `docs/`, and nothing about what
+  is inside any one of them.
+- The rule for where new material goes.
+- How a page should sound, whatever its area.
 
 ## Does not belong here
 
@@ -20,83 +27,152 @@ agent's — they are not copies of each other.
 
 ## Areas
 
-Declared in `_areas.yml`, in nav order. These are the areas kiln seeds:
+Each area holds one kind of page, so that a reader who knows what they need
+knows where to look. `docs/_areas.yml` declares the areas, in the order the
+site's navigation shows them. kiln starts a repository with these:
 
 | Area | Holds |
 | -- | -- |
 | `architecture/` | How the repo is put together now. |
 | `guides/` | How to use what the repo builds, and how to develop it. |
-| `runbooks/` | Procedures with judgement calls or gates. Optional. |
+| `runbooks/` | Procedures someone follows under pressure, or where a step needs a judgement call that must not be automated. Optional. |
 | `reference/` | Generated reference, such as the API. |
 | `releases/` | What each release carries, and the status of its scope. |
-| `specs/` | Work: epics, features, stories, their design and open questions. |
-| `adr/` | Choices between real alternatives. |
+| `specs/` | Work, in three sizes: epics, made of features, made of stories. Also their design and open questions. |
+| `adr/` | Decisions: choices between real alternatives. |
 
-- A repo may add an area: declare it in `_areas.yml` and give it its own
-  `_structure.md` and `index.md`. Its rules live there, so this file needs no
-  edit for it.
-- Every area's rules live in its own `_structure.md`; this file only lists them.
-- `_*.md` files never ship in the built site (`exclude_docs: "_*"`), and no page
-  links to one.
-- `mkdocs.yml`'s `nav:` is a derived region, written by `task docs:generate`
-  from `docs/_areas.yml`, the tree and each page's title — do not hand-edit
-  it.
+- Every area has an `_structure.md` with its own rules and the shape of its
+  pages. Read it before you write there. This page only lists the areas.
+- You can add an area. Declare it in `_areas.yml`, and give it its own
+  `_structure.md` and `index.md`. Its rules live there, so this page needs no
+  edit.
+- Files named `_*.md` are for writers and never ship in the built site
+  (`exclude_docs: "_*"`). A page that links to one would send its reader
+  nowhere, so no shipped page may.
+- The `nav:` in `mkdocs.yml` is a derived region: a fenced part of a file that
+  `task docs:generate` writes, here from `docs/_areas.yml`, the tree and each
+  page's title. Do not edit it by hand, because the next run overwrites it.
 
 ## Where new material goes
 
-- Behaviour as it is now → `architecture/`, or `guides/` if it is about using or
-  developing the repo. Never duplicated into a spec.
-- A choice between real alternatives → a new ADR under `adr/`; a change to one →
-  that ADR, revised in place.
-- Work to do, or a record of work done → an epic under `specs/epics/`.
-- An idea not yet agreed as work → a row in `specs/ideas/index.md`, and a page
-  beside it when the row is not enough.
-- What ships when → `releases/`.
-- An operational procedure → `runbooks/`.
-- An open question → the epic or feature it blocks, until it becomes an ADR or a
-  rejected option recorded there.
-- History, evidence, what a review changed → the commit message.
+Each fact has one home, because two copies soon disagree. Link to it from
+anywhere else.
+
+- **Behaviour as it is now** goes in `architecture/`, or in `guides/` if it is
+  about using or developing the repo. It is never duplicated into a spec.
+- **A choice between real alternatives** is a new ADR (architecture decision
+  record) under `adr/`. A change to an earlier choice goes into that ADR,
+  revised in place.
+- **Work to do, or a record of work done**, is an epic under `specs/epics/`.
+- **An idea not yet agreed as work** is a row in `specs/ideas/index.md`, with a
+  page beside it when the row is not enough.
+- **What ships when** goes in `releases/`.
+- **A procedure someone follows under pressure**, or one where a step needs a
+  judgement call that must not be automated, goes in `runbooks/`. A routine
+  activity goes in `guides/`.
+- **An open question** stays on the epic or feature it blocks, until it becomes
+  an ADR or a rejected option recorded there.
+- **History, evidence and what a review changed** go in the commit message. The
+  exception is the evidence for a shipped release, which its page under
+  `releases/` keeps.
 
 These docs describe only this repository. A requirement that came from another
-repository is written here in full, as this repository's own;
-`specs/_structure.md` says how a dependency on another repository is written.
+repository is written here in full, as this repository's own.
+`specs/_structure.md` says how to write a dependency on another repository.
+
+## How a page should sound
+
+Write for a developer who is good at their job and has never seen this
+repository. They arrive from a search or a link with a question, and may read
+only your page. Agents read the same pages. They need the exact rules and get
+them, after the explanation and not in place of it.
+
+- **Say why before what.** Start with the problem, then the answer, then the
+  rules. Give a reason in full and before its rule: say what would go wrong,
+  not only that something is harder.
+- **Explain a term where it first appears**, in a few words, on the page itself.
+  A link alone makes the reader leave to understand the sentence.
+- **Never let a summary claim more than the rules below it.** If there is an
+  exception, the summary says "by default" or names it.
+- **Give a command with its exact syntax** where you first mention it, arguments
+  included, such as `task kiln:upgrade -- <ref>`.
+- **Say who does what.** Write "the job uploads the report", not "the report is
+  uploaded".
+- **Write whole sentences, as you would explain it to a colleague.** Keep lists
+  for things that really are lists. Call the reader "you" when they are the
+  one acting.
+- **Show an example** where a rule is hard to picture, and a diagram where the
+  reader must hold several connected parts in their head. A diagram supports
+  the text and never replaces it.
+- **Describe today.** What changed, and when, belongs in git, in an ADR or in a
+  spec.
+- **Put the common case first** and the exceptions last.
+
+Readable does not mean longer. Delete each sentence that adds nothing the reader
+needs, and leave alone a page that is already clear.
 
 ## Checks
 
-`kiln doctor`'s `docs-structure` check enforces kiln's docs policy: every
-non-optional area in `docs/_areas.yml` exists and has both a `_structure.md` and
-an `index.md`; ADRs are named `ADR-<nnnn>.md`, numbered without gaps, and carry
-a valid `**Status:**` line; every relative link resolves, including anchors; no
-shipped page links to a `_*.md` file; there is no `specs/ideas.md`, and every
-page under `specs/ideas/` is kebab-case and linked from its `index.md`; and one
-instruction file links this file and `docs/index.md`: `AGENTS.md`, inside kiln's
-block, which is the only part of it the check reads.
+`task lint` runs `kiln doctor`, the command that compares this repository with
+kiln's standard, and three of its checks read the docs. They look at names,
+links and tables. No check can say whether a page is clear, so someone has to
+read it.
 
-`kiln doctor`'s `docs-generate` check confirms that the derived regions — the
-nav, the spec board, the epic list and each release's Scope table — are current,
-and that every epic, feature and release page's metadata table follows
-`specs/_structure.md` and that no epic's or feature's state contradicts its
-work.
+**`docs-structure`** checks that the tree has the expected shape:
+
+- Every area in `docs/_areas.yml` exists unless it is marked `optional`, and
+  each one that exists has both a `_structure.md` and an `index.md`. It skips
+  an area marked `generated`, whose pages a tool writes, and one whose `nav`
+  is `include`, which lists package sites and has no folder here.
+- Pages directly in an area have kebab-case names: lower-case words joined by
+  hyphens. ADRs are named `ADR-<nnnn>.md` instead, numbered without gaps, and
+  carry a valid `**Status:**` line.
+- No shipped page links to a `_*.md` file.
+- There is no `specs/ideas.md`, and every page under `specs/ideas/` is
+  kebab-case and linked from its `index.md`.
+- Release, epic and feature paths have the names that `releases/_structure.md`
+  and `specs/_structure.md` give them.
+- One instruction file, `AGENTS.md`, links this file and `docs/index.md`. The
+  links must be inside kiln's block, the fenced part that kiln writes, which
+  is the only part the check reads.
+
+**`docs-site`** checks that a reader can get around: every page can be reached
+from the navigation, and every relative link resolves inside the docs, anchors
+included.
+
+**`docs-generate`** checks that the work pages and what kiln derives from them
+agree:
+
+- The derived regions are current: the nav, the spec board, the epic list, each
+  epic's features table, each feature's stories table and each release's Scope
+  table.
+- The metadata table of every epic, feature and release page has valid keys and
+  a valid state. `specs/_structure.md` says what else is checked.
+- No epic's or feature's state contradicts its work.
 
 ## Keeping it honest
 
-Check for these when changing the tree, and report what you find rather than
-fixing it silently — some of it is deliberate:
+Docs go wrong slowly, in ways that each look harmless. Look for these when you
+change the tree. Report what you find instead of fixing it silently, because
+some of it is deliberate:
 
-- A derived region edited by hand: `task lint` fails, and `task docs:generate`
-  overwrites it.
+- Someone edited a derived region by hand. `task lint` fails, and
+  `task docs:generate` overwrites the edit.
 - An epic's state contradicts its features, or a feature's its stories.
 - Two ADRs decide the same topic, or an ADR's Decision changed
   (`git log --follow docs/adr/ADR-<nnnn>.md`) with no Background entry saying
   so.
-- Design prose collecting in a top-level page instead of under its feature.
-- A `progress.md`, `decisions.md` or `overview.md` has appeared; each restates
+- Design prose is collecting in a top-level page instead of under its feature.
+- A `progress.md`, `decisions.md` or `overview.md` has appeared. Each restates
   what the epics, ADRs or README already own.
-- `README.md`, `AGENTS.md` or `CLAUDE.md` describing the tree instead of linking
-  to it. `README.md` is for people and links to the specs board and the ADR
-  log, saying what each is for. `AGENTS.md` is for agents: it carries kiln's
-  block, and its body links to `README.md` for context. `CLAUDE.md`, when
-  present, holds only what is Claude-only.
-- Agent directives in `README.md`, or developer setup prose in `AGENTS.md`.
-- A `README.md` inside `docs/`: MkDocs drops one that sits beside an `index.md`,
-  and the strict build fails.
+- `README.md`, `AGENTS.md` or `CLAUDE.md` describes the tree instead of linking
+  to it. Each has its own reader:
+    - `README.md` is for people. It links to the specs board and the ADR log, and
+      says what each is for.
+    - `AGENTS.md` is for agents. It carries kiln's block, and its body links to
+      `README.md` for context.
+    - `CLAUDE.md`, when present, holds only what is Claude-only.
+- Agent directives are in `README.md`, or developer setup prose is in
+  `AGENTS.md`.
+- There is a `README.md` inside `docs/`. MkDocs, which builds the site, drops
+  one that sits beside an `index.md`, and the strict build fails.

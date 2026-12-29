@@ -2,39 +2,72 @@
 
 # specs/ — what belongs here
 
+This area holds the work: what is planned, what is being built and what was
+finished, each with its reason. Someone may read a page here years after the
+work closed, to learn what a part of the repository is for, so a page explains
+itself before it lists its tables and rules.
+
+Work comes in three sizes. An *epic* is a body of work, made of *features*. A
+feature is made of *stories*, and a story is one piece that someone builds and
+checks. This page says how to write each of them, and which rules kiln, the tool
+that generates this repository's standard files, checks for you.
+
 ## Belongs here
 
-- Every piece of work as an epic, `epics/E<a>-E<b>/E<n>-<slug>/index.md` — done
-  work included, so the tree is the inventory of what this repo is made of.
+- Every piece of work as an epic, `epics/E<a>-E<b>/E<n>-<slug>/index.md`. Done
+  work is included, so the tree is the inventory of what this repo is made of.
+  `E<a>-E<b>` is a range folder, described under [Naming](#naming).
 - An epic's features as `F<n>.<m>-<slug>.md` beside it, stories inline. A
-  feature file, once written, stays when its work closes, cut to its record.
-- A closed epic whose work predates this taxonomy, its specs written after the
-  code, keeps its features as rows in its `index.md`, with no feature files.
+  feature file, once written, stays when its work closes, and keeps its
+  explanation.
+- A closed epic may predate this taxonomy: its work was finished before this
+  repository recorded work as epics, features and stories, and its specs were
+  written after the code. Such an epic keeps its features as rows in its
+  `index.md`, with no feature files.
 - Design for work not yet built: a `## Design` section in the feature it belongs
   to, or `design.md` in the epic when it spans features.
 - The reasoning behind a feature's `Source`, `Predecessors` or `Entry criteria`
   value that will not fit the table cell, or the feature's trigger, in its
-  `## Context` section — never in the cell.
+  `## Context` section and never in the cell.
 - Open questions, as a `## Open questions` section on the epic or feature they
   block.
 - A story's brief, `epics/E<a>-E<b>/E<n>-<slug>/_briefs/S<n>.<m>.<k>.md`, one
-  per story: what an implementing agent needs, unpublished, and deleted when
-  the story closes ([Briefs](#briefs)).
+  per story: temporary build instructions for whoever implements it
+  ([Briefs](#briefs)).
 - Ideas not yet agreed as work, in `ideas/`: a row each in `ideas/index.md`, and
   a page beside the index, `ideas/<idea>.md`, for an idea its row cannot hold.
-- `epics/index.md`, the derived epic list. The specs tab lists every epic in its
-  range folder, with its features and design.
+- `epics/index.md`, the derived epic list. The specs tab of the docs site lists
+  every epic in its range folder, with its features and design.
 
 ## Does not belong here
 
 | Instead of | Put it in |
 | -- | -- |
 | Behaviour that already exists | `architecture/` |
-| A decision | an ADR under `adr/` |
+| A decision | an ADR, a decision record, under `adr/` |
 | What a release carries beyond its scope | `releases/` |
 | History and evidence | the commit message |
 | A `progress.md`, `decisions.md` or `overview.md` | the epic, an ADR, or the README |
 | Build steps and verbatim code on a feature page | the story's brief |
+
+## What each page says
+
+A table of states and IDs tells a reader where the work stands, but not what it
+is. So each page, and each story, first says in plain words what it is about.
+
+| Page | What the reader meets, in order |
+| -- | -- |
+| Epic | What this part of the repository is for and why it exists, then its tables |
+| Feature | The problem, what the feature does about it, then its tables and its stories |
+| Story | Who needs what and why, in a few sentences, then the acceptance list |
+
+On an epic or feature page, put this introduction between the title and the
+metadata table. In a story, put it between the `**State:**` line and
+`**Acceptance:**`. Leave out internal detail that changes nothing for the
+reader; that belongs in `## Design` or in `architecture/`.
+
+kiln does not check for an introduction. A page whose table comes straight after
+its title still passes.
 
 ## Work items
 
@@ -44,10 +77,12 @@ to a tracker is a field-by-field mapping (see
 
 ### Metadata tables
 
-An epic, feature or release page opens with its `# ` title and then a metadata
-table. Its keys come in the fixed order below; a key that does not apply is left
-out, never left blank. A value is short: a state, a date, an ID, a link or a
-phrase, with no trailing period and no commit hash. `—` means none.
+An epic, feature or release page has its `# ` title, its introduction and then a
+metadata table, which must come before the first `##` heading. kiln builds the
+board, the status page in `index.md`, from these tables, so their form is fixed.
+The keys come in the order below. A key that does not apply is left out, never
+left blank. A value is short: a state, a date, an ID, a link or a phrase, with
+no trailing period and no commit hash. `—` means none.
 
 | Page | Keys, in order |
 | -- | -- |
@@ -55,8 +90,15 @@ phrase, with no trailing period and no commit hash. `—` means none.
 | Feature | `State`, `Parent`, `Iteration`, `Tags`, `Start Date`, `Closed Date`, `Predecessors`, `Source`, `Entry criteria` |
 | Release | `Status`, `Start Date`, `Finish Date` ([releases/\_structure.md](../releases/_structure.md)) |
 
-Anything else a page used to carry in its status line — the releases it spans,
-its decisions, its design — goes in a plain line under the table.
+Two keys need a word more:
+
+- `Source` says where the work came from: a decision or a request, a review, or
+  another work item, with its date. For example, `Owner request, 2026-01-31`.
+- `Tags` holds labels, separated by commas. `deferred` is the one kiln acts on:
+  it marks work that is not scheduled.
+
+Anything else a page used to carry in its status line, such as the releases it
+spans, its decisions or its design, goes in a plain line under the table.
 
 ### States
 
@@ -70,22 +112,32 @@ its decisions, its design — goes in a plain line under the table.
 - A story carries one line, `**State:** New`, `Active`, `Closed (<date>)` or
   `Removed`, and may add `· **Depends on:** <IDs>` after it. A story in a
   deferred feature or epic is `New`.
-- A feature's `Iteration` is the only place its release is recorded. The release
-  page's Scope table is derived from it.
+- A feature's `Iteration` names the release it is on, and is the only place its
+  release is recorded. The release page's Scope table is derived from it.
 - An epic whose features have files shows them only in its derived features
   table. An epic whose features predate the taxonomy keeps a hand-written
   table with a `State` column.
-- `Entry criteria` is present exactly when `Tags` includes `deferred`.
+- `Entry criteria` says what must hold before deferred work can start. It is
+  present exactly when `Tags` includes `deferred`.
 - A feature page's stories table is derived from its story headings and
-  `**State:**` lines; never edit inside its fence.
+  `**State:**` lines, so never edit inside its fence.
 
 ### The board
 
-`index.md`'s Releases and Backlog sections, `epics/index.md`'s epic list, each
-epic page's features table, each feature page's stories table and each release
-page's Scope table are derived regions. `task docs:generate` writes them from
-the epic, feature and release pages, and `task lint` fails when one is stale or
-a metadata table breaks the rules above. Never edit inside their fences.
+A state copied by hand onto a second page is soon wrong. So each state is
+written once, on the item itself, and every summary is a derived region: a
+fenced part of a page that `task docs:generate` writes from the epic, feature
+and release pages. Never edit inside the fences. The derived regions are:
+
+- `index.md`'s Releases and Backlog sections
+- `epics/index.md`'s epic list
+- each epic page's features table
+- each feature page's stories table
+- each release page's Scope table
+
+`task lint` fails when one is stale. It also checks each metadata table: its
+keys and their order, its state, and most of the rules about dates, releases and
+entry criteria.
 
 ### File templates
 
@@ -94,20 +146,23 @@ An epic, `epics/E<a>-E<b>/E<n>-<slug>/index.md`:
 ```markdown
 # E<n> — <Title>
 
+<one or two paragraphs: what this part of the repository is for, why it exists,
+and the epic's scope>
+
 | | |
 | -- | -- |
 | **State** | New |
 
 <!-- BEGIN derived features -->
 <!-- END derived features -->
-
-<one paragraph: the epic's scope>
 ```
 
 A feature, `epics/E<a>-E<b>/E<n>-<slug>/F<n>.<m>-<slug>.md`:
 
 ```markdown
 # F<n>.<m> — <Title>
+
+<one or two paragraphs: the problem, and what the feature delivers to solve it>
 
 | | |
 | -- | -- |
@@ -119,8 +174,6 @@ A feature, `epics/E<a>-E<b>/E<n>-<slug>/F<n>.<m>-<slug>.md`:
 <!-- BEGIN derived stories -->
 <!-- END derived stories -->
 
-<one paragraph: what the feature delivers>
-
 ## Context
 
 <optional: reasoning behind a Source, Predecessors or Entry criteria value that
@@ -130,14 +183,18 @@ will not fit the table cell, or the feature's trigger>
 
 **State:** New
 
+<a few sentences: who needs this, and why>
+
 **Acceptance:**
 
-- <an observable result>
+- <who acts, and what happens>
 
 ## Acceptance
 
 <the feature's acceptance block, when it has two or more stories>
 ```
+
+Leave out the `Iteration` row until the feature has a release.
 
 A feature's optional sections, when present, come in this order: `## Context`
 and `## Design` before the first story; `## Acceptance`,
@@ -151,10 +208,12 @@ it is decided until it is.
 
 ### Briefs
 
-A brief is a per-story build file,
-`epics/E<a>-E<b>/E<n>-<slug>/_briefs/S<n>.<m>.<k>.md`. The feature page keeps
-scope, acceptance and state; the brief holds the rest, so build lists and
-verbatim code never outlive the code they describe.
+A story says what must be true when it is done. Whoever builds it, often an
+agent with no other context, also needs to know which files to change, what to
+leave alone and which tests to write first. That detail goes stale as soon as
+the code changes, so it lives in a *brief*, a temporary build file for one
+story: `epics/E<a>-E<b>/E<n>-<slug>/_briefs/S<n>.<m>.<k>.md`. The feature page
+keeps the explanation, scope, acceptance and state.
 
 - **Unpublished:** the `_` prefix keeps it off the site, and a published page
   does not link to it.
@@ -165,10 +224,10 @@ verbatim code never outlive the code they describe.
   settled. A decision still to be made stays its own story, so a brief never
   asks its reader to decide. A brief for a decision story asks for the
   reproduction and the comparison of options; the owner decides.
-- **Validation is split:** the implementer runs the full gate in its worktree
-  and records the results in the brief; the reviewer re-runs only the brief's
-  targeted tests after the merge, having read the diff and the results; the
-  full gate runs again once per feature, when it closes.
+- **Validation is split:** the implementer runs the full gate, `task validate`,
+  in its worktree and records the results in the brief. The reviewer reads the
+  diff and the results, and after the merge re-runs only the brief's targeted
+  tests. The full gate runs again once per feature, when it closes.
 - **Closing:** the commit that flips the story to `Closed (<date>)` deletes the
   brief and adds at most one outcome line to the story, such as a measurement
   its acceptance asked for. History keeps the brief.
@@ -235,13 +294,16 @@ files changed, and any deviation from this brief with its reason>
 
 ## Naming
 
-- `epics/E<a>-E<b>/E<n>-<slug>/` directories; feature files
+Other pages, commits and people refer to work by its ID, so an ID has to keep
+meaning the same thing.
+
+- Epics are directories, `epics/E<a>-E<b>/E<n>-<slug>/`, and feature files are
   `F<n>.<m>-<slug>.md`.
 - An epic lives in the range folder that holds its number, `E1-E10/`,
-  `E11-E20/`, …; the range folder is created with its first epic and never
+  `E11-E20/`, …. The range folder is created with its first epic and never
   holds anything else.
 - An ID is permanent once a commit names it, or once the item is `Active` or
-  `Closed`: from then on it is never renumbered, and a moved story keeps its
+  `Closed`. From then on it is never renumbered, and a moved story keeps its
   ID. Gaps are fine.
 - A `New` item that no commit names takes its new parent's next free ID when it
   moves to another epic or feature, and its stories are renumbered with it.
@@ -261,35 +323,55 @@ unless the owner asks. A dropped idea's row and page are deleted.
 1. Take the next free ID. Never renumber a sibling. An idea promoted from
    `ideas/` carries its page, or its row's summary, into the new file; its row
    and page are deleted.
-1. Create `epics/E<a>-E<b>/E<n>-<slug>/index.md`, `State` `New`; tag it
+1. Create `epics/E<a>-E<b>/E<n>-<slug>/index.md`, `State` `New`. Tag it
    `deferred`, with `Entry criteria`, when it is not scheduled.
 1. Write one feature file per feature, stories inline. Give a story its own file
    only when its acceptance runs past about a screen.
+1. Open each page and each story with its introduction, as
+   [What each page says](#what-each-page-says) describes.
 1. Put design at the lowest level that fits: the feature's `## Design`; the
    epic's `design.md` when it spans features; a link to `architecture/` when
    it describes current behaviour.
 1. Run `task docs:generate`.
 
-**Writing acceptance:**
+**Writing acceptance:** the acceptance list is what the builder promises and
+what the reviewer checks, so two people must read it the same way.
 
-- Each line is an observable result, and the tests that prove a story belong in
-  its acceptance, not in a story of their own.
+- Each line is a whole sentence that names who acts and what happens, and gives
+  the order and the exceptions where they matter. "The upgrade is safe" could
+  mean anything. "When the checks fail, the upgrade puts the previous files
+  back, unless you passed `--force`" can be checked.
+- Each line is an observable result. The tests that prove a story belong in its
+  acceptance, not in a story of their own.
+- Rewording a closed story's line never changes what it promised, because the
+  line records what was agreed and checked. Make it clearer if you can, but
+  let it promise neither more nor less.
 - A decision still to be made, by comparing options or measuring, is its own
   story, so other work can depend on the decision without depending on its
   implementation. Accepting an ADR already written is not a story: its
   `**Status:**` line records it, and the features that need it name it under
   `Predecessors`.
 - A feature with several stories has a `## Acceptance` block that exercises
-  every story, each line tagged with the story it proves; a one-story feature
-  keeps its acceptance on the story. What cannot be scripted, such as an
-  approval, is listed under the block.
-- The block fails loudly: `set -euo pipefail`, never `|| echo`, and negative
-  checks through these helpers rather than a bare `! cmd`, which `set -e`
-  ignores:
+  every story. The block is a shell script, and each command ends with a
+  comment naming the story it proves. What cannot be scripted, such as an
+  approval, is a list under the block, tagged the same way. A one-story
+  feature keeps its acceptance on the story.
+- The block fails loudly, because a check that hides its failure proves nothing.
+  Use `set -euo pipefail`, never `|| echo`. For negative checks use the two
+  helpers below instead of a bare `! cmd`, which `set -e` ignores. `absent`
+  passes when a search finds nothing, and `fails_with` when a command fails
+  with the given message.
 
 ```bash
 absent() { local rc=0; rg -q --hidden --glob '!.git' "$@" </dev/null || rc=$?; [ "$rc" -eq 1 ]; }
 fails_with() { local out rc=0; out=$("${@:2}" 2>&1) || rc=$?; [ "$rc" -ne 0 ] && grep -qF -- "$1" <<<"$out"; }
+```
+
+With those helpers defined, two lines of a block might read:
+
+```bash
+task test -- tests/test_import.py   # S1.2.1
+absent 'old_import' src             # S1.2.2
 ```
 
 **Checking removed behaviour:** a check that a removed symbol is gone asks "does
@@ -298,24 +380,30 @@ may name removed behaviour to say it is gone.
 
 **Working on and closing out work:**
 
-1. Starting: set the feature, and its epic, to `Active` with a `Start Date`, and
-   give the feature its `Iteration`. Write a story's brief only once the
-   story's decisions are settled; the implementer records the full gate in it,
-   and the reviewer re-runs only its targeted tests ([Briefs](#briefs)).
-1. A story is `Closed (<date>)` when its acceptance holds; run the feature's
-   acceptance block, then flip the story's state. The same commit deletes the
-   story's brief and adds at most one outcome line to the story.
-1. When every story is closed, the feature is `Closed` with its `Closed Date`;
-   its `Iteration` stays. The commit that closes it cuts the page to its
-   record: the title, the metadata table, the derived stories table, the scope
-   paragraph, each story's heading, `**State:**` line, acceptance and at most
-   one outcome line, the acceptance block with what is listed under it, and
-   *Considered and rejected*. A `Removed` story keeps its reason. Everything
-   else goes; git keeps it. When every feature is closed, the epic is `Closed`
-   with its `Closed Date` and the acceptance as run. Closed work is never
-   deleted.
+1. When you start, set the feature, and its epic, to `Active` with a
+   `Start Date`, and give the feature its `Iteration`. Write each story's
+   brief when its decisions are settled, and validate the work as
+   [Briefs](#briefs) describes.
+1. A story is `Closed (<date>)` when its acceptance holds. Run the feature's
+   acceptance block, then flip the story's state. [Briefs](#briefs) says what
+   else that commit does.
+1. When every story is closed, the feature is `Closed` with its `Closed Date`,
+   and its `Iteration` stays. The page keeps its explanation, because later
+   readers come to learn what problem the feature solved. The commit that
+   closes it removes only what served the person or agent who built it: build
+   steps, code and progress notes. git keeps those. All of this stays:
+    - the title, the introduction, the metadata table and the derived stories
+      table
+    - `## Context`, and what `## Design` explains to a reader who is not building
+      it
+    - each story's heading, `**State:**` line, introduction, acceptance and at
+      most one outcome line, and a `Removed` story's reason
+    - the acceptance block with what is listed under it, and *Considered and
+      rejected*
+1. When every feature is closed, the epic is `Closed` with its `Closed Date` and
+   the acceptance as run. Closed work is never deleted.
 1. An answered open question becomes an ADR, or a rejected option recorded on
-   the feature under *Considered and rejected*; the question is then removed.
+   the feature under *Considered and rejected*. The question is then removed.
 1. Run `task docs:generate` after every state or `Iteration` change.
 
 **Deferred work:** do not start or elaborate work tagged `deferred` unless the
@@ -331,12 +419,15 @@ git log --oneline -E --grep='<old ID>'   # must print nothing
 
 If it prints nothing and the item is `New`, rename it to the next free ID under
 its new parent (file, heading, stories and every link and mention), and set
-`Parent`; otherwise it keeps its ID. Run `task docs:generate` either way.
+`Parent`. Otherwise it keeps its ID. Run `task docs:generate` either way.
 
 **Retiring work:** a story, feature or epic no longer needed becomes `Removed`
 in place, with one line saying why.
 
 ## Tracker mapping
+
+No one has to use Azure DevOps (ADO). The mapping shows that every item here has
+a place to go if the work moves there.
 
 | Here | Azure DevOps |
 | -- | -- |
@@ -352,6 +443,10 @@ in place, with one line saying why.
 | `design.md`, ADRs, release pages, `ideas/` | stay in the repository |
 
 ## Other repositories
+
+This repository cannot see when another one changes. A copy of its status or a
+link into its pages goes stale, and no check here would notice. So these specs
+stand on their own:
 
 - Every acceptance line is checkable inside this repository. When acceptance
   needs a host, such as an application or a library workspace, a test builds

@@ -2,6 +2,11 @@
 
 # adr/ — what belongs here
 
+An ADR, an architecture decision record, says why the repository is the way it
+is. Without one, the next person to meet a surprising choice has to guess
+whether it was deliberate, and may undo it or argue it all over again. This page
+says what counts as a decision and how to write one down.
+
 ## Belongs here
 
 A durable architectural choice that constrains future implementations. Each ADR
@@ -10,7 +15,7 @@ about a dependency's internals belong to that dependency's project.
 
 A feature of the product is not a decision. If the page describes what the repo
 does, it belongs in `architecture/`, or in `specs/` while it is still to be
-built; if it describes a constraint every future implementation must respect, it
+built. If it describes a constraint every future implementation must respect, it
 belongs here.
 
 ## Does not belong here
@@ -25,40 +30,91 @@ belongs here.
 
 ## Naming and shape
 
-- Use `ADR-<nnnn>.md` and list its title in `index.md`. The title states the
-  decision, not the topic.
-- Open with one line:
-  `**Status:** <proposed|accepted|deprecated> (<date>) · **Scope:** <what the decision binds>`.
-- Then these sections, in this order. The first three are what a reader sees on
-  opening the file, and are read every time:
-    1. `## Decision` — the choice, with only the context needed to state it.
-    1. `## Consequences` — what follows, including the costs accepted.
-    1. `## Influences` — links to the specs, reference sections and architecture
-       this decision constrains.
-    1. `## Alternatives considered` — credible options, each with the named
-       failure that ruled it out.
-    1. `## Background` — the history that still explains the choice. Optional;
-       include it only when a reader would otherwise mistake taste for evidence,
-       or when the decision was made before it was recorded here — then it gives
-       both dates and the decision's source.
-- Budget the first three sections at 300 words or fewer; that is the part read
-  on every open. `Alternatives considered` and `Background` are as long as the
-  evidence needs, with 600 words a soft total. There is no hard cap — a tight
-  cap is what turns measured costs into abstractions.
-- Name concrete costs. "1,454 lines of committed checker scripts" is a decision
-  record; "duplication" is a summary of one.
-- Keep specifications in their own home and link to them.
+Name the file `ADR-<nnnn>.md` and list its title in `index.md`. The title states
+the decision, not the topic, so that the list can be read by itself.
+
+Under the title comes one line:
+`**Status:** <proposed|accepted|deprecated> (<date>) · **Scope:** <what the decision binds>`.
+
+Write the date as `YYYY-MM-DD`, such as `2026-01-31`.
+
+Then come these sections, in this order. The situation is first, because a
+choice makes no sense to someone who does not know what problem it solved.
+
+1. `## Context` — the situation and the problem: who had it, and what went wrong
+   or would have.
+1. `## Decision` — what was chosen, in terms a newcomer can follow.
+1. `## Consequences` — what follows, including the costs accepted.
+1. `## Influences` — links to the specs, reference sections and architecture
+   this decision constrains.
+1. `## Alternatives considered` — credible options, each with the named failure
+   that ruled it out.
+1. `## Background` — the history that still explains the choice, where
+   `## Context` does not already give it. Optional. Include it only when a
+   reader would otherwise mistake taste for evidence, when the decision has
+   been revised, or when it was made before it was recorded here. In that last
+   case it gives both dates and the decision's source.
+
+A record looks like this:
+
+```markdown
+# ADR-<nnnn> — <Title>
+
+**Status:** proposed (<YYYY-MM-DD>) · **Scope:** <what the decision binds>
+
+## Context
+
+<the situation, and the problem it caused>
+
+## Decision
+
+<what was chosen>
+
+## Consequences
+
+- <what follows, or a cost accepted>
+
+## Influences
+
+- <a link to a page this decision constrains>
+
+## Alternatives considered
+
+- **<Option>:** <the named failure that ruled it out>
+
+## Background
+
+<optional: the history that still explains the choice>
+```
+
+Write the shortest record that a newcomer understands. People read the first
+four sections every time they open the file, so keep those within 450 words
+together. `Alternatives considered` and `Background` are as long as the evidence
+needs, with 600 words a soft total for the whole record. Both numbers are limits
+and not targets: a record that is clear in 200 words is finished. kiln, the tool
+that generated this page, checks neither, because a hard cap makes writers turn
+measured costs into abstractions.
+
+Name concrete costs. "1,454 lines of committed checker scripts" is a decision
+record; "duplication" is a summary of one.
+
+Keep specifications in their own home and link to them.
+
+kiln checks a record's file name, number and status line, and not its sections.
+A record that opens with `## Decision` and has no `## Context` therefore still
+passes.
 
 ## Changing this area
 
-New decisions take the next number. Keep identifiers stable during routine
-revisions; an explicit consolidation may delete or renumber records, but must
-update every reference and the index together.
+A new decision takes the next number. Other pages refer to a record by its
+number, so keep it stable during routine revisions. An explicit consolidation
+may delete or renumber records, but must update every reference and the index
+together.
 
-Rewrite a revised decision to state the current choice, and keep what changed
-under `Background` as a dated sentence. Do not append earlier versions or review
-narratives.
+When a decision changes, rewrite the record to state the current choice, and
+keep what changed under `Background` as a dated sentence. Do not append earlier
+versions or review narratives: a reader wants the answer that holds today.
 
-Move scope and design material to its owning spec rather than preserving it as
-an ADR. An answered open question becomes a decision here only when it has a
-durable architectural consequence; otherwise record it on the feature.
+Move scope and design material to its owning spec instead of preserving it as an
+ADR. An answered open question becomes a decision here only when it has a
+durable architectural consequence. Otherwise record it on the feature.

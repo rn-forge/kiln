@@ -2,20 +2,31 @@
 
 # guides/ — what belongs here
 
+A guide helps someone finish a task: using what this repository builds, or
+working on the repository itself. Its reader wants to get something done, and
+not yet to know how it works inside.
+
 ## Belongs here
 
 - How to use what the repo builds, written for the person or agent doing it.
-- How to develop the repo itself: the task vocabulary, the day-to-day loop, and
-  the checks.
+- How to develop the repo itself: the task vocabulary (the `task` commands it
+  offers), the day-to-day loop, and the checks.
 
 ## Does not belong here
 
 | Instead of | Put it in |
 | -- | -- |
 | How the repo is built | `architecture/` |
-| A procedure with a decision in it | `runbooks/` |
+| A procedure someone follows under pressure, or one where a step needs a judgement call that must not be automated | `runbooks/` |
 | One public API's details | its doc comments, which the reference renders |
 
 ## Naming and shape
 
-- One kebab-case `.md` per activity; `index.md` links them in reading order.
+Write one kebab-case `.md` (lower-case words joined by hyphens) per activity.
+`index.md` links them in reading order.
+
+A guide has these parts, in this order:
+
+1. The task: what the reader will be able to do, and when they would want to.
+1. A worked example they can follow from start to finish.
+1. The variations, once the common case works.
