@@ -120,10 +120,18 @@ def test_matrix_for_one_archetype() -> None:
     expected = [c for c in registry.CHECKS if ArchetypeName.NODE_LIB in c.archetypes]
     assert len(lines) == 2 + len(expected)
     assert "pip-audit" not in table
-    assert "`task node:lint:licenses`" in table
+    assert "node:lint" not in table
+    assert "| `licenses` | `task lint` |" in table
+    assert "default `nx-dispatch`; the other choices are `npm` or `none`" in table
     assert "lib |" not in lines[0]
     assert registry.for_archetype(ArchetypeName.NODE_LIB) == expected
     assert all(a in ALL for c in registry.CHECKS for a in c.archetypes)
+
+
+def test_a_web_apps_matrix_claims_no_frontend_tests() -> None:
+    table = registry.render_matrix(ArchetypeName.PYTHON_WEB_APP)
+    assert "| Nx lint and typecheck | `task lint`, `task typecheck` | S |" in table
+    assert "default `tag-exists`; the other choice is `none`" in table
 
 
 def test_registry_row() -> None:

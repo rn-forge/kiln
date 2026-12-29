@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- `.rn-forge/kiln/standard.md` can be read by someone who has never heard of
+  kiln: it opens with what kiln does for the repository, says how to fix each
+  failed check, and describes only that kind of repository. Its sections from
+  CI on are renumbered, and `AGENTS.md` keeps its rules in clearer words. You
+  need do nothing beyond the next `task kiln:upgrade`.
 - The docs rules (`_structure.md`) ask for pages a newcomer can read. They carry
   a short guide to how a page should sound and a shape for each kind of page.
   An epic, feature, release or story opens by saying what it is for, a closed

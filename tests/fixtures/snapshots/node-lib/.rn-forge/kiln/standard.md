@@ -2,28 +2,51 @@
 
 # The repository standard — node-lib
 
-This is a shorter text of `docs/reference/standard-repo.md` from the kiln repo,
-rendered for this repo's archetype. That page is the full one, and this one is
-held to the same rules. It is the normative text for anyone — human or agent —
-working here. The reasoning behind each rule is a kiln ADR; this file states the
-rule.
+[kiln](https://github.com/rn-forge/kiln) gives many repositories the same
+commands, layout and CI, so once you know one, you can work in the next. Here it
+writes the files behind them, keeps them up to date and checks that nothing else
+has changed them. Your code and the pages you write are yours.
 
-- **Archetype:** `node-lib` — a pnpm-managed Nx workspace of Angular libraries,
-  one release group, with no projects until the repository adds them; docs
-  tooling through uv, GitHub Actions.
-- **CI:** GitHub Actions, Sonar on, release on a push to the default branch,
-  tagged `v<version>`.
+This page is the standard this repository keeps to, for people and agents alike.
+Most of the time you need three things from it:
+
+- **To do anything, run a `task` command.** `task setup` prepares a checkout,
+  `task format` fixes formatting, and `task validate` runs every check that
+  must pass before you merge.
+- **To change a file kiln writes, change its configuration.** Edit
+  `.rn-forge/kiln/config.toml` and run `task kiln:apply`. If you edit the file
+  itself, `task lint` fails. [Section 2](#2-one-owner-per-file-or-per-block)
+  says which files are kiln's.
+- **When a check fails, look at the end of the output** for the task that
+  failed. If it is `kiln:doctor`, [section 5](#5-what-task-validate-proves)
+  says where to look.
+
+The full standard, `docs/reference/standard-repo.md` in the kiln repository, has
+every message a check can print. The reasons for the rules are in the decision
+records there.
+
+- **Archetype:** `node-lib`, the kind of repository this is: an Nx workspace of
+  Angular libraries, managed by pnpm. It starts with no projects, and you add
+  them. The libraries release together, as one group. uv installs the docs
+  tooling.
+- **CI:** GitHub Actions, Sonar on. A push to the default branch releases each
+  new version, tagged `v<version>`.
 
 ## 1. One entrypoint
 
-`task` is the only entrypoint for CI and for the gate. A workflow step, and
-everything `validate`, `lint`, `test` and `build` run, goes through `task`;
-nothing there invokes `uv`, `mkdocs`, `pnpm`, `npx`, `nx`, `ng` or `kiln`
-directly. A document may name a native command that is scoped to one project and
-that no verb covers, such as `pnpm exec nx serve <app>`, `pnpm exec nx g …` or
-`pnpm exec nx show project <name>`, where it says what the command is for.
+You do everything here through one program, `task`, and so do agents and CI, so
+CI runs nothing you cannot run yourself.
 
-The developer surface for this repo is exactly:
+No workflow step invokes `uv`, `mkdocs`, `pnpm`, `npx`, `nx`, `ng` or `kiln`
+directly. The workflow kiln wrote here makes two exceptions, both for Nx Cloud
+(section 8). For anything that `task validate`, `lint`, `test` or `build` does,
+use that command, and not the tool behind it. A document may name a native
+command that works on one project and that no `task` command covers, where it
+says what the command is for. Examples are `pnpm exec nx serve <app>`,
+`pnpm exec nx g …` and `pnpm exec nx show project <name>`. The `ci-entrypoint`
+check enforces this in every workflow file.
+
+These are your commands. A setting you turn on later may add one:
 
 | Verb | What it does |
 | -- | -- |
@@ -47,9 +70,17 @@ The developer surface for this repo is exactly:
 | `task validate` | The aggregate gate — lint, typecheck, test, docs build. Any failure fails. |
 | `task version` | Print the publishable projects' version, or bump it, stamp its CHANGELOG.md [Unreleased] section and format it (pass -- patch\|minor\|major\|x.y.z). |
 
-The CI surface, `ci:*`, is public only because a workflow step runs it from the
-command line, which go-task refuses for an internal task. It is CI's; a
-developer has no reason to call it:
+- Run `task sync` after a pull or a lock change. Outside CI it also updates the
+  lock file if you changed a manifest, such as `package.json`. `task setup`
+  does the same and then runs the setup steps this repository adds.
+- For `task kiln:apply`, a _drifted_ file is one of kiln's that someone edited,
+  and a _conflicting_ one is a file of yours where kiln wants to write its
+  own.
+- `task clean` asks before it removes anything. A script passes `--yes`. CI
+  never runs it.
+
+The `ci:*` commands are for CI, not for you. They are public only because `task`
+refuses to run an internal task from the command line:
 
 | Task | What it does |
 | -- | -- |
@@ -80,207 +111,305 @@ developer has no reason to call it:
 | `task ci:validate` | CI only: Run the checks that do not run Nx — Markdown, TOML and YAML formatting, kiln's checks, workflow security, the docs build; test-cloud or test-local run the Nx projects. |
 | `task ci:verify-release` | CI only: Install what consumers download, the tarballs of the release TAG. |
 
-Every other task is `internal: true`. The root `Taskfile.yml` holds wrappers
-only: each of its commands is a `task:` call into a `tasks/*.yml` namespace.
-kiln's render tests hold both halves of that, and that every gate stays
-reachable from `validate`; `kiln doctor`'s `generated` check fails a hand edit
-of either file.
+Here a _member_ is a project of this workspace, and a _peer cell_ is one set of
+peer dependencies that a library is tested with.
+
+**Adding your own work.** The root `Taskfile.yml` only calls tasks in
+`tasks/*.yml`, where the real commands are. Every task not listed above is
+`internal: true`, so you cannot run it directly. These files are kiln's, so you
+add to them in `.rn-forge/kiln/config.toml`:
+
+- `[tasks] includes` connects a task file of your own. kiln creates the file if
+  it is missing.
+- `[tasks.extra_refs]` makes a command such as `lint` also run your tasks, after
+  kiln's own. On `clean` they run first.
+- `[tasks.command_overrides]` replaces the command of one internal task. You
+  cannot replace a dependency audit, the licence check, the check on internal
+  version ranges or the secret scan, because that would turn it off unseen.
+
+For example, to make `task lint` run a script of yours, define a task `check` in
+`tasks/self.yml`. Then set both keys, in the `[tasks]` table that is already
+there, and run `task kiln:apply`:
+
+```toml
+[tasks]
+includes = [{ namespace = "self", taskfile = "tasks/self.yml" }]
+
+[tasks.extra_refs]
+lint = ["self:check"]
+```
 
 **Nx's AI configuration.** Do not run Nx's AI-config generator
-(`nx configure-ai-agents`, or an `nx init`/`nx migrate` step that offers it). It
-writes a block between `<!-- nx configuration start -->` and
-`<!-- nx configuration end -->` into `CLAUDE.md` and `AGENTS.md` that tells
-readers to run `pnpm nx …`, which this section forbids. If the block is present,
-delete the block, markers included.
+(`nx configure-ai-agents`, or an `nx init` or `nx migrate` step that offers it).
+It writes a block into `CLAUDE.md` and `AGENTS.md` that tells readers to run
+`pnpm nx …`, which this section forbids. If you find the block, between
+`<!-- nx configuration start -->` and `<!-- nx configuration end -->`, delete
+it, markers included.
 
 ## 2. One owner per file, or per block
 
-Every path kiln writes or reads has exactly one of these kinds:
+If two writers share the same lines, neither can tell an intended change from a
+mistake. So every file, or marked block inside a file, has one owner.
 
-| Kind | Owner | Written by | Recorded in `state.json` | Checked by |
-| -- | -- | -- | -- | -- |
-| **managed** | kiln | `kiln apply` | the file's SHA-256 | `generated`: drift if the file differs |
-| **block** | kiln (the fence); repo (the rest of the file) | `kiln apply` | the body's SHA-256 and the markers | `generated`: drift if the body differs |
-| **derived region** | kiln (the fence); repo (the rest of the file) | `task docs:generate`, `kiln new` and every kiln command that applies (`apply`, `upgrade`, `configure`) | nothing | `docs-generate`: stale if regenerating it from the repo's inputs differs |
-| **seeded** | repo, after the first write | `kiln apply`, once, when absent | creation only | nothing, including presence |
-| **scaffolded** | repo | `kiln new`'s scaffold step, once | its path, in `metadata.scaffolded`, by `kiln new` only | nothing |
-| **repo** | repo | never kiln | nothing | the repo's own tasks |
-| **input** | repo | the owner, or `task kiln:upgrade` | the hash of its parsed content, as `config_hash` | nothing compares it; `kiln apply` re-renders from it |
-| **baseline** | kiln | `kiln apply` | — (it is the record; it never hashes itself) | `generated` reads it |
-| **derived data** | kiln | kiln, at run time | nothing | nothing; gitignored |
+**kiln's.** An edit you make here is called _drift_, and `task lint` reports it:
 
-- A file has one kind, except that a file holding a **block** is otherwise
-  scaffolded or repo-owned (`.gitignore`, `AGENTS.md`), and a file holding a
-  **derived region** may also be managed (`mkdocs.yml`).
-- **Seeded** and **scaffolded** differ only in who writes them. A seeded file is
-  an apply artifact, so a later `kiln apply` recreates it if it is absent and
-  never touches it if present. A scaffolded file (`pyproject.toml`,
-  `README.md`, the first `libs/` and `apps/`) is written by `kiln new` before
-  its first apply, and never again.
-- `.tmp/` is the repo's scratch root: disposable, gitignored, removed by
-  `task clean`. Tests and tools write their output under it, and nothing kiln
-  or the repo keeps lives there.
-- Paths kiln neither writes nor reads (`.claude/**`, `.codex/**`, installed
-  skills) are not kiln's and have no kind.
-- The instruction files are **split by audience.** `README.md` is for people and
-  carries no agent directive. `AGENTS.md` and `CLAUDE.md` are owner files, and
-  kiln writes neither body. kiln adds one block to `AGENTS.md`, and the first
-  `kiln apply` creates the file holding that block alone. agentkit adds its
-  own blocks. No tool that adds a block owns the file, and kiln's checks read
-  only kiln's block.
+- _Managed_ files are kiln's as a whole: `Taskfile.yml`, `.editorconfig`,
+  `mkdocs.yml`, `.prettierrc`, `.nx/workflows/agents.yaml`,
+  `sonar-project.properties`, `.github/actions/setup`,
+  `.github/dependabot.yml`, the files kiln wrote in `tasks/` and
+  `.github/workflows/`, each `_structure.md` it wrote in `docs/`,
+  `docs/runbooks/releasing.md` and this page.
+- _Blocks_ are the lines between `BEGIN rn-forge kiln` and `END rn-forge kiln`
+  in `.gitignore`, `.prettierignore` and `AGENTS.md`. The rest of each file is
+  yours.
+- `.rn-forge/kiln/state.json` is kiln's record of all this, which section 7
+  explains. git ignores `backups/` and kiln's other working files there.
 
-Managed here: `Taskfile.yml`, `tasks/*.yml`, `.editorconfig`, `.prettierrc`,
-`.github/workflows/*.yml`, `.github/actions/setup`, `mkdocs.yml`,
-`sonar-project.properties` and this file. `.rn-forge/kiln/state.json` is
-generated and committed, and never hashes itself.
+**Built from your pages.** A _derived region_ is a marked part of a file that
+`task docs:generate` writes from what is in the repository. One that is out of
+date is not drift: run the command again. They are the navigation in
+`mkdocs.yml` (`BEGIN derived nav`), the board in `docs/specs/index.md`
+(`BEGIN derived board`), the epic list, the summary table on each epic and
+feature page, and the scope of each release page (`BEGIN derived scope`).
 
-Blocks here: the `# BEGIN rn-forge kiln` region in `.gitignore` and
-`.prettierignore`, and the `<!-- BEGIN rn-forge kiln -->` region in `AGENTS.md`.
+**Yours.** Everything else. kiln started some of these files and never changes
+one that is there:
 
-Derived regions here: the `# BEGIN derived nav` region in `mkdocs.yml`, the
-`<!-- BEGIN derived board -->` region in `docs/specs/index.md` and the
-`<!-- BEGIN derived scope -->` region in each release page.
+- _Scaffolded_ files were written once by `kiln new` and never come back if you
+  delete them: `README.md`, `pyproject.toml`, `package.json`, `nx.json`,
+  `libs/` and `apps/`.
+- _Seeded_ files are written again by `task kiln:apply` if they are missing:
+  `docs/_areas.yml`, the list of docs areas, where you can add your own;
+  `docs/index.md` and each area's `index.md`; and the formatters' settings,
+  `.mdformat.toml`, `.taplo.toml` and `.yamlfmt.yaml`.
+- `.rn-forge/kiln/config.toml` and `scripts/` are yours from the start.
 
-Seeded here: `README.md`, `docs/_areas.yml`, `docs/_structure.md`, each area's
-`_structure.md` and `index.md`, and `docs/index.md`.
+`kiln doctor`, which `task lint` runs, neither requires your files nor compares
+them with what kiln first wrote. It only checks their content, as section 5
+says.
 
-Repo-owned: `pyproject.toml`, `package.json`, `libs/`, `apps/` and `scripts/**`.
-After scaffolding, the quality checks of `kiln doctor` run over repository-owned
-content; `kiln doctor` does not require seeded files to remain present or
-compare any with scaffold defaults. Repository validation tasks may check these
-independently.
+- `README.md` is for people and gives agents no instructions. `AGENTS.md` and
+  `CLAUDE.md` are for agents. kiln adds one block to `AGENTS.md`, and creates
+  the file with that alone if it is missing. Other tools, such as agentkit,
+  may add blocks of their own. None of them owns the file.
+- `.tmp/` is for anything disposable. git ignores it, `task clean` removes it,
+  and tests and tools write their output there.
+- `.claude/`, `.codex/` and installed skills are not kiln's. It neither writes
+  nor reads them.
 
-To change a managed file, change `.rn-forge/kiln/config.toml` and run
-`kiln apply`. To change what kiln renders, change kiln's templates: every
-shipped archetype × flag cell is rendered, validated, and approved by the owner
-before the change is done.
+**If you edited a kiln file,** `task kiln:diff -- <path>` shows the difference.
+`task kiln:apply -- --force <path>` discards your edit and keeps a copy in
+`.rn-forge/kiln/backups/`. To keep the edit, it has to be made in kiln:
+[Recovering from drift](../../docs/runbooks/recovering-from-drift.md) explains
+how. If an apply fails, kiln puts back every file it wrote.
+
+**Epics and releases** are in folders of ten, such as `docs/specs/epics/E1-E10/`
+and `docs/releases/R1-R10/`. The `_structure.md` in `docs/specs/` and
+`docs/releases/` has the rules. `[docs] work = false` turns both off.
 
 ## 3. The dependency set
 
-A `node-lib` repository declares no rn-forge library: its root `pyproject.toml`
-carries only kiln's tooling and the docs group, and its code dependencies are
-pnpm's.
+This repository declares no rn-forge library. The root `pyproject.toml` holds
+only the docs and checking tools and has no `[project]` table. What your code
+depends on is in `package.json`, and pnpm installs it.
 
-kiln is not a dependency. `[kiln] ref` in `config.toml` pins it, and `task` runs
-it with `uvx` in its own environment (kiln ADR-0006). A repository's lock holds
-none of kiln's dependencies, and kiln's pykit pins never constrain the
-repository's.
+**Where the version is.** Each library you publish has it in its `package.json`,
+and all of them have the same one. `task version` changes it.
 
-To move the pin to another ref (a tag, a branch or a SHA, higher or lower), run
-`task kiln:pin -- <ref>`. It checks that the ref resolves, sets `[kiln] ref` to
-its commit and a branch or tag name as `[kiln] track`, and re-renders with the
-kiln at that ref, so the move is one reviewable diff. When `track` is a release
-tag, `kiln doctor` names the release; a tag does not move, so name the next one
-to move on. Do not edit the ref by hand: `task kiln:apply` would then run the
-old kiln.
+**kiln itself is not a dependency.** `[kiln] ref` in
+`.rn-forge/kiln/config.toml` names the exact version this repository uses, its
+_pin_. `task` runs that version in an environment of its own, so what kiln needs
+never limits what you can install.
 
-To move to a newer kiln, run `task kiln:upgrade -- <ref>`. The kiln at that ref
-pins itself, re-resolves `config.toml` against its own defaults (a key edited
-here is kept as an override, and a config from an older `schema_version` is
-migrated), applies its standard, and runs `task setup`, `task format` and
-`task validate`. It leaves this repository's rn-forge requirements as they are.
-It needs a clean working tree. A failure restores the previous pin, files and
-locks; `task kiln:upgrade FORCE=1 -- <ref>` keeps an applied upgrade so you can
-fix what `task validate` reports.
+To move to a newer kiln, commit your work and run `task kiln:upgrade -- <ref>`,
+where `<ref>` is a branch, a tag or a commit. Without one it follows the branch
+or tag recorded as `track`. It moves the pin, brings `config.toml` up to date
+with your values kept, writes the new files, and runs `task setup`,
+`task format` and `task validate`. If a step fails, it restores the old pin,
+files and locks. To keep an upgrade that only these last commands reject, and
+fix it yourself, add `FORCE=1`, as in `task kiln:upgrade FORCE=1 -- <ref>`.
 
-Use `task kiln:pin` to take a kiln's files without the gate: to try a kiln fix
-before you commit to it, to go back to an older ref, or while this repository
-cannot pass a newer kiln's checks. It neither validates nor restores, so run
-`task validate` after it. `task kiln:apply` re-renders with the kiln already
-pinned.
+`task kiln:pin -- <ref>` only moves the pin, up or down, and writes the files.
+Use it to try a kiln fix, to go back, or while this repository cannot pass a
+newer kiln's checks. It checks and restores nothing, so run `task validate`
+afterwards. A tag does not move, so to go on from a release, name the next one.
+Do not edit `ref` by hand: `task kiln:apply` would then run the old kiln.
 
 ## 4. The import boundary
 
-A `node-lib` repository has no `.importlinter`. The boundaries between its
-projects are the repository's own, in the `@nx/enforce-module-boundaries` rule
-of `eslint.config.mjs`, and `task lint` runs them.
+You decide which of your projects may import which. Write that in the
+`@nx/enforce-module-boundaries` rule of `eslint.config.mjs`, and `task lint`
+checks it. There is no `.importlinter` here, because it is for Python code.
 
-## 5. What CI checks, and what it does not
+## 5. What `task validate` proves
 
-CI runs the pinned kiln read-only: it never runs `kiln apply` and never writes a
-generated file. `task validate` runs `kiln doctor` on every run;
-`kiln doctor --full` runs where the workflow asks, through `lint` with the
-`KILN_DOCTOR_FULL` task variable set. `[ci] doctor_full` chooses where: every
-run by default, or, as `default-branch`, only pushes to the default branch and
-dispatch. Branch protection requires `ci-ok` and nothing else.
+`task validate` is the gate: what must pass before you merge. It needs only
+`task setup` first, and no installed kiln. It proves that:
 
-`task validate` proves: the archetype's dependency set is present, allowed, and
-a pinned URL or a range with a ceiling; the task layout and validate gate are
-intact; no workflow step invokes a wrapped tool; the docs tree matches
-`docs/_areas.yml`; the derived nav is current; no link or anchor is broken;
-**every managed file and block still hashes to the value committed in
-`.rn-forge/kiln/state.json`**; the tests pass; and the docs site builds
-`--strict`.
+- TypeScript, Markdown, TOML and YAML are formatted, each by one tool so that no
+  two undo each other's work, and ESLint finds no fault;
+- every project passes its type check and its tests;
+- no locked dependency you ship has a known vulnerability or, unless you turned
+  that check off, a licence you deny;
+- the workflows have no mistake or known security problem, and the docs site
+  builds with `--strict`;
+- none of kiln's own checks, below, reports an error.
+
+To fix a vulnerable dependency, raise its version in `package.json` and run
+`task sync`.
+
+**kiln's checks.** `task lint` runs them as `kiln:doctor`. A message gives the
+file and what is wrong. Where it says `kiln apply`, run `task kiln:apply`. If it
+says that a file has drifted, first read section 2, "If you edited a kiln file".
+
+| Check | What it protects | How to fix it |
+| -- | -- | -- |
+| `generated` | kiln's files and blocks are what kiln last wrote | [If you edited a kiln file](#2-one-owner-per-file-or-per-block), in section 2 |
+| `task-layout` | the task files and tasks you connect to kiln's exist, and do not call each other in a loop | correct `[tasks]`, or your task file |
+| `ci-hooks` | the actions and workflows you connect to CI exist and can be called | add the file, or correct `[ci.hooks]` or `[[ci.jobs]]` |
+| `kiln-pin` | the kiln that runs is the one you pinned | run kiln through `task`; move the pin with `task kiln:pin -- <ref>`. If `track` is a release tag, the check also names the release, which needs no fix |
+| `config-comments` | the comments in `config.toml` are kiln's own | `task kiln:apply`, which keeps your values and drops comments you added |
+| `rn-forge-deps` | the root `pyproject.toml` has no rn-forge library and no `[project]` table | follow [section 3](#3-the-dependency-set) in the file the message names |
+| `nx-version` | your Nx is not older than kiln's files need | run the `nx migrate` command in the message |
+| `ci-entrypoint` | no workflow step calls a tool that `task` covers | call the `task` command; if there is none, add a task of your own |
+| `ci-pins` | your own workflows cannot change without you, or do more than they need | pin each action to a full commit SHA, and give each job `permissions:` |
+| `docs-structure` | each docs area exists, and each page has the name and place its area asks for | read `docs/_structure.md`, then rename or move the page |
+| `docs-generate` | the navigation, the board and the tables built from your pages are current, and epic, feature and release pages have valid metadata | `task docs:generate`, or correct the page the message names |
+| `docs-site` | every link and heading anchor in the docs works, and every page can be reached | correct the link; for an unreachable page, `task docs:generate` |
+| `release-evidence` | with that check on, the newest shipped release has its `security.md` | `task release:evidence -- <run-id> <n>` |
+
+The first three also undo a `task kiln:apply` that leaves an error. The others
+are about your own content, so they fail the gate and leave an apply alone.
 
 ## 6. What `kiln doctor --full` adds
 
-Exactly one question `kiln doctor` cannot ask without `--full`: whether a newer
-kiln, or an edited config, would now render something different from what is
-committed. kiln is modules under one contract — each owns its config section,
-its `artifacts()` and its `checks()` — and `kiln doctor` collects every module's
-findings into one report. Full verification checks managed artifacts against a
-fresh render; it does not compare repository-owned files with scaffold defaults.
+The gate compares kiln's files with what kiln last wrote, so it cannot see that
+you changed `config.toml` and forgot to apply it, or that a newer kiln would
+write something else. `kiln doctor --full` renders each of kiln's files again
+and compares. It leaves your own files out.
+
+CI does this on every run or, with `[ci] doctor_full = "default-branch"`, only
+on a push to the default branch and when you start CI by hand. To do it
+yourself, run `task lint KILN_DOCTOR_FULL=1`. If it reports a difference, run
+`task kiln:apply` and commit the result.
 
 ## 7. The state baseline
 
-`.rn-forge/kiln/state.json` is generated and committed. It holds, per artifact,
-the repo-relative path, the kind, and a SHA-256 — of the whole file for managed
-artifacts, of the body for blocks — plus the exact fence markers for blocks, and
-a creation record for seeded files, whose presence is not enforced. Its metadata
-records `config_hash`, `kiln_ref` (the `[kiln] ref` it was rendered with) and
-`migrations` (the sorted IDs of the migrations that have run or found nothing to
-do), and it never contains an entry for itself. `scaffolded` lists the paths
-`kiln new` wrote that no artifact owns; nothing checks them.
+To notice an edit to one of its files, kiln has to remember what it wrote. That
+record, the _baseline_, is `.rn-forge/kiln/state.json`. Commit it together with
+the files it describes, because CI compares the two, and never edit it by hand.
 
-`kiln doctor`'s `generated` check reads it without rendering anything.
+It holds the path, kind and SHA-256 of each managed file. For a block, it holds
+the markers and the hash of the text between them, and for a seeded file only
+that kiln created it. It has no entry for itself. Its `metadata` records
+`kiln_ref`, the kiln that wrote the files; `config_hash`, for what `config.toml`
+held; `migrations`, the sorted IDs of the steps that have brought the repository
+up to date or found nothing to do; and `scaffolded`, the files `kiln new` wrote,
+which nothing checks.
 
-## 8. Configuration
+## 8. CI shape
 
-`.rn-forge/kiln/config.toml` is the one committed input. Kiln owns only its
-`.rn-forge/kiln/` namespace and ignores sibling directories. It is sparse: a key
-set here is active, and every other key is commented out with kiln's current
-default, which it follows. `kiln new --config <path>` reads a local file as the
-starting choices and does not record it. `kiln apply` and `kiln doctor` read
-only the committed file. `task kiln:upgrade` re-renders it with the kiln it
-moves to, keeping the keys set here.
+There is one workflow, `ci.yml`, and one check for branch protection to require
+before a merge: `ci-ok`, and nothing else. Nothing is released until every
+required check has passed.
 
-## CI checks
+The stages run in this order: `validate`, then `test-local` or `test-cloud`,
+`smoke`, `sonar`, `release`, `verify-release`, `docs` and `ci-ok`. `validate`
+checks formatting, the workflows, kiln's checks and the docs build, and the next
+stage runs Nx's lint, tests and build on the projects a change affects, on a
+GitHub runner or on Nx Cloud's machines. CI does not run the dependency audit or
+the licence check. Only `task validate` on your machine does, so run it before
+you merge. The two Nx Cloud commands CI calls directly are `nx start-ci-run` and
+`nx fix-ci`. A change only to documentation skips the test and Sonar jobs.
 
-Switch a configured check in `[ci.checks]`; see the CI architecture page for the
-model.
+CI runs the pinned kiln read-only. It never runs `task kiln:apply`, never writes
+a generated file or a lock file, and never commits to `main`.
+
+`ci.yml` runs only for `main` and pull requests into it. If you work on a branch
+for weeks, open a draft pull request so that it gets CI.
+
+**Sonar** has to pass, not only run. The job is skipped, and counts as passed,
+for a pull request from a fork or from Dependabot, which cannot see
+`SONAR_TOKEN`, and when an earlier job failed, which stops the merge itself.
+
+**Actions.** An action is someone else's code that runs with your token. So
+every outside action is pinned to a commit SHA, and every job has the least
+`permissions:` it needs. A checkout sets `persist-credentials: false`, except in
+`release`, which pushes the tag. Only `release` has `attestations: write`, and
+only `release`, `docs` and the optional `scorecard` have `id-token: write`.
+
+The SHAs in kiln's files move when you upgrade kiln, and changing one by hand is
+drift. Dependabot ignores those. It updates the actions in your own workflows
+and your `uv` and `npm` dependencies, in files that are yours.
+
+**Your own jobs.** To add a job that `ci-ok` waits for, write a workflow and
+name it under `[[ci.jobs]]`. Keep a separate workflow only for a scheduled run,
+or one that nothing waits for.
+
+**Releasing.** [Releasing](../../docs/runbooks/releasing.md) has the steps.
+Write the ones that are this repository's own in
+[releasing-repo.md](../../docs/runbooks/releasing-repo.md). The rules are:
+
+- You choose the version in a pull request. As work closes, write its notes
+  under `## [Unreleased]` in `CHANGELOG.md`. Then run
+  `task version -- <patch|minor|major|x.y.z>`, which moves them under
+  `## [x.y.z] - YYYY-MM-DD`, and changes nothing if there are none. It makes
+  no commit or tag. Commit the result and merge.
+- A release runs only on `main`. The published GitHub release is the record of
+  what shipped, not the tag. A version that has one is skipped, and a tag
+  without one is unfinished, so you can run a failed release again.
+- Before it publishes, `release` attests each tarball and its SBOM, a CycloneDX
+  list of what it contains. An attestation is a signed statement of where a
+  file was built. The GitHub release carries the tarballs and SBOMs.
+- `release` does not publish to npm, because `[ci] release` is `nx-dispatch`
+  here and not `npm`. It publishes the GitHub release last.
+
+**Dependabot and releases.** Dependabot opens its pull requests against `main`.
+Never merge one there, because `main` publishes. Take them into the release
+branch, the one that carries the next release's updates, notes and version, as
+[`docs/runbooks/releasing.md`](../../docs/runbooks/releasing.md) says. A
+security update does not wait for the next release: it ships in a patch release
+of its own.
+
+### CI checks
+
+The last column says when a check runs: **S**, always; **D**, when the
+repository calls for it; **C**, as the key named there says. An _umbrella
+release_ is one GitHub release for a whole release page in `docs/releases/`.
 
 | Check | Verb | Switch and key |
 | -- | -- | -- |
 | Markdown, TOML and YAML formatting | `task lint` | S |
 | `kiln doctor` | `task lint` | S; `--full` per `[ci] doctor_full`, default `every-run` |
 | zizmor, actionlint | `task lint` | S |
-| `pnpm-audit` | `task node:lint:audit` | S |
-| Nx lint, typecheck, test, build | `task node:*`, `task ci:test` | S |
+| `pnpm-audit` | `task lint` | S, but not in CI |
+| Nx lint, test, build | `task ci:test` | S |
 | Docs strict build | `task docs:build` | D: every repository |
 | `dependency-review` | action | S |
 | Sonar | `sonar` job | C: `[ci] sonar`, default `true` |
-| Release | `release` job | C: `[ci] release`, default `tag-exists`; `pypi` for `python-lib`; `nx-dispatch` or `npm` for `node-lib`; `none` |
+| Release | `release` job | C: `[ci] release`, default `nx-dispatch`; the other choices are `npm` or `none` |
 | `verify-release` | `task ci:verify-release` | D: a release mode other than `none` |
 | Docs deploy | `docs` job | D: every repository |
 | Package tarballs | `task ci:smoke` | S |
 | `ci-ok` | none | S |
-| `licenses` | `task node:lint:licenses` | C: `[ci.checks] licenses`, default `true`; a table sets `deny` and `ignore` |
+| `licenses` | `task lint` | C: `[ci.checks] licenses`, default `true`; a table sets `deny` and `ignore`. Not in CI |
 | `secret-scan` | `task ci:secret-scan` | C: `[ci.checks] secret-scan`, default `true` |
-| `internal-ranges` | `task ci:internal-ranges` | D: two or more workspace members |
+| `internal-ranges` | `task ci:internal-ranges` | S |
 | `umbrella-release` | `task ci:release:umbrella` | C: `[ci.checks] umbrella-release`, default `false` |
 | `release-evidence` | `task ci:release:evidence` | C: `[ci.checks] release-evidence`, default `false` |
 | `scorecard` | none | C: `[ci.checks] scorecard`, default `false`; public repositories only |
 
 ### Security controls
 
-What a release's evidence record reports for each security control. A control
-this repository does not run is recorded `not run`.
+With `[ci.checks] release-evidence` on, each release records how these controls
+went, and one that this repository does not run as `not run`. The second column
+says what a control does when it finds a problem.
 
 | Control | Effect | Result from | Evidence |
 | -- | -- | -- | -- |
 | Dependency audit (`pnpm-audit`) | fails the build | the conclusion of the job that runs `task lint` | that job's URL and the step name |
 | Licence inventory (`licenses`) | fails the build | the conclusion of the job that runs `task lint` | that job's URL and the step name, with the deny list in force |
-| Source scan (Nx lint, typecheck, test, build) | fails the build | the conclusion of the job that runs `task lint` | that job's URL and the step name |
+| Source scan (Nx lint, test, build) | fails the build | the conclusion of the job that runs `task lint` | that job's URL and the step name |
 | Secret scan (`secret-scan`) | fails the build | the `secret-scan` job's conclusion | the job's URL |
 | Push protection | blocks the push | not read by CI: recorded `not checked` and filled when the page is rendered | the API call and its date |
 | SBOM | reports only | a `*.cdx.json` asset on each package's GitHub release | the release URL and the asset names |
@@ -288,98 +417,97 @@ this repository does not run is recorded `not run`.
 | `SECURITY.md` | reports only | the file exists at the repository root at the pushed commit | its path |
 | Scorecard (`scorecard`) | reports only | the newest `scorecard.yml` run on the default branch | its run URL, score, version and the commit it scored |
 
-A repository-owned workflow is allowed only for a scheduled or non-gating run;
-it keeps its own action pins current through Dependabot, which ignores the
-actions kiln pins.
+The record takes the first three from the `validate` job, which runs none of
+them here, so for these it does not show that the check passed.
 
-**Dependabot and releases.** Dependabot pull requests open against `main` and
-are never merged there, because `main` publishes. A release branch absorbs them
-before the cut, as the rendered `docs/runbooks/releasing.md` says. A security
-update is the exception: it ships in a patch release of its own, not held for
-the next cut.
+## 9. Configuration
 
-## 9. What a node-lib repository declares
+One file, `.rn-forge/kiln/config.toml`, says what this repository is. Edit it
+and run `task kiln:apply`.
 
-kiln renders the CI; the repository declares what that CI runs. None of this is
-generated after `kiln new`, and `kiln doctor` reads none of it.
+- Only the keys you set are active. kiln writes every other one commented out,
+  with its default and what it does, so a better default in a newer kiln
+  reaches you.
+- kiln refuses an unknown key or a value of the wrong type, and names it.
+- kiln reads only the committed file. One given to `kiln new --config <path>`
+  supplied the first choices and is not recorded.
+- Under `.rn-forge/`, only `kiln/` is kiln's. Folders beside it belong to other
+  tools.
 
-**In `nx.json`.** `kiln new` writes these once; keep them.
+## 10. What a node-lib repository declares
 
-- `release`: `projects` holds `tag:publishable`, `version.preVersionCommand`
-  builds those projects (and runs `patch-package-exports` for any that declare
-  it), and `changelog.workspaceChangelog.createRelease` is `false`.
+kiln writes the CI, and you say what it runs, in your own `nx.json` and in each
+project's `project.json` and `package.json`. kiln never changes these settings
+after `kiln new`, and `kiln doctor` reads none of them. So a mistake here shows
+up only when CI or a release needs the setting.
+
+**In `nx.json`.** Keep what `kiln new` wrote:
+
+- `release`: `projects` holds `tag:publishable`. `version.preVersionCommand`
+  builds those projects, and runs `patch-package-exports` for any that declare
+  it. `changelog.workspaceChangelog.createRelease` is `false`.
 - `targetDefaults.pack` depends on `build` and packs `dist/<project>` into
-  `dist/tarballs/`. `targetDefaults.verify-dist` depends on `pack`, is not
-  cached, and checks the packed manifest.
+  `dist/tarballs/`.
+- `targetDefaults.verify-dist` depends on `pack`, is not cached, and checks the
+  packed manifest.
 
-Add `nxCloudId` when the repository moves to Nx Cloud.
+Add `nxCloudId` when you move to Nx Cloud.
 
-**In each publishable project's `project.json`.** The tag `publishable`, and the
-targets `"pack": {}` and `"verify-dist": {}`, which take their commands from
-`targetDefaults`. The project generator also adds the project's name to
-`release.projects`, and it can stay there. Without the tag, `task version` finds
-no publishable project and a release fails in its state step, before anything is
-pushed. With the tag but without `pack`, a release fails in its verify step,
-before anything is pushed, with `No tarball in dist/tarballs`.
+**In the `project.json` of each project you publish.** Add the tag `publishable`
+and the targets `"pack": {}` and `"verify-dist": {}`, which take their commands
+from `targetDefaults`. The project generator also adds the project's name to
+`release.projects`, and it can stay there.
 
-**Releasing.** A release follows a version bump made in a pull request. Write
-the release notes under the `## [Unreleased]` heading of `CHANGELOG.md` as work
-closes. Then run `task version -- <patch|minor|major|x.y.z>`
-(`nx release version`, no commit or tag), which moves those notes under a new
-`## [x.y.z] - YYYY-MM-DD` heading and stops before any bump when the section is
-missing or empty; commit the changed `package.json` files and `CHANGELOG.md`,
-and merge. `task version` with no argument prints the version. On the push to
-the default branch, `release` tags `v<version>`, creates the GitHub Release with
-the tarballs and publishes it; it does not publish to npm. Each released
-package's GitHub Release carries its tarball and a CycloneDX SBOM, both attested
-before anything is published. CI never commits. A version whose GitHub Release
-is published is skipped.
+- Without the tag, `task version` finds no publishable project, and a release
+  fails in its state step.
+- With the tag but without `pack`, a release fails in its verify step, with
+  `No tarball in dist/tarballs`.
 
-**For a publishable library's consumer check.** Add `"verify-consumer": {}` to
-its `project.json`, which takes its command from `targetDefaults`, and declare
-the peer matrix under `workspace-ci.consumer` in its `package.json`: the
-`dependencies` and `preload` every cell shares, the `cells` (each with its own),
-and an optional `hook`. `task ci:consumer` installs the packed tarball into one
-fixture per cell and imports every entry point. A hook is one `.mjs` file that
-runs inside the fixture, so its bare imports resolve to the installed tarball
-and the cell's dependencies; it imports no sibling file. `dist-resolve` keeps
-the matrix out of the published manifest.
+Either way it fails before anything is pushed.
 
-**Targets CI runs.** `lint`, `test` (writing lcov under `coverage/`), `build`
-and `e2e` (`e2e-ci` on Nx Cloud), on the affected projects. Optional, declared
-per project: `verify-consumer` (a check that runs against the packed tarballs;
-`package`, the release and `verify-release` run it wherever it is declared),
-`patch-package-exports`, and, for the Pages site, `compodoc` (output
-`dist/compodoc/<project>`) and `build-storybook` (output
-`dist/storybook/<project>`), published under `api/` and `storybook/`.
+**Targets CI runs.** On the projects a change affects, CI runs `lint`, `test`
+(which writes lcov under `coverage/`), `build` and `e2e` (`e2e-ci` on Nx Cloud).
+A project may also declare:
 
-**Variables and secrets.**
+- `verify-consumer`, a check that runs against the packed tarballs. The
+  `package` step, the release and `verify-release` run it wherever it is
+  declared.
+- `patch-package-exports`.
+- `compodoc`, with its output in `dist/compodoc/<project>`, and
+  `build-storybook`, with its output in `dist/storybook/<project>`. The docs
+  site publishes them under `api/` and `storybook/`.
+
+**The consumer check.** It shows that a library works for whoever installs it,
+with each set of peer dependencies you support. Add `"verify-consumer": {}` to
+the library's `project.json`, which takes its command from `targetDefaults`, and
+describe the sets under `workspace-ci.consumer` in its `package.json`:
+
+- `dependencies` and `preload` are shared by every set, and `cells` lists the
+  sets, each with its own. `task ci:consumer` installs the packed tarball into
+  one test project per cell and imports every entry point.
+- `hook` is optional. It names one `.mjs` file that runs inside that test
+  project, so its bare imports resolve to the installed tarball and the cell's
+  dependencies. It imports no file beside it.
+- `dist-resolve` keeps all this out of the manifest you publish.
+
+**Variables and secrets.** Set these on GitHub:
 
 | Name | Kind | Used by | Meaning |
 | -- | -- | -- | -- |
-| `USE_NX_CLOUD` | variable | `ci.yml` | `true` runs `test-cloud` on Nx Cloud agents; anything else runs `test-local`. A dispatch's `use-nx-cloud` input decides instead |
-| `NX_CLOUD_AGENTS` | variable | `test-cloud` | agent count; optional, default 3 |
+| `USE_NX_CLOUD` | variable | `ci.yml` | `true` runs `test-cloud` on Nx Cloud agents; anything else runs `test-local`. If you start the workflow by hand, its `use-nx-cloud` input decides instead |
+| `NX_CLOUD_AGENTS` | variable | `test-cloud` | how many agents; optional, default 3 |
 | `NX_CLOUD_ACCESS_TOKEN` | secret | `test-cloud` | the Nx Cloud access token |
 | `SONAR_TOKEN` | secret | `sonar` | the SonarCloud token |
 | `RELEASE_APP_CLIENT_ID` | variable | `release` | the release GitHub App's client ID |
 | `RELEASE_APP_PRIVATE_KEY` | secret | `release` | the release GitHub App's private key |
 
-**Once per repository.**
+**Once per repository.** kiln cannot do this for you:
 
-- GitHub Pages: Settings, Pages, Source: GitHub Actions. The `docs` job deploys
-  from `main`.
-- Branch protection or a ruleset on `main` requires the `ci-ok` check and
+- GitHub Pages: under Settings, Pages, set Source to GitHub Actions. The `docs`
+  job deploys from `main`.
+- Branch protection, or a ruleset, on `main` requires the `ci-ok` check and
   nothing else.
 - The release pushes its tag as a GitHub App with Contents read and write.
-  Install it on the repository and make it an `Always` bypass actor on any
-  ruleset that blocks direct pushes. Use no deploy key or personal access
-  token.
-
-**Action pins.** The `uses:` SHAs in generated files are kiln's. They move when
-kiln's `core/pins.toml` changes and the repository moves `[kiln] ref` and runs
-`kiln apply`. Editing one is drift: `kiln doctor` fails, `kiln apply` refuses,
-and `kiln apply --force <path>` restores kiln's SHA, keeping a backup under
-`.rn-forge/kiln/backups`. Dependabot's `npm` and `uv` pull requests edit
-`package.json`, `pnpm-lock.yaml` and `pyproject.toml`, which kiln does not
-manage, so they are not drift. The generated `dependabot.yml`'s `github-actions`
-block at `/` ignores the actions kiln pins, for the same reason.
+  Install the app on the repository, and make it an `Always` bypass actor on
+  any ruleset that blocks direct pushes. Use no deploy key and no personal
+  access token.

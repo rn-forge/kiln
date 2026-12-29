@@ -219,7 +219,7 @@ _ARCHITECTURE_BULLET = (
     "  [kiln's architecture baseline](docs/adr/kiln/index.md). A departure from one\n"
     "  of its records is an ADR of this repo's own, never an edit there.\n"
 )
-_ARCHITECTURE_HEADING = "## 9. kiln's architecture baseline"
+_ARCHITECTURE_HEADING = "## 10. kiln's architecture baseline"
 
 
 @pytest.mark.parametrize(
@@ -235,7 +235,7 @@ def test_the_block_and_standard_point_at_the_records_when_they_render(
     assert block.index("**Docs rules:**") < block.index("**Architecture:**")
     assert block.index("**Architecture:**") < block.index("**Briefs:**")
     assert standard.count(_ARCHITECTURE_HEADING) == 1
-    assert standard.index(_ARCHITECTURE_HEADING) < standard.index("\n## CI checks")
+    assert standard.index("\n## 9. ") < standard.index(_ARCHITECTURE_HEADING)
 
 
 def test_no_records_means_no_pointer(tmp_path: Path) -> None:
@@ -520,12 +520,12 @@ def test_node_lib_validate_paragraph_drops_ruff_and_pyright(
     assert "pyright" in python_app
 
 
-def test_node_lib_standard_has_no_uv_sources_or_component_library_text(
+def test_node_lib_standard_has_no_uv_sources_text(
     tmp_path: Path,
 ) -> None:
     standard = _rendered(_node_lib(tmp_path / "lib"))[STANDARD]
     python_app = _rendered(_new(tmp_path / "app", ArchetypeName.PYTHON_APP))[STANDARD]
-    for text in ("[tool.uv.sources]", "component-library"):
+    for text in ("[tool.uv.sources]", "no-sources"):
         assert text in python_app
         assert text not in standard
 
@@ -620,7 +620,7 @@ def test_python_cells_carry_no_node_lib_text(tmp_path: Path, archetype: str) -> 
     )
 
 
-NODE_LIB_DECLARES_HEADING = "## 9. What a node-lib repository declares"
+NODE_LIB_DECLARES_HEADING = "## 10. What a node-lib repository declares"
 NODE_LIB_DECLARED_NAMES = (
     "nx.json",
     "release",
@@ -643,7 +643,7 @@ NODE_LIB_DECLARED_NAMES = (
 
 
 def _declares(root: Path) -> str:
-    return _section(_rendered(root)[STANDARD], 9)
+    return _section(_rendered(root)[STANDARD], 10)
 
 
 def test_only_a_web_app_standard_names_ngkit_dependencies(tmp_path: Path) -> None:
@@ -674,7 +674,7 @@ def test_release_none_drops_the_release_app_rows(tmp_path: Path) -> None:
     config.write_text(
         config.read_text(encoding="utf-8") + 'release = "none"\n', encoding="utf-8"
     )
-    off = _section(_rendered(root)[STANDARD], 9)
+    off = _section(_rendered(root)[STANDARD], 10)
     assert "| `RELEASE_APP_CLIENT_ID` |" in on
     assert "| `RELEASE_APP_PRIVATE_KEY` |" in on
     assert "RELEASE_APP" not in off
@@ -701,7 +701,7 @@ def test_node_standard_forbids_nxs_ai_block(tmp_path: Path) -> None:
         ArchetypeName.PYTHON_WEB_APP,
     ),
 )
-def test_other_archetypes_render_no_section_nine(
+def test_other_archetypes_render_no_node_lib_declarations(
     tmp_path: Path, archetype: str
 ) -> None:
     root = _root(tmp_path, archetype)
@@ -715,7 +715,7 @@ def test_other_archetypes_render_no_section_nine(
             encoding="utf-8",
         )
     standard = _rendered(root)[STANDARD]
-    assert "\n## 9. What a node-lib" not in standard
+    assert "What a node-lib" not in standard
     for token in ("publishable", "RELEASE_APP", "verify-dist"):
         assert token not in standard, token
 
@@ -919,7 +919,7 @@ def test_node_lib_standard_drops_the_dry_run_advice(
 
 def test_npm_standard_names_the_trusted_publisher(tmp_path: Path) -> None:
     for standard in _node_standards(tmp_path / "npm", "npm"):
-        items = [_squash(item) for item in _section(standard, 9).split("\n- ")]
+        items = [_squash(item) for item in _section(standard, 10).split("\n- ")]
         publisher = [item for item in items if "environment `npm`" in item]
         assert publisher, "environment `npm`"
         assert "`ci.yml`" in publisher[0]

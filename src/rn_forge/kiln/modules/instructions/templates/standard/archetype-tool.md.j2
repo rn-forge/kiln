@@ -1,4 +1,5 @@
-- **Archetype:** `python-tool` — a `python-app` that installs itself as a tool: one uv
-  package, `src/` layout, pytest, ruff and pyright at the root, GitHub Actions,
-  a command line declared in `.rn-forge/kiln/config.toml` rather than assembled
-  by hand, and the lifecycle verbs declared in `[lifecycle]`.
+- **Archetype:** `python-tool`, the kind of repository this is: a command-line
+  tool that installs and upgrades itself. It holds one uv package with a `src/`
+  layout, and pytest, ruff and pyright run at the root. You declare its command
+  line in `.rn-forge/kiln/config.toml` instead of assembling it by hand, and the
+  commands that install it in the `[lifecycle]` table there.

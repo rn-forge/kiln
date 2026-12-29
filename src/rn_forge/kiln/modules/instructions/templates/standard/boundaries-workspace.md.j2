@@ -1,5 +1,5 @@
-The only rn-forge packages this repo may import are {% for library in allowed_libraries %}`{{ library }}`{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %}. Every other rn-forge component — kiln included — is a
-subprocess or nothing. Workspace packages are also independent of each other,
-because they are released separately. `.importlinter` states both as contracts
-and `task lint` runs them.
-
+The only rn-forge packages you may import are the ones section 3 lists. Run any
+other rn-forge component, kiln included, as a separate program, or do not use it.
+The packages here do not import each other either, because each is released
+separately. With `import_contracts = "own"` under `[archetype]` you write the
+import contracts yourself, and kiln keeps only the list of packages.

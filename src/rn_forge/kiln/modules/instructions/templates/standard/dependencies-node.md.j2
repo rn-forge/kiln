@@ -1,3 +1,3 @@
-A `node-lib` repository declares no rn-forge library: its root `pyproject.toml`
-carries only kiln's tooling and the docs group, and its code dependencies are
-pnpm's.
+This repository declares no rn-forge library. The root `pyproject.toml` holds
+only the docs and checking tools and has no `[project]` table. What your code
+depends on is in `package.json`, and pnpm installs it.

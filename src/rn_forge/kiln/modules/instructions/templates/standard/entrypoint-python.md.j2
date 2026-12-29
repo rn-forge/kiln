@@ -1,2 +1,2 @@
-`task` is the only entrypoint. Nobody — human, agent, or CI — invokes `uv`,
-`pytest`, `ruff`, `pyright`, `mkdocs` or `kiln` directly.
+Nobody, human, agent or CI, invokes `uv`, `pytest`, `ruff`, `pyright`, `mkdocs`,
+`lint-imports`{% if web_app %}, `pnpm`, `npx`, `nx`, `ng`{% endif %} or `kiln` directly, in a workflow or in a document.

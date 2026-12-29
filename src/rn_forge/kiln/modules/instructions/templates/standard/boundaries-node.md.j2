@@ -1,4 +1,3 @@
-A `node-lib` repository has no `.importlinter`. The boundaries between its
-projects are the repository's own, in the `@nx/enforce-module-boundaries` rule
-of `eslint.config.mjs`, and `task lint` runs them.
-
+You decide which of your projects may import which. Write that in the
+`@nx/enforce-module-boundaries` rule of `eslint.config.mjs`, and `task lint`
+checks it. There is no `.importlinter` here, because it is for Python code.

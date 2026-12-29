@@ -27,6 +27,7 @@ __all__ = [
     "for_archetype",
     "name_cell",
     "render_matrix",
+    "row_name",
     "table",
 ]
 
@@ -309,6 +310,50 @@ def _verb_cell_all(check: CiCheck) -> str:
     )
 
 
+_NX = "Nx lint, typecheck, test, build"
+_LOCAL_ONLY = "S, but not in CI"
+
+_ROW_NAMES: Mapping[tuple[str, str], str] = {
+    (_NX, "web"): "Nx lint and typecheck",
+    (_NX, "node"): "Nx lint, test, build",
+}
+"""What a check covers in one layout's CI, where that is less than its name says."""
+
+_ROW_VERBS: Mapping[tuple[str, str], str] = {
+    (_NX, "web"): "`task lint`, `task typecheck`",
+    (_NX, "node"): "`task ci:test`",
+}
+
+_ROW_NOTES: Mapping[tuple[str, str], str] = {
+    ("pnpm-audit", "node"): _LOCAL_ONLY,
+    ("licenses", "node"): (
+        "C: `[ci.checks] licenses`, default `true`; a table sets `deny` and `ignore`. "
+        "Not in CI"
+    ),
+    ("internal-ranges", "node"): "S",
+}
+
+
+def row_name(name: str, archetype: str) -> str:
+    """The name of the check *name* as a cell of *archetype*'s own tables."""
+    return _ROW_NAMES.get((name, load(archetype).layout), name_cell(name))
+
+
+def _row(check: CiCheck, archetype: str) -> list[str]:
+    """*check*'s row in *archetype*'s own matrix: public verbs, and what its CI runs."""
+    key = (check.name, load(archetype).layout)
+    verb = _ROW_VERBS.get(key)
+    if verb is None:
+        internal = check.name in ("licenses", "pnpm-audit")
+        verb = _verb_cell("lint" if internal else check.verb, "")
+    note = _ROW_NOTES.get(key, check.key_note)
+    if check.name == "Release":
+        default, *others = load(archetype).releases
+        choices = " or ".join(f"`{mode}`" for mode in others)
+        note = f"C: `[ci] release`, default `{default}`; the other {'choice is' if len(others) == 1 else 'choices are'} {choices}"
+    return [row_name(check.name, archetype), verb, note]
+
+
 def table(header: list[str], rows: list[list[str]]) -> str:
     """A Markdown table of *header* and *rows*."""
     lines = [
@@ -324,7 +369,7 @@ def render_matrix(archetype: str | None) -> str:
 
     Args:
         archetype: `None` for every archetype, one column each; or an archetype
-            name for its rows only, with the verb's `{stack}` filled in.
+            name for its rows only, saying what that archetype's CI runs.
     """
     if archetype is None:
         rows = [
@@ -341,9 +386,5 @@ def render_matrix(archetype: str | None) -> str:
         ]
         header = ["Check", "Verb", *(h for h, _ in COLUMNS), "Switch and key"]
         return table(header, rows)
-    stack = "node" if load(archetype).layout == "node" else "python"
-    rows = [
-        [name_cell(c.name), _verb_cell(c.verb, stack), c.key_note]
-        for c in for_archetype(archetype)
-    ]
+    rows = [_row(c, archetype) for c in for_archetype(archetype)]
     return table(["Check", "Verb", "Switch and key"], rows)

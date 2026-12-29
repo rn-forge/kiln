@@ -135,7 +135,7 @@ CONTROLS: tuple[SecurityControl, ...] = (
 def _control_cell(control: SecurityControl, archetype: str) -> str:
     by_name = {c.name: c for c in registry.CHECKS}
     run = [
-        registry.name_cell(name)
+        registry.row_name(name, archetype)
         for name in control.checks
         if archetype in by_name[name].archetypes
     ]

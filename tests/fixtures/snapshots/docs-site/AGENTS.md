@@ -4,20 +4,20 @@
 
 ## Repository standard (kiln)
 
-This repo is generated and checked by [kiln](https://github.com/rn-forge/kiln).
-What it is and how to set it up are in [README.md](README.md). The standard,
-rendered for this repo's archetype, is
-[.rn-forge/kiln/standard.md](.rn-forge/kiln/standard.md). Read it before
-changing anything structural.
+[kiln](https://github.com/rn-forge/kiln) generates this repo's standard files
+and checks them. What the repo is and how to set it up are in
+[README.md](README.md). The rules for this repo's archetype, its kind of
+repository, are in [.rn-forge/kiln/standard.md](.rn-forge/kiln/standard.md).
+Read it before changing anything structural.
 
 - **Archetype:** `docs-site` · **CI:** GitHub Actions, Sonar off
 - **Entrypoint:** `task`. Never invoke `uv`, `mkdocs` or `kiln` directly, in a
   workflow or in a document — the seven root verbs are
   `setup sync validate lint format build clean`, plus
   `docs:build docs:serve docs:generate`.
-- **Generated files** carry a provenance header naming kiln. They are owned by
-  kiln, not by this repo: edit `.rn-forge/kiln/config.toml` and run
-  `task kiln:apply`. An edit in place is drift, and `task lint` fails on it.
+- **Generated files** carry a header naming kiln, and kiln owns them, not this
+  repo. Never edit one in place: that is drift, and `task lint` fails on it.
+  Edit `.rn-forge/kiln/config.toml` and run `task kiln:apply`.
 - **Docs rules:** [docs/\_structure.md](docs/_structure.md) says what belongs
   where; [docs/index.md](docs/index.md) is the reader's entry point. Run
   `task docs:generate` after adding a page.
@@ -25,8 +25,8 @@ changing anything structural.
   deleted when the story closes
   ([docs/specs/\_structure.md](docs/specs/_structure.md#briefs)).
 - **kiln is pinned by `[kiln] ref`** in `.rn-forge/kiln/config.toml`, and runs
-  in its own environment, outside this repo's lock. CI runs it read-only
-  through `task validate` — `kiln doctor` on every run, `kiln doctor --full`
-  where the workflow asks — and never runs `task kiln:apply`.
+  in its own environment, outside this repo's lock. CI only reads: it runs
+  `kiln doctor` through `task validate` on every run, and `kiln doctor --full`
+  where the workflow asks. It never runs `task kiln:apply`.
 
 <!-- END rn-forge kiln -->

@@ -2,24 +2,47 @@
 
 # The repository standard — kiln
 
-This is a shorter text of `docs/reference/standard-repo.md` from the kiln repo,
-rendered for this repo's archetype. That page is the full one, and this one is
-held to the same rules. It is the normative text for anyone — human or agent —
-working here. The reasoning behind each rule is a kiln ADR; this file states the
-rule.
+[kiln](https://github.com/rn-forge/kiln) gives many repositories the same
+commands, layout and CI, so once you know one, you can work in the next. Here it
+writes the files behind them, keeps them up to date and checks that nothing else
+has changed them. Your code and the pages you write are yours.
 
-- **Archetype:** `python-tool` — a `python-app` that installs itself as a tool:
-  one uv package, `src/` layout, pytest, ruff and pyright at the root, GitHub
-  Actions, a command line declared in `.rn-forge/kiln/config.toml` rather than
-  assembled by hand, and the lifecycle verbs declared in `[lifecycle]`.
-- **CI:** GitHub Actions, Sonar on, release by tag-exists check.
+This page is the standard this repository keeps to, for people and agents alike.
+Most of the time you need three things from it:
+
+- **To do anything, run a `task` command.** `task setup` prepares a checkout,
+  `task format` fixes formatting, and `task validate` runs every check that
+  must pass before you merge.
+- **To change a file kiln writes, change its configuration.** Edit
+  `.rn-forge/kiln/config.toml` and run `task kiln:apply`. If you edit the file
+  itself, `task lint` fails. [Section 2](#2-one-owner-per-file-or-per-block)
+  says which files are kiln's.
+- **When a check fails, look at the end of the output** for the task that
+  failed. If it is `kiln:doctor`, [section 5](#5-what-task-validate-proves)
+  says where to look.
+
+The full standard, `docs/reference/standard-repo.md` in the kiln repository, has
+every message a check can print. The reasons for the rules are in the decision
+records there.
+
+- **Archetype:** `python-tool`, the kind of repository this is: a command-line
+  tool that installs and upgrades itself. It holds one uv package with a
+  `src/` layout, and pytest, ruff and pyright run at the root. You declare its
+  command line in `.rn-forge/kiln/config.toml` instead of assembling it by
+  hand, and the commands that install it in the `[lifecycle]` table there.
+- **CI:** GitHub Actions, Sonar on. A push to the default branch releases the
+  version if it has no GitHub release yet, tagged `v<version>`.
 
 ## 1. One entrypoint
 
-`task` is the only entrypoint. Nobody — human, agent, or CI — invokes `uv`,
-`pytest`, `ruff`, `pyright`, `mkdocs` or `kiln` directly.
+You do everything here through one program, `task`, and so do agents and CI, so
+CI runs nothing you cannot run yourself.
 
-The developer surface for this repo is exactly:
+Nobody, human, agent or CI, invokes `uv`, `pytest`, `ruff`, `pyright`, `mkdocs`,
+`lint-imports` or `kiln` directly, in a workflow or in a document. The
+`ci-entrypoint` check enforces this in every workflow file.
+
+These are your commands. A setting you turn on later may add one:
 
 | Verb | What it does |
 | -- | -- |
@@ -41,9 +64,17 @@ The developer surface for this repo is exactly:
 | `task validate` | The aggregate gate — lint, typecheck, test, docs build. Any failure fails. |
 | `task version` | Print the package version, or bump it, stamp its CHANGELOG.md [Unreleased] section and format it (pass -- patch\|minor\|major\|x.y.z). |
 
-The CI surface, `ci:*`, is public only because a workflow step runs it from the
-command line, which go-task refuses for an internal task. It is CI's; a
-developer has no reason to call it:
+- Run `task sync` after a pull or a lock change. Outside CI it also updates the
+  lock file if you changed a manifest, such as `pyproject.toml`. `task setup`
+  does the same and then runs the setup steps this repository adds.
+- For `task kiln:apply`, a _drifted_ file is one of kiln's that someone edited,
+  and a _conflicting_ one is a file of yours where kiln wants to write its
+  own.
+- `task clean` asks before it removes anything. A script passes `--yes`. CI
+  never runs it.
+
+The `ci:*` commands are for CI, not for you. They are public only because `task`
+refuses to run an internal task from the command line:
 
 | Task | What it does |
 | -- | -- |
@@ -61,220 +92,293 @@ developer has no reason to call it:
 | `task ci:validate` | CI only: Run the repository-wide checks — lint, typecheck, docs build; `test` runs the tests. |
 | `task ci:verify-release` | CI only: Install the release from its git tag, outside the repository, and import it (-- \<tag>). |
 
-Every other task is `internal: true`. The root `Taskfile.yml` holds wrappers
-only: each of its commands is a `task:` call into a `tasks/*.yml` namespace.
-kiln's render tests hold both halves of that, and that every gate stays
-reachable from `validate`; `kiln doctor`'s `generated` check fails a hand edit
-of either file.
+Here a _member_ is a package of this repository, and _the plan_ is CI's list of
+the ones to test. An _extra_ is an optional set of a package's dependencies. A
+_suite_ is a group of tests for the whole repository.
+
+**Adding your own work.** The root `Taskfile.yml` only calls tasks in
+`tasks/*.yml`, where the real commands are. Every task not listed above is
+`internal: true`, so you cannot run it directly. These files are kiln's, so you
+add to them in `.rn-forge/kiln/config.toml`:
+
+- `[tasks] includes` connects a task file of your own. kiln creates the file if
+  it is missing.
+- `[tasks.extra_refs]` makes a command such as `lint` also run your tasks, after
+  kiln's own. On `clean` they run first.
+- `[tasks.command_overrides]` replaces the command of one internal task. You
+  cannot replace a dependency audit, the licence check or the secret scan,
+  because that would turn it off unseen.
+
+For example, to make `task lint` run a script of yours, define a task `check` in
+`tasks/self.yml`. Then set both keys, in the `[tasks]` table that is already
+there, and run `task kiln:apply`:
+
+```toml
+[tasks]
+includes = [{ namespace = "self", taskfile = "tasks/self.yml" }]
+
+[tasks.extra_refs]
+lint = ["self:check"]
+```
 
 ## 2. One owner per file, or per block
 
-Every path kiln writes or reads has exactly one of these kinds:
+If two writers share the same lines, neither can tell an intended change from a
+mistake. So every file, or marked block inside a file, has one owner.
 
-| Kind | Owner | Written by | Recorded in `state.json` | Checked by |
-| -- | -- | -- | -- | -- |
-| **managed** | kiln | `kiln apply` | the file's SHA-256 | `generated`: drift if the file differs |
-| **block** | kiln (the fence); repo (the rest of the file) | `kiln apply` | the body's SHA-256 and the markers | `generated`: drift if the body differs |
-| **derived region** | kiln (the fence); repo (the rest of the file) | `task docs:generate`, `kiln new` and every kiln command that applies (`apply`, `upgrade`, `configure`) | nothing | `docs-generate`: stale if regenerating it from the repo's inputs differs |
-| **seeded** | repo, after the first write | `kiln apply`, once, when absent | creation only | nothing, including presence |
-| **scaffolded** | repo | `kiln new`'s scaffold step, once | its path, in `metadata.scaffolded`, by `kiln new` only | nothing |
-| **repo** | repo | never kiln | nothing | the repo's own tasks |
-| **input** | repo | the owner, or `kiln upgrade` | the hash of its parsed content, as `config_hash` | nothing compares it; `kiln apply` re-renders from it |
-| **baseline** | kiln | `kiln apply` | — (it is the record; it never hashes itself) | `generated` reads it |
-| **derived data** | kiln | kiln, at run time | nothing | nothing; gitignored |
+**kiln's.** An edit you make here is called _drift_, and `task lint` reports it:
 
-- A file has one kind, except that a file holding a **block** is otherwise
-  scaffolded or repo-owned (`.gitignore`, `AGENTS.md`), and a file holding a
-  **derived region** may also be managed (`mkdocs.yml`).
-- **Seeded** and **scaffolded** differ only in who writes them. A seeded file is
-  an apply artifact, so a later `kiln apply` recreates it if it is absent and
-  never touches it if present. A scaffolded file (`pyproject.toml`,
-  `README.md`, the first `src/` and `tests/`) is written by `kiln new` before
-  its first apply, and never again.
-- `.tmp/` is the repo's scratch root: disposable, gitignored, removed by
-  `task clean`. Tests and tools write their output under it, and nothing kiln
-  or the repo keeps lives there.
-- Paths kiln neither writes nor reads (`.claude/**`, `.codex/**`, installed
-  skills) are not kiln's and have no kind.
-- The instruction files are **split by audience.** `README.md` is for people and
-  carries no agent directive. `AGENTS.md` and `CLAUDE.md` are owner files, and
-  kiln writes neither body. kiln adds one block to `AGENTS.md`, and the first
-  `kiln apply` creates the file holding that block alone. agentkit adds its
-  own blocks. No tool that adds a block owns the file, and kiln's checks read
-  only kiln's block.
+- _Managed_ files are kiln's as a whole: `Taskfile.yml`, `.editorconfig`,
+  `mkdocs.yml`, `sonar-project.properties`, the package's `cli.toml`,
+  `.github/actions/setup`, `.github/dependabot.yml`, the files kiln wrote in
+  `tasks/` and `.github/workflows/`, each `_structure.md` it wrote in `docs/`,
+  `docs/adr/kiln/`, `docs/runbooks/releasing.md` and this page.
+- _Blocks_ are the lines between `BEGIN rn-forge kiln` and `END rn-forge kiln`
+  in `.gitignore`, `.importlinter`, `docs/adr/index.md` and `AGENTS.md`. The
+  rest of each file is yours.
+- In `pyproject.toml`, kiln owns ruff's `TID251` keys, which section 4 explains.
+- `.rn-forge/kiln/state.json` is kiln's record of all this, which section 7
+  explains. git ignores `backups/` and kiln's other working files there.
 
-Managed here: `Taskfile.yml`, `tasks/*.yml`, `.editorconfig`,
-`.github/workflows/*.yml`, `.github/actions/setup`, `mkdocs.yml`,
-`sonar-project.properties` and this file. `.rn-forge/kiln/state.json` is
-generated and committed, and never hashes itself.
+**Built from your pages.** A _derived region_ is a marked part of a file that
+`task docs:generate` writes from what is in the repository. One that is out of
+date is not drift: run the command again. They are the navigation in
+`mkdocs.yml` (`BEGIN derived nav`), the board in `docs/specs/index.md`
+(`BEGIN derived board`), the epic list, the summary table on each epic and
+feature page, and the scope of each release page (`BEGIN derived scope`).
 
-Blocks here: the `# BEGIN rn-forge kiln` region in `.gitignore` and
-`.importlinter`, and the `<!-- BEGIN rn-forge kiln -->` region in `AGENTS.md`.
+**Yours.** Everything else. kiln started some of these files and never changes
+one that is there:
 
-Derived regions here: the `# BEGIN derived nav` region in `mkdocs.yml`, the
-`<!-- BEGIN derived board -->` region in `docs/specs/index.md` and the
-`<!-- BEGIN derived scope -->` region in each release page.
+- _Scaffolded_ files were written once by `kiln new` and never come back if you
+  delete them: `README.md`, `pyproject.toml`, `src/` and `tests/`.
+- _Seeded_ files are written again by `task kiln:apply` if they are missing:
+  `docs/_areas.yml`, the list of docs areas, where you can add your own;
+  `docs/index.md` and each area's `index.md`; and the formatters' settings,
+  `.mdformat.toml`, `.taplo.toml` and `.yamlfmt.yaml`.
+- `.rn-forge/kiln/config.toml` and `scripts/` are yours from the start.
 
-Seeded here: `README.md`, `docs/_areas.yml`, `docs/_structure.md`, each area's
-`_structure.md` and `index.md`, and `docs/index.md`.
+`kiln doctor`, which `task lint` runs, neither requires your files nor compares
+them with what kiln first wrote. It only checks their content, as section 5
+says.
 
-Repo-owned: `pyproject.toml`, `src/`, `tests/` and `scripts/**`. After
-scaffolding, the quality checks of `kiln doctor` run over repository-owned
-content; `kiln doctor` does not require seeded files to remain present or
-compare any with scaffold defaults. Repository validation tasks may check these
-independently. kiln also owns `pyproject.toml`'s ruff `TID251` keys (§4), which
-`kiln apply` rewrites and `kiln doctor`'s `banned-api` checks.
+- `README.md` is for people and gives agents no instructions. `AGENTS.md` and
+  `CLAUDE.md` are for agents. kiln adds one block to `AGENTS.md`, and creates
+  the file with that alone if it is missing. Other tools, such as agentkit,
+  may add blocks of their own. None of them owns the file.
+- `.tmp/` is for anything disposable. git ignores it, `task clean` removes it,
+  and tests and tools write their output there.
+- `.claude/`, `.codex/` and installed skills are not kiln's. It neither writes
+  nor reads them.
 
-To change a managed file, change `.rn-forge/kiln/config.toml` and run
-`kiln apply`. To change what kiln renders, change kiln's templates: every
-shipped archetype × flag cell is rendered, validated, and approved by the owner
-before the change is done.
+**If you edited a kiln file,** `task kiln:diff -- <path>` shows the difference.
+`task kiln:apply -- --force <path>` discards your edit and keeps a copy in
+`.rn-forge/kiln/backups/`. To keep the edit, it has to be made in kiln:
+[Recovering from drift](../../docs/runbooks/recovering-from-drift.md) explains
+how. If an apply fails, kiln puts back every file it wrote.
+
+**Epics and releases** are in folders of ten, such as `docs/specs/epics/E1-E10/`
+and `docs/releases/R1-R10/`. The `_structure.md` in `docs/specs/` and
+`docs/releases/` has the rules. `[docs] work = false` turns both off.
 
 ## 3. The dependency set
 
-The archetype specification supplies its component-library set. For
-`python-tool` that is all three python libraries — `rn-forge-commons` for
-runtime-neutral mechanisms, `rn-forge-cli` for the process and command-line
-shape, and `rn-forge-tooling` for the machinery of a program that installs
-itself, owns files in someone else's repo, or renders templates. All three are
-runtime dependencies: a tool's development layer *is* its runtime.
+This repository is built on the rn-forge libraries, which come from pykit,
+rn-forge's repository of shared Python code. It must declare each of these as a
+runtime dependency:
 
-A `python-app` repo takes the first two and stops there. A repo takes the
-highest layer it actually needs, and the checker's required list is what makes
-that a rule rather than a preference.
+- `rn-forge-commons` holds what suits any program, including the engine that
+  generates files.
+- `rn-forge-cli` holds the process and command-line shape.
+- `rn-forge-tooling` holds what a program needs to install, upgrade and remove
+  itself.
 
-The web archetypes add `rn-forge-web` — framework-free inbound HTTP, on commons
-alone — beneath `rn-forge-django` or `rn-forge-fastapi`.
+You may also use `rn-forge-data`. Take the highest layer you need and no more.
 
-rn-forge packages resolve from PyPI; a root declares no index for them. Their
-requirements are version ranges declared in `dependencies`, never as
-`[tool.uv.sources]` overrides, which do not survive into a built wheel. The
-ceiling is the floor's next breaking release:
+**How to write a requirement.** Use a version range with an upper limit, so that
+no breaking release arrives untested:
 
 ```toml
-dependencies = [
-  "rn-forge-commons>=FLOOR,<CEILING",
-  "rn-forge-cli>=FLOOR,<CEILING",
-  "rn-forge-tooling>=FLOOR,<CEILING",
-]
+[project]
+dependencies = ["rn-forge-commons>=0.10.6,<0.11"]
 ```
 
-This repository owns these requirements: `kiln new` writes them once, Dependabot
-updates them, and neither `kiln apply` nor `kiln upgrade` changes one.
+- The limit is the next breaking release: the next minor version before 1.0, the
+  next major version from 1.0.
+- A git URL that names a tag or a commit is also accepted.
+- The packages come from PyPI, so declare no index for them.
+- Never put one in `[tool.uv.sources]`, because a built wheel loses that entry.
+- Keep `no-sources = true` under `[tool.uv]` in the root `pyproject.toml`.
+  Without it, uv resolves a dependency that several rn-forge packages share
+  once for each of their tags. If it is missing, add it by hand, because
+  `task kiln:apply` does not.
 
-`kiln doctor`'s `rn-forge-deps` check enforces that each required package is
-declared, only allowed ones are, each is a pinned URL or a range with a ceiling,
-and no floor is lower than kiln's templates need. A breaking pykit release is a
-change to this repository's requirements and code, not a template change.
+**Who changes one.** kiln writes these requirements once. Then they are yours,
+and Dependabot updates them. To take every newer version your ranges allow, run
+`uv lock --upgrade`, the one thing here with no `task` command. To take a
+breaking one, change the requirement and your code. The `rn-forge-deps` check
+holds you to these rules, and reports a lower limit too old for the files kiln
+writes.
 
-Every root outside `python-lib` sets `[tool.uv] no-sources = true`. pykit's tags
-sit on different commits, and pykit's own workspace sources would otherwise make
-uv resolve a shared dependency once per tag. A repository scaffolded before kiln
-did this adds the line by hand.
+**Where the version is.** The root `pyproject.toml` holds it. You can split code
+into internal packages under `packages/`, listed in `[archetype] packages`. They
+stay at `0.0.0` and are never released.
 
-kiln is not a dependency. `[kiln] ref` in `config.toml` pins it, and `task` runs
-it with `uvx` in its own environment (kiln ADR-0006). A repository's lock holds
-none of kiln's dependencies, and kiln's pykit pins never constrain the
-repository's.
-
-To move the pin to another ref (a tag, a branch or a SHA, higher or lower), run
-`task kiln:pin -- <ref>`. It checks that the ref resolves, sets `[kiln] ref` to
-its commit and a branch or tag name as `[kiln] track`, and re-renders with the
-kiln at that ref, so the move is one reviewable diff. When `track` is a release
-tag, `kiln doctor` names the release; a tag does not move, so name the next one
-to move on. Do not edit the ref by hand: `task kiln:apply` would then run the
-old kiln.
+**kiln itself is not a dependency.** This is kiln's own repository, so `task`
+runs the kiln in this checkout, and there is no version of it to choose.
 
 ## 4. The import boundary
 
-The rn-forge peer rule is enforced at the dependency declaration, above:
-import-linter rejects subpackages of external packages, so it cannot express
-"commons but not kiln". What `.importlinter` enforces here is the complement —
-product code imports no framework or CLI toolkit directly (`typer`, `jinja2`,
-`click`, `django`, `fastapi`), because those arrive through the rn-forge library
-that owns them.
+What two products share belongs in a library, not in either of them. If each
+used a framework or a command-line toolkit in its own way, they would drift
+apart. So your code takes these from the rn-forge library that owns them.
 
-The only rn-forge packages this repo may import are `rn-forge-commons`,
-`rn-forge-cli`, `rn-forge-tooling` and `rn-forge-data`. Every other rn-forge
-component — kiln included — is a subprocess or nothing.
+The only rn-forge packages you may import are the ones section 3 lists. Run any
+other rn-forge component, kiln included, as a separate program, or do not use
+it. `rn-forge-deps` checks this where you declare the dependency, because
+import-linter cannot tell one rn-forge package from another.
 
-The second half of the boundary is ruff's `TID251`. `kiln apply` renders a
-`banned-api` table from the replacement maps that `rn-forge-commons`,
-`rn-forge-cli` and `rn-forge-tooling` ship, keeping only the entries whose
-replacement the repository's declared floors already include, so a ban never
-gets ahead of the pykit the repository is guaranteed to have. Each message names
-the replacement. Tests are exempt; in pykit's own workspace, each provider
-member is exempt in its own source directory. A file that must import a replaced
-module directly, such as one process adapter, is listed in the archetype table's
-`raw_imports`.
+**Frameworks.** Your code does not import `typer`, `jinja2`, `click`, `django`
+or `fastapi` directly. The import contracts in `.importlinter` enforce this, and
+stop an internal package from importing the main one. `task lint` runs them.
 
-## 5. What CI checks, and what it does not
+**Modules with a better replacement.** `rn-forge-commons`, `rn-forge-cli` and
+`rn-forge-tooling` replace some modules you might otherwise import. ruff's
+`TID251` rule reports an import of the original, and its message names what to
+use instead. kiln writes the list, `banned-api`, from the versions you declare,
+so it never asks for something you may not have. Tests are exempt. If another
+file must import the original, such as the one place that starts processes, list
+it in `raw_imports` under `[archetype]`.
 
-CI runs the pinned kiln read-only: it never runs `kiln apply` and never writes a
-generated file. `task validate` runs `kiln doctor` on every run;
-`kiln doctor --full` runs where the workflow asks, through `lint` with the
-`KILN_DOCTOR_FULL` task variable set. `[ci] doctor_full` chooses where: every
-run by default, or, as `default-branch`, only pushes to the default branch and
-dispatch. Branch protection requires `ci-ok` and nothing else.
+## 5. What `task validate` proves
 
-`task validate` proves: ruff is clean and formatted; the archetype's dependency
-set is present, allowed, and a pinned URL or a range with a ceiling; the import
-contracts hold; the task layout and validate gate are intact; no workflow step
-invokes a wrapped tool; the docs tree matches `docs/_areas.yml`; the derived nav
-is current; no link or anchor is broken; **every managed file and block still
-hashes to the value committed in `.rn-forge/kiln/state.json`**; pyright is
-clean; the tests pass; and the docs site builds `--strict`.
+`task validate` is the gate: what must pass before you merge. It needs only
+`task setup` first, and no installed kiln. It proves that:
+
+- Python, Markdown, TOML and YAML are formatted, each by one tool so that no two
+  undo each other's work, and ruff finds no fault;
+- the import contracts hold, pyright is clean in strict mode and the tests pass;
+- no locked dependency has a known vulnerability or, unless you turned that
+  check off, a licence you deny;
+- the workflows have no mistake or known security problem, and the docs site
+  builds with `--strict`;
+- none of kiln's own checks, below, reports an error.
+
+To fix a vulnerable dependency, raise its version in `pyproject.toml` and run
+`task sync`. If no fixed Python version exists, you can accept the risk, with a
+reason, under `[[ci.checks.pip-audit.ignore]]`.
+
+**kiln's checks.** `task lint` runs them as `kiln:doctor`. A message gives the
+file and what is wrong. Where it says `kiln apply`, run `task kiln:apply`. If it
+says that a file has drifted, first read section 2, "If you edited a kiln file".
+
+| Check | What it protects | How to fix it |
+| -- | -- | -- |
+| `generated` | kiln's files and blocks are what kiln last wrote | [If you edited a kiln file](#2-one-owner-per-file-or-per-block), in section 2 |
+| `banned-api` | the list of replaced modules fits the versions you declare | `task kiln:apply` |
+| `task-layout` | the task files and tasks you connect to kiln's exist, and do not call each other in a loop | correct `[tasks]`, or your task file |
+| `ci-hooks` | the actions and workflows you connect to CI exist and can be called | add the file, or correct `[ci.hooks]` or `[[ci.jobs]]` |
+| `config-comments` | the comments in `config.toml` are kiln's own | `task kiln:apply`, which keeps your values and drops comments you added |
+| `rn-forge-deps` | the required libraries are declared, no others are, and each has a range or a pinned URL | follow [section 3](#3-the-dependency-set) in the file the message names |
+| `ci-entrypoint` | no workflow step calls a tool that `task` covers | call the `task` command; if there is none, add a task of your own |
+| `ci-pins` | your own workflows cannot change without you, or do more than they need | pin each action to a full commit SHA, and give each job `permissions:` |
+| `docs-structure` | each docs area exists, and each page has the name and place its area asks for | read `docs/_structure.md`, then rename or move the page |
+| `docs-generate` | the navigation, the board and the tables built from your pages are current, and epic, feature and release pages have valid metadata | `task docs:generate`, or correct the page the message names |
+| `docs-site` | every link and heading anchor in the docs works, and every page can be reached | correct the link; for an unreachable page, `task docs:generate` |
+| `release-evidence` | with that check on, the newest shipped release has its `security.md` | `task release:evidence -- <run-id> <n>` |
+
+The first four also undo a `task kiln:apply` that leaves an error. The others
+are about your own content, so they fail the gate and leave an apply alone.
 
 ## 6. What `kiln doctor --full` adds
 
-Exactly one question `kiln doctor` cannot ask without `--full`: whether a newer
-kiln, or an edited config, would now render something different from what is
-committed. kiln is modules under one contract — each owns its config section,
-its `artifacts()` and its `checks()` — and `kiln doctor` collects every module's
-findings into one report. Full verification checks managed artifacts against a
-fresh render; it does not compare repository-owned files with scaffold defaults.
+The gate compares kiln's files with what kiln last wrote, so it cannot see that
+you changed `config.toml` and forgot to apply it. `kiln doctor --full` renders
+each of kiln's files again and compares. It leaves your own files out.
+
+CI does this on every run or, with `[ci] doctor_full = "default-branch"`, only
+on a push to the default branch and when you start CI by hand. To do it
+yourself, run `task lint KILN_DOCTOR_FULL=1`. If it reports a difference, run
+`task kiln:apply` and commit the result.
 
 ## 7. The state baseline
 
-`.rn-forge/kiln/state.json` is generated and committed. It holds, per artifact,
-the repo-relative path, the kind, and a SHA-256 — of the whole file for managed
-artifacts, of the body for blocks — plus the exact fence markers for blocks, and
-a creation record for seeded files, whose presence is not enforced. Its metadata
-records `config_hash`, `kiln_ref` (the `[kiln] ref` it was rendered with) and
-`migrations` (the sorted IDs of the migrations that have run or found nothing to
-do), and it never contains an entry for itself. `scaffolded` lists the paths
-`kiln new` wrote that no artifact owns; nothing checks them.
+To notice an edit to one of its files, kiln has to remember what it wrote. That
+record, the _baseline_, is `.rn-forge/kiln/state.json`. Commit it together with
+the files it describes, because CI compares the two, and never edit it by hand.
 
-`kiln doctor`'s `generated` check reads it without rendering anything.
+It holds the path, kind and SHA-256 of each managed file. For a block, it holds
+the markers and the hash of the text between them, and for a seeded file only
+that kiln created it. It has no entry for itself. Its `metadata` records
+`kiln_ref`, the kiln that wrote the files; `config_hash`, for what `config.toml`
+held; `migrations`, the sorted IDs of the steps that have brought the repository
+up to date or found nothing to do; and `scaffolded`, the files `kiln new` wrote,
+which nothing checks.
 
-## 8. Configuration
+## 8. CI shape
 
-`.rn-forge/kiln/config.toml` is the one committed input. Kiln owns only its
-`.rn-forge/kiln/` namespace and ignores sibling directories. It is sparse: a key
-set here is active, and every other key is commented out with kiln's current
-default, which it follows. `kiln new --config <path>` reads a local file as the
-starting choices and does not record it. `kiln apply` and `kiln doctor` read
-only the committed file. `kiln upgrade` re-renders it with the kiln it moves to,
-keeping the keys set here.
+There is one workflow, `ci.yml`, and one check for branch protection to require
+before a merge: `ci-ok`, and nothing else. Nothing is released until every
+required check has passed.
 
-A `python-tool` adds a `[lifecycle]` table beside `[cli]` and builds the app
-with `rn-forge-tooling`'s `build_tool_app`, which mounts the
-`install`/`upgrade`/`uninstall`/`cleanup`/`status`/`doctor` verbs at the root,
-or under `namespace` when one is set; the product supplies `artifacts()`,
-`checks()` and `migrate()` through `rn-forge-tooling`'s `ToolProduct` adapter.
+The stages run in this order: `validate`, `plan`, then `test`, `integration`,
+`smoke` and `suites` side by side, `sonar`, `release`, `verify-release`, `docs`
+and `ci-ok`. `plan` picks what to test, and `suites` runs the tests you declare
+for the whole repository. A change only to documentation skips the test and
+Sonar jobs.
 
-## 9. kiln's architecture baseline
+CI runs kiln read-only. It never runs `task kiln:apply`, never writes a
+generated file or a lock file, and never commits to `main`.
 
-`docs/adr/kiln/` holds the design decisions kiln's canon makes for this repo's
-product code, one managed record per file, listed in its `index.md`. They are
-part of this standard: a change to product code follows them, and a departure
-from one is an ADR of this repo's own that names the record it supersedes.
-`.importlinter` enforces the records an import contract can express.
+`ci.yml` runs only for `main` and pull requests into it. If you work on a branch
+for weeks, open a draft pull request so that it gets CI.
 
-## CI checks
+**Sonar** has to pass, not only run. The job is skipped, and counts as passed,
+for a pull request from a fork or from Dependabot, which cannot see
+`SONAR_TOKEN`, and when an earlier job failed, which stops the merge itself.
 
-Switch a configured check in `[ci.checks]`; see the CI architecture page for the
-model.
+**Actions.** An action is someone else's code that runs with your token. So
+every outside action is pinned to a commit SHA, and every job has the least
+`permissions:` it needs. A checkout sets `persist-credentials: false`. Only
+`release` has `attestations: write`, and only `release`, `docs` and the optional
+`scorecard` have `id-token: write`.
+
+The SHAs in kiln's files move when kiln changes them, and changing one by hand
+is drift. Dependabot ignores those. It updates the actions in your own workflows
+and your `uv` dependencies, in files that are yours.
+
+**Your own jobs.** To add a job that `ci-ok` waits for, write a workflow and
+name it under `[[ci.jobs]]`. Keep a separate workflow only for a scheduled run,
+or one that nothing waits for.
+
+**Releasing.** [Releasing](../../docs/runbooks/releasing.md) has the steps.
+Write the ones that are this repository's own in
+[releasing-repo.md](../../docs/runbooks/releasing-repo.md). The rules are:
+
+- You choose the version in a pull request. As work closes, write its notes
+  under `## [Unreleased]` in `CHANGELOG.md`. Then run
+  `task version -- <patch|minor|major|x.y.z>`, which moves them under
+  `## [x.y.z] - YYYY-MM-DD`, and changes nothing if there are none. It makes
+  no commit or tag. Commit the result and merge.
+- A release runs only on `main`. The published GitHub release is the record of
+  what shipped, not the tag. A version that has one is skipped, and a tag
+  without one is unfinished, so you can run a failed release again.
+- Before it publishes, `release` attests each wheel and sdist and its SBOM, a
+  CycloneDX list of what it contains. An attestation is a signed statement of
+  where a file was built. The GitHub release carries all of these files.
+
+**Dependabot and releases.** Dependabot opens its pull requests against `main`.
+Never merge one there, because `main` publishes. Take them into the release
+branch, the one that carries the next release's updates, notes and version, as
+[`docs/runbooks/releasing.md`](../../docs/runbooks/releasing.md) says. A
+security update does not wait for the next release: it ships in a patch release
+of its own.
+
+### CI checks
+
+The last column says when a check runs: **S**, always; **D**, when the
+repository calls for it; **C**, as the key named there says. An _umbrella
+release_ is one GitHub release for a whole release page in `docs/releases/`.
 
 | Check | Verb | Switch and key |
 | -- | -- | -- |
@@ -289,11 +393,11 @@ model.
 | Docs strict build | `task docs:build` | D: every repository |
 | `dependency-review` | action | S |
 | Sonar | `sonar` job | C: `[ci] sonar`, default `true` |
-| Release | `release` job | C: `[ci] release`, default `tag-exists`; `pypi` for `python-lib`; `nx-dispatch` or `npm` for `node-lib`; `none` |
+| Release | `release` job | C: `[ci] release`, default `tag-exists`; the other choice is `none` |
 | `verify-release` | `task ci:verify-release` | D: a release mode other than `none` |
 | Docs deploy | `docs` job | D: every repository |
 | `ci-ok` | none | S |
-| `licenses` | `task python:lint:licenses` | C: `[ci.checks] licenses`, default `true`; a table sets `deny` and `ignore` |
+| `licenses` | `task lint` | C: `[ci.checks] licenses`, default `true`; a table sets `deny` and `ignore` |
 | `secret-scan` | `task ci:secret-scan` | C: `[ci.checks] secret-scan`, default `true` |
 | `umbrella-release` | `task ci:release:umbrella` | C: `[ci.checks] umbrella-release`, default `false` |
 | `release-evidence` | `task ci:release:evidence` | C: `[ci.checks] release-evidence`, default `false` |
@@ -301,8 +405,9 @@ model.
 
 ### Security controls
 
-What a release's evidence record reports for each security control. A control
-this repository does not run is recorded `not run`.
+With `[ci.checks] release-evidence` on, each release records how these controls
+went, and one that this repository does not run as `not run`. The second column
+says what a control does when it finds a problem.
 
 | Control | Effect | Result from | Evidence |
 | -- | -- | -- | -- |
@@ -316,12 +421,38 @@ this repository does not run is recorded `not run`.
 | `SECURITY.md` | reports only | the file exists at the repository root at the pushed commit | its path |
 | Scorecard (`scorecard`) | reports only | the newest `scorecard.yml` run on the default branch | its run URL, score, version and the commit it scored |
 
-A repository-owned workflow is allowed only for a scheduled or non-gating run;
-it keeps its own action pins current through Dependabot, which ignores the
-actions kiln pins.
+## 9. Configuration
 
-**Dependabot and releases.** Dependabot pull requests open against `main` and
-are never merged there, because `main` publishes. A release branch absorbs them
-before the cut, as the rendered `docs/runbooks/releasing.md` says. A security
-update is the exception: it ships in a patch release of its own, not held for
-the next cut.
+One file, `.rn-forge/kiln/config.toml`, says what this repository is. Edit it
+and run `task kiln:apply`.
+
+- Only the keys you set are active. kiln writes every other one commented out,
+  with its default and what it does, so a better default in a newer kiln
+  reaches you.
+- kiln refuses an unknown key or a value of the wrong type, and names it.
+- kiln reads only the committed file. One given to `kiln new --config <path>`
+  supplied the first choices and is not recorded.
+- Under `.rn-forge/`, only `kiln/` is kiln's. Folders beside it belong to other
+  tools.
+
+**Your program's commands.** The `[cli]` table describes your command line, and
+`[lifecycle]` the commands that install the tool: `install`, `upgrade`,
+`uninstall`, `cleanup`, `status` and `doctor`. `build_tool_app`, from
+`rn-forge-tooling`, builds the program from both, and puts those commands under
+`self`, or under the name you give as `namespace`. Your part is a `ToolProduct`,
+also from `rn-forge-tooling`, that supplies `artifacts()`, `checks()` and
+`migrate()`.
+
+## 10. kiln's architecture baseline
+
+The _architecture baseline_ is a few design decisions for your code itself, so
+that the first feature starts from a stated design. They are in
+[`docs/adr/kiln/`](../../docs/adr/kiln/index.md), one record per file, and a
+change to product code follows them.
+
+To depart from one, write a decision record of your own in `docs/adr/` that
+names the record, the part you replace and why. Do not edit kiln's record. The
+import contracts in `.importlinter` enforce the parts they can express. If you
+depart from one of those, `task lint` fails until you override
+`python:lint:imports` under `[tasks.command_overrides]` with
+`uv run lint-imports` and a `--contract <id>` for each contract you keep.

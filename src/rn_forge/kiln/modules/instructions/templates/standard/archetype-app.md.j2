@@ -1,4 +1,5 @@
-- **Archetype:** `python-app` — one uv package, `src/` layout, pytest, ruff and
-  pyright at the root, GitHub Actions, and a command line declared in
-  `.rn-forge/kiln/config.toml` rather than assembled by hand. No self-install
-  and no local state: that is `python-tool`.
+- **Archetype:** `python-app`, the kind of repository this is. It holds one uv
+  package with a `src/` layout, and pytest, ruff and pyright run at the root.
+  You declare its command line in `.rn-forge/kiln/config.toml` instead of
+  assembling it by hand. The program does not install itself and keeps no local
+  state.

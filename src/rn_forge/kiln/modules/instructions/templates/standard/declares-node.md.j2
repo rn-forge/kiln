@@ -1,112 +1,87 @@
-## 9. What a node-lib repository declares
+## {% if architecture %}11{% else %}10{% endif %}. What a node-lib repository declares
 
-kiln renders the CI; the repository declares what that CI runs. None of this is
-generated after `kiln new`, and `kiln doctor` reads none of it.
+kiln writes the CI, and you say what it runs, in your own `nx.json` and in each
+project's `project.json` and `package.json`. kiln never changes these settings
+after `kiln new`, and `kiln doctor` reads none of them. So a mistake here shows
+up only when CI or a release needs the setting.
 
-**In `nx.json`.** `kiln new` writes these once; keep them.
+**In `nx.json`.** Keep what `kiln new` wrote:
 
-{% if release_group == "independent" %}- `release`: `projects` holds `tag:publishable`, `projectsRelationship` is
-  `"independent"`, `releaseTag.pattern` is `{projectName}-v{version}`,
-  `version.preVersionCommand` builds those projects (and runs
-  `patch-package-exports` for any that declare it), and the changelog is per
-  project (`changelog.projectChangelogs.createRelease` is `false`).
-{% else %}- `release`: `projects` holds `tag:publishable`, `version.preVersionCommand`
-  builds those projects (and runs `patch-package-exports` for any that declare
-  it), and `changelog.workspaceChangelog.createRelease` is `false`.
+- `release`: `projects` holds `tag:publishable`{% if release_group == "independent" %}, `projectsRelationship` is
+  `"independent"` and `releaseTag.pattern` is `{projectName}-v{version}`{% endif %}.
+  `version.preVersionCommand` builds those projects, and runs
+  `patch-package-exports` for any that declare it.
+{% if release_group == "independent" %}  Each project has its own changelog, and
+  `changelog.projectChangelogs.createRelease` is `false`.
+{% else %}  `changelog.workspaceChangelog.createRelease` is `false`.
 {% endif %}- `targetDefaults.pack` depends on `build` and packs `dist/<project>` into
-  `dist/tarballs/`. `targetDefaults.verify-dist` depends on `pack`, is not
-  cached, and checks the packed manifest.
+  `dist/tarballs/`.
+- `targetDefaults.verify-dist` depends on `pack`, is not cached, and checks the
+  packed manifest.
 
-Add `nxCloudId` when the repository moves to Nx Cloud.
+Add `nxCloudId` when you move to Nx Cloud.
 
-**In each publishable project's `project.json`.** The tag `publishable`, and the
-targets `"pack": {}` and `"verify-dist": {}`, which take their commands from
-`targetDefaults`. The project generator also adds the project's name to
-`release.projects`, and it can stay there. Without the tag, `task version` finds no
-publishable project and a release fails in its state step, before anything is
-pushed. With the tag but without `pack`, a release fails in its verify step,
-before anything is pushed, with `No tarball in dist/tarballs`.
+**In the `project.json` of each project you publish.** Add the tag `publishable`
+and the targets `"pack": {}` and `"verify-dist": {}`, which take their commands
+from `targetDefaults`. The project generator also adds the project's name to
+`release.projects`, and it can stay there.
 
-{% if release_group == "independent" %}**Releasing.** A release follows a version bump made in a pull request. Write a
-project's release notes under the `## [Unreleased]` heading of the `CHANGELOG.md`
-in its folder as work closes; a new publishable project starts that file with a
-`# Changelog` title and that heading. Then run
-`task version -- <patch|minor|major|x.y.z> <project>` (`nx release version` for
-that project, no commit or tag), which moves those notes under a new
-`## [x.y.z] - YYYY-MM-DD` heading and stops before any bump when the section is missing or
-empty; commit those and merge. `task version` with no argument prints each project's
-version. On the push to the default branch, each project whose version is not
-yet released is tagged `<project>-v<version>` and released on its own: the
-release {% if npm_publish %}publishes to npm under the dist-tag the version names (`latest` for
-`x.y.z`, the prerelease identifier for `x.y.z-<id>.<n>`) and then publishes the
-GitHub Release{% else %}creates the GitHub Release with the tarball and publishes it, and does not
-publish to npm{% endif %}. Each released package's GitHub Release carries its
-tarball and a CycloneDX SBOM, both attested before anything is published. CI never commits.
-{% else %}**Releasing.** A release follows a version bump made in a pull request. Write the
-release notes under the `## [Unreleased]` heading of `CHANGELOG.md` as work
-closes. Then run `task version -- <patch|minor|major|x.y.z>` (`nx release
-version`, no commit or tag), which moves those notes under a new
-`## [x.y.z] - YYYY-MM-DD` heading and stops before any bump when the section is
-missing or empty; commit
-the changed `package.json` files and `CHANGELOG.md`, and merge. `task version` with no argument prints the version. On the
-push to the default branch, `release` tags
-`v<version>`, {% if npm_publish %}publishes to npm under the dist-tag the version names (`latest`
-for `x.y.z`, the prerelease identifier for `x.y.z-<id>.<n>`), and publishes the
-GitHub Release last{% else %}creates the GitHub Release with the tarballs and publishes it; it does not publish to npm{% endif %}. Each released package's GitHub Release carries its
-tarball and a CycloneDX SBOM, both attested before anything is published. CI never commits. A version whose GitHub Release is
-published is skipped.
-{% endif %}
-**For a publishable library's consumer check.** Add `"verify-consumer": {}` to
-its `project.json`, which takes its command from `targetDefaults`, and declare
-the peer matrix under `workspace-ci.consumer` in its `package.json`: the
-`dependencies` and `preload` every cell shares, the `cells` (each with its own),
-and an optional `hook`. `task ci:consumer` installs the packed tarball into one
-fixture per cell and imports every entry point. A hook is one `.mjs` file that
-runs inside the fixture, so its bare imports resolve to the installed tarball and
-the cell's dependencies; it imports no sibling file. `dist-resolve` keeps the matrix
-out of the published manifest.
+- Without the tag, `task version` finds no publishable project, and a release
+  fails in its state step.
+- With the tag but without `pack`, a release fails in its verify step, with
+  `No tarball in dist/tarballs`.
 
-**Targets CI runs.** `lint`, `test` (writing lcov under `coverage/`), `build`
-and `e2e` (`e2e-ci` on Nx Cloud), on the affected projects. Optional,
-declared per project: `verify-consumer` (a check that runs against the packed
-tarballs; `package`, the release and `verify-release` run it wherever it is
-declared), `patch-package-exports`, and, for the Pages site, `compodoc` (output
-`dist/compodoc/<project>`) and `build-storybook` (output
-`dist/storybook/<project>`), published under `api/` and `storybook/`.
+Either way it fails before anything is pushed.
 
-**Variables and secrets.**
+**Targets CI runs.** On the projects a change affects, CI runs `lint`, `test`
+(which writes lcov under `coverage/`), `build` and `e2e` (`e2e-ci` on Nx Cloud).
+A project may also declare:
+
+- `verify-consumer`, a check that runs against the packed tarballs. The
+  `package` step, the release and `verify-release` run it wherever it is
+  declared.
+- `patch-package-exports`.
+- `compodoc`, with its output in `dist/compodoc/<project>`, and
+  `build-storybook`, with its output in `dist/storybook/<project>`. The docs
+  site publishes them under `api/` and `storybook/`.
+
+**The consumer check.** It shows that a library works for whoever installs it,
+with each set of peer dependencies you support. Add `"verify-consumer": {}` to
+the library's `project.json`, which takes its command from `targetDefaults`, and
+describe the sets under `workspace-ci.consumer` in its `package.json`:
+
+- `dependencies` and `preload` are shared by every set, and `cells` lists the
+  sets, each with its own. `task ci:consumer` installs the packed tarball into
+  one test project per cell and imports every entry point.
+- `hook` is optional. It names one `.mjs` file that runs inside that test
+  project, so its bare imports resolve to the installed tarball and the cell's
+  dependencies. It imports no file beside it.
+- `dist-resolve` keeps all this out of the manifest you publish.
+
+**Variables and secrets.** Set these on GitHub:
 
 | Name | Kind | Used by | Meaning |
 | -- | -- | -- | -- |
-| `USE_NX_CLOUD` | variable | `ci.yml` | `true` runs `test-cloud` on Nx Cloud agents; anything else runs `test-local`. A dispatch's `use-nx-cloud` input decides instead |
-| `NX_CLOUD_AGENTS` | variable | `test-cloud` | agent count; optional, default 3 |
+| `USE_NX_CLOUD` | variable | `ci.yml` | `true` runs `test-cloud` on Nx Cloud agents; anything else runs `test-local`. If you start the workflow by hand, its `use-nx-cloud` input decides instead |
+| `NX_CLOUD_AGENTS` | variable | `test-cloud` | how many agents; optional, default 3 |
 | `NX_CLOUD_ACCESS_TOKEN` | secret | `test-cloud` | the Nx Cloud access token |
 {% if sonar %}| `SONAR_TOKEN` | secret | `sonar` | the SonarCloud token |
-{% endif %}{% if release == "nx-dispatch" or release == "npm" %}| `RELEASE_APP_CLIENT_ID` | variable | `release` | the release GitHub App's client ID |
+{% endif %}{% if release != "none" %}| `RELEASE_APP_CLIENT_ID` | variable | `release` | the release GitHub App's client ID |
 | `RELEASE_APP_PRIVATE_KEY` | secret | `release` | the release GitHub App's private key |
 {% endif %}
-**Once per repository.**
+**Once per repository.** kiln cannot do this for you:
 
-- GitHub Pages: Settings, Pages, Source: GitHub Actions. The `docs` job
-  deploys from `main`.
-- Branch protection or a ruleset on `main` requires the `ci-ok` check and
+- GitHub Pages: under Settings, Pages, set Source to GitHub Actions. The `docs`
+  job deploys from `main`.
+- Branch protection, or a ruleset, on `main` requires the `ci-ok` check and
   nothing else.
-{% if release == "nx-dispatch" or release == "npm" %}- The release pushes its tag as a GitHub App with Contents read and
-  write. Install it on the repository and make it an `Always` bypass actor on
-  any ruleset that blocks direct pushes. Use no deploy key or personal access
+{% if release != "none" %}- The release pushes its tag as a GitHub App with Contents read and write.
+  Install the app on the repository, and make it an `Always` bypass actor on any
+  ruleset that blocks direct pushes. Use no deploy key and no personal access
   token.
-{% endif %}{% if npm_publish %}- npm trusted publishing: create a GitHub environment `npm` with deployment
-  branch `main`, and on npmjs.com add a trusted publisher to each package
-  naming this repository, the workflow `ci.yml` (npm checks the calling
-  workflow, not `_release.yml`) and the environment `npm`. No npm token is
+{% endif %}{% if npm_publish %}- npm trusted publishing: create a GitHub environment `npm` with `main` as its
+  deployment branch. On npmjs.com, add a trusted publisher to each package that
+  names this repository, the workflow `ci.yml` and the environment `npm`. Do not
+  name `_release.yml`, because npm checks the calling workflow. No npm token is
   stored.
 {% endif %}
-**Action pins.** The `uses:` SHAs in generated files are kiln's. They move when
-kiln's `core/pins.toml` changes and the repository moves `[kiln] ref` and runs
-`kiln apply`. Editing one is drift: `kiln doctor` fails, `kiln apply` refuses,
-and `kiln apply --force <path>` restores kiln's SHA, keeping a backup under
-`.rn-forge/kiln/backups`. Dependabot's `npm` and `uv` pull requests edit
-`package.json`, `pnpm-lock.yaml` and `pyproject.toml`, which kiln does not
-manage, so they are not drift. The generated `dependabot.yml`'s
-`github-actions` block at `/` ignores the actions kiln pins, for the same
-reason.
