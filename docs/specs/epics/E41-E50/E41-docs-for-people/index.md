@@ -12,7 +12,7 @@
 | [F41.1 — A voice and a shape for every page](F41.1-voice-and-page-shapes.md) | Active | release-1 | 1 New · 3 Closed |
 | [F41.2 — Tests that check facts, not phrases](F41.2-tests-check-facts.md) | Active | release-1 | 2 Closed |
 | [F41.3 — The front door](F41.3-front-door.md) | Active | release-1 | 2 New · 1 Closed |
-| [F41.4 — Architecture pages that explain](F41.4-architecture.md) | Active | release-1 | 1 New · 2 Closed |
+| [F41.4 — Architecture pages that explain](F41.4-architecture.md) | Active | release-1 | 3 Closed |
 | [F41.5 — A reference you can read as well as search](F41.5-reference.md) | New | release-1 | 4 New |
 | [F41.6 — Runbooks you can follow under pressure](F41.6-runbooks.md) | New | release-1 | 2 New |
 | [F41.7 — Decisions that tell their story](F41.7-decisions.md) | Active | release-1 | 1 New · 3 Closed |
