@@ -13,7 +13,7 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.generation import Action
 from rn_forge.commons.lang.collections import DictUtils
-from rn_forge.commons.runtime.console import Choice, console
+from rn_forge.commons.runtime.console import Choice
 
 from rn_forge.kiln.commands import ask, output
 from rn_forge.kiln.commands.finalize import finalizer
@@ -22,6 +22,7 @@ from rn_forge.kiln.composition.manager import ConfigManager
 from rn_forge.kiln.constants import CONFIG_PATH
 from rn_forge.kiln.modules.core import umbrella
 from rn_forge.kiln.modules.core.checks import pin
+from rn_forge.kiln.utils import printing
 
 __all__ = ["configure"]
 
@@ -59,12 +60,12 @@ def configure(
         current = DictUtils.get(committed, spec.path)
         if current is None:
             current = spec.default
-        console.info("{}", spec.description)
+        printing.info("{}", spec.description)
         answer = _ask(spec, current)
         if answer != current and not (answer is None and current is None):
             changes[spec.path] = (current, answer)
     if not changes:
-        console.info("no change")
+        printing.info("no change")
         return
 
     document = copy.deepcopy(committed)
@@ -73,7 +74,7 @@ def configure(
     candidate = ConfigManager().validate(document, source=CONFIG_PATH.as_posix())
 
     for path, (old, new) in changes.items():
-        console.info("{}: {} → {}", path, old, new)
+        printing.info("{}: {} → {}", path, old, new)
     prepared = cycle.prepare(root, config=candidate)
     touched = [
         change
@@ -81,9 +82,9 @@ def configure(
         if change.action not in (Action.UNCHANGED, Action.SKIP)
     ]
     for row in output.change_rows(touched):
-        console.info("{} {} {}", row["key"], row["kind"], row["action"])
+        printing.info("{} {} {}", row["key"], row["kind"], row["action"])
 
-    if not console.confirm("Write config.toml and apply?", default=False):
+    if not printing.confirm("Write config.toml and apply?", default=False):
         return
     footprint = cycle.Footprint(root)
     result = cycle.execute(
@@ -122,7 +123,7 @@ def _ask(spec: catalog.OptionSpec, current: Any) -> Any:
             return _unset(ask.choose(spec.path, menu, _UNSET))
         return ask.choose(spec.path, [Choice(value) for value in choices], str(current))
     if spec.kind == "bool":
-        return console.confirm(spec.path, default=bool(current))
+        return printing.confirm("{}", spec.path, default=bool(current))
     if spec.kind == "list":
         items: list[Any] = current or []
         shown = ", ".join(str(item) for item in items)
@@ -140,7 +141,7 @@ def _ask(spec: catalog.OptionSpec, current: Any) -> Any:
         try:
             return int(answer)
         except ValueError:
-            console.info("{} is not a whole number", answer)
+            printing.info("{} is not a whole number", answer)
 
 
 def _unset(answer: str) -> str | None:
@@ -149,4 +150,4 @@ def _unset(answer: str) -> str | None:
 
 def _line(question: str, default: str) -> str:
     """One line of text; Enter keeps *default*, which may be empty."""
-    return console.prompt(question, default=default).strip()
+    return printing.prompt("{}", question, default=default).strip()

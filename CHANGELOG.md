@@ -73,6 +73,10 @@
   longer names a kiln version. Later upgrades change only files whose content
   changes. `state.json` records `migrations` and `kiln_ref` in place of
   `kiln_version`.
+- kiln now prints the code of each finding, such as `[artifact.drift]`, and
+  keeps other text in square brackets in what it prints.
+- `kiln new` prints a configuration you can copy, with its table names and
+  without wrapped lines.
 - `kiln apply` no longer fails, and undoes its work, over your own content: an
   unpinned action, a direct tool call in a workflow, or bad metadata on a work
   page. `kiln doctor` and `task validate` still report these.

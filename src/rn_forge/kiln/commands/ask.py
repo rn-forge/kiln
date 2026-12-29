@@ -12,6 +12,7 @@ from rn_forge.commons.runtime.console import Choice, console
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.composition import catalog
 from rn_forge.kiln.modules.core.names import module_name
+from rn_forge.kiln.utils import printing
 
 __all__ = ["Missing", "choose", "fill", "interactive", "text"]
 
@@ -34,13 +35,16 @@ def interactive(*, yes: bool, json: bool) -> bool:
 
 def choose(question: str, choices: Sequence[Choice], default: str | None) -> str:
     """Ask with a menu on a terminal, a numbered list off one."""
+    # The numbered list, used off a terminal, reads markup; the arrow-key menu does not.
+    if not (sys.stdin.isatty() and sys.stdout.isatty()):
+        question = console.escape(question)
     return console.select(question, choices, default=default)
 
 
 def text(question: str, default: str | None) -> str:
     """Ask until the answer is not empty; Enter takes *default* when there is one."""
     while True:
-        answer = console.prompt(question, default=default).strip()
+        answer = printing.prompt(question, default=default).strip()
         if answer:
             return answer
 

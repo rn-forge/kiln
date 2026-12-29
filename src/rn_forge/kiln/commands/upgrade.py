@@ -19,6 +19,7 @@ from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.composition.manager import ConfigManager
 from rn_forge.kiln.constants import CONFIG_PATH, KILN_GIT
 from rn_forge.kiln.modules.core import kiln_ref, process, umbrella
+from rn_forge.kiln.utils import printing
 
 __all__ = ["upgrade"]
 
@@ -60,11 +61,11 @@ def upgrade(
         path = root / CONFIG_PATH
         pinned: dict[str, Any] = DocumentUtils.read_document(path).get("kiln") or {}
         if show:
-            console.print(pinned.get("ref", archetypes.KILN_REF))
+            console.print(pinned.get("ref", archetypes.KILN_REF), markup=False)
             return
         new, track = kiln_ref.target(ref, pinned.get("track"))
         old = kiln_ref.write_pin(path, new, track)
-        console.info("kiln ref {} \u2192 {}", old, new)
+        printing.info("kiln ref {} \u2192 {}", old, new)
         return
     if target_ref:
         if kiln_ref.TAG.match(target_ref):
@@ -163,10 +164,10 @@ def _residual(root: Path) -> str:
             markup=False,
             soft_wrap=True,
         )
-        paths = console.escape(", ".join(tracked))
+        paths = ", ".join(tracked)
         residual += f"; still changed: {paths} (the command above puts them back)"
     if untracked:
-        paths = console.escape(", ".join(untracked))
+        paths = ", ".join(untracked)
         residual += (
             f"; still untracked: {paths} "
             "(commit, move or delete them before the next upgrade)"
@@ -188,7 +189,7 @@ def _roll_back(root: Path, footprint: cycle.Footprint, verb: str) -> NoReturn:
         "are restored{}{}",
         verb,
         recovery,
-        residual,
+        console.escape(residual),
     )
 
 
@@ -206,7 +207,7 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
         # The gate's `task setup` may relock, so a rollback restores the locks.
         footprint.add({Path("pyproject.toml"), Path("uv.lock"), Path("pnpm-lock.yaml")})
         reconciled = reconcile(root, config, footprint=footprint, prune=False)
-        console.info("kiln ref {} → {}", old, target_ref)
+        printing.info("kiln ref {} → {}", old, target_ref)
         rows = output.change_rows(reconciled.result.changes)
         output.emit_rows({"root": str(root), "artifacts": rows}, rows)
     except BaseException:
@@ -216,7 +217,7 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
     # The tree was clean before the apply, so a clean tree now means nothing
     # changed and the committed state has already been validated.
     if not any(_status(root)):
-        console.info("already up to date at {}; nothing to validate", target_ref)
+        printing.info("already up to date at {}; nothing to validate", target_ref)
         cycle.prune_backups(root)
         return
 
@@ -224,7 +225,7 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
         verb = _gate(root)
     except BaseException:
         footprint.restore()
-        console.warning(
+        printing.warning(
             "The upgrade stopped during its gate; the previous pin, files and "
             "locks are restored{}. The environment may be ahead of the restored "
             "lock: run task setup to bring it back.",

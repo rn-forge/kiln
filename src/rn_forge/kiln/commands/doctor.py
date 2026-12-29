@@ -13,6 +13,7 @@ from rn_forge.commons.runtime.console import console
 from rn_forge.kiln import checks
 from rn_forge.kiln.commands import output
 from rn_forge.kiln.composition import cycle
+from rn_forge.kiln.utils import printing
 
 __all__ = ["doctor", "full"]
 
@@ -92,7 +93,7 @@ def _run_all(paths: list[Path], full: bool) -> None:
             if found:
                 console.print("{}", path, markup=False)
             for finding in found:
-                console.error("{}", finding)
+                printing.error("{}", finding)
 
     output.emit(
         {

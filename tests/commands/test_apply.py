@@ -765,3 +765,36 @@ def test_a_config_naming_something_missing_stops_an_apply(
         apply()
 
     assert workflow.read_text(encoding="utf-8") == before
+
+
+@pytest.mark.parametrize(
+    ("default", "broken", "code"),
+    [
+        (
+            "# includes = []",
+            'includes = [{ namespace = "own", taskfile = "tasks/own.yml" }]\n'
+            'extra_refs = { test = ["own:ghost"] }',
+            "taskgraph.unresolved",
+        ),
+        ("# setup = []", 'setup = ["./.github/actions/ghost"]', "ci.hook-missing"),
+    ],
+)
+def test_a_failed_apply_prints_the_code_of_the_finding(
+    repo: Path,
+    default: str,
+    broken: str,
+    code: str,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    config = repo / CONFIG_PATH
+    text = config.read_text(encoding="utf-8")
+    assert default in text
+    config.write_text(text.replace(default, broken, 1), encoding="utf-8")
+    _change_doctor_full(repo)
+    capsys.readouterr()
+
+    with pytest.raises(AppException, match=r"check\(s\) failed"):
+        apply()
+
+    captured = capsys.readouterr()
+    assert f"[{code}]" in captured.out + captured.err

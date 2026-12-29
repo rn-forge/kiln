@@ -11,12 +11,13 @@ from rn_forge.kiln.modules.node.config import WebPart
 from rn_forge.kiln.modules.python.config import ApiPart
 import json
 import pytest
+import re
 import tomllib
 from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import OutputMode, console
 from rn_forge.kiln import archetypes, checks
-from rn_forge.kiln.commands.new import FLAG_NAMES, flag_layer
+from rn_forge.kiln.commands.new import FLAG_NAMES, flag_layer, new, resolve_config
 from rn_forge.kiln.composition.manager import ConfigManager
 from rn_forge.kiln.composition.registry import builtin
 from tests.conftest import new_repo, requires
@@ -385,3 +386,34 @@ def test_new_pins_the_branch_head(tmp_path: Path, kiln_remote_sha: str) -> None:
     assert written["kiln"] == {"ref": kiln_remote_sha, "track": archetypes.KILN_REF}
     taskfile = (directory / "Taskfile.yml").read_text(encoding="utf-8")
     assert f"@{kiln_remote_sha}" in taskfile
+
+
+def test_the_printed_configuration_is_the_one_kiln_writes(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    description = "Reads [brackets] and " + "long text " * 20
+    layer = tmp_path / "layer.toml"
+    layer.write_text(f'[repository]\ndescription = "{description}"\n', encoding="utf-8")
+    directory = tmp_path / "demo"
+
+    new(
+        directory,
+        archetype=ArchetypeName.PYTHON_APP,
+        owner="rn-forge",
+        config=str(layer),
+        dry_run=True,
+    )
+
+    printed = capsys.readouterr().out
+    toml = re.split(r"(?m)^\S+ \S+ (?:create|insert|skip)$", printed)[0]
+    expected = resolve_config(
+        directory.name,
+        archetype=ArchetypeName.PYTHON_APP,
+        backend=None,
+        frontend=None,
+        module=None,
+        config=str(layer),
+        owner="rn-forge",
+        allow_untested=False,
+    )
+    assert tomllib.loads(toml) == expected.to_document()

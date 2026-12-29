@@ -780,20 +780,20 @@ every check, even after one has failed, and prints a line for each thing it
 found, a *finding*:
 
 ```text
-.github/workflows/mine.yml:8:  step invokes `uv` directly — use `task` instead
+.github/workflows/mine.yml:8: [ci.entrypoint] step invokes `uv` directly — use `task` instead
 ```
 
-The line gives the file and what is wrong, but not the check's name. So the
-tables below quote words from each message for you to search for. A message may
-wrap in your terminal, so search for two or three words. Where a message tells
-you to run `kiln apply`, run `task kiln:apply`. Run it after any change to
+The line gives the file, the finding's *code* in brackets and what is wrong. A
+code is a fixed name such as `ci.entrypoint`, and you can search this page for
+it. The tables below also quote words from each message. A message may wrap in
+your terminal, so search for two or three words. Where a message tells you to
+run `kiln apply`, run `task kiln:apply`. Run it after any change to
 `config.toml` too.
 
-Each finding also has a *code*, a fixed name such as `ci.entrypoint`, which
-`kiln doctor --json` prints with its severity. Every finding is an error and
-fails the gate, except three: `kiln.pin-missing` and `deps.replaced` are
-warnings, and `kiln.release` is information. The printed line does not say which
-kind it is.
+`kiln doctor --json` prints each finding's code with its severity. Every finding
+is an error and fails the gate, except three: `kiln.pin-missing` and
+`deps.replaced` are warnings, and `kiln.release` is information. The printed
+line does not say which kind it is.
 
 **What also stops an apply.** The checks are of two kinds
 ([ADR-0003](../adr/ADR-0003.md)):

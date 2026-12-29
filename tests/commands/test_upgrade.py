@@ -912,3 +912,21 @@ def test_a_failed_gate_prunes_no_backup(
     with pytest.raises(AppException, match=message):
         upgrade(target_ref=kiln_remote_sha, force=force)
     assert all(folder.is_dir() for folder in seeded)
+
+
+def test_a_stopped_upgrade_prints_bracketed_paths_as_they_are(
+    repo: Repo, kiln_remote_sha: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    repo.before_validate = lambda: (
+        (repo.root / "a[b]c.txt").write_text("note\n", encoding="utf-8"),
+        None,
+    )[1]
+    repo.raises[("task", "validate")] = KeyboardInterrupt()
+    capsys.readouterr()
+
+    with pytest.raises(KeyboardInterrupt):
+        upgrade(target_ref=kiln_remote_sha)
+
+    warning = capsys.readouterr().err
+    assert "a[b]c.txt" in warning
+    assert "\\" not in warning

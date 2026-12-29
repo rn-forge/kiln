@@ -6,7 +6,6 @@ from pathlib import Path
 from typing import Annotated
 
 from rn_forge.cli import Argument, CliApp, CliOptions
-from rn_forge.commons.runtime.console import console
 
 from rn_forge.kiln.commands import output
 from rn_forge.kiln.commands.packages import add_package
@@ -16,6 +15,7 @@ from rn_forge.kiln.constants import CONFIG_PATH
 from rn_forge.kiln.modules.core import umbrella
 from rn_forge.kiln.modules.core.checks import pin
 from rn_forge.kiln.modules.docs import generate as docs_generator
+from rn_forge.kiln.utils import printing
 
 __all__ = ["docs_generate", "generate_app", "generate_package"]
 
@@ -87,9 +87,9 @@ def docs_generate(
         work=config.docs.work,
     )
     if not written:
-        console.info("no change")
+        printing.info("no change")
     for file in written:
-        console.success("updated {}", file)
+        printing.success("updated {}", file)
     output.report_findings(findings, path, "finding(s) in")
 
 

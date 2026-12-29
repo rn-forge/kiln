@@ -8,7 +8,8 @@ from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import Choice, OutputMode, console
 from rn_forge.kiln import archetypes
-from rn_forge.kiln.commands.new import new
+from rn_forge.kiln.commands import ask
+from rn_forge.kiln.commands.new import _summary, new
 from collections.abc import Sequence
 from typing import Any
 from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
@@ -332,3 +333,27 @@ def test_new_prints_no_next_steps_with_json(
     )
 
     assert f"cd{directory}" not in "".join(capsys.readouterr().out.split())
+
+
+@pytest.mark.parametrize(
+    ("stdin", "stdout"), [(True, True), (True, False), (False, True)]
+)
+def test_a_menu_question_keeps_its_brackets(
+    monkeypatch: pytest.MonkeyPatch, stdin: bool, stdout: bool
+) -> None:
+    terminal = _terminal(monkeypatch, [], tty=stdin)
+    monkeypatch.setattr(sys.stdout, "isatty", lambda: stdout)
+
+    ask.choose("a [b] c", [Choice("x")], None)
+
+    question = "a [b] c"
+    expected = question if stdin and stdout else console.escape(question)
+    assert terminal.questions == [expected]
+
+
+def test_the_summary_title_keeps_its_brackets(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _summary(Path("a[b]c"), [("Owner", "x")])
+
+    assert "Create a[b]c" in capsys.readouterr().out

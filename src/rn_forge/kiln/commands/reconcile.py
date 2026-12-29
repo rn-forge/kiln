@@ -8,7 +8,6 @@ import tempfile
 from pathlib import Path
 
 from rn_forge.commons.generation import Action, ApplyResult
-from rn_forge.commons.runtime.console import console
 from rn_forge.tooling.cli.approval import approve_blocking
 
 from rn_forge.kiln.commands import output
@@ -18,6 +17,7 @@ from rn_forge.kiln.composition.scratch import copy_repository
 from rn_forge.kiln.config import KilnConfig
 from rn_forge.kiln.migrations import runner
 from rn_forge.kiln.migrations.base import Migrated
+from rn_forge.kiln.utils import printing
 
 __all__ = ["Reconciled", "reconcile"]
 
@@ -116,11 +116,11 @@ def _render(
 ) -> Reconciled:
     """Report *migration*, then prepare, approve, execute and check *root*."""
     for move in migration.moves:
-        console.info("moved {} -> {}", move.old, move.new)
+        printing.info("moved {} -> {}", move.old, move.new)
     if migration.moves:
-        console.info("relinked {} file(s)", len(migration.relinked))
+        printing.info("relinked {} file(s)", len(migration.relinked))
     for path in migration.commented:
-        console.info("commented {} (kiln's default)", path)
+        printing.info("commented {} (kiln's default)", path)
     config = migration.config or config
     prepared = cycle.prepare(root, config=config, force=force, taken=runner.IDS)
     prepared = dataclasses.replace(

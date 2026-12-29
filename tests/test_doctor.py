@@ -712,3 +712,24 @@ def test_doctor_reports_stale_config_comments(
     doctor([copy], json=True)
     codes = [i["code"] for i in json.loads(capsys.readouterr().out)["findings"]]
     assert "config-comments" not in codes
+
+
+@pytest.mark.parametrize("repos", [1, 2])
+def test_doctor_prints_the_code_of_each_finding(
+    copy: Path,
+    rendered_copy: Callable[..., Path],
+    repos: int,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    paths = [copy]
+    if repos == 2:
+        paths.append(rendered_copy(ArchetypeName.PYTHON_APP, "other"))
+    for path in paths:
+        _break_generated(path)
+    capsys.readouterr()
+
+    with pytest.raises(AppException):
+        doctor(paths, all=repos > 1)
+
+    captured = capsys.readouterr()
+    assert ": [artifact.drift] " in " ".join((captured.out + captured.err).split())

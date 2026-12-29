@@ -12,6 +12,7 @@ from rn_forge.commons.findings import Finding
 from rn_forge.commons.runtime.console import OutputMode, console
 
 from rn_forge.kiln import checks
+from rn_forge.kiln.utils import printing
 
 __all__ = [
     "change_rows",
@@ -36,7 +37,7 @@ def emit_rows(payload: Mapping[str, object], rows: Sequence[Mapping[str, str]]) 
 
     def text() -> None:
         for row in rows:
-            console.info("{} {} {}", row["key"], row["kind"], row["action"])
+            printing.info("{} {} {}", row["key"], row["kind"], row["action"])
 
     emit(payload, text)
 
@@ -55,7 +56,7 @@ def report_findings(
         AppException: A finding is an error; the message is `"<n> <what> <where>"`.
     """
     for finding in findings:
-        console.error("{}", finding)
+        printing.error("{}", finding)
     errors = [finding for finding in findings if finding.is_error]
     if errors:
         raise AppException("{} " + what + " {}", len(errors), where)

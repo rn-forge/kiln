@@ -15,7 +15,6 @@ from pydantic import BaseModel
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import DocumentError, DocumentUtils
 from rn_forge.commons.lang.collections import DictUtils
-from rn_forge.commons.runtime.console import console
 
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.composition.registry import builtin
@@ -29,6 +28,7 @@ from rn_forge.kiln.constants import CONFIG_PATH
 from rn_forge.kiln.migrations.conversions import convert
 from rn_forge.kiln.modules.base import KilnModule, ModuleRegistry
 from rn_forge.kiln.modules.core.config.schema import SCHEMA_VERSION, RepositoryConfig
+from rn_forge.kiln.utils import printing
 
 __all__ = ["ConfigManager", "load", "read_start"]
 
@@ -81,7 +81,7 @@ class ConfigManager:
                 )
             except AppException as invalid:
                 raise AppException("{} — run `task kiln:upgrade`", invalid) from invalid
-            console.warning(
+            printing.warning(
                 "{}: schema_version is {}, and this kiln understands {} — "
                 "run `task kiln:upgrade`",
                 label,

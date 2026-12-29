@@ -30,6 +30,7 @@ from rn_forge.kiln.modules.node import scaffold as node_scaffold
 from rn_forge.kiln.modules.python import bans
 from rn_forge.kiln.modules.python import scaffold as python_scaffold
 from rn_forge.kiln.modules.python import starter as python_starter
+from rn_forge.kiln.utils import printing
 
 __all__ = ["FLAG_NAMES", "STAGING", "flag_layer", "new", "resolve_config"]
 
@@ -134,7 +135,7 @@ def new(
                 ("Module", module),
             ],
         )
-        if not console.confirm(f"Create {directory}?", default=False):
+        if not printing.confirm("Create {}?", directory, default=False):
             return
 
     if directory.exists() and any(directory.iterdir()):
@@ -181,9 +182,9 @@ def new(
     cycle.record_scaffolded(directory)
     rows = output.change_rows(result.changes)
     _report(directory, resolved, rows)
-    console.success("Created {}", directory)
-    console.detail("cd {}", directory)
-    console.detail("task setup")
+    printing.success("Created {}", directory)
+    printing.detail("cd {}", directory)
+    printing.detail("task setup")
 
 
 def resolve_config(
@@ -215,7 +216,7 @@ def resolve_config(
         configured = DictUtils.get(start, "repository.name")
         if isinstance(configured, str):
             if configured != name:
-                console.info(
+                printing.info(
                     "repository name {} from --config (the directory is {})",
                     configured,
                     name,
@@ -230,14 +231,13 @@ def resolve_config(
         frontend=frontend,
     )
     DictUtils.set(flags, "repository.name", name)
-    chosen = owner
-    if not chosen and not layer_owner:
+    if not owner and not layer_owner:
         raise AppException(
             "new.owner-required: pass --owner <owner> or set "
             "repository.owner in --config"
         )
-    if chosen:
-        DictUtils.set(flags, "repository.owner", chosen)
+    if owner:
+        DictUtils.set(flags, "repository.owner", owner)
     if not layer_pins_kiln:
         DictUtils.set(flags, "kiln.ref", kiln_ref.resolve(archetypes.KILN_REF))
         DictUtils.set(flags, "kiln.track", archetypes.KILN_REF)
@@ -257,7 +257,7 @@ def _summary(directory: Path, rows: list[tuple[str, str | None]]) -> None:
         "Setting",
         "Value",
         rows=[(name, value) for name, value in rows if value is not None],
-        title=f"Create {directory}",
+        title=f"Create {console.escape(str(directory))}",
     )
 
 
@@ -270,9 +270,9 @@ def _report(directory: Path, config: KilnConfig, rows: list[dict[str, str]]) -> 
     }
 
     def text() -> None:
-        console.print(DocumentUtils.dumps(config.to_document(), ConfigFormat.TOML))
+        printing.verbatim(DocumentUtils.dumps(config.to_document(), ConfigFormat.TOML))
         for row in rows:
-            console.info("{} {} {}", row["key"], row["kind"], row["action"])
+            printing.info("{} {} {}", row["key"], row["kind"], row["action"])
 
     output.emit(payload, text)
 
