@@ -2,9 +2,16 @@
 
 # kiln's architecture baseline
 
-The design decisions kiln's canon makes for this repository's product code. They
-hold whatever the product is, and they bind every change to it. kiln owns these
-files: an edit here is drift, and `task lint` fails on it.
+[kiln](https://github.com/rn-forge/kiln) is the tool that generated this
+repository. It also decides a few things about the design of the code you write
+in it, so that a new product does not start by arguing them out. Each record
+below explains one such decision, with an example of code that follows it and
+code that does not. Some of the rules are checked by a tool and the rest in
+review, and each record says which.
+
+They hold whatever the product is, and they bind every change to its code. kiln
+owns these files: an edit here is *drift*, a change to a file kiln owns, and
+`task lint` fails on it.
 
 | Record | Decision |
 | -- | -- |
@@ -14,7 +21,12 @@ files: an edit here is drift, and `task lint` fails on it.
 
 ## Deviating
 
-A repository that departs from a record writes a decision of its own in
-[the decision log](../index.md), naming the record, the part of it that it
-supersedes, and why. The record here stays unchanged. A record that is wrong for
-every repository is changed in kiln.
+If a record does not suit this repository, do not edit it. Write a decision of
+your own in [the decision log](../index.md) that names the record, says which
+part of it you replace, and why. For example:
+
+> This replaces the rule in ARCH-0002 that only an entry point reads settings,
+> for `shop.plugins` only, because each plugin brings its own settings file.
+
+The record here stays unchanged. If it is wrong for every repository, change it
+in kiln.

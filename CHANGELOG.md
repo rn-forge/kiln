@@ -70,3 +70,7 @@
 - `[docs] work = false` turns the work-item model off: nothing is seeded,
   navigated or checked under `docs/specs/` or `docs/releases/`, and the pages
   already there stay as they are.
+- The runbooks kiln writes say when to use each one, what you should see after a
+  command and what to do if you see something else, and `releasing.md` treats
+  a failed release job by job. The architecture records open with the problem
+  and show code that follows each one and code that does not.

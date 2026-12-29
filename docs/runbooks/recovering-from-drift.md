@@ -9,7 +9,8 @@ Taskfile.yml: managed artifact has drifted from the committed state …
 It means that someone edited a file that kiln owns, or kiln's *block* in a file
 that is otherwise yours: the lines between a `BEGIN` and an `END` marker. kiln
 calls that *drift*. At the end of this page the file is back to what kiln
-writes, and the edit is either dropped or made in a place where it lasts.
+writes. The edit is dropped, or made in a setting where it lasts, or waiting for
+a change to kiln itself.
 
 Other messages have a shorter answer:
 
@@ -33,7 +34,16 @@ already committed, and `git log -p -- Taskfile.yml` shows who made it and why.
 `-` are in your file, and lines with `+` are what kiln would write. It exits
 with an error when there is a difference, which is expected here. If it shows
 more than the edit, kiln itself would now write something different, usually
-because the configuration changed too.
+because the configuration changed too. Restoring the file then applies that
+change as well, to every file it touches. See which ones first; this writes
+nothing:
+
+```bash
+task kiln:apply -- --dry-run --force Taskfile.yml
+```
+
+If a file marked `update`, `create` or `delete` surprises you, correct
+`config.toml` before you go on.
 
 ## 2. Decide
 
@@ -47,6 +57,9 @@ You should see `Taskfile.yml managed drift`, which here means that kiln
 overwrote the drifted file. The whole edited file is now in the newest folder
 under `.rn-forge/kiln/backups/`, at the same path. That copy is only on your
 machine, and kiln keeps the 10 newest folders.
+
+In a file that has only a kiln block, such as `AGENTS.md`, `--force` replaces
+the block and leaves your own lines alone.
 
 If you see `Refusing to apply: … unapproved change(s)`, other files were edited
 or deleted too, and kiln has written nothing. **Look at each file it names, as
@@ -75,8 +88,9 @@ Then make the change where kiln will keep it:
   Set it, then restore the file as above. The same apply writes your change.
 - If the standard is wrong for every repository, change the template in
   `rn-forge/kiln`. Here, restore the file and commit that, because an upgrade
-  refuses an edited generated file and any uncommitted change. Then take the
-  new kiln with `task kiln:upgrade -- <ref>`
+  refuses an edited generated file and any uncommitted change. **This
+  repository then goes without the edit until you upgrade.** Once kiln has the
+  change, take the new kiln with `task kiln:upgrade -- <ref>`
   ([Upgrading a repository](upgrading-a-repo.md)).
 
 Then run `task lint`. It should pass. Commit the restored file, and

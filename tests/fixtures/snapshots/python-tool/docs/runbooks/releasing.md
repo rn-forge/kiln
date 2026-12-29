@@ -2,96 +2,234 @@
 
 # Releasing
 
-A release is a git tag and the GitHub Release made from it. The GitHub Release
-is the record of what shipped. This page holds the steps kiln's pipeline
-performs; the steps that are this repository's own are in
-[releasing-repo.md](releasing-repo.md).
+Use this page when you want to publish a new version of this repository, or when
+a release has failed. At the end the new version is a git tag and the GitHub
+Release made from it, and CI has installed it the way a user would.
 
 The tag is `v<version>`.
 
+You choose the version in a pull request, and CI publishes it after you merge.
+kiln, the tool that generated this repository's CI, wrote this page to match it.
+Two things to do before you start:
+
+- Read [this repository's own steps](releasing-repo.md). kiln cannot know them,
+  so they are on a page of their own.
+- If this repository has never released, do the
+  [one-time setup](#one-time-setup).
+
+You need `git`, `task` and `gh`, GitHub's command line, logged in. No step needs
+another tool.
+
 ## How a release runs
 
-- A push to `main` runs `ci.yml`.
-- Once `checks-ok` passes, the `release` job runs `_release.yml`.
-- `verify-release` then installs what was published, from its git tag.
-- CI never commits: the version is bumped in a pull request.
+Every push to `main` runs the workflow `.github/workflows/ci.yml`. These jobs
+matter here, in this order:
+
+1. **`checks-ok`** passes when no check has failed. Nothing is published before
+   that.
+1. **`release`**, in `_release.yml`, looks at the version. If it has no
+   published GitHub Release, the job builds the package and publishes it.
+   Otherwise it does nothing.
+1. **`verify-release`** installs what was published from its git tag, outside
+   the repository, and imports it.
+1. **`ci-ok`** reports on the whole run.
+
+The GitHub Release is the record of what shipped, and not the tag. A tag without
+a published Release is a release that did not finish. CI never commits, so a
+version changes only when you change it.
+
+## Starting the release branch
+
+Everything below happens on one branch, the *release branch*: the updates you
+take, the notes and the new version. Start it from an updated `main`:
+
+```bash
+git switch main
+git pull
+git switch -c <branch>
+```
+
+If this release already has a branch, switch to that one instead, with
+`git switch <branch>`.
 
 ## Dependabot updates
 
-Dependabot pull requests open against `main`, which publishes, so they are never
-merged there. The release branch absorbs them before the cut, and the release
-pull request is opened only once each one is absorbed or deferred.
+Dependabot, GitHub's dependency updater, opens its pull requests against `main`.
+Never merge them there, because `main` is where CI publishes from. Merge them
+into the release branch. Open its pull request only when each update is either
+in the branch or put off on purpose.
 
-1. List the open ones:
+1. **List the open ones.**
 
     ```bash
     gh pr list --author app/dependabot --state open
     ```
 
-1. For each, merge its branch into the release branch, add the fix its failing
-   checks need in a commit of its own, and run `task validate`:
+    You should see one line for each, starting with its number. If there are
+    none, go to [Cutting a release](#cutting-a-release).
+
+1. **Merge each one into the release branch**, and check the result:
 
     ```bash
     git fetch origin pull/<number>/head:dependabot-<number>
     git merge --no-ff dependabot-<number>
+    task validate
     ```
 
-    A conflicted lock file is not merged by hand: take the release branch's side
-    of `uv.lock`, apply the pull request's changes to `pyproject.toml`, and run
-    `task setup`, which re-locks.
+    `task validate` should end without an error. If it fails, make the fix in a
+    commit of its own.
 
-1. A pull request not absorbed, such as a major update that needs work of its
-   own, is listed on the release page under
-   `## Deferred Dependabot pull requests`, with its reason.
+    If git reports a conflict in `uv.lock`, never merge it by hand. What to do
+    depends on whether `pyproject.toml` names the package being updated:
 
-1. Cut the release as below. Once the release pull request merges, Dependabot
-   closes each absorbed pull request, because `main` has its versions; close
-   any it leaves open.
+    - **It does.** Keep your branch's side of the lock file with
+      `git checkout --ours <lock file>`. In the file that names the package,
+      raise its minimum version to the pull request's, even if the pull request
+      changed only the lock file: that is what makes the next command take the
+      update. Run `task setup`, which writes the lock file again with that
+      version or a newer one. Then `git add` both files and `git commit`.
+    - **It does not**, because another package brings it in. No `task` command
+      updates such a package. Run `git merge --abort` and put the update off,
+      as in the next step.
 
-A security update is the exception: it ships as soon as it can, in a patch
-release of its own, cut as below from a branch that carries only it, and is not
-held for the next release.
+1. **Record each one you put off**, such as a major update that needs work of
+   its own. List it with its reason under
+   `## Deferred Dependabot pull requests` on the release page, this release's
+   page under `docs/releases/`.
+
+1. **Cut the release** as below. When the release pull request merges,
+   Dependabot closes each pull request you merged into it, because `main` has
+   its versions by then. Close any it leaves open.
+
+A security update does not wait for the next release. Ship it as soon as you
+can, in a patch release of its own: start a branch that carries only that
+update, and follow the steps below on it.
 
 ## Cutting a release
 
-1. Bump the version on a branch. The bump applies as given, also below `1.0.0`;
-   with no argument the command only prints the version.
+1. **Write the release notes** under `## [Unreleased]` in the `CHANGELOG.md`
+   beside the package's `pyproject.toml`. If there is no such file, skip this:
+   the next step then raises only the version. GitHub writes the text of the
+   Release itself, from the merged pull requests.
+
+1. **Raise the version**, on the same branch:
 
     ```bash
     task version -- <patch|minor|major|x.y.z>
     ```
 
-1. Check the `CHANGELOG.md` section the bump stamped, under
-   `## [x.y.z] - YYYY-MM-DD`.
+    The bump applies exactly as you give it, also below `1.0.0`: from `0.4.2`,
+    `minor` makes `0.5.0` and `major` makes `1.0.0`. The command also moves
+    your notes under a new heading, `## [x.y.z] - YYYY-MM-DD`. It commits
+    nothing.
 
-1. Open the pull request.
+    If it stops with `the section for version Unreleased is empty`, write the
+    notes first. It has changed nothing.
 
-1. Merge once `ci-ok` passes.
+1. **Check what it did.**
 
-1. Watch the `ci.yml` run on `main`.
+    ```bash
+    git diff
+    task version
+    ```
 
-## If a release fails
+    You should see your notes, if you wrote any, under the new heading in
+    `CHANGELOG.md`. With no argument, `task version` changes nothing and prints
+    the version.
 
-Rerun the failed `ci.yml` run on `main`.
+1. **Commit, and open the pull request.**
 
-The rerun resumes from the existing tag's source.
+    ```bash
+    git commit -am "Release <version>"
+    git push -u origin HEAD
+    gh pr create --base main
+    gh pr checks --watch
+    ```
 
-If `verify-release` fails, the release is already public: fix forward with a new
-version. Never delete or move a published tag.
+    The last command shows the checks as they run. If one fails, fix it on the
+    branch and push again.
 
-## One-time setup
+1. **Read the version and the notes once more. Merging publishes them, and you
+   cannot take that back.** When `ci-ok` has passed, merge:
 
-- Set the GitHub Pages source to GitHub Actions.
-- Protect `main` with a branch protection rule that requires the `ci-ok` check
-  and nothing else.
+    ```bash
+    gh pr merge
+    ```
+
+1. **Watch the run for your merge on `main`.**
+
+    ```bash
+    gh pr view <number> --json mergeCommit --jq .mergeCommit.oid
+    gh run list --workflow ci.yml --commit <commit>
+    gh run watch <run-id>
+    ```
+
+    `<number>` is the pull request's. The first command prints the commit it
+    became, and the second prints the ID of that commit's run. You should see
+    `release`, `verify-release` and `ci-ok` pass. If one fails, go to
+    [If a release fails](#if-a-release-fails).
 
 ## After the release
 
-- The tag and the GitHub Release exist, and the release is published, not a
-  draft.
-- `verify-release` passed.
-- The version on `main` is the released one.
-- The release page under `docs/releases/` is set to `shipped`.
+1. **Look at the GitHub Release.**
 
-Apart from `git` and `gh`, run only `task` verbs; the steps above never need
-another tool.
+    ```bash
+    gh release view <tag>
+    ```
+
+    You should see the new version, and that it is published and not a draft. A
+    draft, or `release not found`, means that the release did not finish.
+
+1. **Check that `main` has the released version.** `task version` should print
+   it:
+
+    ```bash
+    git switch main
+    git pull
+    task version
+    ```
+
+1. **Close the release page**, if this release has one under `docs/releases/`.
+   In a pull request, set its `Status` to `shipped` and give its
+   `Finish Date`.
+
+## If a release fails
+
+Find the job that failed, because it tells you whether anything is public:
+
+```bash
+gh run view <run-id>
+```
+
+Add `--log-failed` to read what it printed.
+
+**A check failed, so `checks-ok` did too.** Nothing was published. If the cause
+was temporary, such as a network error, run it all again:
+
+```bash
+gh run rerun <run-id>
+```
+
+Otherwise fix the problem in a new pull request. The version is still free, so
+keep it.
+
+**`release` failed.** Run it again with the same command. If the tag exists, the
+job builds from the tag, so a fix you merge later is not in that version. If the
+code needs one and the tag exists, raise the version again and release that.
+
+**`verify-release` failed.** The release is already public. Fix the problem and
+release a new version.
+
+**Never delete or move a published tag.** Whoever installed that version would
+no longer get the same code.
+
+## One-time setup
+
+Do this once for each repository, in its settings on GitHub unless it says
+otherwise.
+
+- **Pages:** set the source to GitHub Actions. The `docs` job deploys the docs
+  site there.
+- **Branch protection:** protect `main` with a rule that requires the `ci-ok`
+  check and nothing else. The names of the other jobs change as the repository
+  grows.

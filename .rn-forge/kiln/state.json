@@ -178,7 +178,7 @@
     },
     "docs/adr/kiln/ARCH-0001.md": {
       "begin_marker": null,
-      "content_hash": "a9312e90f2ca5e531b88db4cae6873af5e169ce457037b33bd231b8db7e51af8",
+      "content_hash": "0002d02e5e20c8967f0ee87ee1ff4ae8362912bcdf195dc895ab7beb4fd9768e",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -186,7 +186,7 @@
     },
     "docs/adr/kiln/ARCH-0002.md": {
       "begin_marker": null,
-      "content_hash": "5e1dcd6ce10b58d60ab568a68c8694ec7a5cef72b62c9d542ff99a0a77b70a5d",
+      "content_hash": "0819a1a12ff46ffd67b6ac1d5c33b37283d58230066a59086cba86afb3e4b575",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -194,7 +194,7 @@
     },
     "docs/adr/kiln/ARCH-0006.md": {
       "begin_marker": null,
-      "content_hash": "6f8b60213d2e6712f1ad8abe5d53e269080b6c0901856ab2a4d79c689ce495e5",
+      "content_hash": "8eb9c99fa735c854e98e359133577110cba5195ff072cbb02d9c3b82a5cec077",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -202,7 +202,7 @@
     },
     "docs/adr/kiln/index.md": {
       "begin_marker": null,
-      "content_hash": "75129b707ef3e3b8a14ce27f2a89448559333fd1aededbacb8fb52b01ffd2681",
+      "content_hash": "5794c3221dd61b0caa91933693caf138ca967a499ffe2d0851f250a98629739a",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -330,7 +330,7 @@
     },
     "docs/runbooks/releasing.md": {
       "begin_marker": null,
-      "content_hash": "ede60a0482e2b15456db47b20a11ef2faf54ca5608ddd1697fa5cd570dfe1bf1",
+      "content_hash": "7bbe288bbca768e781a784bd90b444059156fcfd8b1089e36953e438543f7dbc",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",

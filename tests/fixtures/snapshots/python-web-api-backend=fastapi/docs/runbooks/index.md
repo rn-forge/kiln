@@ -1,7 +1,12 @@
 # Runbooks
 
-- [Recovering From Drift](recovering-from-drift.md) — what to do when
-  `task lint` reports a generated file has changed.
-- [Releasing](releasing.md) — cutting a release, and what to do when one fails.
-- [Releasing, this repository's steps](releasing-repo.md) — the steps kiln does
-  not know.
+A runbook is for a job you do rarely, or for the moment something has gone
+wrong. Find your situation below. Each page says when to use it and what you
+will have at the end.
+
+| Your situation | Runbook |
+| -- | -- |
+| A generated file was edited or deleted, and `task lint` says it `has drifted` or `is missing` | [Recovering From Drift](recovering-from-drift.md) |
+| `.rn-forge/kiln/config.toml` was edited, and CI says a file `would be update by a fresh render` | [Recovering From Drift, step 3](recovering-from-drift.md#3-if-the-drift-is-config-not-content) |
+| You want to cut a release, or a release failed | [Releasing](releasing.md) |
+| You are about to release, and want the steps that only this repository has | [Releasing, this repository's steps](releasing-repo.md) |
