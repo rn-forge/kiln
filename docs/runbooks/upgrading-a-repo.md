@@ -160,16 +160,18 @@ check fails because of that, so you can leave them alone.
 
 If you want them rewritten so that a newcomer can follow them, give the job to
 an agent. Commit the upgrade first. Then ask the agent to run this in the
-repository and follow what it prints:
+repository and follow what it prints. The `<ref>` is the one under `[kiln]` in
+`.rn-forge/kiln/config.toml`, and kiln need not be installed:
 
 ```bash
-kiln prompt --name rewrite-docs
+uvx --from "rn-forge-kiln @ git+https://github.com/rn-forge/kiln@<ref>" \
+  kiln prompt --name rewrite-docs
 ```
 
 You should see a page that starts with
 `# Rewriting a repository's own docs for human readers`. Printing it changes
-nothing. If kiln has no prompt with that name, your installed kiln is older than
-the prompt. Run `kiln self upgrade`, then try again.
+nothing. If kiln has no prompt with that name, the `<ref>` is older than the
+prompt. Upgrade the repository, then try again.
 
 The agent rewrites three to five pages first and waits for your approval before
 it goes on. It changes pages and no code. If the repository's own kiln is too

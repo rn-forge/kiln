@@ -56,6 +56,8 @@
   and specs for human readers. `kiln prompt --name rewrite-docs` prints the
   procedure it follows. This is optional, and it needs a repository upgraded
   to this kiln.
+  [The upgrade runbook](https://github.com/rn-forge/kiln/blob/feature/v1/docs/runbooks/upgrading-a-repo.md#rewriting-your-own-docs-optional)
+  gives a command that runs it without installing kiln.
 
 ### Changed
 

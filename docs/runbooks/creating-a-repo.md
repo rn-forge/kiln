@@ -237,7 +237,13 @@ Sonar job runs the tests again for coverage, and with Sonar off, CI measures
 none.
 
 If the new repository replaces an older one, carry its specs and decisions over
-now. `kiln prompt --name port-docs` prints instructions for that.
+now. This prints instructions for that. The `<ref>` is the one under `[kiln]` in
+`.rn-forge/kiln/config.toml`:
+
+```bash
+uvx --from "rn-forge-kiln @ git+https://github.com/rn-forge/kiln@<ref>" \
+  kiln prompt --name port-docs
+```
 
 Commit the configuration together with the files `task kiln:apply` changed.
 
