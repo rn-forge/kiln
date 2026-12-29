@@ -84,9 +84,9 @@ nav:
       - Releasing — this repository's steps: runbooks/releasing-repo.md
   - Reference:
       - reference/index.md
+      - The standard repository: reference/standard-repo.md
       - kiln-devops subcommands: reference/kiln-devops.md
       - Python API: reference/python-api.md
-      - The standard repository: reference/standard-repo.md
   - Releases: releases/index.md
   - Specs:
       - specs/index.md
