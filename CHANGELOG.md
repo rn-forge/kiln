@@ -52,6 +52,10 @@
   and leaves pages already there as they are.
 - `kiln doctor` names the kiln release you are pinned to. When you pin a release
   tag, kiln writes its commit as `[kiln] ref` and the tag as `[kiln] track`.
+- You can have an agent rewrite your repository's own README, docs, decisions
+  and specs for human readers. `kiln prompt --name rewrite-docs` prints the
+  procedure it follows. This is optional, and it needs a repository upgraded
+  to this kiln.
 
 ### Changed
 

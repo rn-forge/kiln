@@ -16,6 +16,8 @@ from rn_forge.commons.runtime.console import OutputMode, console
 from rn_forge.kiln.commands.info import prompt
 
 ROOT = Path(__file__).resolve().parents[2]
+PROMPTS = ["port-docs", "rewrite-docs"]
+SNAPSHOTS = ROOT / "tests/fixtures/snapshots"
 
 
 @pytest.fixture(autouse=True)
@@ -24,12 +26,14 @@ def plain_console():
     console.set_mode(OutputMode.PLAIN)
 
 
-def test_lists_port_docs_with_its_summary(
+@pytest.mark.parametrize("name", PROMPTS)
+def test_lists_each_prompt_with_its_summary(
+    name: str,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     prompt(json=True)
     prompts = json.loads(capsys.readouterr().out)["prompts"]
-    row = next(p for p in prompts if p["name"] == "port-docs")
+    row = next(p for p in prompts if p["name"] == name)
     assert row["summary"]
 
 
@@ -37,17 +41,27 @@ def test_plain_list_names_each_prompt(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     prompt()
-    assert "port-docs" in capsys.readouterr().out
+    listed = [line.split(":")[0] for line in capsys.readouterr().out.splitlines()]
+    assert set(PROMPTS) <= set(listed)
 
 
+@pytest.mark.parametrize(
+    ("name", "title"),
+    [
+        ("port-docs", "Carrying specs and decisions"),
+        ("rewrite-docs", "Rewriting a repository's own docs"),
+    ],
+)
 def test_prints_a_prompt_from_any_directory(
+    name: str,
+    title: str,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     monkeypatch.chdir(tmp_path)
-    prompt("port-docs")
-    assert "Carrying specs and decisions" in capsys.readouterr().out
+    prompt(name)
+    assert title in capsys.readouterr().out
     assert list(tmp_path.iterdir()) == []
 
 
@@ -64,7 +78,9 @@ def test_the_wheel_contains_the_prompts(tmp_path: Path) -> None:
         capture_output=True,
     )
     wheel = next(tmp_path.glob("*.whl"))
-    assert "rn_forge/kiln/prompts/port-docs.md" in zipfile.ZipFile(wheel).namelist()
+    shipped = zipfile.ZipFile(wheel).namelist()
+    for name in PROMPTS:
+        assert f"rn_forge/kiln/prompts/{name}.md" in shipped
 
 
 @pytest.mark.docs
@@ -88,9 +104,10 @@ def test_adopt_is_not_a_prompt(
 ) -> None:
     prompt(json=True)
     names = [p["name"] for p in json.loads(capsys.readouterr().out)["prompts"]]
-    assert names == ["port-docs"]
+    assert names == PROMPTS
     with pytest.raises(
-        AppException, match="no prompt named adopt; available: port-docs"
+        AppException,
+        match="no prompt named adopt; available: port-docs, rewrite-docs",
     ):
         prompt("adopt")
 
@@ -98,4 +115,32 @@ def test_adopt_is_not_a_prompt(
 def test_the_prompt_file_is_gone() -> None:
     prompts = ROOT / "src/rn_forge/kiln/prompts"
     assert not (prompts / "adopt.md").exists()
-    assert sorted(p.name for p in prompts.glob("*.md")) == ["port-docs.md"]
+    assert sorted(p.name for p in prompts.glob("*.md")) == [
+        f"{name}.md" for name in PROMPTS
+    ]
+
+
+def test_rewrite_docs_starts_only_where_the_voice_is_rendered() -> None:
+    """The check that stops the procedure on an old kiln must pass on this one."""
+    text = (ROOT / "src/rn_forge/kiln/prompts/rewrite-docs.md").read_text(
+        encoding="utf-8"
+    )
+    found = re.search(r"^grep -n '\^(.+)' docs/_structure\.md$", text, re.MULTILINE)
+    assert found, "rewrite-docs.md lost the grep that detects a kiln too old"
+    cells = list(SNAPSHOTS.iterdir())
+    assert cells
+    for cell in cells:
+        page = (cell / "docs/_structure.md").read_text(encoding="utf-8")
+        assert found.group(1) in page.splitlines(), cell.name
+
+
+def test_rewrite_docs_names_markers_and_a_task_that_exist() -> None:
+    text = (ROOT / "src/rn_forge/kiln/prompts/rewrite-docs.md").read_text(
+        encoding="utf-8"
+    )
+    index = (SNAPSHOTS / "python-tool/docs/adr/index.md").read_text(encoding="utf-8")
+    for marker in ("BEGIN rn-forge kiln", "END rn-forge kiln"):
+        assert marker in text
+        assert marker in index
+    assert "task self:docs:facts -- --repo" in text
+    assert "  docs:facts:" in (ROOT / "tasks/self.yml").read_text(encoding="utf-8")

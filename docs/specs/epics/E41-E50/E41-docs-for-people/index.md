@@ -20,7 +20,7 @@
 | [F41.9 — The board, the releases and the ideas](F41.9-board-and-releases.md) | Active | release-1 | 2 Closed |
 | [F41.10 — The pages kiln writes into other repositories](F41.10-rendered-pages.md) | Active | release-1 | 3 Closed |
 | [F41.11 — The final read](F41.11-final-read.md) | Active | release-1 | 1 Active |
-| [F41.12 — Other repositories can do the same](F41.12-other-repositories.md) | New | release-1 | 1 New |
+| [F41.12 — Other repositories can do the same](F41.12-other-repositories.md) | Active | release-1 | 1 Active |
 
 <!-- END derived features -->
 

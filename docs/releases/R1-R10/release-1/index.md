@@ -157,7 +157,7 @@ yet, so `kiln new` creates one only with `--allow-untested`.
 | [F41.9 — The board, the releases and the ideas](../../../specs/epics/E41-E50/E41-docs-for-people/F41.9-board-and-releases.md) | E41 | Active |
 | [F41.10 — The pages kiln writes into other repositories](../../../specs/epics/E41-E50/E41-docs-for-people/F41.10-rendered-pages.md) | E41 | Active |
 | [F41.11 — The final read](../../../specs/epics/E41-E50/E41-docs-for-people/F41.11-final-read.md) | E41 | Active |
-| [F41.12 — Other repositories can do the same](../../../specs/epics/E41-E50/E41-docs-for-people/F41.12-other-repositories.md) | E41 | New |
+| [F41.12 — Other repositories can do the same](../../../specs/epics/E41-E50/E41-docs-for-people/F41.12-other-repositories.md) | E41 | Active |
 
 <!-- END derived scope -->
 
