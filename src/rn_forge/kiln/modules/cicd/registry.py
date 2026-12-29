@@ -311,7 +311,6 @@ def _verb_cell_all(check: CiCheck) -> str:
 
 
 _NX = "Nx lint, typecheck, test, build"
-_LOCAL_ONLY = "S, but not in CI"
 
 _ROW_NAMES: Mapping[tuple[str, str], str] = {
     (_NX, "web"): "Nx lint and typecheck",
@@ -325,11 +324,6 @@ _ROW_VERBS: Mapping[tuple[str, str], str] = {
 }
 
 _ROW_NOTES: Mapping[tuple[str, str], str] = {
-    ("pnpm-audit", "node"): _LOCAL_ONLY,
-    ("licenses", "node"): (
-        "C: `[ci.checks] licenses`, default `true`; a table sets `deny` and `ignore`. "
-        "Not in CI"
-    ),
     ("internal-ranges", "node"): "S",
 }
 

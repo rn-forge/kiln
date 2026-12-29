@@ -52,7 +52,7 @@ run `task lint`, `task typecheck`, `task test` or `task docs:build`.
 | `kiln:doctor` | the files kiln writes, the workflows, the dependencies and the docs | see the next table |
 | `ci:lint:workflows` | mistakes and security risks in the CI workflows | correct the workflow the message names |
 | `python:lint:audit` | known vulnerabilities in the Python packages you use | update the package. If no fixed version exists, you can accept the risk, with a reason, under `[[ci.checks.pip-audit.ignore]]` in `.rn-forge/kiln/config.toml`. This step needs the network |
-| `node:lint:audit` | known vulnerabilities in the npm packages you ship | update the package. This step needs the network |
+| `node:lint:audit` | known vulnerabilities in the npm packages you ship | update the package. If no fixed version exists, you can accept the risk under `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml`, as shown below the table. This step needs the network |
 | `python:lint:licenses` | licences this repository does not accept, such as the GPL | use another package, or add this one to `licenses.ignore` under `[ci.checks]` in `.rn-forge/kiln/config.toml` |
 | `node:lint:licenses` | the same, for npm packages | use another package, or add this one to `licenses.ignore` under `[ci.checks]` in `.rn-forge/kiln/config.toml` |
 | `python:typecheck` | the types in the Python code, in strict mode | correct the line the message names |
@@ -60,6 +60,17 @@ run `task lint`, `task typecheck`, `task test` or `task docs:build`.
 | `python:test` | the Python tests | correct the code or the test |
 | `node:test` | the TypeScript tests | correct the code or the test |
 | `docs:build` | the docs site builds without a warning | correct the page or the link the message names |
+
+To accept a vulnerable npm package that has no fixed version, add the advisory
+to `pnpm-workspace.yaml`, with the reason in a comment:
+
+```yaml
+auditConfig:
+  ignoreGhsas:
+    # <package>, through <the package that needs it>: no fixed version yet.
+    # Remove this when one is out.
+    - GHSA-xxxx-xxxx-xxxx
+```
 
 `kiln:doctor` prints one line for each thing it found. These are the common
 ones:

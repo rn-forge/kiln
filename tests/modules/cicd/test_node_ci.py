@@ -168,6 +168,12 @@ def test_node_lib_jobs_are_the_affected_set(tmp_path: Path) -> None:
     assert jobs["dependency-review"] == python["dependency-review"]  # type: ignore[index]
 
 
+def test_the_validate_job_runs_on_a_documentation_only_change(tmp_path: Path) -> None:
+    job = _node_lib_ci(tmp_path)["jobs"]["validate"]  # type: ignore[index]
+    assert "if" not in job
+    assert "task ci:validate" in [step.get("run") for step in job["steps"]]
+
+
 def test_node_lib_validate_checks_out_full_history(tmp_path: Path) -> None:
     checkout = _node_lib_ci(tmp_path)["jobs"]["validate"]["steps"][0]  # type: ignore[index]
     assert checkout["with"] == {

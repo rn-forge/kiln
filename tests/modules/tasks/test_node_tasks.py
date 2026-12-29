@@ -12,8 +12,10 @@ from rn_forge.commons.fs.documents import YamlUtils
 from rn_forge.kiln.constants import ArchetypeName, ROOT_VERBS
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.composition import cycle
+from rn_forge.kiln.modules.cicd import CICD
 from rn_forge.kiln.modules.tasks import TASKS
 from tests.conftest import module_findings, git, requires
+from tests.modules.cicd import workflows
 from tests.modules.tasks.support import (
     ALL_CELLS,
     ARCHETYPES,
@@ -470,12 +472,15 @@ def test_other_archetypes_render_no_affected_tasks(tmp_path: Path) -> None:
 
 
 CI_VALIDATE_HEAD = [
+    {"task": ":node:lint:format"},
     {"task": ":quality:lint:markdown"},
     {"task": ":quality:lint:toml"},
     {"task": ":quality:lint:yaml"},
     {"task": ":kiln:doctor"},
     {"task": "lint:workflows"},
     {"task": "internal-ranges"},
+    {"task": ":node:lint:audit"},
+    {"task": ":node:lint:licenses"},
 ]
 
 
@@ -484,6 +489,49 @@ def test_node_lib_ci_validate_is_public_and_ordered(tmp_path: Path) -> None:
     assert task["desc"].startswith("CI only")
     assert "internal" not in task
     assert task["cmds"] == [*CI_VALIDATE_HEAD, {"task": ":docs:build"}]
+
+
+def test_ci_validate_leaves_out_the_licence_check_when_it_is_off(
+    tmp_path: Path,
+) -> None:
+    root = _root(
+        tmp_path, ArchetypeName.NODE_LIB, extra="\n[ci.checks]\nlicenses = false\n"
+    )
+    refs = [c["task"] for c in _ci_tasks(root)["tasks"]["validate"]["cmds"]]  # type: ignore[index]
+    assert ":node:lint:audit" in refs
+    assert ":node:lint:licenses" not in refs
+
+
+def test_ci_covers_every_check_of_root_lint(tmp_path: Path) -> None:
+    root = _node_lib_root(tmp_path)
+    lint = [
+        c["task"]
+        for c in _load_from_render(root)["tasks"]["lint"]["cmds"]  # type: ignore[index]
+        if c["task"] != STEP
+    ]
+    validate = {
+        "ci:lint:workflows" if ref == "lint:workflows" else ref
+        for ref in (
+            c["task"].removeprefix(":")
+            for c in _ci_tasks(root)["tasks"]["validate"]["cmds"]  # type: ignore[index]
+        )
+    }
+    jobs = workflows.jobs(
+        {a.path: a.content for a in CICD.artifacts(load_config(root), root)}
+    )
+    targets = [
+        step["run"].removeprefix("task ci:test -- ").split()
+        for name in ("test-cloud", "test-local")
+        for step in jobs[name]["steps"]  # type: ignore[union-attr]
+        if step.get("run", "").startswith("task ci:test --")
+    ]
+    assert len(targets) == 2
+    in_test_jobs = {
+        task
+        for task, target in {"node:lint": "lint"}.items()
+        if all(target in run for run in targets)
+    }
+    assert set(lint) - validate - in_test_jobs == set()
 
 
 def test_only_node_lib_and_single_packages_have_a_ci_validate_task(

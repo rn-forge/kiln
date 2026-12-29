@@ -108,7 +108,7 @@ refuses to run an internal task from the command line:
 | `task ci:test:has-e2e` | CI only: Print whether any project has an e2e target, as a $GITHUB_OUTPUT line. |
 | `task ci:test:playwright` | CI only: Install Playwright's browsers and their system dependencies. |
 | `task ci:test:playwright-deps` | CI only: Install Playwright's system dependencies, the browsers being cached. |
-| `task ci:validate` | CI only: Run the checks that do not run Nx — Markdown, TOML and YAML formatting, kiln's checks, workflow security, the docs build; test-cloud or test-local run the Nx projects. |
+| `task ci:validate` | CI only: Run the checks that do not run Nx — Prettier formatting, Markdown, TOML and YAML formatting, kiln's checks, workflow security, the dependency audit, the licence check, the docs build; test-cloud or test-local run the Nx projects. |
 | `task ci:verify-release` | CI only: Install what consumers download, the tarballs of the release TAG. |
 
 Here a _member_ is a project of this workspace, and a _peer cell_ is one set of
@@ -256,7 +256,17 @@ checks it. There is no `.importlinter` here, because it is for Python code.
 - none of kiln's own checks, below, reports an error.
 
 To fix a vulnerable dependency, raise its version in `package.json` and run
-`task sync`.
+`task sync`. If a vulnerable npm package has no fixed version, you can accept
+the risk under `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml`, a file that
+is yours, with the reason in a comment:
+
+```yaml
+auditConfig:
+  ignoreGhsas:
+    # <package>, through <the package that needs it>: no fixed version yet.
+    # Remove this when one is out.
+    - GHSA-xxxx-xxxx-xxxx
+```
 
 **kiln's checks.** `task lint` runs them as `kiln:doctor`. A message gives the
 file and what is wrong. Where it says `kiln apply`, run `task kiln:apply`. If it
@@ -315,11 +325,10 @@ required check has passed.
 
 The stages run in this order: `validate`, then `test-local` or `test-cloud`,
 `smoke`, `sonar`, `release`, `verify-release`, `docs` and `ci-ok`. `validate`
-checks formatting, the workflows, kiln's checks and the docs build, and the next
-stage runs Nx's lint, tests and build on the projects a change affects, on a
-GitHub runner or on Nx Cloud's machines. CI does not run the dependency audit or
-the licence check. Only `task validate` on your machine does, so run it before
-you merge. The two Nx Cloud commands CI calls directly are `nx start-ci-run` and
+checks formatting, the workflows, kiln's checks, the dependency audit, the
+licence check and the docs build, and the next stage runs Nx's lint, tests and
+build on the projects a change affects, on a GitHub runner or on Nx Cloud's
+machines. The two Nx Cloud commands CI calls directly are `nx start-ci-run` and
 `nx fix-ci`. A change only to documentation skips the test and Sonar jobs.
 
 CI runs the pinned kiln read-only. It never runs `task kiln:apply`, never writes
@@ -382,7 +391,7 @@ release_ is one GitHub release for a whole release page in `docs/releases/`.
 | Markdown, TOML and YAML formatting | `task lint` | S |
 | `kiln doctor` | `task lint` | S; `--full` per `[ci] doctor_full`, default `every-run` |
 | zizmor, actionlint | `task lint` | S |
-| `pnpm-audit` | `task lint` | S, but not in CI |
+| `pnpm-audit` | `task lint` | S |
 | Nx lint, test, build | `task ci:test` | S |
 | Docs strict build | `task docs:build` | D: every repository |
 | `dependency-review` | action | S |
@@ -392,7 +401,7 @@ release_ is one GitHub release for a whole release page in `docs/releases/`.
 | Docs deploy | `docs` job | D: every repository |
 | Package tarballs | `task ci:smoke` | S |
 | `ci-ok` | none | S |
-| `licenses` | `task lint` | C: `[ci.checks] licenses`, default `true`; a table sets `deny` and `ignore`. Not in CI |
+| `licenses` | `task lint` | C: `[ci.checks] licenses`, default `true`; a table sets `deny` and `ignore` |
 | `secret-scan` | `task ci:secret-scan` | C: `[ci.checks] secret-scan`, default `true` |
 | `internal-ranges` | `task ci:internal-ranges` | S |
 | `umbrella-release` | `task ci:release:umbrella` | C: `[ci.checks] umbrella-release`, default `false` |

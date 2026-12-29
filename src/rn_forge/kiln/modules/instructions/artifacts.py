@@ -280,6 +280,7 @@ def context(config: KilnConfig) -> dict[str, object]:
         "packages": [Path(package).name for package in members(config)],
         "architecture": bool(records_for(config)),
         "sonar": config.ci.sonar,
+        "checks": config.ci_checks,
         "work": config.docs.work,
         "release": config.release,
         "npm_publish": config.release == "npm",

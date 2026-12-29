@@ -746,6 +746,18 @@ Where the last column is empty, the tool's own message says what to change.
 version, you can accept the vulnerability, with a reason, under
 [`[[ci.checks.pip-audit.ignore]]`](#9-configuration).
 
+For an npm package with no fixed version, the list is pnpm's own:
+`auditConfig.ignoreGhsas` in `pnpm-workspace.yaml`. The repository owns that
+file, and kiln adds no setting of its own. Give the reason in a comment:
+
+```yaml
+auditConfig:
+  ignoreGhsas:
+    # <package>, through <the package that needs it>: no fixed version yet.
+    # Remove this when one is out.
+    - GHSA-xxxx-xxxx-xxxx
+```
+
 **Only in a `python-lib`.** `docs:build` builds the root site and then each
 package's own site alone, also with `--strict`.
 
@@ -1361,10 +1373,12 @@ the latest of the whole repository.
 
 **Only in a `node-lib`** ([ADR-0015](../adr/ADR-0015.md)):
 
-- `validate` runs `task ci:validate`: the checks that do not use Nx, and your
-  own `[tasks.extra_refs]`. Nx's lint, test and build run on the projects the
-  change affects, in `test-local` on a GitHub runner or `test-cloud` on Nx
-  Cloud's machines. On your machine `task validate` still runs everything.
+- `validate` runs `task ci:validate`: the checks that do not use Nx, among them
+  Prettier's layout check, the dependency audit and, when it is on, the
+  licence check, and your own `[tasks.extra_refs]`. Nx's lint, test and build
+  run on the projects the change affects, in `test-local` on a GitHub runner
+  or `test-cloud` on Nx Cloud's machines. On your machine `task validate`
+  still runs everything.
 - CI may call two Nx Cloud commands directly, `nx start-ci-run` and `nx fix-ci`.
   The first runs before anything is installed, when a task would find no `nx`
   to call. There is no other exception to the rule about `task`.
@@ -1691,7 +1705,7 @@ is always on or follows from the repository.
 | `scorecard` | `true`, `false` | `false` | Runs OpenSSF Scorecard every week. For public repositories only. |
 | `umbrella-release` | `true`, `false` | `false` | Creates one GitHub release for the newest release page, under `docs/releases/`, whose status is `shipped`. |
 | `release-evidence` | `true`, `false` | `false` | Records the result of each security check behind a release. |
-| `pip-audit.ignore` | a list of tables, each with `id` and `reason` | `[]` | Vulnerabilities that `pip-audit` accepts. It is always on, so it takes this table and never `true` or `false`. kiln has no such list for `pnpm audit`. |
+| `pip-audit.ignore` | a list of tables, each with `id` and `reason` | `[]` | Vulnerabilities that `pip-audit` accepts. It is always on, so it takes this table and never `true` or `false`. For `pnpm audit`, use pnpm's own list, `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml`. |
 
 - In `pip-audit.ignore` both keys are required. `id` is the advisory's ID
   (`PYSEC-…`, `GHSA-…` or `CVE-…`), and you may list each one once. `reason`

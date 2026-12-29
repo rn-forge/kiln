@@ -116,15 +116,18 @@ tasks:
       - "set -o pipefail; pnpm ls -r --depth -1 --json | {{.DEVOPS}} requirements --stack node"
 
   validate:
-    desc: "CI only: Run the checks that do not run Nx — Markdown, TOML and YAML formatting, kiln's checks, workflow security, the docs build; test-cloud or test-local run the Nx projects."
+    desc: "CI only: Run the checks that do not run Nx — Prettier formatting, Markdown, TOML and YAML formatting, kiln's checks, workflow security, the dependency audit{% if "licenses" in checks %}, the licence check{% endif %}, the docs build; test-cloud or test-local run the Nx projects."
     cmds:
+      - task: :node:lint:format
       - task: :quality:lint:markdown
       - task: :quality:lint:toml
       - task: :quality:lint:yaml
       - task: :kiln:doctor
       - task: lint:workflows
       - task: internal-ranges
-{% for verb in ["lint", "typecheck", "test"] %}{% for ref in extra_refs.get(verb, []) %}      - task: :[[ ref ]]
+      - task: :node:lint:audit
+{% if "licenses" in checks %}      - task: :node:lint:licenses
+{% endif %}{% for verb in ["lint", "typecheck", "test"] %}{% for ref in extra_refs.get(verb, []) %}      - task: :[[ ref ]]
 {% endfor %}{% endfor %}      - task: :docs:build
 {% for ref in extra_refs.get("validate", []) %}      - task: :[[ ref ]]
 {% endfor %}

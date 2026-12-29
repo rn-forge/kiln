@@ -431,8 +431,9 @@ validate > test-cloud or test-local > smoke > sonar > checks-ok
 checks-ok > release > verify-release > docs > ci-ok
 ```
 
-- **`validate`** runs `task ci:validate`, the checks that Nx does not run. It
-  also finds out whether the change is
+- **`validate`** runs `task ci:validate`, the checks that Nx does not run, among
+  them Prettier's layout check, the dependency audit and, when it is on, the
+  licence check. It also finds out whether the change is
   [only to documentation](#when-a-job-is-skipped).
 - **`test-cloud` or `test-local`** runs `task ci:test`: Nx's lint, test, build
   and end-to-end tests on the affected projects. A dispatch, or a change

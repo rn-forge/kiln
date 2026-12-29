@@ -1018,3 +1018,25 @@ def test_block_claims_a_pin_only_when_the_config_has_one(
     assert ("pinned by `[kiln] ref`" in block) is pinned
     assert "outside this repo's lock" in block
     assert "It never runs `task kiln:apply`." in " ".join(block.split())
+
+
+@pytest.mark.parametrize(
+    "archetype", [ArchetypeName.NODE_LIB, ArchetypeName.PYTHON_WEB_APP]
+)
+def test_the_node_standard_says_how_to_accept_a_vulnerability(
+    tmp_path: Path, archetype: str
+) -> None:
+    root = (
+        _root(tmp_path, archetype)
+        if archetype == ArchetypeName.NODE_LIB
+        else _web_root(tmp_path, archetype, "fastapi", extra='frontend = "angular"')
+    )
+    standard = " ".join(_rendered(root)[STANDARD].split())
+    assert "ignoreGhsas" in standard
+    assert "pnpm-workspace.yaml" in standard
+    assert "does not run the dependency audit" not in standard
+
+
+def test_the_node_standard_marks_no_check_as_missing_from_ci(tmp_path: Path) -> None:
+    standard = _rendered(_root(tmp_path, ArchetypeName.NODE_LIB))[STANDARD]
+    assert "not in ci" not in " ".join(standard.split()).lower()

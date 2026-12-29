@@ -311,7 +311,18 @@ it in `raw_imports` under `[archetype]`.
 
 To fix a vulnerable dependency, raise its version in `pyproject.toml` or
 `package.json` and run `task sync`. If no fixed Python version exists, you can
-accept the risk, with a reason, under `[[ci.checks.pip-audit.ignore]]`.
+accept the risk, with a reason, under `[[ci.checks.pip-audit.ignore]]`. If a
+vulnerable npm package has no fixed version, you can accept the risk under
+`auditConfig.ignoreGhsas` in `pnpm-workspace.yaml`, a file that is yours, with
+the reason in a comment:
+
+```yaml
+auditConfig:
+  ignoreGhsas:
+    # <package>, through <the package that needs it>: no fixed version yet.
+    # Remove this when one is out.
+    - GHSA-xxxx-xxxx-xxxx
+```
 
 **kiln's checks.** `task lint` runs them as `kiln:doctor`. A message gives the
 file and what is wrong. Where it says `kiln apply`, run `task kiln:apply`. If it

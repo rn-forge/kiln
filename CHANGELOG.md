@@ -7,6 +7,11 @@
 - **A feature page needs the right start date.** A feature that is `Active` with
   no `Start Date`, or `New` with one, now fails `task lint`. Add the date the
   work started, or remove it.
+- **A Node library's CI now runs three more checks:** the dependency audit, the
+  licence check (when it is on) and Prettier's layout check. So CI can now
+  fail on a known vulnerability, a denied licence or a file `task format`
+  would change. To accept a vulnerability that has no fixed version, list it
+  under `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml`.
 - **You choose which rn-forge versions you use.** kiln writes the requirements
   once, in `kiln new`. `kiln upgrade` no longer rewrites rn-forge ranges,
   `@rn-forge/ng*` dependencies or their Angular peers, and no longer prints
