@@ -170,7 +170,7 @@
     },
     "docs/adr/index.md#rn-forge kiln": {
       "begin_marker": "<!-- BEGIN rn-forge kiln -->",
-      "content_hash": "78a9b37dffbe8186365afbccdb66fe39b403bf4d700e857df084fdbc05c08464",
+      "content_hash": "5398e892824d6d13eaa6aa445d0274a72f6cb1a7b753653f6578ff20a1988529",
       "end_marker": "<!-- END rn-forge kiln -->",
       "key_paths": null,
       "kind": "block",

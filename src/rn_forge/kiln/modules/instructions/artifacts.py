@@ -138,13 +138,13 @@ def md_cell(text: str) -> str:
 _API_SERVES = "`task api:dev` serves `{api_dir}/src/{api_module}/app.py`, "
 _API_REPO_OWNED = (
     "which must define the ASGI application as `app`. The application "
-    "and its tests are repo-owned: kiln renders nothing under `src/` or "
+    "and its tests are yours: kiln writes nothing under `src/` or "
     "`tests/`, so create that module yourself."
 )
 _API_SEEDED = (
-    "which defines the ASGI application as `app`. `kiln new` seeded it "
-    "with a small router and a test; the application and its tests are "
-    "repo-owned from then on."
+    "which defines the ASGI application as `app`. `kiln new` created it "
+    "with a small router and a test. Both are yours to change, and kiln "
+    "never touches them again."
 )
 
 

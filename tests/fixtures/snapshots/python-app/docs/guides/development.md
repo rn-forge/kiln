@@ -1,31 +1,120 @@
 # Development
 
-Everything goes through `task`. Nobody — human, agent or CI — invokes `uv`,
-`pytest`, `ruff`, `pyright`, `mkdocs` or `kiln` directly; `kiln doctor`'s
-`ci-entrypoint` check fails the build if a workflow step does.
+This guide takes you through one change to this repository, from a fresh clone
+to a pull request, and then through what to do when a check fails.
+
+You run everything through `task`, and never the tools behind it, so that you
+and CI run the same checks with the same settings. This holds for people, for
+agents and for CI, and `task lint` fails when a workflow step calls one of the
+tools directly.
+
+The tools are `uv`, `pytest`, `ruff`, `pyright`, `mkdocs`, `lint-imports` and
+`kiln`, which generates this repository's standard files.
+
+## The everyday loop
 
 ```bash
-task setup       # sync the venv with the dev and docs groups
-task validate    # the whole gate: lint, typecheck, test, docs build
-task format      # ruff format + fix, in place
-task docs:serve  # live docs on http://127.0.0.1:8080
+task setup       # once, after you clone: install the code and the tools
+task test        # while you work: the tests
+task format      # tidy the code and the docs, in place
+task validate    # the gate: lint, typecheck, test, docs build
 ```
 
-## The eleven root verbs
+1. **Set up once.** `task setup` installs everything inside the repository. When
+   you pull changes later, run `task sync` to match what the others installed.
+1. **Make the change, with a test for it.** To see the docs as you write, run
+   `task docs:serve` and open `http://127.0.0.1:8080`. Arguments after `--` go
+   to pytest, so `task test -- -k rain` runs only the tests with "rain" in
+   their name.
+1. **Format.** `task format` rewrites files in place, so do it before you look
+   at your own diff.
+1. **Check.** `task validate` is the gate, the set of checks a change must pass.
+   When it passes, it ends with `Documentation built in …`.
+1. **Commit and open a pull request.** Include the lock files when they changed,
+   because CI installs what they list.
 
-`setup`, `sync`, `validate`, `lint`, `format`, `typecheck`, `test`,
-`test:coverage`, `build`, `clean`, `version` — plus the public `docs:build`,
-`docs:serve`, `docs:generate`. Every other task is `internal: true` and exists
-to be composed by a wrapper. That list is fixed by kiln ADR-0007, and kiln's
-render tests hold every gate reachable from `validate`. `clean` removes the
-installed environments too, so it asks first (`--yes` skips the question); run
-`task setup` after it.
+## When a check fails
 
-## After changing a generated file
+`task validate` stops at the first step that fails, and its last lines name it.
+Fix that, then run it again: a later step may fail too. To repeat only one part,
+run `task lint`, `task typecheck`, `task test` or `task docs:build`.
 
-Don't. Change `.rn-forge/kiln/config.toml` and run `task kiln:apply`. If you
-edited one anyway, `task lint` will tell you which file drifted and from what.
+| The step that failed | What it checks | What to do |
+| -- | -- | -- |
+| `python:lint` | style and likely mistakes in the Python code | `task format` fixes most of them. Correct the rest by hand |
+| `python:lint:imports` | which parts of the code may import which | move the code, or the import, to the part the message allows |
+| `quality:lint:markdown`, `quality:lint:toml`, `quality:lint:yaml` | the layout of those files | `task format` |
+| `kiln:doctor` | the files kiln writes, the workflows, the dependencies and the docs | see the next table |
+| `ci:lint:workflows` | mistakes and security risks in the CI workflows | correct the workflow the message names |
+| `python:lint:audit` | known vulnerabilities in the Python packages you use | update the package. If no fixed version exists, you can accept the risk, with a reason, under `[[ci.checks.pip-audit.ignore]]` in `.rn-forge/kiln/config.toml`. This step needs the network |
+| `python:lint:licenses` | licences this repository does not accept, such as the GPL | use another package, or add this one to `licenses.ignore` under `[ci.checks]` in `.rn-forge/kiln/config.toml` |
+| `python:typecheck` | the types in the Python code, in strict mode | correct the line the message names |
+| `python:test` | the Python tests | correct the code or the test |
+| `docs:build` | the docs site builds without a warning | correct the page or the link the message names |
+
+`kiln:doctor` prints one line for each thing it found. These are the common
+ones:
+
+| The message says | What happened | What to do |
+| -- | -- | -- |
+| "has drifted from the committed state" | someone edited a file that kiln writes | see [Files that kiln writes](#files-that-kiln-writes) |
+| "the derived … is stale" | a page was added or renamed, or a piece of work changed state | `task docs:generate` |
+| "not reachable from mkdocs.yml nav" | no page links to this one | `task docs:generate`. If the message comes back, link it from its area's `index.md` |
+| "step invokes … directly" | a workflow step calls a tool and not `task` | call the `task` command that does the job |
+
+CI asks one more question: would kiln write anything different from what you
+committed? To ask it here, run `task lint KILN_DOCTOR_FULL=1`.
+
+## Every command
+
+These eleven have the same names in every repository with code that kiln
+generates.
+
+| Command | What it does |
+| -- | -- |
+| `task setup` | Prepares a fresh clone |
+| `task sync` | Installs exactly what the lock files list, and trims the caches in the repository |
+| `task validate` | Runs the gate |
+| `task lint` | Runs every check of style, safety and the repository's own rules |
+| `task format` | Formats code, Markdown, TOML and YAML, in place |
+| `task typecheck` | Checks the types |
+| `task test` | Runs the tests |
+| `task test:coverage` | Runs the tests and records what they covered, as CI does |
+| `task build` | Builds the wheel and sdist into `dist/` |
+| `task version` | Prints the version |
+| `task clean` | Removes everything you can regenerate, the installed environments included. It asks first, and `--yes` skips the question. Run `task setup` after it |
+
+These are the commands for the docs:
+
+| Command | What it does |
+| -- | -- |
+| `task docs:serve` | Shows the docs on `http://127.0.0.1:8080`, and reloads them as you write |
+| `task docs:build` | Builds the docs site, and fails on a broken link |
+| `task docs:generate` | Rebuilds the parts of the docs that come from other pages, such as the navigation |
+
+`task --list` prints every command you can run. A name you cannot run yourself,
+such as `quality:lint:yaml`, is a step that belongs to one of the commands
+above.
+
+`task version` can also set a new version. [Releasing](../runbooks/releasing.md)
+says when and how.
+
+## Files that kiln writes
+
+Some files, such as `Taskfile.yml` and the CI workflows, are the same in every
+repository that kiln generates, apart from your settings. kiln writes them again
+when it runs, so it keeps them to itself: `task lint` fails when one has been
+edited, and names the file. Such a file says in its first line that it was
+generated.
+
+To change one, edit the settings in `.rn-forge/kiln/config.toml` and run
+`task kiln:apply`. Then commit the settings together with the files that
+changed. If you have already edited one by hand,
+[Recovering from drift](../runbooks/recovering-from-drift.md) says how to keep
+or undo the edit.
 
 ## After adding a docs page
 
-Run `task docs:generate` — `task lint` fails on a stale nav.
+Run `task docs:generate`, which adds the page to the navigation. Until you do,
+`task lint` fails because the navigation is out of date. `docs/_structure.md`
+says which folder a page belongs in, and how it should read.

@@ -17,6 +17,11 @@
   and `task validate` still report it.
 - `[docs] port` (default 8080) sets the port `task docs:serve` listens on, so
   two repositories' docs sites can be served at once.
+- A new repository's README, docs home, development guide and other starter
+  pages say what each page is for, what to write there first and what that
+  could look like. Existing repositories keep their own pages and have nothing
+  to do. Only kiln's block in `docs/adr/index.md`, which now explains what
+  kiln's architecture records are, changes with the next upgrade.
 - `python-web-api` and `python-web-app` take `[archetype] api_port` (default
   8000), and `python-web-app` takes `web_port` (default 4200), so two
   generated apps can run at once.

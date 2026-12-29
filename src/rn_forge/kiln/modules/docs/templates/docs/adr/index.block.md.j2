@@ -1,7 +1,14 @@
 
 ## kiln's architecture baseline
 
-kiln's canon decides part of this repository's product design, in
-[kiln's architecture baseline](kiln/index.md). A decision here that departs from
-one of those records names it, and says which part it supersedes.
+kiln, the tool that generates this repository's standard files, also comes with
+some design decisions for the code you write here, such as where settings are
+read and how errors are raised. They follow from the kind of repository this is,
+not from what your product does, and give the first feature a structure to start
+from. [kiln's architecture baseline](kiln/index.md) lists them, and they bind
+this repository as its own decisions do.
+
+To depart from one, write a decision of your own that names the record and says
+which part of it yours supersedes. Leave kiln's record as it is, because kiln
+owns those files and `task lint` fails on an edit.
 

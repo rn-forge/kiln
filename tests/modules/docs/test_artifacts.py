@@ -570,6 +570,11 @@ def _seed_root(tmp_path: Path, archetype: str) -> Path:
     return _config_root(tmp_path, archetype, extra)
 
 
+def _assert_python_api(page: str, module: str) -> None:
+    assert page.startswith("# Python API\n")
+    assert re.findall(r"^:::.*$", page, re.M) == [f"::: {module}"]
+
+
 def _rendered(tmp_path: Path, archetype: str) -> dict[str, str]:
     root = _seed_root(tmp_path / archetype, archetype)
     return {a.key: a.content for a in DOCS.artifacts(load_config(root), root)}
@@ -583,13 +588,13 @@ def test_app_and_tool_seed_the_three_pages(tmp_path: Path, archetype: str) -> No
     artifacts = {a.key: a for a in DOCS.artifacts(load_config(root), root)}
     for path in (DEV, DRIFT, PY_API):
         assert artifacts[path].kind is ArtifactKind.SEEDED, path
-    assert artifacts[PY_API].content == "# Python API\n\n::: demo\n"
+    _assert_python_api(artifacts[PY_API].content, "demo")
 
 
 def test_the_module_is_the_name_with_underscores(tmp_path: Path) -> None:
     root = write_config(tmp_path, ArchetypeName.PYTHON_TOOL, name="my-demo-tool")
     artifacts = {a.key: a for a in DOCS.artifacts(load_config(root), root)}
-    assert artifacts[PY_API].content == "# Python API\n\n::: my_demo_tool\n"
+    _assert_python_api(artifacts[PY_API].content, "my_demo_tool")
 
 
 @pytest.mark.parametrize(
@@ -617,7 +622,7 @@ def test_indexes_link_the_pages(tmp_path: Path, archetype: str) -> None:
         assert runbooks.index("adding-a-package.md") < runbooks.index(
             "recovering-from-drift.md"
         )
-    reference = "- [Reference](reference/python-api.md) — the generated Python API.\n"
+    reference = "- [Reference](reference/python-api.md)"
     assert (reference in pages["docs/index.md"]) is (
         archetype in (ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_TOOL)
     )
