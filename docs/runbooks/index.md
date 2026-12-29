@@ -20,9 +20,13 @@ will have at the end.
 | `config.toml` was edited, and CI says a file `would be update by a fresh render` | [Recovering from drift, step 3](recovering-from-drift.md#3-if-the-drift-is-config-not-content) |
 | `task kiln:upgrade` stopped with an error | [Upgrading a repository, when it fails](upgrading-a-repo.md#when-it-fails) |
 
-**You are releasing kiln**
+**You are releasing a version**
+
+kiln also writes the releasing page into each repository, fitted to its
+archetype. Outside kiln's own repository, read your copy in
+`docs/runbooks/releasing.md`.
 
 | Your situation | Runbook |
 | -- | -- |
 | You want to cut a release, or a release failed | [Releasing](releasing.md) |
-| The release removes a migration, a step that brings older repositories up to date | [Releasing, this repository's steps](releasing-repo.md) |
+| You are releasing kiln itself, and the release removes a migration, a step that brings older repositories up to date | [Releasing, this repository's steps](releasing-repo.md) |

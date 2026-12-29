@@ -15,6 +15,14 @@ no `task kiln:pin`.
 
 ## Upgrade
 
+1. **Read what changes for you**, in
+   [the changelog](https://github.com/rn-forge/kiln/blob/feature/v1/CHANGELOG.md)
+   and under
+   [Breaking changes](../releases/R1-R10/release-1/index.md#breaking-changes)
+   on the release page. If you have not upgraded for a long time, read that
+   page from the top, because you may need two upgrades. A new rule can fail
+   on code of yours that passed before.
+
 1. **Start from a clean tree**, with no uncommitted changes and no untracked
    files. kiln refuses anything else, so that it can restore a failed upgrade.
 

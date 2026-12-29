@@ -75,9 +75,10 @@ If you push again, GitHub cancels the run in progress and starts over.
 The merge is a push to `main`, and the same checks run on the merged code. This
 time `plan` compares with the last push whose run was green. Then:
 
-1. `release` looks at the version. If you did not raise it, there is nothing to
-   publish. If you did, it builds the package, signs a statement of where it
-   was built, and publishes a GitHub release with its tag.
+1. `release` looks at the version. If that version already has a release, there
+   is nothing to publish. If it has none, because you raised it or this is the
+   first merge, it builds the package, signs a statement of where it was
+   built, and publishes a GitHub release with its tag.
 1. `verify-release` installs what was published into a clean environment outside
    the repository, as your users would, and imports it.
 1. `docs` deploys the docs site, whether or not there was a release.
@@ -191,8 +192,8 @@ the [jobs you declare as required](#cijobs-and-required).
 The stages run from top to bottom, except that the four from `test` to `suites`
 run side by side. The table shows the command each one calls. "One package"
 stands for `python-tool`, `python-app`, `python-web-api` and `python-web-app`. A
-`docs-site` runs only `validate` (`task ci:validate`) and `docs`
-(`task docs:build`).
+`docs-site` has only two of these stages: `validate` (`task ci:validate`) and
+`docs` (`task docs:build`).
 
 | Stage | `python-lib` | One package | `node-lib` |
 | -- | -- | -- | -- |
@@ -231,7 +232,9 @@ with no task.
 ## Versions in the pull request
 
 You choose the version in a pull request, never at release time
-([ADR-0016](../adr/ADR-0016.md)). Python and Node do it the same way:
+([ADR-0016](../adr/ADR-0016.md)). Python and Node do it the same way.
+[Releasing](../runbooks/releasing.md#cutting-a-release) has every step around
+it; this is the part that concerns the version:
 
 1. As work closes, write the release notes under `## [Unreleased]` in
    `CHANGELOG.md`.

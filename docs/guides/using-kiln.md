@@ -122,9 +122,10 @@ called *managed*, says so there. Only `state.json` has no such line:
 Where that line says `kiln apply`, run `task kiln:apply`. It runs the kiln your
 repository uses, so you do not have to install one.
 
-In a shared file, kiln's part lies between a `BEGIN rn-forge kiln` and an
-`END rn-forge kiln` marker. Write anywhere outside them. `pyproject.toml` has no
-markers: kiln only updates its list of banned imports there.
+In a shared file, kiln's part is called a *block*. It lies between a
+`BEGIN rn-forge kiln` and an `END rn-forge kiln` marker. Write anywhere outside
+them. `pyproject.toml` has no markers: kiln only updates its list of banned
+imports there.
 
 [The standard](../reference/standard-repo.md#2-one-owner-per-file-or-per-block)
 lists the owner of every file, and

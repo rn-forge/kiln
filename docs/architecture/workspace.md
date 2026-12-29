@@ -53,11 +53,6 @@ Some archetypes may also use pykit's `rn-forge-auth`, `rn-forge-sqlalchemy` and
 [The dependency set](../reference/standard-repo.md#3-the-dependency-set) lists
 what each archetype must and may take.
 
-Older commits and plans mention other components: a separate repository for the
-standard, taskkit, `go-task-setup`, `docs-setup`, `mkdocs-site-setup`,
-`spec-structure-setup`, `forge-core`, `forge-ci` and `docskit`. Each was retired
-or never built.
-
 ## The graphs
 
 Two different things connect these components, and they follow different rules.

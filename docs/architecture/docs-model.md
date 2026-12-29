@@ -12,16 +12,16 @@ You write pages under `docs/`. This is how one reaches the site:
 flowchart TD
     page["You write a page<br/>under docs/"] --> generate["task docs:generate<br/>adds it to the navigation and<br/>rebuilds the summary tables"]
     generate --> check["On your pull request, CI checks<br/>the docs and builds the site"]
-    check -->|"a link is broken or<br/>a derived part is out of date"| page
+    check -->|"a link is broken or<br/>a derived region is out of date"| page
     check -->|"it passes and you merge"| deploy["The docs job in CI<br/>publishes the site to GitHub Pages"]
 ```
 
 `task lint` and `task docs:build` run the same checks and the same build on your
 machine. The rest of this page explains the site, its navigation, the pages that
 track work, what those pages may depend on, and the instruction files beside
-`docs/`. A *derived* part, such as the navigation, is one that kiln builds from
-your pages. You run the command and commit the result with the page. The rules
-themselves are in [the standard](../reference/standard-repo.md) and in the
+`docs/`. A *derived region*, such as the navigation, is a part that kiln builds
+from your pages. You run the command and commit the result with the page. The
+rules themselves are in [the standard](../reference/standard-repo.md) and in the
 `_structure.md` file of each area, a top-level folder of `docs/`. Files whose
 names start with `_` are not published.
 

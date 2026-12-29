@@ -49,7 +49,8 @@ its start. A story or verdict table kept there would go too. Commit it on a
 branch of its own, in a second checkout that `git worktree add` can make for
 you.
 
-How you treat a file depends on its *class*, which says who owns it:
+How you treat a file depends on its *class*. The first four are
+[the standard's kinds of ownership](../reference/standard-repo.md#2-one-owner-per-file-or-per-block):
 
 | Class | Who owns the file |
 | -- | -- |
@@ -64,9 +65,10 @@ How you treat a file depends on its *class*, which says who owns it:
 1. **Build the reference.** Everything you bring over comes from here, so it has
    to be right first. Start with the config file, whose keys are in
    [the standard](../reference/standard-repo.md#9-configuration). Set
-   `[kiln] ref` in it to the kiln you are moving to: a branch, a tag or a
-   commit. Write its content out in your cutover story, and save a copy to
-   pass to `--config`. Then, outside your repository, run that same kiln:
+   `[kiln] ref` in it to the kiln you are moving to: a full commit SHA or a
+   release tag, because kiln refuses a branch name there. Write its content
+   out in your cutover story, and save a copy to pass to `--config`. Then,
+   outside your repository, run that same kiln:
 
     ```bash
     uvx --from "rn-forge-kiln @ git+https://github.com/rn-forge/kiln@<ref>" \

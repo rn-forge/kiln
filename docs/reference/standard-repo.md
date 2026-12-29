@@ -337,9 +337,10 @@ commits them:
 
 1. `task self:golden:render` renders every shipped archetype, with every tested
    set of flags (options such as `--backend`), into the gitignored
-   `.goldens/<ref>/`. Each of these repositories is a *cell*.
-   `task self:golden:validate` then runs `task setup && task validate`,
-   `actionlint` and a strict MkDocs build in each cell.
+   `.goldens/<ref>/`. Each such combination is a *cell*, and the repository
+   made for it is its *golden*. `task self:golden:validate` then runs
+   `task setup && task validate`, `actionlint` and a strict MkDocs build in
+   each golden.
 1. The owner reviews and approves the rendered output before a template change
    is done.
 
@@ -1411,8 +1412,9 @@ into `main`:
 - The full check, `KILN_DOCTOR_FULL`, follows `[ci] doctor_full`. With
   `default-branch` it does not run here, because this is not a push to the
   default branch.
-- Dependabot still opens its pull requests against `main`, so you update the
-  branch's lock file by hand.
+- Dependabot still opens its pull requests against `main`, so the branch does
+  not get them. Update its dependencies yourself, or take them in when you
+  make the release branch ([Releasing](../runbooks/releasing.md)).
 
 ### The releasing runbook
 

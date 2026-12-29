@@ -225,7 +225,7 @@ cannot.
   validates the `python-lib`, `python-web-app`, `node-lib` and `docs-site`
   ones.
 - **Parity.** Cells that share a toolchain are compared with each other, so an
-  archetype cannot drift from its siblings unnoticed.
+  archetype cannot come to differ from its siblings unnoticed.
 
 A template change is reviewed as a snapshot diff.
 [The standard](../reference/standard-repo.md#the-render-matrix) holds the render

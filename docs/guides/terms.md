@@ -19,7 +19,8 @@ thing.
   lines between the markers and you keep the rest. See
   [one owner per file](../reference/standard-repo.md#2-one-owner-per-file-or-per-block).
 - **Cell** — one archetype with one set of options, which kiln renders to prove
-  that the combination works. See
+  that the combination works. The repository `kiln new` makes for a cell is
+  its *golden*. See
   [how renders are proven](../architecture/generator.md#how-renders-are-proven).
 - **Cutover** — moving a repository with its own history onto kiln, by laying a
   freshly generated repository over it. See
@@ -42,6 +43,9 @@ thing.
   editing `.rn-forge/kiln/config.toml` and applying again, not by editing it.
   See
   [one owner per file](../reference/standard-repo.md#2-one-owner-per-file-or-per-block).
+- **Member** — one package in a workspace, a repository of several packages. A
+  repository with one package counts as a workspace of one member. See
+  [Python archetypes](../architecture/ci.md#python-archetypes).
 - **Module** — one concern inside kiln, such as `docs` or `cicd`, with the files
   it writes and the checks it runs. An archetype chooses which ones it uses.
   See [modules](../architecture/generator.md#modules).
@@ -51,12 +55,16 @@ thing.
 - **Planner** — the program, run as `kiln-devops`, that decides in CI which
   packages to test and release. See
   [the planner](../architecture/ci.md#the-planner).
+- **Root verb** — a `task` command with the same name in every repository, such
+  as `task lint`. What it runs depends on the archetype. See
+  [one entrypoint](../reference/standard-repo.md#1-one-entrypoint).
 - **Scaffolded** — a file that `kiln new` wrote once when it created the
-  repository. It is yours from then on, and kiln never writes it again. See
+  repository, or `kiln generate package` when it added a package. It is yours
+  from then on, and kiln never writes it again. See
   [one owner per file](../reference/standard-repo.md#2-one-owner-per-file-or-per-block).
 - **Seeded** — a file that kiln writes once if it is missing, then leaves to
-  you. `task kiln:apply` creates it again if you delete it, except for starter
-  source code. See
+  you. `task kiln:apply` creates it again if you delete it, unlike a
+  scaffolded file. See
   [one owner per file](../reference/standard-repo.md#2-one-owner-per-file-or-per-block).
 - **Snapshot** — the committed text of only the files kiln's own templates
   render for one cell, which every test run compares. Unlike a golden, it is

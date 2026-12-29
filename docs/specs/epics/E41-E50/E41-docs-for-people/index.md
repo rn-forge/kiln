@@ -9,9 +9,9 @@
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F41.1 — A voice and a shape for every page](F41.1-voice-and-page-shapes.md) | Active | release-1 | 4 Closed |
+| [F41.1 — A voice and a shape for every page](F41.1-voice-and-page-shapes.md) | Closed | release-1 | 4 Closed |
 | [F41.2 — Tests that check facts, not phrases](F41.2-tests-check-facts.md) | Active | release-1 | 2 Closed |
-| [F41.3 — The front door](F41.3-front-door.md) | Active | release-1 | 3 Closed |
+| [F41.3 — The front door](F41.3-front-door.md) | Closed | release-1 | 3 Closed |
 | [F41.4 — Architecture pages that explain](F41.4-architecture.md) | Active | release-1 | 3 Closed |
 | [F41.5 — A reference you can read as well as search](F41.5-reference.md) | Active | release-1 | 4 Closed |
 | [F41.6 — Runbooks you can follow under pressure](F41.6-runbooks.md) | Active | release-1 | 2 Closed |
@@ -19,7 +19,7 @@
 | [F41.8 — Epics, features and stories people can read](F41.8-epics-features-stories.md) | Active | release-1 | 12 Closed |
 | [F41.9 — The board, the releases and the ideas](F41.9-board-and-releases.md) | Active | release-1 | 2 Closed |
 | [F41.10 — The pages kiln writes into other repositories](F41.10-rendered-pages.md) | Active | release-1 | 3 Closed |
-| [F41.11 — The final read](F41.11-final-read.md) | New | release-1 | 1 New |
+| [F41.11 — The final read](F41.11-final-read.md) | Active | release-1 | 1 Active |
 | [F41.12 — Other repositories can do the same](F41.12-other-repositories.md) | New | release-1 | 1 New |
 
 <!-- END derived features -->
