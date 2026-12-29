@@ -1,4 +1,4 @@
-"""`docs/reference/standard-repo.md` describes the instruction-file split."""
+"""The reference pages and the decision log match what they describe."""
 
 from __future__ import annotations
 
@@ -199,3 +199,10 @@ def test_the_task_page_lists_every_public_kiln_verb() -> None:
         if not task.get("internal") and f"`kiln:{name}`" not in page
     ]
     assert missing == []
+
+
+def test_the_decision_log_lists_every_record_once() -> None:
+    folder = ROOT / "docs/adr"
+    index = (folder / "index.md").read_text(encoding="utf-8")
+    rows = re.findall(r"^\| \[(\d{4})\]\(ADR-\1\.md\) \|", index, re.MULTILINE)
+    assert sorted(rows) == sorted(path.stem[4:] for path in folder.glob("ADR-*.md"))
