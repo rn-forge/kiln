@@ -1,23 +1,55 @@
 # Release 1 — kiln generates and self-hosts the Python and web archetypes
 
+This is the first kiln you can use. It also *self-hosts*, which means that it
+generates its own repository's files. kiln creates a new repository with its
+commands, CI, linters and docs site already working, and later checks that the
+files it owns still match. You choose an *archetype*, the kind of repository you
+want:
+
+- a Python application, command-line tool or set of libraries (`python-app`,
+  `python-tool`, `python-lib`)
+- a web API built on FastAPI, alone or with an Angular frontend
+  (`python-web-api`, `python-web-app`)
+- a set of Node libraries (`node-lib`)
+- a site of documents with no code (`docs-site`)
+
+The release has not shipped, but you can use what is built. It is on the branch
+`feature/v1`, and
+[the README](https://github.com/rn-forge/kiln/blob/feature/v1/README.md#get-kiln)
+shows how to get it. What you do depends on what you have:
+
+- **Nothing yet:** follow
+  [creating a repository](../../../runbooks/creating-a-repo.md).
+- **A repository with a history from before kiln:** follow
+  [the cutover runbook](../../../runbooks/cutover.md).
+- **A repository already on kiln:**
+  [upgrade it](../../../runbooks/upgrading-a-repo.md) now, after reading
+  [Breaking changes](#breaking-changes). Today one upgrade is enough, because
+  kiln still converts repositories made by its older versions. That code
+  [is to be deleted](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.10-retiring-the-migrations.md)
+  before the release ships. After that, an older repository needs two
+  upgrades: one to the last kiln that has the code, and one from there to the
+  newest.
+
+Three repositories with real code show that this works: kiln itself
+(`python-tool`); pykit, the shared Python libraries (`python-lib`, with a docs
+site for each package); and ngkit, the shared Angular libraries (`node-lib`).
+pykit and ngkit had a history before kiln and were moved onto it. Each records
+its *pin*, the exact kiln commit it uses. No repository uses `python-web-api`
+yet, so `kiln new` creates one only with `--allow-untested`.
+
 |  |  |
 | -- | -- |
 | **Status** | in progress |
 
-kiln renders `python-app`, `python-tool` and `python-lib` from authored
-templates, creates and ships the FastAPI web cells (`python-web-api`, and
-`python-web-app` with an Angular frontend), and regenerates its own repo. It
-proves that `python-lib`, with its package docs sites, can host pykit (F6.1):
-adopting pykit exercises the scaffolding, seeding, CI, docs and tasks end to
-end. It also carries kiln's architecture baseline (E12) and the web app's
-generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
-2026-11-19.
-
 ## Entry criteria
 
 - [Release 0](../../release-0/index.md) shipped — **met** 2026-09-12.
-- pykit's lifecycle surface has landed (upstream work) — before
-  [F31.1](../../../specs/epics/E31-E40/E31-archetypes/F31.1-catalogue-and-selectors.md).
+- pykit's lifecycle surface has landed. It is the shared code that lets a tool
+  install, upgrade and remove itself. This is work in pykit, and it must be
+  there before work on
+  [F31.1](../../../specs/epics/E31-E40/E31-archetypes/F31.1-catalogue-and-selectors.md)
+  starts.
 - The CI shape is decided ([ADR-0006](../../../adr/ADR-0006.md)).
 - `rn-forge-fastapi` is implemented in pykit, and the web packages resolve from
   outside the pykit workspace.
@@ -131,69 +163,94 @@ generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
 
 ## Decisions
 
-- [ADR-0010](../../../adr/ADR-0010.md) — proposed 2026-09-28, revised
-  2026-11-19: the canon carries an architecture baseline, as managed records
-  under `docs/adr/kiln/` (E12).
-- [ADR-0001–ADR-0007](../../../adr/index.md) — 2026-09-13 to 2026-09-15: the
-  decision log renumbered and consolidated.
-- [ADR-0005](../../../adr/ADR-0005.md) — 2026-09-17: the web selectors are
-  `--backend` and `--frontend`; the shipped cells are FastAPI and FastAPI +
-  Angular.
-- [ADR-0008](../../../adr/ADR-0008.md) — 2026-09-26: only published packages get
-  their own docs site.
-- [ADR-0009](../../../adr/ADR-0009.md) — 2026-09-26: a repository's specs are
-  accepted inside that repository.
-- [ADR-0003](../../../adr/ADR-0003.md) — 2026-10-01: generated regions, derived
-  from the repository's inputs and never hashed.
-- [ADR-0011](../../../adr/ADR-0011.md) — 2026-10-01: work is tracked as Azure
-  DevOps-shaped work items.
-- [ADR-0012](../../../adr/ADR-0012.md) — 2026-10-01: every repository publishes
-  one MkDocs site.
-- [ADR-0013](../../../adr/ADR-0013.md) — 2026-10-14: the docs site navigates by
-  area tabs, and work pages open with derived summaries.
-- [ADR-0014](../../../adr/ADR-0014.md) — 2026-10-14, revised 2026-10-16: a
-  library workspace's CI is planned by rn-forge-devops.
-- [ADR-0015](../../../adr/ADR-0015.md) — 2026-10-14: `node-lib` renders ngkit's
-  CI.
-- [ADR-0017](../../../adr/ADR-0017.md) — 2026-10-22, revised 2026-10-26: the CI
-  planner ships inside kiln as `kiln-devops`.
-- [ADR-0018](../../../adr/ADR-0018.md) — 2026-10-25, revised 2026-10-31:
-  rn-forge dependencies are version ranges from PyPI.
-- [ADR-0016](../../../adr/ADR-0016.md) — revised 2026-11-04: one CI standard for
-  every archetype, with a check registry.
+These are the decisions the release made or changed. Each date is when that
+happened. A record may have been revised again since, and says so at its top.
+
+| Decision | What it settled | Date |
+| -- | -- | -- |
+| [ADR-0001–ADR-0007](../../../adr/index.md) | The decision log, renumbered and consolidated | 2026-09-13 to 2026-09-15 |
+| [ADR-0003](../../../adr/ADR-0003.md) | Some parts of a file are built from the repository's own content. kiln owns them but keeps no hash of them. | 2026-10-01 |
+| [ADR-0005](../../../adr/ADR-0005.md) | `--backend` and `--frontend` choose the web frameworks. The shipped combinations are FastAPI, and FastAPI with Angular. | 2026-09-17 |
+| [ADR-0008](../../../adr/ADR-0008.md) | Only published packages get their own docs site. | 2026-09-26 |
+| [ADR-0009](../../../adr/ADR-0009.md) | A repository's specs are accepted inside that repository. | 2026-09-26 |
+| [ADR-0010](../../../adr/ADR-0010.md) | kiln gives product code a starting design, as records under `docs/adr/kiln/`. | proposed 2026-09-28, revised 2026-11-19 |
+| [ADR-0011](../../../adr/ADR-0011.md) | Work is tracked as work items shaped like those of Azure DevOps. | 2026-10-01 |
+| [ADR-0012](../../../adr/ADR-0012.md) | Every repository publishes one MkDocs site. | 2026-10-01 |
+| [ADR-0013](../../../adr/ADR-0013.md) | The docs site has a tab for each area, and work pages open with derived summaries. | 2026-10-14 |
+| [ADR-0014](../../../adr/ADR-0014.md) | Packages in one library repository may depend on each other, and CI plans which of them to test and release. | 2026-10-14, revised 2026-10-16 |
+| [ADR-0015](../../../adr/ADR-0015.md) | `node-lib` renders the CI of ngkit, the shared Angular libraries. | 2026-10-14 |
+| [ADR-0016](../../../adr/ADR-0016.md) | Every archetype has one CI standard, with a registry of checks. | revised 2026-11-04 |
+| [ADR-0017](../../../adr/ADR-0017.md) | The CI planner ships inside kiln as `kiln-devops`. | 2026-10-22, revised 2026-10-26 |
+| [ADR-0018](../../../adr/ADR-0018.md) | rn-forge dependencies are version ranges from PyPI. | 2026-10-25, revised 2026-10-31 |
+| [ADR-0019](../../../adr/ADR-0019.md) | An existing repository moves to kiln by laying a new one over it. `kiln init` is retired. | 2026-11-09 |
+| [ADR-0020](../../../adr/ADR-0020.md) | Instructions for coding agents live in `AGENTS.md`. | 2026-11-21 |
+| [ADR-0021](../../../adr/ADR-0021.md) | Each file type has one formatter. | 2026-11-10 |
+| [ADR-0022](../../../adr/ADR-0022.md) | kiln's main commands act on the repository, and `kiln self` acts on the installed tool. | 2026-12-05 |
+| [ADR-0023](../../../adr/ADR-0023.md) | kiln writes the releasing runbook, and a repository's own release steps go beside it. | 2026-12-07 |
+| [ADR-0024](../../../adr/ADR-0024.md) | Epic folders in ranges of ten. The rule moved to [the standard](../../../reference/standard-repo.md), the page of rules every repository follows. | retired 2026-12-25 |
+| [ADR-0025](../../../adr/ADR-0025.md) | A repository with no code is the `docs-site` archetype. | 2026-12-11 |
+| [ADR-0026](../../../adr/ADR-0026.md) | `task sync` updates what is installed, and `task clean` removes everything that can be regenerated. | 2026-12-13 |
+| [ADR-0027](../../../adr/ADR-0027.md) | Release folders in ranges of ten. This rule moved to the standard too. | retired 2026-12-25 |
+| [ADR-0028](../../../adr/ADR-0028.md) | A kiln release is a tag, and a repository's pin stays a commit. | 2026-12-25 |
+| [ADR-0029](../../../adr/ADR-0029.md) | kiln lists every path before it writes, and puts back those files if it fails. | 2026-12-25 |
+| [ADR-0030](../../../adr/ADR-0030.md) | The code that puts kiln's modules together sits in a layer above them. | 2026-12-25 |
+| [ADR-0031](../../../adr/ADR-0031.md) | Docs are written for people first. | 2026-12-28 |
 
 ## Breaking changes
 
-- Every repository on kiln gains kiln's architecture records under
-  `docs/adr/kiln/` and the `dependencies-point-inward` contract in
-  `.importlinter` at its next pin (F12.1). Code that imports upward fixes the
-  import, or records an ADR that supersedes ARCH-0001.
-- A FastAPI repository's `.importlinter` also gains
-  `framework-stays-at-the-edge`: `domain` and `services` may not import
-  FastAPI or Starlette (F12.2).
-- A FastAPI `python-web-app` checks its generated API client in `task lint`;
-  commit the client after `task web:client` (F5.5).
-- A change only to documentation (`docs/`, `mkdocs.yml` and top-level Markdown,
-  at the root or of a member) runs no package tests, smoke or scan (F25.2). A
-  test that reads one of those files no longer runs on such a change: mark it
-  and declare it as a `[tool.workspace-ci.suites]` suite, as kiln does with
-  `docs`.
+This is what you may have to change when you upgrade a repository that is
+already on kiln.
+
+- **A repository with Python code gets kiln's architecture records**, under
+  `docs/adr/kiln/`. They describe how product code is arranged. Unless it is a
+  library workspace (`python-lib`), it also gets a contract in
+  `.importlinter`, `dependencies-point-inward`, and `task lint` fails on code
+  that imports upward, such as `domain` importing `services`. Fix the import,
+  or write an ADR that supersedes ARCH-0001
+  ([F39.6](../../../specs/epics/E31-E40/E39-dependencies-and-baseline/F39.6-architecture-baseline.md)).
+- **A FastAPI repository gets a second contract**,
+  `framework-stays-at-the-edge`. Code in `domain` and `services` may not
+  import FastAPI or Starlette
+  ([F39.5](../../../specs/epics/E31-E40/E39-dependencies-and-baseline/F39.5-import-contracts.md)).
+- **A `python-web-app` on FastAPI checks its generated API client** in
+  `task lint`. Run `task web:client` and commit the client
+  ([F31.3](../../../specs/epics/E31-E40/E31-archetypes/F31.3-web-repository.md)).
+- **A change only to documentation runs no package tests, smoke test or Sonar
+  scan.** Documentation is `docs/`, `mkdocs.yml` and top-level Markdown, at
+  the root or in a package's own folder. If one of your tests reads such a
+  file, it no longer runs on such a change. Mark it, and declare it as a suite
+  under `[tool.workspace-ci.suites]`, as kiln does with `docs`
+  ([F35.6](../../../specs/epics/E31-E40/E35-ci/F35.6-what-a-python-run-selects-and-tests.md)).
+
+The `[Unreleased]` section of
+[the changelog](https://github.com/rn-forge/kiln/blob/feature/v1/CHANGELOG.md)
+lists the other changes, some of which also need you to act.
 
 ## Progress
 
-As of 2026-12-12, every feature in scope is closed; F25.2, added that day, was
-the last. pykit and ngkit have cut over and are pinned to kiln by SHA. There is
-no tag (owner decision, 2026-11-19): release 1 ships when the owner lands
-`feature/v1` on `main`, and repositories then follow `main`
-([F7.9](../../../specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.9-repos-follow-main.md),
-release 2).
+The release ships when the owner, who decides what goes into kiln, lands
+`feature/v1` on `main`
+([F18.4](../../../specs/epics/E11-E20/E18-kiln-simplification/F18.4-one-commit-on-main.md)).
+That feature is deferred until the owner picks it up and belongs to no release,
+so it is not in the Scope table, but the release cannot ship without it. The
+release does not wait for a tag, and there is none.
 
-On 2026-12-20 the owner added E8 (the Azure DevOps CI provider, every archetype:
-F8.1–F8.5), F25.3 and F28.12 to this release. E8's features carry open questions
-to settle in a later session before any is briefed.
+[The board](../../../specs/index.md#where-kiln-stands) explains what is still
+open. In short:
 
-On 2026-12-26 the owner moved E8 to [release-2](../release-2/index.md) and took
-up F18.3, the last feature before `feature/v1` lands on `main`.
+- the docs are being rewritten for human readers
+  ([E41](../../../specs/epics/E41-E50/E41-docs-for-people/index.md))
+- every repository on kiln is being upgraded, so that the old conversion code
+  can go
+  ([F38.10](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.10-retiring-the-migrations.md))
+- the ports for the dev servers are built, and wait for the owner to run two web
+  apps side by side
+  ([F34.7](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.7-dev-server-ports.md))
+
+Once the release has shipped, `feature/v1` stops moving. Repositories that
+follow it are to follow `main` instead, but that work
+([F7.9](../../../specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.9-repos-follow-main.md))
+is deferred and belongs to no release.
 
 ## Commits
 
@@ -203,32 +260,49 @@ Commits whose subject names a scope ID, newest first:
 git log --format='%h %ad %s' --date=short -E --grep='[FS](3\.[1-4]|4\.[1-9]|5\.[1-35]|6\.[134]|7\.1|9\.1|11\.[1-5]|13\.[1-3]|14\.[12]|12\.[12])'
 ```
 
+The command finds the early work, committed under
+[the old feature numbers](#exit-criteria). It does not find work done under the
+numbers in the Scope table.
+
 ## Exit criteria
 
+The criteria and the evidence below use the numbers that epics and features had
+when they were written. Most of that work has since been regrouped by area. To
+find where an old number went, look for it in the `Replaces:` line of
+[the epics E31 to E40](../../../specs/epics/index.md). An *acceptance block* is
+the list of commands that checks an epic or a feature. The old pages are in git,
+under the tag `specs-before-F18.3`.
+
 - E3, E4 and E5 acceptance blocks pass: the FastAPI cells are proved and
-  shipped.
+  shipped. A *cell* is one archetype with one set of options.
 - F11.1–F11.5, F13.1–F13.3 and F14.1–F14.2 acceptance blocks pass.
-- F6.1's acceptance block passes: a pykit-shaped repository passes its own gate
-  ([ADR-0009](../../../adr/ADR-0009.md)).
+- F6.1's acceptance block passes: a pykit-shaped repository passes its own gate,
+  the checks that `task validate` runs ([ADR-0009](../../../adr/ADR-0009.md)).
 - F6.3, F6.4, F6.7, F6.8 and F6.9 acceptance blocks pass: the generated CI is
   pykit's workspace pipeline, and `init` and `apply` write no starter source
   into an adopted repository.
 - F7.1, F7.5 and F7.6 acceptance blocks pass, F7.6's two run checks excepted:
-  they follow the cut.
+  they follow *the cut*, the moment the release is made. For this release that
+  is the landing on `main`.
 - E9's `node-lib` features pass their acceptance blocks: an ngkit-shaped
   repository passes its own gate and renders ngkit's CI.
 - Every open question on an in-scope feature is answered, as an ADR or as a
   rejected option recorded on the feature.
-- The cutover SOP has run on pykit and then ngkit. The owner decides when
-  release 1 ships.
+- The cutover SOP (standard operating procedure), which is
+  [the cutover runbook](../../../runbooks/cutover.md), has run on pykit and
+  then ngkit. The owner decides when release 1 ships.
 - E15's acceptance blocks pass: every archetype runs the one stage vocabulary
   from `ci.yml`.
 - F12.1, F12.2 and F5.5's acceptance holds: kiln's architecture baseline renders
   and its contracts bite, and the web app's API client is generated.
 - E16's acceptance blocks pass: `init` is retired and the cutover SOP is the
-  overlay ([ADR-0019](../../../adr/ADR-0019.md)).
+  *overlay*: you lay a new repository's files over a branch of the old one
+  ([ADR-0019](../../../adr/ADR-0019.md)).
 
 ## Shipped
+
+The release has not shipped. This is the evidence gathered so far. It has no
+rows for E15, E16, F12.1, F12.2 or F5.5.
 
 Proved 2026-11-03 at `be9429e` on `feature/v1`. kiln's CI at that commit:
 [run 41590472355](https://github.com/rn-forge/kiln/actions/runs/41590472355),
@@ -236,7 +310,8 @@ green with Sonar's quality gate.
 
 Each block ran locally in a clean worktree after `task setup`. F6.1 and F6.7 ran
 with pykit's `feature/release-8`, which carries the rn-forge-devops guides page.
-Exit `0` for every block:
+The checks failed without that page, and it was not yet on pykit's `main`. Exit
+`0` for every block:
 
 | Exit criterion | Blocks |
 | -- | -- |
@@ -253,7 +328,8 @@ Exit `0` for every block:
 **Not re-run, superseded:** F3.1–F3.4 by E3's block; F4.1 by E4's block; F7.3 by
 F7.5's. F4.10, F7.2 and F13.4 have no block.
 
-**GitHub runs the shaped repositories ask for:**
+**GitHub runs the shaped repositories ask for.** pykit-shape and ngkit-shape are
+test repositories built like pykit and ngkit:
 
 - pykit-shape:
   [run 41549190853](https://github.com/rn-forge/pykit-shape/actions/runs/41549190853).

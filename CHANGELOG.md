@@ -2,85 +2,103 @@
 
 ## [Unreleased]
 
+### You may have to act
+
+- **You choose which rn-forge versions you use.** kiln writes the requirements
+  once, in `kiln new`. `kiln upgrade` no longer rewrites rn-forge ranges,
+  `@rn-forge/ng*` dependencies or their Angular peers, and no longer prints
+  the changelogs of pykit and ngkit. The standard names no version either.
+  From now on, raise these versions yourself.
+- **A lower limit that is too old now fails the lint**, as `deps.below-minimum`,
+  because the files kiln writes would not work with it. Before you run
+  `task kiln:upgrade`, raise yours to at least commons 0.8.1, cli 0.1.2,
+  tooling 0.4.0, web 0.5.0 and fastapi 0.5.6. The old warning that a limit was
+  behind kiln's own (`deps.behind`) is gone.
+- **The docs site's description has moved.** kiln refuses
+  `docs.mkdocs.site_description`. If you set it, move the text to
+  `[repository] description`, which now fills `site_description` in
+  `mkdocs.yml`.
+- **CI fails if you change the configuration and forget to apply it.**
+  `[ci] doctor_full` now defaults to `every-run`, so CI compares your
+  generated files with a fresh render every time. To do that only on the
+  default branch, set it to `default-branch`.
+- **`port` in the frontend's `project.json` has no effect any more**, because
+  `web:dev` passes `--port`. If you set one, move it to
+  `[archetype] web_port`.
+- **To change `api_port` in an existing web app, replace its proxy file.** The
+  frontend finds the API through `proxy.conf.json`, which has the port written
+  in it. Replace it with a `proxy.conf.mjs` that reads `API_PORT`, and point
+  `proxyConfig` in `project.json` at that. New repositories have it already.
+  If you keep port 8000, do nothing.
+- **The coverage that Sonar reports usually drops a little**, because Python
+  coverage now counts branches as well as lines. If you override
+  `python:test:coverage`, add `--cov-branch` to your command.
+- **A new `python-web-api` repository needs `--allow-untested`.** No repository
+  uses that archetype yet, so kiln marks it `untested`. A repository that has
+  it applies and upgrades as before.
+
+### New
+
+- You can run two generated apps at once. `python-web-api` and `python-web-app`
+  take `[archetype] api_port` (default 8000), and `python-web-app` takes
+  `web_port` (default 4200).
+- You can serve two repositories' docs at once. `[docs] port` (default 8080)
+  sets the port of `task docs:serve`.
+- You can replace the commands of the dev servers, `api:dev` and `web:dev`, in
+  `[tasks.command_overrides]`. An override replaces the whole command, so one
+  for `web:dev` must set `API_PORT` for the proxy.
+- You can turn off the specs and releases with `[docs] work = false`. kiln then
+  creates, lists and checks nothing under `docs/specs/` or `docs/releases/`,
+  and leaves pages already there as they are.
+- `kiln doctor` names the kiln release you are pinned to. When you pin a release
+  tag, kiln writes its commit as `[kiln] ref` and the tag as `[kiln] track`.
+
+### Changed
+
+- Every generated file changes once with this upgrade, because the header no
+  longer names a kiln version. Later upgrades change only files whose content
+  changes. `state.json` records `migrations` and `kiln_ref` in place of
+  `kiln_version`.
+- `kiln apply` no longer fails, and undoes its work, over your own content: an
+  unpinned action, a direct tool call in a workflow, or bad metadata on a work
+  page. `kiln doctor` and `task validate` still report these.
+- A failed, refused or declined `kiln apply` also puts back the files and
+  folders its migrations changed. It leaves your other changes under `docs/`
+  alone.
+- A failed `kiln upgrade` tells you what its checks left changed. It lists
+  tracked and untracked files apart, and prints the `git restore` command for
+  the tracked ones. Ctrl-C during the checks restores the previous pin, files
+  and lock files, with `--force` too.
+- `kiln configure` and `kiln generate package` refuse to run when the
+  configuration pins another kiln, as `kiln apply` does.
+- `kiln apply --dry-run` works in a repository that has a link to a parent
+  directory, where it used to crash. It no longer reports a relink for a page
+  that is already linked.
+- The Sonar job is skipped when a job it waits for is cancelled or times out, as
+  it was when one failed.
+
+### Docs that kiln writes
+
+None of these needs anything from you beyond the upgrade.
+
 - `.rn-forge/kiln/standard.md` can be read by someone who has never heard of
-  kiln: it opens with what kiln does for the repository, says how to fix each
+  kiln. It opens with what kiln does for the repository, says how to fix each
   failed check, and describes only that kind of repository. Its sections from
-  CI on are renumbered, and `AGENTS.md` keeps its rules in clearer words. You
-  need do nothing beyond the next `task kiln:upgrade`.
-- The docs rules (`_structure.md`) ask for pages a newcomer can read. They carry
+  CI on have new numbers. `AGENTS.md` keeps its rules in clearer words.
+- The runbooks say when to use each one, what you should see after a command,
+  and what to do if you see something else. They give the commands that work,
+  such as `task kiln:apply -- --force <path>` for an edited file.
+  `releasing.md` treats a failed release job by job.
+- The architecture records in `docs/adr/kiln/` open with the problem, and show
+  code that follows each one and code that does not. kiln's block in
+  `docs/adr/index.md` explains what they are.
+- The docs rules (`_structure.md`) ask for pages a newcomer can read. They have
   a short guide to how a page should sound and a shape for each kind of page.
   An epic, feature, release or story opens by saying what it is for, a closed
   feature keeps its explanation, and a decision opens with `## Context`. Pages
   in the old shape still pass the checks.
-- An unpinned action, a direct tool call in a workflow or bad metadata on a work
-  page no longer makes `kiln apply` fail and undo its changes; `kiln doctor`
-  and `task validate` still report it.
-- `[docs] port` (default 8080) sets the port `task docs:serve` listens on, so
-  two repositories' docs sites can be served at once.
-- A new repository's README, docs home, development guide and other starter
-  pages say what each page is for, what to write there first and what that
-  could look like. Existing repositories keep their own pages and have nothing
-  to do. Only kiln's block in `docs/adr/index.md`, which now explains what
-  kiln's architecture records are, changes with the next upgrade.
-- `python-web-api` and `python-web-app` take `[archetype] api_port` (default
-  8000), and `python-web-app` takes `web_port` (default 4200), so two
-  generated apps can run at once.
-- `web:dev` now passes `--port`, so a `port` in `project.json` has no effect.
-- `[tasks.command_overrides]` takes `api:dev` and `web:dev`. An override
-  replaces the whole command, so an overridden `web:dev` must set `API_PORT`
-  for the proxy.
-- The seeded Angular proxy is `proxy.conf.mjs`. An existing repository that
-  changes `api_port` must replace `proxy.conf.json` with a `proxy.conf.mjs`
-  that reads `API_PORT`, and point `proxyConfig` in `project.json` at it.
 - An epic, feature or release page may open with an introduction above its
   metadata table.
-- A failed `kiln upgrade` lists the files its gate left changed, tracked and
-  untracked apart, and prints the `git restore` command for the tracked ones.
-  Ctrl-C during the gate now restores the previous pin, files and locks, also
-  with `--force`.
-- `kiln apply --dry-run` no longer crashes on a link to a parent directory, and
-  no longer reports a relink for a linked page.
-- `kiln configure` and `kiln generate package` refuse to run when the config
-  pins another kiln, as `kiln apply` does.
-- The rendered drift runbook and development guide give the commands that work:
-  `task kiln:apply`, with `--force <path>` for an edited file. kiln's own
-  pages gain an upgrade runbook.
-- The standard kiln renders (`.rn-forge/kiln/standard.md`) now says what kiln
-  does: owned files, quality checks, importable packages, dependency rules and
-  releases.
-- `rn-forge-deps` no longer warns that a floor is behind kiln's seed
-  (`deps.behind`). A floor below the minimum kiln's templates need is now an
-  error (`deps.below-minimum`): raise it before `task kiln:upgrade`. Minimums:
-  commons 0.8.1, cli 0.1.2, tooling 0.4.0, web 0.5.0, fastapi 0.5.6.
-- A repository owns its rn-forge requirements. `kiln new` writes them once;
-  `kiln upgrade` no longer rewrites rn-forge ranges, `@rn-forge/ng*`
-  dependencies or their Angular peers, nor prints pykit's and ngkit's
-  changelogs, and the standard names no version.
-- `python-web-api` has no adopter and is `untested`: `kiln new` creates it only
-  with `--allow-untested`. Existing repositories apply and upgrade as before.
-- `[repository] description` sets `mkdocs.yml`'s `site_description`, in place of
-  `docs.mkdocs.site_description`, which is now refused.
-- The first recorded change to kiln's rendered output: every golden snapshot
-  cell is new since `main`.
-- `state.json` records `migrations` and `kiln_ref`, and no longer
-  `kiln_version`.
-- `[ci] doctor_full` defaults to `every-run`: CI runs `kiln doctor --full` on
-  every run unless a repository sets `default-branch`.
-- Generated headers no longer name a kiln version, so every generated file
-  changes once. Pinning a release tag writes its commit as `[kiln] ref` and
-  the tag as `[kiln] track`, and `kiln doctor` names the release.
-- A failed `kiln apply`, a blocked or declined one included, puts back the files
-  and folders its migrations changed, and no longer reverts other changes
-  under `docs/`.
-- The Sonar job is skipped when a job it waits on is cancelled or times out, as
-  it already was when one fails.
-- Every Python coverage run measures branches as well as lines, so the coverage
-  figure Sonar reports usually drops a little. A repository that overrides
-  `python:test:coverage` adds the flag to its own command.
-- `[docs] work = false` turns the work-item model off: nothing is seeded,
-  navigated or checked under `docs/specs/` or `docs/releases/`, and the pages
-  already there stay as they are.
-- The runbooks kiln writes say when to use each one, what you should see after a
-  command and what to do if you see something else, and `releasing.md` treats
-  a failed release job by job. The architecture records open with the problem
-  and show code that follows each one and code that does not.
+- A new repository's README, docs home, development guide and other starter
+  pages say what each page is for, what to write there first and what that
+  could look like. Existing repositories keep their own pages.

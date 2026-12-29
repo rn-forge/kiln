@@ -1,23 +1,30 @@
-# Release 2 — repositories on kiln's `main`
+# Release 2 — Azure DevOps as a second CI provider
+
+If your code is in Azure DevOps, kiln cannot set up your CI today, because it
+writes CI for GitHub Actions only. This release would add Azure DevOps. You
+would set `[ci] provider = "ado"` in your repository's configuration, and kiln
+would write Azure Pipelines for it, with the same `task` commands and the same
+stage names as on GitHub. A few GitHub jobs have no Azure DevOps counterpart,
+and [the epic](../../../specs/epics/E1-E10/E8-ado-provider/index.md) lists them.
+
+If you are on GitHub, you have nothing to do. `github` stays the default, and
+the files kiln writes for it do not change.
+
+None of this is built yet.
 
 |  |  |
 | -- | -- |
 | **Status** | planned |
-
-Every repository on kiln tracks its `main` (F7.9, parked as deferred). Every
-feature scheduled here moved to [release-1](../release-1/index.md) on
-2026-12-10. The Azure DevOps CI provider (E8) moved here from it on 2026-12-26.
-The architecture baseline (E12) and the web app's generated API client (F5.5)
-moved to [release-1](../release-1/index.md) on 2026-11-19. Retiring taskkit
-(F6.2) was removed on 2026-11-19: taskkit is deleted, and kiln does not track
-it. Package-site deploys (F11.5) moved to [release-1](../release-1/index.md) on
-2026-10-18.
 
 ## Entry criteria
 
 - [Release 1](../release-1/index.md) ships before this one does.
 
 ## Scope
+
+All five features belong to one epic, E8. The first settles how kiln lays out
+Azure Pipelines. The next three cover the *archetypes*, the kinds of repository
+kiln makes. The last adds dependency updates and checks on the pipeline files.
 
 <!-- BEGIN derived scope -->
 
@@ -35,16 +42,19 @@ it. Package-site deploys (F11.5) moved to [release-1](../release-1/index.md) on
 
 None yet.
 
+## Breaking changes
+
+None planned.
+
 ## Progress
 
-As of 2026-11-19, F7.9 waits on release 1, and F18.10 and F18.11 are new. On
-2026-11-21 the owner parked F7.9 (deferred, no Iteration).
+Two things come before the work starts:
 
-F18.10 and F18.11 closed on 2026-11-24.
-
-On 2026-12-07, F23.5's S23.5.1 and F23.6 wait on pykit's Release 17
-(`rn-forge-commons` 0.10.7 and 0.10.8, `rn-forge-tooling` 0.5.2). S23.5.2 does
-not wait.
+- Release 1 has to ship.
+- The owner has to answer the
+  [open questions](../../../specs/epics/E1-E10/E8-ado-provider/index.md#open-questions)
+  on the epic, and those on its features. The first is which Azure DevOps
+  project the pipelines can be tried on.
 
 ## Commits
 
@@ -56,7 +66,10 @@ git log --format='%h %ad %s' --date=short -E --grep='[FS](7\.9|8\.[1-5])'
 
 ## Exit criteria
 
-- F7.9's acceptance holds: every repository on kiln tracks `main`.
+- [F7.9](../../../specs/epics/E1-E10/E7-pykit-release-pin-flip/F7.9-repos-follow-main.md)'s
+  acceptance holds: every repository on kiln tracks `main`, which means that
+  it takes new versions of kiln from there. F7.9 is deferred and belongs to no
+  release, so the owner still has to decide whether release 2 waits for it.
 - E8's features are closed: every archetype renders Azure Pipelines when
   `[ci] provider` is `ado`.
 
@@ -65,5 +78,6 @@ intellibuild plan once this release has shipped.
 
 ## Shipped
 
-Filled at the cut: the kiln commit each exit criterion was proved at, and the
-kiln and Nx refs the release records.
+Filled in when the release ships: the kiln commit each exit criterion was proved
+at, and the versions (refs) of kiln and of Nx, the tool that runs the frontend
+workspaces, that the release records.
