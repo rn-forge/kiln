@@ -13,11 +13,11 @@ from rn_forge.commons.runtime.console import console
 
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.commands import ask, output
+from rn_forge.kiln.commands.choices import flag_layer, refuse_unsupported
 from rn_forge.kiln.commands.packages import add_package
 from rn_forge.kiln.composition import catalog, cycle, tooling
 from rn_forge.kiln.composition.manager import ConfigManager, read_start
 from rn_forge.kiln.composition.manager import load as load_config
-from rn_forge.kiln.composition.registry import builtin
 from rn_forge.kiln.config import KilnConfig, docs_members, internal_packages
 from rn_forge.kiln.migrations import runner
 from rn_forge.kiln.modules.core import kiln_ref
@@ -32,7 +32,7 @@ from rn_forge.kiln.modules.python import scaffold as python_scaffold
 from rn_forge.kiln.modules.python import starter as python_starter
 from rn_forge.kiln.utils import printing
 
-__all__ = ["FLAG_NAMES", "STAGING", "flag_layer", "new", "resolve_config"]
+__all__ = ["STAGING", "new", "resolve_config"]
 
 
 def new(
@@ -71,18 +71,28 @@ def new(
     `--backend` and `--frontend` are omitted (left `None`) unless given, so a
     config-selected value or the archetype's own default survives; passing
     either for an archetype that does not declare it is refused, naming the
-    key. `--module` sets the dotted import module of a `python-app` or
-    `python-tool` repository (a namespace package such as `rn_forge.agentkit`)
-    in place of the one derived from the name.
+    key.
+
+    A frontend kiln cannot create, from the flag or the `--config` file, is
+    refused before any question (`new.frontend-unsupported`), and
+    `--allow-untested` does not lift that. `--allow-untested` covers an untested
+    value from the file as well as from a flag.
+
+    `--module` sets the dotted import module of a `python-app` or `python-tool`
+    repository (a namespace package such as `rn_forge.agentkit`) in place of the
+    one derived from the name.
 
     Raises:
         AppException: `--archetype` is missing or unknown, no owner is given
-            (`new.owner-required`), the archetype or a flag value is untested
-            and `--allow-untested` is not given, DIRECTORY is non-empty, or the
-            config, scaffold, apply or check step fails, including a
-            `generate.*` error from one of a `python-lib` config's packages.
+            (`new.owner-required`), the frontend is one kiln cannot create
+            (`new.frontend-unsupported`), the archetype, or a value from a flag
+            or `--config`, is untested and `--allow-untested` is not given,
+            DIRECTORY is non-empty, or the config, scaffold, apply or check step
+            fails, including a `generate.*` error from one of a `python-lib`
+            config's packages.
     """
     CliOptions.current(json_output=json).apply()
+    refuse_unsupported(frontend, read_start(config) if config else None)
     asking = ask.interactive(yes=yes, json=json)
     if asking:
         filled = ask.fill(
@@ -204,8 +214,8 @@ def resolve_config(
 
     Raises:
         AppException: The archetype is unknown, no owner is given
-            (`new.owner-required`), a flag names an untested value, or the
-            config is invalid.
+            (`new.owner-required`), a flag or the `--config` file names an
+            untested value without *allow_untested*, or the config is invalid.
     """
     layer_pins_kiln = False
     layer_owner: object = None
@@ -229,6 +239,7 @@ def resolve_config(
         allow_untested=allow_untested,
         backend=backend,
         frontend=frontend,
+        start=start,
     )
     DictUtils.set(flags, "repository.name", name)
     if not owner and not layer_owner:
@@ -299,52 +310,3 @@ def _stage(name: str) -> Path:
     for part in ("backend", "frontend", "workspace"):
         (run / part).mkdir(parents=True)
     return run / "workspace"
-
-
-# `new`'s config-setting flags: every one of them must be backed by a
-# registered module's `Option`, verified by `tests/commands/test_new_flags.py`.
-FLAG_NAMES = ("archetype", "backend", "frontend")
-
-
-def flag_layer(
-    *,
-    archetype: str,
-    manifest: archetypes.Archetype,
-    allow_untested: bool,
-    backend: str | None = None,
-    frontend: str | None = None,
-) -> dict[str, object]:
-    """The dotted-key mapping `new`'s flags set, refusing an untested value.
-
-    `backend`/`frontend` are omitted from the map entirely when `None`, so a
-    config value or the archetype's own default survives an omitted CLI
-    selector.
-    """
-    all_options = {
-        option.flag: option
-        for module in builtin().modules
-        for option in module.options()
-    }
-    provided: dict[str, str | None] = {
-        "archetype": archetype,
-        "backend": backend,
-        "frontend": frontend,
-    }
-    untested: list[str] = []
-    flags: dict[str, object] = {}
-    for flag_name in FLAG_NAMES:
-        value = provided[flag_name]
-        if value is None:
-            continue
-        if value in manifest.untested.get(flag_name, []) and not allow_untested:
-            untested.append(f"--{flag_name}={value}")
-            continue
-        option = all_options[flag_name]
-        key = option.key.replace("<archetype>", archetype)
-        DictUtils.set(flags, key, value)
-    if untested:
-        raise AppException(
-            "untested value(s) {} — pass --allow-untested to proceed",
-            ", ".join(untested),
-        )
-    return flags

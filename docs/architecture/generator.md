@@ -100,7 +100,8 @@ is a manifest, `archetypes/<name>/archetype.toml`, that fixes that shape: its
 modules, layout, release modes, forbidden tools, the tasks `task validate` must
 run, dependency sets and untested values. A flag, such as `--backend`, picks an
 implementation within the shape ([ADR-0005](../adr/ADR-0005.md)). `kiln new`
-refuses an untested value without `--allow-untested`.
+refuses an untested value, from a flag or the `--config` file, without
+`--allow-untested`. It always refuses a frontend it cannot create.
 [The catalogue](../reference/standard-repo.md#archetype-catalogue) lists the
 archetypes.
 

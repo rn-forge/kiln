@@ -165,7 +165,7 @@ def test_new_hides_untested_values(
     )
     offered = [c.value for key in ("Backend", "Frontend") for c in shown.choices[key]]
     assert "django" in offered
-    assert "react" in offered
+    assert "react" not in offered
 
 
 def test_new_declined_writes_nothing(

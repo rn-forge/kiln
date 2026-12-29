@@ -43,7 +43,7 @@ def test_command_modules_import_no_other_command_module() -> None:
             continue
         allowed = {f"{PACKAGE}.output", f"{PACKAGE}.finalize"}
         if path.name == "new.py":
-            allowed |= {f"{PACKAGE}.packages", f"{PACKAGE}.ask"}
+            allowed |= {f"{PACKAGE}.packages", f"{PACKAGE}.ask", f"{PACKAGE}.choices"}
         if path.name == "generate.py":
             allowed |= {f"{PACKAGE}.packages"}
         if path.name == "apply.py":

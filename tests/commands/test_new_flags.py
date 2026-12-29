@@ -17,7 +17,8 @@ from pathlib import Path
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import OutputMode, console
 from rn_forge.kiln import archetypes, checks
-from rn_forge.kiln.commands.new import FLAG_NAMES, flag_layer, new, resolve_config
+from rn_forge.kiln.commands.choices import FLAG_NAMES, flag_layer
+from rn_forge.kiln.commands.new import new, resolve_config
 from rn_forge.kiln.composition.manager import ConfigManager
 from rn_forge.kiln.composition.registry import builtin
 from tests.conftest import new_repo, requires
@@ -42,7 +43,7 @@ def test_flags_match_module_union() -> None:
     """`new`'s config-setting flags are exactly backed by a registered module's `Option`.
 
     `framework`/`frontend` join both the signature and this set once
-    a module that declares them is registered — see `FLAG_NAMES` in commands/new.py
+    a module that declares them is registered — see `FLAG_NAMES` in commands/choices.py
     comment.
     """
     union = {option.flag for module in builtin().modules for option in module.options()}

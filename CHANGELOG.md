@@ -80,6 +80,11 @@
 - **The message for an edited or missing file gives a command that also works in
   a script:** `task kiln:apply -- --force <path>`. A refused apply names one
   such command for all the files.
+- **`kiln new` refuses a frontend it cannot create.** `react` and `svelte` are
+  refused at the start, with or without `--allow-untested`, where it used to
+  fail partway. A repository that has one still applies and upgrades.
+- **`kiln new` checks your `--config` file for untested values too.** A file
+  that selects the `django` backend now needs `--allow-untested`.
 - **In a Node library, the evidence record takes the source scan from the job
   that ran it**, `test-cloud` or `test-local`, not from `validate`, which runs
   no Nx target.

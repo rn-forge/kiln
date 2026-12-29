@@ -12,6 +12,7 @@ from rn_forge.commons.runtime.console import Choice, console
 from rn_forge.kiln import archetypes
 from rn_forge.kiln.composition import catalog
 from rn_forge.kiln.modules.core.names import module_name
+from rn_forge.kiln.modules.node.frontends import FRONTENDS
 from rn_forge.kiln.utils import printing
 
 __all__ = ["Missing", "choose", "fill", "interactive", "text"]
@@ -76,6 +77,7 @@ def fill(
         owner = text("GitHub owner", None)
     specs = {spec.path: spec for spec in catalog.for_archetype(archetype)}
     untested = archetypes.load(archetype).untested
+    unsupported = {name for name, row in FRONTENDS.items() if not row.scaffold}
     answers: dict[str, str | None] = {
         "backend": backend,
         "frontend": frontend,
@@ -92,7 +94,11 @@ def fill(
         default = spec.default
         answers[flag] = choose(
             flag.capitalize(),
-            [Choice(choice) for choice in spec.choices if choice not in hidden],
+            [
+                Choice(choice)
+                for choice in spec.choices
+                if choice not in hidden and choice not in unsupported
+            ],
             default if isinstance(default, str) else None,
         )
     if module is None and "archetype.module" in specs:

@@ -296,3 +296,24 @@ def test_the_decision_log_lists_every_record_once() -> None:
     index = (folder / "index.md").read_text(encoding="utf-8")
     rows = re.findall(r"^\| \[(\d{4})\]\(ADR-\1\.md\) \|", index, re.MULTILINE)
     assert sorted(rows) == sorted(path.stem[4:] for path in folder.glob("ADR-*.md"))
+
+
+def test_the_standard_says_new_refuses_react_and_svelte() -> None:
+    def sentences(text: str) -> list[str]:
+        return re.split(r"(?<=\.)\s+|\n\s*\n", text)
+
+    section = REFERENCE.read_text(encoding="utf-8").split(
+        "### Shipped and untested choices"
+    )[1]
+    section = section.split("\n### ")[0]
+    assert any(
+        all(word in sentence for word in ("`react`", "`svelte`", "refuses"))
+        for sentence in sentences(section)
+    )
+    for page in sorted((ROOT / "docs").rglob("*.md")):
+        if page.relative_to(ROOT / "docs").parts[0] in ("specs", "adr"):
+            continue
+        for sentence in sentences(page.read_text(encoding="utf-8")):
+            text = " ".join(sentence.split())
+            if "--allow-untested" in text and ("react" in text or "svelte" in text):
+                assert "refuses" in text, f"{page.name}: {text}"

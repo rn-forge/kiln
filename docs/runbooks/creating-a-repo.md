@@ -34,8 +34,9 @@ The web archetypes take `--backend fastapi`, and `python-web-app` also takes
 
 *Untested* means that kiln has not proven the choice: no generated repository
 checks that flag value, or no real repository uses that archetype. `kiln new`
-refuses an untested choice unless you pass `--allow-untested`. The `django`
-backend is untested and comes with no starter code.
+refuses an untested choice unless you pass `--allow-untested`, whether a flag or
+your `--config` file makes it. The `django` backend is untested and comes with
+no starter code.
 
 Some cases are less clear:
 
@@ -90,7 +91,8 @@ can be reviewed. An existing archetype bent out of shape has neither.
     | You see | Do this |
     | -- | -- |
     | `new.owner-required` | Pass `--owner`, or set the owner in a `--config` file |
-    | `untested value(s) …` | Pass `--allow-untested` if you accept the risk |
+    | `untested value(s) …` | Pass `--allow-untested` if you accept the risk. `from --config` marks a value your file sets |
+    | `new.frontend-unsupported` | Choose a frontend that the message lists, in the flag or in your `--config` file. `--allow-untested` does not help |
     | `../my-repo is not empty` | Choose an empty or new directory |
     | `… already exists; staging is never reused` | An earlier run left its working copy in `.staging/<name>/`, in the directory you ran kiln from. If that run failed, look there for how far it got. Then delete that folder and run again |
 

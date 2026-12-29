@@ -35,7 +35,7 @@ F23.10, F23.12, F23.13, F23.14, F28.2, F30.1, F30.10
 | [F38.9 — A generated repository works as generated](F38.9-generated-repository-works.md) | Closed | release-1 | 6 Closed |
 | [F38.10 — Every repository current, then no migrations](F38.10-retiring-the-migrations.md) | Active | release-1 | 1 Active · 1 New |
 | [F38.11 — Messages you can act on](F38.11-messages-you-can-act-on.md) | Active | release-1 | 2 New · 4 Closed |
-| [F38.12 — kiln does what your configuration says](F38.12-settings-kiln-honours.md) | Active | release-1 | 6 New · 1 Closed |
+| [F38.12 — kiln does what your configuration says](F38.12-settings-kiln-honours.md) | Active | release-1 | 4 New · 3 Closed |
 
 <!-- END derived features -->
 

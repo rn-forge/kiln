@@ -1786,12 +1786,16 @@ that has no golden repository, one kiln generates to prove that it works.
 | -- | -- | -- |
 | archetype | `python-app`, `python-tool`, `python-lib`, `python-web-app`, `node-lib`, `docs-site` | `python-web-api` |
 | `backend` | `fastapi` | `django`, which has no starter code |
-| `frontend` | `angular` | `react`, `svelte` |
+| `frontend` | `angular` | `react`, `svelte`, which `kiln new` refuses |
 
-`kiln new` refuses `--archetype`, `--backend` or `--frontend` with an untested
-value unless you also pass `--allow-untested`. It does not look for one in the
-file you give with `--config`. For `react` and `svelte` kiln has nothing that
-creates the workspace, so `kiln new` fails even with `--allow-untested`.
+`kiln new` refuses an untested archetype, backend or frontend unless you also
+pass `--allow-untested`, whether a flag or the file you give with `--config`
+names it. A flag wins over the file, so only the value that would be used
+counts.
+
+`kiln new` also refuses `react` and `svelte`, with or without that option,
+because kiln has nothing that creates their workspace. A repository that already
+has one of them still applies and upgrades.
 
 **What the flags may choose.** `--backend` and `--frontend` set the keys of the
 same name under `[archetype]`. They choose a library, never the shape of the
