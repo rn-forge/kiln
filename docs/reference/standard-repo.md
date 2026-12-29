@@ -1,99 +1,124 @@
 # The standard repository
 
-The normative statement of what an rn-forge repository is. The reasoning behind
-each rule is in [the decision log](../adr/index.md); this page states the rules
-and carries the specifications those decisions produced — the verb list, the
-ownership table, the dependency sets, the config schema. It changes whenever an
-archetype or an artifact does, which is exactly why it is not an ADR.
+If every repository had its own commands, file layout and CI, you would have to
+learn each one before you could change it. kiln gives them all one standard, and
+this page is that standard in full: the commands every repository has, which
+files kiln owns, what a repository may depend on, what is checked and how it is
+configured. It holds the rules and their details. The reasoning behind each rule
+is in [the decision log](../adr/index.md).
 
-kiln renders a shorter text of its own into each repository it generates, for
-the repository's archetype, as `.rn-forge/kiln/standard.md`. This page is the
-full one, and the rendered one is held to the same rules. A repo therefore
-always carries the standard it is held to, and an agent working in it never has
-to find kiln to read the rules.
+The rules differ a little by *archetype*, the kind of repository, such as
+`python-tool` or `docs-site`. [The catalogue](#archetype-catalogue) lists them
+all. Two commands keep a repository to the standard. `kiln apply` writes the
+files kiln owns, and you run it as `task kiln:apply`. `kiln doctor` checks the
+repository, and `task lint` runs it for you.
+
+You do not need this page to work in a repository. kiln puts a shorter version
+into each one, `.rn-forge/kiln/standard.md`, with the same rules for that
+repository's archetype. A person or an agent working there can read it without
+having to find kiln.
 
 ## 1. One entrypoint
 
-`task` is the only entrypoint. Nobody — human, agent, or CI — invokes `uv`,
-`pytest`, `ruff`, `pyright`, `mkdocs`, `pnpm`, `nx` or `kiln` directly.
-`kiln doctor`'s `ci-entrypoint` check enforces that for every workflow file; the
-forbidden list is the archetype's, from its `archetype.toml` in kiln.
+You do everything in a repository through one program, `task`, and so do agents
+and CI. The same few commands exist everywhere: `task setup` prepares a
+checkout, `task format` fixes formatting, and `task validate` runs every check
+that must pass. kiln owns the files behind these commands. You add your own work
+through configuration, not by editing them ([ADR-0007](../adr/ADR-0007.md)).
+[Tasks](../architecture/tasks.md) explains how the files fit together.
 
-For `node-lib` the rule covers workflows and the gate. A document may name a
-native command that is scoped to one project and that no verb covers, such as
-`pnpm exec nx serve <app>`, `pnpm exec nx g …` or
-`pnpm exec nx show project <name>`, where it says what the command is for.
+**The rule.** Nobody, human, agent or CI, invokes `uv`, `pytest`, `ruff`,
+`pyright`, `mkdocs`, `pnpm`, `nx` or `kiln` directly. The `ci-entrypoint` check
+in `kiln doctor` enforces this for every workflow file. The exact list of
+forbidden tools belongs to the archetype and is in its `archetype.toml` in kiln.
+There are two exceptions. The documents and the CI of a `node-lib` may name a
+few native commands, listed at the end of this section. And one upgrade has no
+task yet, so you [run uv yourself](#3-the-dependency-set).
 
-The public surface is eleven root verbs:
+**The root verbs.** These are the commands with no prefix. A repository with
+code has all eleven, and a `docs-site` has seven, listed near the end of this
+section:
 
 ```text
 setup  sync  validate  lint  format  typecheck  test  test:coverage  build  clean  version
 ```
 
-`sync` is in every archetype. It installs what the lock files list and prunes
-the toolchain caches inside the repository; off CI it re-locks when a manifest
-changed: `uv.lock` from `pyproject.toml`, `pnpm-lock.yaml` from `package.json`.
-Run it after any pull or lock change, as often as you like. `setup` is `sync`
-plus the repository's own `extra_refs.setup` steps. `clean` removes everything
-the repository can regenerate: build outputs, tool caches, the docs site, and
-the installed environments and their caches. It asks first (`--yes` skips the
-question), and `task setup` or `task sync` restores the environments afterwards.
-Nothing in CI calls `clean`; a script that does must pass `--yes`.
+`validate` is the *gate*, the checks that must pass before work moves on. In a
+repository with code it calls `lint`, `typecheck`, `test` and `docs:build`.
 
-A `docs-site` repository has no code for four of them to act on, so it renders
-seven ([ADR-0025](../adr/ADR-0025.md)): `typecheck`, `test`, `test:coverage` and
-`version` are not rendered, `build` runs `docs:build`, and `validate` runs
-`lint` and `docs:build`.
+Three commands look after what is installed on your machine: `sync` brings it up
+to date, `setup` prepares a fresh checkout and `clean` throws it away. Every
+archetype has all three.
 
-```text
-setup  sync  validate  lint  format  build  clean
-```
+- **`task sync`** installs what the lock files list and prunes the tool caches
+  inside the repository. Outside CI it first re-locks if a manifest changed
+  (`uv.lock` from `pyproject.toml`, `pnpm-lock.yaml` from `package.json`). Run
+  it after a pull or a lock change, as often as you like.
+- **`task setup`** is `sync` plus the repository's own `extra_refs.setup` steps,
+  the tasks you
+  [add to `setup`](../architecture/tasks.md#extending-the-surface) in the
+  configuration.
+- **`task clean`** removes everything you can regenerate: build outputs, tool
+  caches, the docs site, and the installed environments and their caches. It
+  asks first; `--yes` skips the question. `task setup` or `task sync` brings
+  the environments back. CI never calls `clean`, and a script that does must
+  pass `--yes`.
 
-plus three public docs verbs:
+`task version` prints the version. Given a bump, as in `task version -- patch`,
+it also moves the notes under `## [Unreleased]` in `CHANGELOG.md` to a new
+`## [x.y.z] - YYYY-MM-DD` heading. `kiln doctor` accepts no other shape of
+release heading in a `python-lib` package's changelog.
+
+**The other public tasks.** Every repository has three for its docs:
 
 ```text
 docs:build  docs:serve  docs:generate
 ```
 
-`validate` calls `lint`, `typecheck`, `test`, and — for `mkdocs` — `docs:build`.
-Web modules additionally expose `api:dev` (and `api:migrate` for Django) and,
-for `python-web-app`, `web:dev`, `web:client` (with the FastAPI backend) and a
-twelfth root verb, `dev`, which runs `api:dev` and `web:dev` together as
-parallel `deps:` (a dev server blocks, so `cmds:` could never reach the second).
-`kiln:diff` and `kiln:apply` are public too, and `release:evidence` where
-`release-evidence` is on. Repositories generated by kiln also expose `kiln:pin`
-and `kiln:upgrade`. That is the developer surface. The CI surface, `ci:*`, is
-public only because a workflow step runs it from the command line, which go-task
-refuses for an internal task. It is CI's, each `desc:` starts `CI only:`, and a
-developer has no reason to call it. Every other task is `internal: true`. The
-root `Taskfile.yml` holds wrappers only: each of its `cmds:` entries is a
-`task:` call into a `tasks/*.yml` namespace. Every task carries a non-empty
-`desc:`. ([ADR-0007](../adr/ADR-0007.md))
+The rest depend on the repository:
 
-Where `[ci] sonar` is on, the developer surface also has `sonar:local`. Task
-names are `<namespace>:<level>[:<level>]`: colons separate levels and hyphens
-join words inside one. Under `ci:` the first level is a [CI stage](#8-ci-shape)
-or the name of a CI-only check.
+| Task | Where it exists |
+| -- | -- |
+| `kiln:diff`, `kiln:apply` | everywhere |
+| `kiln:pin`, `kiln:upgrade` | every repository kiln generates, but not kiln's own |
+| `sonar:local` | where `[ci] sonar` is on |
+| `release:evidence` | where `[ci.checks] release-evidence`, which records the security checks behind each release, is on |
+| `api:dev` | `python-web-api`, `python-web-app` |
+| `api:migrate` | the same two, with the Django backend |
+| `web:dev` | `python-web-app` |
+| `web:client` | `python-web-app`, with the FastAPI backend |
+| `dev` | `python-web-app`, as a twelfth root verb |
 
-Every Python repository uses uv, task, ruff, pyright in strict mode at zero
-errors, pytest, import-linter and MkDocs. mypy is not installed or configured; a
-repository that wants it needs its own decision record.
+`dev` runs `api:dev` and `web:dev` together, as parallel `deps:`. A dev server
+blocks, so with `cmds:`, which run in turn, the second would never start.
 
-In a workspace archetype, `build` and `version` take a package name after `--`
-(`task version -- rn-forge-commons`); given none, they act on every member.
+**The CI surface.** The `ci:*` tasks are CI's, and you have no reason to call
+one. They are public only because a workflow step runs them from the command
+line, which go-task, the program behind `task`, refuses for an internal task.
+Each `desc:` starts `CI only:`.
 
-`task version` moves the notes under `## [Unreleased]` in `CHANGELOG.md` to a
-new `## [x.y.z] - YYYY-MM-DD` heading, the one shape `kiln doctor` accepts.
+**How the task files are built.** These rules keep the public commands few and
+the command behind each one easy to find:
 
-In a `node-lib` repository, do not run Nx's AI-config generator
-(`nx configure-ai-agents`, or an `nx init`/`nx migrate` step that offers it). It
-writes a block between `<!-- nx configuration start -->` and
-`<!-- nx configuration end -->` into `CLAUDE.md` and `AGENTS.md` that tells
-readers to run `pnpm nx …`, which this section forbids. If the block is present,
-delete the block, markers included.
+- Every other task is `internal: true`.
+- The root `Taskfile.yml` holds wrappers only. Each of its `cmds:` entries is a
+  `task:` call into a *namespace*, the tasks of one `tasks/*.yml` file.
+- Every task has a `desc:` that is not empty.
+- A task name is `<namespace>:<level>[:<level>]`. Colons separate levels, and
+  hyphens join words inside one. Under `ci:` the first level is a
+  [CI stage](#8-ci-shape) or the name of a check that runs only in CI.
 
-**`required_validate`**, per archetype — the tasks that must stay reachable from
-`validate`, held by a render test over every archetype and docs cell:
+**The Python toolchain.** Every Python repository uses uv, task, ruff, pyright
+in strict mode at zero errors, pytest, import-linter and MkDocs. mypy is not
+installed or configured, because every repository already runs pyright and a
+switch would gain nothing ([ADR-0002](../adr/ADR-0002.md)). A repository that
+wants it needs a decision record of its own.
+
+**What `validate` must reach.** If a slip in a template dropped a check, the
+gate would still pass while checking less. So each archetype lists the tasks
+that must stay reachable from `validate`, as `required_validate`. A render test
+in kiln holds every archetype to this list, with every set of options kiln
+tests, those for the docs included:
 
 ```text
 python-lib, python-tool, python-app, python-web-api:
@@ -119,145 +144,218 @@ docs-site:
   quality:lint:yaml
 ```
 
-plus, derived from the configuration: `docs:build`, and the licences task
-(`python:lint:licenses`, or `node:lint:licenses` for `node-lib`) while
-`[ci.checks] licenses` is on.
+The configuration adds two more: `docs:build`, always, and the licences task
+while `[ci.checks] licenses` is on. That task is `node:lint:licenses` for
+`node-lib` and `python:lint:licenses` for the others. An archetype adds to this
+list and never removes from it.
 
-An archetype adds to this list; it never removes from it.
-
-Repo-specific work attaches through `.rn-forge/kiln/config.toml`, never by
-editing a managed file:
+**Adding your own work.** kiln would report an edit to a file it owns, so you
+attach your own tasks in `.rn-forge/kiln/config.toml`:
 
 | Key | Effect |
 | -- | -- |
-| `[tasks] includes` | wire a repository-owned namespace file into the root Taskfile |
-| `[tasks.extra_refs]` | append a call to a managed wrapper verb |
-| `[tasks.command_overrides]` | replace one toolchain primitive's shell line, including each toolchain's cleanup (`workspace:clean`, `python:clean`, `node:clean`, `docs:clean`) and the dev servers `api:dev` and `web:dev`; a dependency audit, the licences check, the secret scan and internal ranges take no key, because overriding one would turn it off without the config saying so |
+| `[tasks] includes` | connects a task file of yours to the root Taskfile, under a namespace you choose |
+| `[tasks.extra_refs]` | adds calls to one of the eleven root verbs. They run after kiln's own calls, except on `clean`, where they run first, while the tools are still installed |
+| `[tasks.command_overrides]` | replaces the shell line of one internal task, including each toolchain's cleanup (`workspace:clean`, `python:clean`, `node:clean`, `docs:clean`) and the dev servers `api:dev` and `web:dev` |
+
+You cannot override a dependency audit, the licences check, the secret scan or
+the internal ranges check. An override would turn one off without the
+configuration saying so.
+[Extending the surface](../architecture/tasks.md#extending-the-surface) has an
+example.
+
+**Only in a `python-lib`.** `build`, `test` and `version` take a package name
+after `--`, as in `task version -- rn-forge-commons`. Without one they act on
+every package. To bump a version you must name the package:
+`task version -- patch rn-forge-commons`.
+
+**Only in a `docs-site`.** It has no code, so it has seven root verbs
+([ADR-0025](../adr/ADR-0025.md)). kiln leaves out `typecheck`, `test`,
+`test:coverage` and `version`. `build` runs `docs:build`, and `validate` runs
+`lint` and `docs:build`.
+
+```text
+setup  sync  validate  lint  format  build  clean
+```
+
+**Only in a `node-lib`.** Here the rule about direct calls covers workflows and
+the gate, but not every document. A document may name a native command that
+works on one project and that no verb covers, where it says what the command is
+for. Examples are `pnpm exec nx serve <app>`, `pnpm exec nx g …` and
+`pnpm exec nx show project <name>`. CI itself calls two Nx Cloud commands
+directly ([CI shape](#8-ci-shape)).
+
+Do not run Nx's AI-config generator there (`nx configure-ai-agents`, or an
+`nx init`/`nx migrate` step that offers it). It writes a block into `CLAUDE.md`
+and `AGENTS.md` that tells readers to run `pnpm nx …`, which this section
+forbids. If you find the block, between `<!-- nx configuration start -->` and
+`<!-- nx configuration end -->`, delete it, markers included.
 
 ## 2. One owner per file, or per block
 
-Every path kiln writes or reads has exactly one of these kinds:
+When two writers share the same bytes, neither can tell an intended change from
+a mistake. So every file, or fenced block inside a file, has exactly one owner.
+kiln rewrites and checks what it owns, and `task lint` reports an edit you make
+there. In a managed file or a block, that edit is called *drift*. Everything
+else is yours. kiln starts some of those files for you, and never changes one
+that is there. This section says what each kind of ownership means and then who
+owns each file. It ends with the parts of the standard that decide which files
+there are: the archetypes, the docs sites and the work items
+([ADR-0003](../adr/ADR-0003.md)).
+
+Every path kiln writes or reads has one of the kinds below. Where the table says
+`kiln apply`, it means every kiln command that applies: `new`, `apply`,
+`upgrade`, `configure` and `generate package`.
 
 | Kind | Owner | Written by | Recorded in `state.json` | Checked by |
 | -- | -- | -- | -- | -- |
 | **managed** | kiln | `kiln apply` | the file's SHA-256 | `generated`: drift if the file differs |
-| **block** | kiln (the fence); repo (the rest of the file) | `kiln apply` | the body's SHA-256 and the markers | `generated`: drift if the body differs |
-| **derived region** | kiln (the fence); repo (the rest of the file) | `task docs:generate`, `kiln new` and every kiln command that applies (`apply`, `upgrade`, `configure`) | nothing | `docs-generate`: stale if regenerating it from the repo's inputs differs |
-| **seeded** | repo, after the first write | `kiln apply`, once, when absent | creation only | nothing, including presence (see below) |
-| **scaffolded** | repo | `kiln new`'s scaffold step, once | its path, in `metadata.scaffolded`, by `kiln new` only | nothing |
-| **repo** | repo | never kiln | nothing | the repo's own tasks |
-| **input** | repo | the owner, or `task kiln:upgrade` | the hash of its parsed content, as `config_hash` | nothing compares it; `kiln apply` re-renders from it |
-| **baseline** | kiln | `kiln apply` | — (it is the record; it never hashes itself) | `generated` reads it |
-| **derived data** | kiln | kiln, at run time | nothing | nothing; gitignored |
+| **block** | kiln, inside the fence; you, the rest of the file | `kiln apply` | the body's SHA-256 and the markers | `generated`: drift if the body differs |
+| **derived region** | kiln, inside the fence; you, the rest of the file | `task docs:generate` and `kiln apply` | nothing | `docs-generate`: stale if regenerating it from the repository's inputs differs |
+| **seeded** | you, after the first write | `kiln apply`, whenever it is absent | that it was created | nothing, not even that it is there |
+| **scaffolded** | you | `kiln new` or `kiln generate package`, once | its path, in `metadata.scaffolded`, by `kiln new` only | nothing |
+| **repo** | you | never kiln | nothing | your own tasks |
+| **input** | you | you, or a kiln command you run | the hash of its parsed content, as `config_hash` | nothing compares it; `kiln apply` renders from it |
+| **baseline** | kiln | `kiln apply` | nothing, because it is the record and never hashes itself | `generated` reads it |
+| **derived data** | kiln | kiln, as it runs | nothing | nothing; git ignores it |
 
-- A file has one kind, except that a file holding a **block** is otherwise
-  scaffolded or repo-owned (`.gitignore`, `AGENTS.md`), and a file holding a
-  **derived region** may also be managed (`mkdocs.yml`).
-- **Seeded** and **scaffolded** differ only in who writes them. A seeded file is
-  an apply artifact, so a later `kiln apply` recreates it if it is absent and
-  never touches it if present. Starter source is the exception: only
-  `kiln new` writes it, and a later `kiln apply` does not recreate it. A
-  package that `kiln generate package` adds is a bare skeleton with no starter
-  source. A scaffolded file (`pyproject.toml`, `README.md`, the first `src/`
-  and `tests/`) is written by `kiln new` before its first apply, and never
-  again.
-- A derived region is computed from the repository's own inputs, and its fence
+- **Block and derived region.** A file has one kind, with two exceptions. A file
+  that holds a block is otherwise yours (`.gitignore`, `AGENTS.md`), and a
+  file that holds a derived region may also be managed (`mkdocs.yml`). kiln
+  computes a derived region from the repository's own inputs, and its fence
   name starts with `derived`.
-- `.tmp/` is the repo's scratch root: disposable, gitignored, removed by
-  `task clean`. Tests and tools write their output under it, and nothing kiln
-  or the repo keeps lives there.
-- "Nothing, including presence" for **seeded** is the target set by
-  [ADR-0003](../adr/ADR-0003.md). The `generated` check skips a seeded state
-  entry.
-- Paths kiln neither writes nor reads (`.claude/**`, `.codex/**`, installed
-  skills) are not kiln's and have no kind.
-- The instruction files are **split by audience.** `README.md` is for people and
-  carries no agent directive. `AGENTS.md` and `CLAUDE.md` are owner files, and
-  kiln writes neither body. kiln adds one block to `AGENTS.md`, and the first
-  `kiln apply` creates the file holding that block alone. agentkit adds its
-  own blocks. No tool that adds a block owns the file, and kiln's checks read
-  only kiln's block.
+- **Seeded and scaffolded.** They differ only in who writes them, and so in what
+  happens if you delete one. `kiln apply` creates a missing seeded file again,
+  and never touches one that is there. A scaffolded file (`pyproject.toml`,
+  `README.md`, the first `src/` and `tests/`) is written before the first
+  apply and never again.
+- **Starter source.** This is the working code `kiln new` puts in a new
+  repository. Only `kiln new` writes it, and `kiln apply` does not bring it
+  back. A package that `kiln generate package` adds is a bare skeleton without
+  any.
+- **Input.** `.rn-forge/kiln/config.toml` is the one input. `kiln apply` keeps
+  the values you set in it and rewrites the comments and commented defaults
+  around them.
+- **No kind.** Paths kiln neither writes nor reads, such as `.claude/**`,
+  `.codex/**` and installed skills, are not kiln's.
+- **Scratch.** `.tmp/` is for anything disposable. git ignores it and
+  `task clean` removes it. Tests and tools write their output there, and
+  nothing that must last lives there.
 
-Two owners never write the same bytes. After scaffolding, doctor checks
-kiln-owned files and blocks for artifact conformance, and runs the quality
-checks of §6 over repository-owned content. It does not require seeded files to
-remain present or compare repository-owned content with scaffold defaults.
-Explicit project validation tasks still run their configured checks.
+`kiln doctor` checks kiln's own files and blocks against what kiln wrote. Over
+your files it runs the quality checks of
+[section 6](#6-what-kiln-doctor-full-adds). It does not require a seeded file to
+be there, and never compares your content with what kiln first wrote. The checks
+you configure yourself still run in their own tasks.
 
-The assignment is normative:
+**Who owns each file:**
 
-| File / tree | Owner | Artifact kind |
+| File or tree | Owner | Kind |
 | -- | -- | -- |
-| `.rn-forge/kiln/config.toml` | repo (merged, committed input) | input |
-| `.rn-forge/kiln/state.json` | kiln | baseline — the committed CI baseline; never hashes itself |
-| `.rn-forge/kiln/standard.md` | kiln | managed — the rendered canon |
-| `.rn-forge/kiln/backups/`, `rendered/`, `state.lock` | kiln | derived data — gitignored |
-| `.gitignore` | repo body, seeded once by `kiln new` from uv's and (for a frontend) Nx's own ignore bodies, in that order; `# BEGIN rn-forge kiln` block → kiln | block |
-| `<repo-name>.code-workspace` | repo after scaffolding — one relative folder, `{ "path": "." }` | **seeded** |
-| `pyproject.toml` | **repo** — scaffolded once; inside `tool.ruff.lint`, kiln owns `TID251` in the test glob's and in `raw_imports`' per-file ignores, `TID251` in `extend-select` and the `flake8-tidy-imports.banned-api` table, rewritten by `kiln apply` and checked by `banned-api`; on a Python archetype's virtual workspace root kiln also owns `tool.ruff.target-version`; the repository owns the rest | scaffolded |
-| `.editorconfig` | kiln | managed |
-| `.importlinter` | repo; kiln's block → kiln, the import-boundary contracts | block |
-| `Taskfile.yml`, `tasks/workspace.yml`, `tasks/quality.yml`, `tasks/python.yml`, `tasks/kiln.yml`, `tasks/docs.yml`, `tasks/ci.yml`, archetype namespace files (`tasks/api.yml`; `tasks/web.yml` for `python-web-app`; `tasks/node.yml` for `python-web-app` and `node-lib`) | kiln | managed |
-| `tasks/self.yml` and any file `[tasks] includes` names | repo | seeded once, never rewritten |
-| `scripts/**` | **repo only** — a repo's own lints, wired via `[tasks.extra_refs]`. kiln and `cicd` generate nothing here ([ADR-0006](../adr/ADR-0006.md)) | repo |
-| `src/**`, `tests/**` | **repo** — scaffolded once; no doctor structure policing | scaffolded |
-| `README.md` | written once by `kiln new`, then repo | scaffolded — for people and developers, with no agent directive; never rewritten |
-| `docs/_structure.md`, `docs/<area>/_structure.md` for each area kiln seeds | kiln | managed — one rule set in every repo; an area a repo adds keeps its rules in its own, repo-owned `_structure.md` |
-| `docs/runbooks/releasing.md` | kiln | managed — rendered per archetype and `[ci] release`, only when a release exists ([ADR-0023](../adr/ADR-0023.md)) |
-| `docs/runbooks/releasing-repo.md` | repo after scaffolding | **seeded** — the repository's own release steps, linked from `releasing.md` |
-| `docs/adr/kiln/`, and kiln's block in `docs/adr/index.md` | kiln | managed — kiln's architecture baseline, with the `mkdocs` profile ([ADR-0010](../adr/ADR-0010.md)) |
-| `docs/_areas.yml` | repo after scaffolding | **seeded** — repos may extend areas |
-| `docs/index.md`, `docs/<area>/index.md` | repo after scaffolding | **seeded** — written once |
-| `docs/specs/ideas/index.md`, `docs/reference/index.md` | repo after scaffolding | **seeded** — written once |
-| `docs/releases/index.md`, `docs/specs/index.md`, `docs/specs/epics/index.md` | repo after scaffolding | **seeded** — written once |
-| The spec board's Releases and Backlog, each release's Scope table, the epic list, and the summary table atop each epic and feature page | kiln, rewritten by `task docs:generate` ([ADR-0011](../adr/ADR-0011.md), [ADR-0013](../adr/ADR-0013.md)) | **derived region** |
-| `mkdocs.yml` | kiln, the whole file, rendered by `kiln apply`; the `# BEGIN derived nav` region inside it is rewritten by `task docs:generate`. For `python-lib` it carries the `monorepo` plugin | managed |
-| `packages/<pkg>/mkdocs.yml` | `python-lib` only; repo, seeded once by `kiln generate package`; no managed block ([ADR-0008](../adr/ADR-0008.md)) | **seeded** |
-| `packages/<pkg>/docs/**` | `python-lib` only; repo, seeded once by `kiln generate package` | **seeded** |
-| `packages/<pkg>/CHANGELOG.md`, `packages/<pkg>/README.md` | `python-lib` only; repo, seeded once by `kiln generate package` | **seeded** |
-| `.github/workflows/ci.yml`; `.github/dependabot.yml`; `.github/actions/setup`; `sonar-project.properties` | kiln (`cicd`) | managed |
-| `AGENTS.md` | repo; the `<!-- BEGIN rn-forge kiln -->` block → kiln, and the first `kiln apply` creates the file holding that block alone; other tools, such as agentkit, add their own blocks and never own the file | block |
-| `CLAUDE.md` | repo; not written by kiln. agentkit adds its blocks to it | repo |
-| `.claude/**`, `.codex/**`, installed skills | not kiln's | — |
-| Repo-specific lints (`check_brand.py`, `check_gate_tags.py`, …) | repo, wired via `[tasks.extra_refs]` | repo |
+| `.rn-forge/kiln/config.toml` | you; committed | input |
+| `.rn-forge/kiln/state.json` | kiln; committed, so that CI can compare with it | baseline |
+| `.rn-forge/kiln/standard.md` | kiln | managed: the standard for this archetype |
+| `.rn-forge/kiln/security-controls.json` | kiln, where `[ci.checks] release-evidence` is on | managed |
+| `.rn-forge/kiln/backups/`, `rendered/`, `state.lock` | kiln | derived data |
+| `Taskfile.yml`, `tasks/workspace.yml`, `tasks/quality.yml`, `tasks/python.yml`, `tasks/kiln.yml`, `tasks/docs.yml`, `tasks/ci.yml` | kiln | managed |
+| `tasks/api.yml` (the web archetypes), `tasks/web.yml` (`python-web-app`), `tasks/node.yml` (`python-web-app`, `node-lib`), `tasks/sonar.yml` and `tasks/release.yml` (where Sonar or `release-evidence` is on) | kiln | managed |
+| `tasks/self.yml`, and any file `[tasks] includes` names | you | seeded |
+| `.github/workflows/ci.yml` and the `_<stage>.yml` workflows it calls; `.github/workflows/scorecard.yml` (where that check is on); `.github/dependabot.yml`; `.github/actions/setup`; `sonar-project.properties`; `.nx/workflows/agents.yaml` (`node-lib`) | kiln | managed |
+| `.editorconfig`; `.prettierrc` (`python-web-app`, `node-lib`) | kiln | managed |
+| `.gitignore`; `.prettierignore` (`python-web-app`, `node-lib`) | you; kiln owns the `# BEGIN rn-forge kiln` block | block |
+| `.importlinter` (the Python archetypes) | you; kiln owns its block, which holds the import contracts | block |
+| `.mdformat.toml`, `.taplo.toml`, `.yamlfmt.yaml`; `openapi-ts.config.ts` (`python-web-app` with FastAPI) | you | seeded |
+| `<repo-name>.code-workspace` | you; it starts with one relative folder, `{ "path": "." }` | seeded |
+| `pyproject.toml` | you, except a few keys described below | scaffolded |
+| `src/**`, `tests/**` | you; `kiln doctor` does not police their structure | scaffolded |
+| `src/<module>/cli.toml` (`python-tool`) | kiln, copied from `config.toml` | managed |
+| `README.md` | you; it is for people, with no directive for agents | scaffolded |
+| `AGENTS.md` | you; kiln owns the `<!-- BEGIN rn-forge kiln -->` block | block |
+| `CLAUDE.md` | you; kiln never writes it | repo |
+| `scripts/**` | you alone. Your own lints, such as `check_brand.py` or `check_gate_tags.py`, are called through `[tasks.extra_refs]`. kiln generates nothing here ([ADR-0006](../adr/ADR-0006.md)) | repo |
+| `.claude/**`, `.codex/**`, installed skills | not kiln's | none |
 
-`docs/_areas.yml` is **seeded, not managed**, so a repo can add an area kiln has
-never heard of — intellibuild needs a `context` area, and kiln's own tree has a
-`plans` area. The `_structure.md` files of the areas kiln seeds are managed and
-carry kiln's provenance header as an HTML comment, which renders nowhere; an
-area a repo adds keeps its rules in its own `_structure.md`, which kiln neither
-writes nor reads. Repository-configured docs validation uses the repo's
-`_areas.yml`.
+The docs tree is split in the same way:
 
-To change a managed file: change `.rn-forge/kiln/config.toml`, run `kiln apply`.
+| File or tree | Owner | Kind |
+| -- | -- | -- |
+| `mkdocs.yml` | kiln owns the whole file. `task docs:generate` rewrites the `# BEGIN derived nav` region inside it. For `python-lib` it carries the `monorepo` plugin | managed |
+| `docs/_structure.md`, and `docs/<area>/_structure.md` for each area kiln seeds | kiln, so that every repository has one set of rules | managed |
+| `docs/_areas.yml` | you; add areas to it | seeded |
+| `docs/index.md` and each other page kiln starts, such as `docs/<area>/index.md`, `docs/reference/index.md`, `docs/releases/index.md`, `docs/specs/index.md`, `docs/specs/epics/index.md` and `docs/specs/ideas/index.md` | you | seeded |
+| `docs/adr/kiln/`, and kiln's block in `docs/adr/index.md` | kiln, where [one of its architecture records](#10-kilns-architecture-baseline) applies ([ADR-0010](../adr/ADR-0010.md)); you own the rest of the index | managed, block |
+| `docs/runbooks/releasing.md` | kiln, written for the archetype and `[ci] release`, and only where there is a release ([ADR-0023](../adr/ADR-0023.md)) | managed |
+| `docs/runbooks/releasing-repo.md` | you; your own release steps, which `releasing.md` links to | seeded |
+| The spec board's Releases and Backlog, each release's Scope table, the epic list, and the summary table on each epic and feature page | kiln, through `task docs:generate` ([ADR-0011](../adr/ADR-0011.md), [ADR-0013](../adr/ADR-0013.md)) | derived region |
+| `packages/<pkg>/mkdocs.yml`, `packages/<pkg>/docs/**`, `packages/<pkg>/CHANGELOG.md`, `packages/<pkg>/README.md` (`python-lib`) | you; kiln has no block in them ([ADR-0008](../adr/ADR-0008.md)) | scaffolded, when the package is added |
 
-A `kiln apply` that fails puts back every file it wrote, folder moves included,
-and leaves every other file as it is.
+- **The instruction files are split by reader.** `README.md` is for people.
+  `AGENTS.md` and `CLAUDE.md` are for agents, and kiln writes the body of
+  neither. kiln adds one block to `AGENTS.md`. If the file is missing, the
+  first `kiln apply` creates it with that block alone. agentkit, a separate
+  rn-forge tool for coding agents, adds blocks of its own to either file. No
+  tool that adds a block owns the file, and kiln's checks read only kiln's
+  block.
+- **`docs/_areas.yml` is yours so that you can add an area kiln has never heard
+  of.** kiln checks the docs against your list. The rules for an area you add
+  go in an `_structure.md` of your own, which kiln neither writes nor reads.
+  In the ones kiln manages, the header that names kiln is an HTML comment, so
+  it does not show on the site.
+- **`.gitignore` starts with other tools' rules.** `kiln new` copies uv's own
+  ignore list into it once, and then Nx's if there is a Node workspace.
+- **`pyproject.toml` has a few keys that kiln owns,** because they change with
+  kiln and with your dependencies. `kiln apply` rewrites them and leaves the
+  rest to you. They are all in `tool.ruff`:
+    - In `lint`: `TID251` in `extend-select` and in the per-file ignores of the
+      test glob and of each `raw_imports` file, and the
+      `flake8-tidy-imports.banned-api` table. The `banned-api` check compares
+      them. [Section 4](#4-the-import-boundary) says what they do.
+    - `target-version`, in a Python repository whose root is a workspace with no
+      package of its own ([why](#where-the-version-lives)).
 
-kiln keeps the 10 newest backup folders under `.rn-forge/kiln/backups/`: after
-an apply succeeds, and for `kiln upgrade` only after its gate passes, it deletes
-the older ones.
+**Changing a managed file.** Change `.rn-forge/kiln/config.toml` and run
+`task kiln:apply`.
+
+**If an apply fails,** kiln puts back every file it wrote, folder moves
+included, and leaves every other file as it is. If someone edits a file during
+the run that kiln was also going to write, kiln restores that file to how it was
+before the run, so their edit is lost.
+
+**Backups.** After a successful apply, kiln keeps the 10 newest backup folders
+under `.rn-forge/kiln/backups/` and deletes the older ones. `kiln upgrade`
+deletes them only once `task setup`, `task format` and `task validate` have
+passed, or if the upgrade changed nothing, because until then it may still have
+to undo its work.
 
 ### The render matrix
 
-To change what kiln renders: change its Jinja templates, which are the authored
-source. A rendered repo is reviewed whole but never committed:
+This part is for people who change kiln itself. What kiln writes comes from its
+Jinja templates, so you change a generated file for everyone by changing its
+template. A template alone does not show whether the result works. So kiln
+renders whole repositories from it, checks them and has them reviewed, but never
+commits them:
 
-1. `task self:golden:render` renders every shipped archetype × flag cell into
-   gitignored `.goldens/<ref>/`; `task self:golden:validate` runs each cell's
-   gate (`uv sync && task validate`, `actionlint`, `mkdocs build --strict`).
+1. `task self:golden:render` renders every shipped archetype, with every tested
+   set of flags (options such as `--backend`), into the gitignored
+   `.goldens/<ref>/`. Each of these repositories is a *cell*.
+   `task self:golden:validate` then runs `task setup && task validate`,
+   `actionlint` and a strict MkDocs build in each cell.
 1. The owner reviews and approves the rendered output before a template change
-   is done. On every pull request that changes more than documentation, kiln's
-   CI renders every cell and validates `python-lib`, `python-web-app`,
-   `node-lib` and `docs-site`. Each cell's kiln-rendered files (no subprocess
-   output) are also committed under `tests/fixtures/snapshots/`; `task test`
-   fails when they are stale, and `task self:snapshots:update` rewrites them.
-   The full rendered repos under `.goldens/` stay uncommitted.
+   is done.
+
+On every pull request that changes more than documentation, kiln's CI renders
+every cell and validates `python-lib`, `python-web-app`, `node-lib` and
+`docs-site`. You validate the others on your own machine.
+
+The files that kiln's own templates render for each cell, without what uv or Nx
+adds, are committed under `tests/fixtures/snapshots/`. `task test` fails when
+they are stale, and `task self:snapshots:update` rewrites them.
 
 ### Archetype catalogue
 
-The archetype determines components, toolchain, and release topology. Flags
-select independent capabilities or implementations within that shape.
+An archetype fixes what a repository consists of, its toolchain and how it is
+released. Flags choose separate capabilities or implementations within that
+shape ([ADR-0005](../adr/ADR-0005.md)).
 
 | Archetype | Shape | Release tag |
 | -- | -- | -- |
@@ -266,116 +364,163 @@ select independent capabilities or implementations within that shape.
 | `python-lib` | uv workspace of independently published packages | `<package>-v<version>` |
 | `python-web-api` | API service without a separate frontend; optional embedded admin UI; optional internal workspace packages; `untested`: no adopter | `v<version>` |
 | `python-web-app` | API service and pnpm/Nx frontend workspace; optional internal workspace packages | `v<version>` |
-| `node-lib` | pnpm/Nx workspace of published libraries, one release group by default; with `release_group = "independent"` each project is released on its own and tagged `<project>-v<version>` (shipped by `kiln new`; [ADR-0015](../adr/ADR-0015.md)) | `v<version>` |
+| `node-lib` | pnpm/Nx workspace of published libraries, released together by default ([ADR-0015](../adr/ADR-0015.md)) | `v<version>`; with `release_group = "independent"`, each project is released on its own as `<project>-v<version>` |
 | `docs-site` | MkDocs site with no code: design documents, specs and decisions; no release ([ADR-0025](../adr/ADR-0025.md)) | none |
-| `node-web-app` | pnpm/Nx frontend consuming remote APIs; deferred | `v<version>` |
+| `node-web-app` | pnpm/Nx frontend consuming remote APIs; deferred, so kiln cannot make one yet | `v<version>` |
 
-The release tag above is the one the releasing runbook names; the rendered
-`docs/runbooks/releasing.md` is the procedure.
+An *internal* package is one the repository uses itself and never publishes.
+`untested` means that no repository uses the archetype, so `kiln new` refuses it
+unless you pass `--allow-untested`.
 
-Only `python-tool` installs itself; it adds tooling's lifecycle surface. Every
-repository gets the MkDocs docs site; MkDocs is the only docs site. The shipped
-web combinations and promotion criteria live in the
-[spec board](../specs/index.md).
+Only `python-tool` installs itself, and for that it adds the lifecycle commands
+of `rn-forge-tooling`: `install`, `upgrade`, `uninstall`, `cleanup`, `status`
+and `doctor`. Every repository gets a docs site built with MkDocs, and no other
+kind. To release, follow the repository's own `docs/runbooks/releasing.md`,
+which uses the tag in the table. [Section 9](#9-configuration) marks which
+backends and frontends are shipped and which are `untested`, and the
+[spec board](../specs/index.md) shows the work planned on the web archetypes.
 
 ### Package docs sites
 
-**Docs layout per archetype** ([ADR-0008](../adr/ADR-0008.md)). Only a published
-package gets its own docs site. In `python-lib`, every package carries
-`packages/<pkg>/docs/` and `packages/<pkg>/mkdocs.yml`, built standalone with
-`--strict` and included into the root site by `mkdocs-monorepo-plugin`. kiln
-adds the package area itself, of kind `include`, which has no directory under
-`docs/` and whose nav is one `!include` entry per package; an `include` area in
-`docs/_areas.yml` only retitles or moves it. Each area is a top tab with its own
-sidebar ([ADR-0013](../adr/ADR-0013.md)); an area's `nav` is `children`,
-`index-only`, `include` or `work`, and `work` lists the epic list and the epics
-([Epic and release folders](#epic-and-release-folders)). The root `docs/` holds
-only cross-package material. Every other Python archetype has one root site: its
-internal workspace packages have no docs of their own, and their reference
-renders in the root site. `kiln new` generates the packages a `python-lib`,
-`python-app`, `python-tool`, `python-web-api` or `python-web-app` config lists,
-and `kiln generate package` adds the rest one at a time. *Revised 2026-11-09.*
+Someone who installs a published package may have only that package, so its docs
+must make sense alone. In a `python-lib`, every package therefore has a docs
+site of its own. Every other Python archetype has one root site, and the
+reference for its internal packages is part of it
+([ADR-0008](../adr/ADR-0008.md)).
 
-- A `python-lib` repository whose config lists no packages is an empty
-  workspace, and it passes its own gate.
-- A standalone strict build fails on a link that leaves the package, so a
-  package's docs stand on their own. The docs checks resolve a root link into
+In a `python-lib`:
+
+- Each package carries `packages/<pkg>/docs/` and `packages/<pkg>/mkdocs.yml`.
+  kiln builds the site alone with `--strict`, and `mkdocs-monorepo-plugin`
+  also includes it in the root site.
+- The build of a single package fails on a link that leaves the package. A link
+  the other way works: the docs checks resolve a link from the root docs into
   a package site the way MkDocs mounts it.
-- A published package carries a Keep a Changelog `CHANGELOG.md` with an
-  `## [Unreleased]` heading, a `docs/changelog.md` page in its nav that
-  includes it, and a README whose links are all absolute, because the README
-  is its page on an index.
-- Its `[project.urls]` has an `https` URL for `Documentation`, `Source`,
-  `Changelog` and `Issues`. They are written from `[repository] owner` and
-  `name` when the package is added. `docs-structure` checks all of this.
+- The root `docs/` holds only what concerns several packages.
+- Each package has a Keep a Changelog `CHANGELOG.md` with an `## [Unreleased]`
+  heading, and a `docs/changelog.md` page in its navigation that includes it.
+- Every link in the package's README is absolute, because the README is also the
+  package's page on an index such as PyPI.
+- `[project.urls]` has an `https` URL for `Documentation`, `Source`, `Changelog`
+  and `Issues`. kiln writes them from `[repository] owner` and `name` when the
+  package is added.
+
+The `docs-structure` check covers the changelog, its page, the README links and
+the URLs.
+
+`kiln new` creates the packages that the configuration of a `python-lib`,
+`python-app`, `python-tool`, `python-web-api` or `python-web-app` already lists,
+and `kiln generate package` adds more, one at a time. A `python-lib` that lists
+none is an empty workspace, and passes its own gate.
+
+**Navigation.** In every archetype, each area in `docs/_areas.yml` is a tab at
+the top of the site with its own sidebar ([ADR-0013](../adr/ADR-0013.md)). An
+area's `nav` says how its sidebar is filled:
+
+| `nav` | What the sidebar lists |
+| -- | -- |
+| `children` | the area's pages |
+| `index-only` | only its `index.md` |
+| `work` | the epic list and the epics ([Epic and release folders](#epic-and-release-folders)) |
+| `include` | one `!include` entry per package |
+
+In a `python-lib`, kiln adds the `include` area for the packages itself. It has
+no folder under `docs/`. You declare one in `docs/_areas.yml` only to give it
+another title or place.
 
 ### Epic and release folders
 
-An epic's folder is `docs/specs/epics/E<a>-E<b>/E<n>-<slug>/`, and a release's
-is `docs/releases/R<a>-R<b>/release-<n>/`. A range is the fixed block of ten
-that holds `<n>`: `E1-E10`, `E11-E20` and so on, and the same with `R`. A range
-folder's name uses a hyphen, not an en dash, so paths stay ASCII.
+A long list of folders hides the few that are still open. So epics and releases
+are grouped in fixed blocks of ten, called *ranges*: `E1-E10`, `E11-E20` and so
+on, and the same with `R`. The range follows from the number, so a folder never
+moves once it is in place.
+
+| Page | Folder |
+| -- | -- |
+| Epic `<n>` | `docs/specs/epics/E<a>-E<b>/E<n>-<slug>/` |
+| Release `<n>` | `docs/releases/R<a>-R<b>/release-<n>/` |
 
 - A range folder holds only epic folders, or only release folders. It exists
   once it holds one, so a repository's first epic creates `E1-E10/`.
-- A path follows from the number, so it never changes after it is created,
-  whatever the state. An open epic in an older range stays there.
-- `release-0/` is the one exception: it stays at `docs/releases/release-0/`,
-  outside every range. Only kiln has a release 0. `releases/index.md` and
-  `releases/_structure.md` also stay at the top of `releases/`.
-- A release keeps its tag, `release-<n>`: the tag is the folder's name, not its
-  path.
-- The specs sidebar has one group per range, open and closed epics together,
-  collapsed unless the theme turns on `navigation.expand`, which kiln does
-  not. The releases sidebar lists the pages `releases/index.md` links and has
-  no range groups.
-- `epics/index.md` lists the epics twice: **By status** has a table per state
-  other than `Closed`, and **By number** has a table per range with every epic
-  in it.
-- `kiln doctor` fails an epic or release folder that is not in its range folder,
-  a range folder whose bounds are not a block of ten, and a `release-0/`
-  inside a range.
-- `kiln-devops`, which reads release pages to cut GitHub releases and to write
-  `security.md`, finds a release's folder through its range.
+- Its name uses a hyphen, not an en dash, so that paths stay ASCII.
+- The state of an epic changes nothing. An open epic in an older range stays
+  there.
+- `releases/index.md` and `releases/_structure.md` stay at the top of
+  `releases/`.
+- A release's tag is the name of its folder, `release-<n>`, without the range.
 
-**The one-time move.** When `kiln apply` finds epic folders directly under
-`epics/`, or release folders other than `release-0/` directly under `releases/`,
-it moves each into its range folder. For epics it rewrites every relative link
-and every `specs/epics/` path that pointed into the old locations. For releases
-it rewrites the Markdown links that pointed into them, and each
-`releases/release-<n>` path in a Markdown file; other files are not rewritten.
-The moves change only link targets and paths in repository-owned pages, never
-the text around them, and once no flat folder is left they do nothing.
+`kiln doctor` fails an epic or release folder outside its range folder, a range
+folder whose bounds are not a block of ten, and a `release-0/` inside a range.
+Only kiln has a release 0, and it is the one exception to the ranges: it stays
+at `docs/releases/release-0/`.
+
+**What the site shows.** The specs sidebar has one group per range, with open
+and closed epics together. The groups are collapsed unless the theme turns on
+`navigation.expand`, which kiln does not. The releases area is `index-only`, so
+its sidebar shows only `releases/index.md`, which links the releases.
+`epics/index.md` lists the epics twice. **By status** has a table for each state
+other than `Closed`, and **By number** has a table for each range with every
+epic in it.
+
+**In CI,** `kiln-devops`, the program that holds kiln's CI logic, reads release
+pages to cut GitHub releases and to write `security.md`. It finds a release's
+folder through its range.
+
+**Folders from before the ranges.** If `kiln apply` finds an epic folder
+directly under `epics/`, or a release folder other than `release-0/` directly
+under `releases/`, it moves the folder into its range. It then fixes what
+pointed to the old place, in your files too:
+
+- For an epic, it rewrites every relative Markdown link, and every
+  `specs/epics/` path in any file.
+- For a release, it rewrites the Markdown links, and each `releases/release-<n>`
+  path in a Markdown file. It leaves other files alone.
+
+It changes only link targets and paths, never the text around them. When no
+folder is left outside a range, it does nothing.
 
 ### The work-item switch
 
-`[docs] work` is `true` by default, and kiln manages the work-item model
-([ADR-0011](../adr/ADR-0011.md)). With `false`:
+kiln manages epics, features, stories and releases as pages under `docs/`, and
+builds the boards from them ([ADR-0011](../adr/ADR-0011.md)). A repository that
+does not use them can turn this off with `[docs] work = false`. The default is
+`true`.
 
-- `kiln new` and `kiln apply` seed nothing under `docs/specs/` or
-  `docs/releases/`. A page already there stays as it is, the two
-  `_structure.md` files included: kiln no longer manages or checks them.
-- The nav lists no `work` area and no `releases` area, and no board, epic list,
-  scope or feature table is derived.
+With `false`:
+
+- `kiln new` and `kiln apply` create nothing under `docs/specs/` or
+  `docs/releases/`. A page already there stays as it is. That includes the two
+  `_structure.md` files, which kiln no longer manages or checks.
+- The navigation has no `work` area and no `releases` area. kiln builds no
+  board, epic list, scope table or feature table.
 - No check reads a page under `docs/specs/` or `docs/releases/`, and no
-  migration moves or fences one.
-- kiln's managed pages, `standard.md` and its block in `AGENTS.md` leave the
-  model out.
-- `[ci.checks] release-evidence` and `umbrella-release` read release pages, so
-  they are refused.
+  migration, a step that brings an older repository up to date, moves or
+  fences one.
+- The pages kiln manages, `standard.md` and kiln's block in `AGENTS.md` leave
+  the work items out.
+- kiln refuses `[ci.checks] release-evidence` and `umbrella-release`, which
+  creates a GitHub release from the newest shipped release page. Both read
+  release pages.
 
-`docs/_areas.yml` keeps its `releases` and `specs` entries either way. Setting
-the key back to `true` makes the two `_structure.md` files managed again, and
-`kiln apply` asks before it takes them over (`--force <path>` in a script).
+`docs/_areas.yml` keeps its `releases` and `specs` entries either way. If you
+set the key back to `true`, kiln manages the two `_structure.md` files again.
+`kiln apply` asks before it takes them over. In a script, pass `--force <path>`.
 
 ## 3. The dependency set
 
-An archetype carries the libraries a repo of that shape is built on
+Each archetype names the rn-forge libraries a repository must use and the others
+it may use. You normally declare each one as a version range from PyPI with an
+upper limit, so that no breaking release arrives untested. A pinned git URL is
+also accepted. kiln writes the ranges once and you own them from then on. kiln
+itself is never one of your dependencies. The `rn-forge-deps` check in
+`kiln doctor` holds what you declare to these rules.
+
+An archetype carries the libraries that a repository of its shape is built on
 ([ADR-0005](../adr/ADR-0005.md)):
 
 | Archetype | Required | Allowed | Dev |
 | -- | -- | -- | -- |
-| `python-lib` | `rn-forge-commons`, in each distributable | `rn-forge-commons`, `rn-forge-tooling` | — (the `docs` group adds `mkdocs-monorepo-plugin`) |
+| `python-lib` | `rn-forge-commons`, in each published package | `rn-forge-commons`, `rn-forge-tooling` | the `docs` group adds `mkdocs-monorepo-plugin` |
 | `python-app` | `rn-forge-commons`, `rn-forge-cli` | the required set, plus `rn-forge-data` | — |
 | `python-tool` | `rn-forge-commons`, `rn-forge-cli`, `rn-forge-tooling` | the required set, plus `rn-forge-data` | — |
 | `python-web-api` · `python-web-app`, `backend = "django"` | `rn-forge-commons`, `rn-forge-cli`, `rn-forge-web`, `rn-forge-django` | the required set, plus `rn-forge-auth`, `rn-forge-sqlalchemy`, `rn-forge-data` | — |
@@ -383,135 +528,179 @@ An archetype carries the libraries a repo of that shape is built on
 | `node-lib` | — | — | MkDocs and mdformat, through a root `pyproject.toml` with no package |
 | `docs-site` | — | — | MkDocs and mdformat, through a root `pyproject.toml` with no package |
 
-`python-tool` adds `rn-forge-tooling` to an archetype's required set.
-`kiln-devops` is in no set: it ships in kiln's own wheel and CI runs it from the
-pinned kiln, never as a dependency ([ADR-0017](../adr/ADR-0017.md)).
+A repository takes the highest layer it needs and no more. The libraries come
+from pykit, the repository of rn-forge's shared Python libraries, which decides
+what goes in each. In short:
 
-A web application with `frontend = "angular"` takes ngkit's packages from npm.
-`kiln new` adds `@rn-forge/ng` to the root `package.json` once, at `^` the
-release kiln names. The repository owns every `@rn-forge/ng*` dependency and the
-Angular peers they need, and Dependabot updates them.
+- `rn-forge-commons` holds what suits any program, including the engine that
+  generates files and the templates.
+- `rn-forge-cli` holds the process and command-line shape.
+- `rn-forge-tooling` holds what a program needs to install, upgrade and remove
+  itself.
+- `rn-forge-web` holds the format of HTTP requests and responses, without a
+  framework. It needs only commons, and `rn-forge-django` and
+  `rn-forge-fastapi` are built on it.
 
-| Package | Taken |
-| -- | -- |
-| `@rn-forge/ng` | seeded from npm by `kiln new` |
-| `@rn-forge/ng-tailwind` · `@rn-forge/ng-bootstrap` | the repository's choice |
+[The workspace](../architecture/workspace.md) describes them in full.
 
-The library roles below describe pykit, not architectural decisions owned by
-kiln (see [workspace architecture](../architecture/workspace.md)):
-`rn-forge-commons` holds runtime-neutral mechanisms, `rn-forge-cli` holds the
-process and command-line shape, `rn-forge-tooling` holds the machinery for a
-program that installs itself, owns files in someone else's repo, or renders
-templates. `rn-forge-web` holds framework-free inbound HTTP wire semantics on
-commons alone, and sits beneath `rn-forge-django` and `rn-forge-fastapi`. A repo
-takes the highest layer it actually needs; the configured dependency check
-enforces its required list.
-
-Every rn-forge requirement is a **version range** resolved from PyPI
-([ADR-0018](../adr/ADR-0018.md)); a root declares no index for them:
+**How a requirement is written.** The usual form is a version range that uv
+resolves from PyPI, its default index ([ADR-0018](../adr/ADR-0018.md)):
 
 ```toml
 [project]
 dependencies = ["rn-forge-commons>=0.10.6,<0.11"]
 ```
 
-`kiln new` and `kiln generate package` write the requirement once, with the
-version kiln names as its floor; the repository owns it afterwards, and
-Dependabot updates it. The ceiling is the next breaking release: the next minor
-before 1.0, the next major from 1.0. uv's default index serves them. A pinned
-git direct URL is still accepted. A bare name, or a range with no ceiling, is
-not.
+- The ceiling is the next breaking release: the next minor before 1.0, the next
+  major from 1.0.
+- A git direct URL that names a tag or a commit is also accepted. A bare name,
+  or a range with no ceiling, is not.
+- Declare no index for rn-forge packages. The check rejects a
+  `[[tool.uv.index]]` entry with pykit's retired URL,
+  `https://rn-forge.github.io/pykit/simple/`.
+- Never put an rn-forge package in `[tool.uv.sources]`. That is a local
+  override. It does not survive into a built wheel, so your machine and
+  whoever installs the wheel could get different packages. The check rejects
+  the entry.
+
+**Who changes a requirement.** `kiln new`, and `kiln generate package` in a
+`python-lib`, write each requirement once, with the version kiln names as its
+floor. After that it is yours, and Dependabot updates it. `task kiln:upgrade`
+changes none of them. To take a pykit release that only adds things, run
+`uv lock --upgrade`, which moves every locked version as far as your ranges
+allow. No `task` command does this, so it is the exception to
+[the rule in section 1](#1-one-entrypoint). To take a breaking one, you change
+your own requirements and code.
+
+**What the check reports.** `rn-forge-deps` reads every `pyproject.toml` in the
+repository:
+
+| Rule | What is wrong |
+| -- | -- |
+| **required** | no package in the repository declares a library the archetype requires. In a `python-lib` the check is satisfied once one package does |
+| **allowed** | an rn-forge library outside the allowed set is in any dependency list, a dependency group included |
+| **pinned or ranged** | a requirement has none of the accepted forms, or is overridden in `[tool.uv.sources]` |
+| **no pykit index** | the root declares pykit's retired index |
+| **minimum** | a floor is below the lowest release kiln's templates work with. kiln raises this minimum only when a template needs it, so a newer pykit release alone is no finding |
+| **kiln stays out of the lock** | `rn-forge-kiln` is in any dependency list |
+| **replaced dependency** | a direct dependency is one that an rn-forge package you declare already replaces. This is a warning, and the others are errors |
+| `deps.codegen-runtime` | a `[codegen]` extra is in `[project] dependencies` |
+| `deps.root-project` | a workspace root that has no package of its own has a `[project]` table |
+
+The required and allowed lists come from the archetype, in kiln.
+
+**How kiln runs instead.** `[kiln] ref` in `config.toml` pins kiln, and `task`
+runs it with `uvx` in an environment of its own
+([ADR-0006](../adr/ADR-0006.md)). `kiln-devops` ships in kiln's own wheel, so CI
+runs it from the same pin ([ADR-0017](../adr/ADR-0017.md)). Your lock holds none
+of kiln's dependencies, and the pykit versions kiln needs never limit yours.
+
+**In every repository but a `python-lib`,** the root sets
+`[tool.uv] no-sources = true`. pykit's tags sit on different commits, and
+pykit's own workspace sources would otherwise make uv resolve a shared
+dependency once per tag. `kiln new` writes the line. `kiln apply` does not, so a
+repository without it needs it added by hand.
+
+**In a workspace,** a package may depend on its sibling
+([ADR-0014](../adr/ADR-0014.md)). A sibling is outside the allowed set and needs
+no index entry. In `dependencies` it is still a range or a pinned direct URL,
+because that is what a built wheel carries. You may add a `{ workspace = true }`
+source for local development, and a dependency group may name the sibling bare.
+This is also why pykit passes the check: it contains commons and cannot depend
+on it, and a workspace member is exempt.
+
+**With an Angular frontend,** a `python-web-app` (`frontend = "angular"`) also
+takes packages from npm that ngkit, rn-forge's repository of Angular libraries,
+publishes. `kiln new` adds `@rn-forge/ng` to the root `package.json` once, at
+`^` the release kiln names. You own every `@rn-forge/ng*` dependency and the
+Angular peers they need, and Dependabot updates them.
+
+| Package | Taken |
+| -- | -- |
+| `@rn-forge/ng` | written from npm by `kiln new` |
+| `@rn-forge/ng-tailwind` · `@rn-forge/ng-bootstrap` | your choice |
 
 ### Where the version lives
+
+A repository keeps its version in one place, or in one place per package it
+publishes:
 
 | Archetype | Version source |
 | -- | -- |
 | `python-app`, `python-tool` | the root package |
 | `python-web-api`, `python-web-app` | the `<name>-api` member, at `[archetype] api_dir` |
 | `python-lib` | each member |
-| `node-lib` | the release group's `package.json` |
+| `node-lib` | the `package.json` of the release group, the projects released together |
 | `docs-site` | none |
 
-An internal package (`python-app`, `python-tool`, `python-web-api`,
-`python-web-app`) carries `version = "0.0.0"`, which nothing bumps or tags; the
-repository's version stays where the table says.
+An internal package (in a `python-app`, `python-tool`, `python-web-api` or
+`python-web-app`) is never released alone. It carries `version = "0.0.0"`, which
+nothing bumps or tags.
 
-A virtual workspace root has no `[project]` table, so it carries no version;
-`kiln apply` removes one, and `kiln doctor` reports it (`deps.root-project`).
-kiln writes `[tool.ruff] target-version` there instead, because ruff takes its
-target only from `requires-python` in the file that holds its configuration.
-
-Never `[tool.uv.sources]` — that is a *local* override which does not survive
-into a built wheel. An `[tool.uv.sources]` entry for an rn-forge package is
-rejected outright. So is a `[[tool.uv.index]]` entry with pykit's retired URL,
-`https://rn-forge.github.io/pykit/simple/`.
-
-The repository's own workspace members are the exception
-([ADR-0014](../adr/ADR-0014.md)). A member's dependency on a sibling is a range
-or a pinned direct URL in `dependencies`, may add a `{ workspace = true }`
-source for local development, needs no index entry, and is outside the allowed
-set. A dependency group may name a sibling bare.
-
-`task kiln:upgrade` changes no rn-forge requirement. A repository takes a
-breaking pykit release by changing its own requirements and code; an additive
-release needs only `uv lock --upgrade`.
-
-Every root outside `python-lib` sets `[tool.uv] no-sources = true`. pykit's tags
-sit on different commits, and pykit's own workspace sources would otherwise make
-uv resolve a shared dependency once per tag. A repository scaffolded before kiln
-did this adds the line by hand.
-
-`kiln doctor`'s `rn-forge-deps` check enforces these rules: **required**,
-**allowed**, **pinned-or-ranged** in the published metadata, **no pykit index**,
-**minimum** (a floor below the lowest release kiln's templates work with is an
-error), **kiln stays out of the lock** and **replaced dependency** (a direct
-dependency an rn-forge package replaces is a warning). It also reports a
-`[codegen]` extra in `[project] dependencies` (`deps.codegen-runtime`) and a
-`[project]` table on a virtual workspace root (`deps.root-project`). kiln raises
-a minimum only when a template needs it; a newer pykit release alone is no
-finding. The required and allowed lists come from the archetype, in kiln; pykit,
-which *contains* commons and cannot depend on it, passes because a workspace
-member is exempt.
-
-kiln is not a dependency. `[kiln] ref` in `config.toml` pins it, and `task` runs
-it with `uvx` in its own environment ([ADR-0006](../adr/ADR-0006.md)). A
-repository's lock holds none of kiln's dependencies, and kiln's pykit pins never
-constrain the repository's.
+A *virtual* workspace root is one with no package of its own. It has no
+`[project]` table, and so no version. `kiln apply` removes the table if it finds
+one, and `kiln doctor` reports it (`deps.root-project`). Without that table ruff
+cannot tell which Python to target, because it reads `requires-python` only from
+the file that holds its configuration. So kiln writes
+`[tool.ruff] target-version` there instead.
 
 ## 4. The import boundary
 
-A product never imports a peer product; reuse travels through libraries. The
-only rn-forge packages a repo may import are those §3 allows its archetype.
-Every other rn-forge component — kiln included — is a subprocess or nothing.
-That rule is enforced at the dependency declaration, in §3: import-linter
-rejects subpackages of external packages, so it cannot express it.
+A product never imports another product. What two of them share goes into a
+library, and each takes it from there. A product also does not import a
+framework or command-line toolkit itself where an rn-forge library already owns
+it. Otherwise each product would build its own way of doing the same thing, and
+they would drift apart ([ADR-0002](../adr/ADR-0002.md)).
 
-What `.importlinter` enforces is the complement — product code imports no
-framework or CLI toolkit *directly* (`typer`, `jinja2`, `click`, `django`,
-`fastapi`), except the API's own backend; those arrive through the rn-forge
-library that owns them — plus each archetype's internal boundaries, such as a
-workspace's packages being independent of each other, and — inside pykit — the
-library layering itself: `rn_forge.commons` may not import `rn_forge.cli` or
-`rn_forge.tooling`, and `rn_forge.cli` may not import `rn_forge.tooling`.
-`python:lint:imports` runs it; `task validate` reaches it.
-([ADR-0002](../adr/ADR-0002.md))
+Three checks each catch a part of this. `rn-forge-deps` reports a declared
+rn-forge package that your archetype does not allow. `.importlinter` reports a
+direct import of the frameworks named below, and ruff an import of a module that
+pykit replaces. None of them reports a product from outside rn-forge, and kiln
+has no other check for that part.
 
-In an application archetype with internal packages, the contract also stops each
-package importing the shipped module and, where the backend has a framework
-edge, the web framework; packages may import each other.
+These rules are for the Python archetypes. A `node-lib` or `docs-site` has no
+Python product, and so no `.importlinter`.
 
-A `python-lib` repository may set `import_contracts = "own"`; kiln then renders
-only the root packages, and the repository's own contracts are its boundary.
+**Which rn-forge packages.** The only rn-forge packages a repository may import
+are those [section 3](#3-the-dependency-set) allows its archetype. Every other
+rn-forge component, kiln included, is run as a separate program or not used at
+all. The `rn-forge-deps` check enforces this where the dependency is declared.
+import-linter cannot, because it rejects subpackages of external packages.
 
-The second half of the boundary is ruff's `TID251`. `kiln apply` renders a
-`banned-api` table from the replacement maps that `rn-forge-commons`,
-`rn-forge-cli` and `rn-forge-tooling` ship, keeping only the entries whose
-replacement the repository's declared floors already include, so a ban never
-gets ahead of the pykit the repository is guaranteed to have. Each message names
-the replacement. Tests are exempt; in pykit's own workspace, each provider
-member is exempt in its own source directory. A file that must import a replaced
-module directly, such as one process adapter, is listed in the archetype table's
-`raw_imports`.
+**Which frameworks.** `.importlinter` holds the other half. Product code imports
+no framework or command-line toolkit *directly* (`typer`, `jinja2`, `click`,
+`django`, `fastapi`), except the API's own backend. The others arrive through
+the rn-forge library that owns them. `python:lint:imports` runs these contracts,
+and `task validate` reaches it.
+
+**Inside the repository.** `.importlinter` also holds the boundaries within each
+archetype:
+
+- In a `python-lib`, the packages do not import each other, because each is
+  published separately.
+- In an application with internal packages, those packages may import each
+  other, but not the main package, the one the repository releases. With the
+  FastAPI backend they do not import the web framework either.
+- The [architecture baseline](#10-kilns-architecture-baseline) adds contracts of
+  its own.
+
+A `python-lib` may write its contracts itself, with `import_contracts = "own"`.
+kiln then renders only the list of root packages, and the repository's own
+contracts are its boundary. pykit, for example, holds its library layers this
+way: `rn_forge.commons` may not import `rn_forge.cli` or `rn_forge.tooling`, and
+`rn_forge.cli` may not import `rn_forge.tooling`.
+
+**Which modules pykit replaces.** Some modules have a better replacement in
+pykit, and ruff's `TID251` rule reports an import of the original. Each message
+names what to use instead. `kiln apply` renders the `banned-api` table from the
+replacement maps that `rn-forge-commons`, `rn-forge-cli` and `rn-forge-tooling`
+ship. It keeps only the entries whose replacement is already in the lowest
+version you declare, so a ban never asks for something your pykit may not have.
+
+Tests are exempt. If one of your files must import a replaced module, such as
+the one place that starts processes, list it under `raw_imports` in the
+`[archetype]` table. In pykit's own workspace, each package that ships a map is
+exempt in its own source directory.
 
 ## 5. What `task validate` proves
 

@@ -13,7 +13,7 @@
 | [F41.2 — Tests that check facts, not phrases](F41.2-tests-check-facts.md) | Active | release-1 | 2 Closed |
 | [F41.3 — The front door](F41.3-front-door.md) | Active | release-1 | 2 New · 1 Closed |
 | [F41.4 — Architecture pages that explain](F41.4-architecture.md) | Active | release-1 | 3 Closed |
-| [F41.5 — A reference you can read as well as search](F41.5-reference.md) | New | release-1 | 4 New |
+| [F41.5 — A reference you can read as well as search](F41.5-reference.md) | Active | release-1 | 3 New · 1 Closed |
 | [F41.6 — Runbooks you can follow under pressure](F41.6-runbooks.md) | Active | release-1 | 1 New · 1 Closed |
 | [F41.7 — Decisions that tell their story](F41.7-decisions.md) | Active | release-1 | 4 Closed |
 | [F41.8 — Epics, features and stories people can read](F41.8-epics-features-stories.md) | Active | release-1 | 12 Closed |
