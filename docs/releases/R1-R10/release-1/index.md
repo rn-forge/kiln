@@ -119,7 +119,7 @@ generated API client (F5.5), moved in from [release-2](../release-2/index.md) on
 | [F41.3 — The front door](../../../specs/epics/E41-E50/E41-docs-for-people/F41.3-front-door.md) | E41 | Active |
 | [F41.4 — Architecture pages that explain](../../../specs/epics/E41-E50/E41-docs-for-people/F41.4-architecture.md) | E41 | Active |
 | [F41.5 — A reference you can read as well as search](../../../specs/epics/E41-E50/E41-docs-for-people/F41.5-reference.md) | E41 | New |
-| [F41.6 — Runbooks you can follow under pressure](../../../specs/epics/E41-E50/E41-docs-for-people/F41.6-runbooks.md) | E41 | New |
+| [F41.6 — Runbooks you can follow under pressure](../../../specs/epics/E41-E50/E41-docs-for-people/F41.6-runbooks.md) | E41 | Active |
 | [F41.7 — Decisions that tell their story](../../../specs/epics/E41-E50/E41-docs-for-people/F41.7-decisions.md) | E41 | Active |
 | [F41.8 — Epics, features and stories people can read](../../../specs/epics/E41-E50/E41-docs-for-people/F41.8-epics-features-stories.md) | E41 | Active |
 | [F41.9 — The board, the releases and the ideas](../../../specs/epics/E41-E50/E41-docs-for-people/F41.9-board-and-releases.md) | E41 | New |
