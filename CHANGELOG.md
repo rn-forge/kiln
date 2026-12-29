@@ -4,6 +4,9 @@
 
 ### You may have to act
 
+- **A feature page needs the right start date.** A feature that is `Active` with
+  no `Start Date`, or `New` with one, now fails `task lint`. Add the date the
+  work started, or remove it.
 - **You choose which rn-forge versions you use.** kiln writes the requirements
   once, in `kiln new`. `kiln upgrade` no longer rewrites rn-forge ranges,
   `@rn-forge/ng*` dependencies or their Angular peers, and no longer prints

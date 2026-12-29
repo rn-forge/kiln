@@ -146,6 +146,11 @@ def _validate_feature(report: _Report, feature: Feature, releases: set[int]) -> 
             report.err(page, "missing-key", f"has no {key!r}")
     if state is not None:
         _closed_date(report, page, state)
+        start = page.get("Start Date")
+        if state == "Active" and start is None:
+            report.err(page, "dates", "is Active but has no Start Date")
+        if state == "New" and start is not None:
+            report.err(page, "dates", "has Start Date but its State is New")
     _entry_criteria(report, page)
     value = page.get("Iteration")
     if value is None:

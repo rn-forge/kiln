@@ -42,6 +42,7 @@ EPIC_ROWS = (
 ACTIVE = (
     "# F1.1 — A\n\n" + TABLE + "| **State** | Active |\n| **Parent** | E1 |\n"
     "| **Iteration** | [release-1](../../../../releases/R1-R10/release-1/index.md) |\n"
+    "| **Start Date** | 2026-01-01 |\n"
     "| **Predecessors** | none |\n"
 )
 DEFERRED = (
@@ -134,6 +135,13 @@ R = "releases/R1-R10/release-1/index.md"
         ("missing-key", F1, "| **Parent** | E1 |\n", ""),
         ("invalid-state", E, "| **State** | Active |", "| **State** | Done |"),
         ("dates", E, "| **Start Date** | 2026-01-01 |\n", ""),
+        ("dates", F1, "| **Start Date** | 2026-01-01 |\n", ""),
+        (
+            "dates",
+            F2,
+            "| **Tags** | deferred |",
+            "| **Tags** | deferred |\n| **Start Date** | 2026-01-01 |",
+        ),
         (
             "dates",
             R,
@@ -155,6 +163,19 @@ def test_each_rule_reports_one_finding(
 ) -> None:
     assert old in VALID[name]
     assert broken(tmp_path, name, old, new) == [f"docs.work-{code}"]
+
+
+@pytest.mark.parametrize(
+    ("state", "closed"),
+    [("Closed", "| **Closed Date** | 2026-01-02 |\n"), ("Removed", "")],
+)
+def test_a_finished_feature_may_lack_its_start_date(
+    tmp_path: Path, state: str, closed: str
+) -> None:
+    feature = ACTIVE.replace("| Active |", f"| {state} |").replace(
+        "| **Start Date** | 2026-01-01 |\n", closed
+    )
+    assert "docs.work-dates" not in codes(tmp_path, {**VALID, F1: feature})
 
 
 def test_an_introduction_changes_nothing_derived(tmp_path: Path) -> None:
@@ -872,6 +893,8 @@ def _states(epic: str, feature: str, story: str | None = None) -> dict[str, str]
     epic_page = f"# E1 — Epic\n\n{TABLE}| **State** | {epic} |\n{dates(epic)}"
     if feature == "Closed":
         feature_dates = "| **Closed Date** | 2026-01-02 |\n"
+    elif feature == "Active":
+        feature_dates = "| **Start Date** | 2026-01-01 |\n"
     else:
         feature_dates = ""
     feature_page = (

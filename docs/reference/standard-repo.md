@@ -949,7 +949,8 @@ off the first, and a mistake in an epic, feature or release page the second.
 The rest are about the metadata table of an epic, feature or release page, or
 about a *brief*, the build instructions for one story. Correct the page the
 message names. The rules are in `docs/specs/_structure.md` and
-`docs/releases/_structure.md`.
+`docs/releases/_structure.md`. An `Active` epic or feature needs a `Start Date`,
+and a `New` one has none.
 
 | The message says | Code |
 | -- | -- |

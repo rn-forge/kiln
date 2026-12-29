@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 
 import pytest
+from tests.modules.docs.test_artifacts import _root, _structures
 
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.findings import Severity
@@ -823,3 +824,11 @@ def test_kebab_findings_name_each_bad_page(tmp_path):
     good, bad = tmp_path / "good-page.md", tmp_path / "Bad_Page.md"
     found = kebab_findings([good, bad])
     assert [(f.code, f.path) for f in found] == [("docs.kebab-case", str(bad))]
+
+
+def test_the_spec_rules_say_which_pages_carry_a_start_date(tmp_path: Path) -> None:
+    rules = _structures(_root(tmp_path))["docs/specs/_structure.md"]
+    for state in ("New", "Active"):
+        row = re.search(rf"^\| `{state}` +\|.*$", rules, flags=re.M)
+        assert row is not None
+        assert "Start Date" in row[0], state

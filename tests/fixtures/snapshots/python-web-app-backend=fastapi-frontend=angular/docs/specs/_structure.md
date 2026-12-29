@@ -104,9 +104,9 @@ spans, its decisions or its design, goes in a plain line under the table.
 
 | State | Means |
 | -- | -- |
-| `New` | Agreed, not started. With no `Iteration` and no tag, its stories or design are not settled yet. Tagged `deferred`, it is not scheduled and carries `Entry criteria`. With an `Iteration`, its stories are written and it is on a release. |
+| `New` | Agreed, not started. With no `Iteration` and no tag, its stories or design are not settled yet. Tagged `deferred`, it is not scheduled and carries `Entry criteria`. With an `Iteration`, its stories are written and it is on a release. Carries no `Start Date`. |
 | `Active` | At least one story started. Carries `Start Date`; a feature also carries `Iteration`. |
-| `Closed` | Every story's acceptance holds. Carries `Closed Date`; an epic also carries `Start Date`. Means implemented, not released. |
+| `Closed` | Every story's acceptance holds. Carries `Closed Date`; an epic also carries `Start Date`, and a feature's may be missing when no longer known. Means implemented, not released. |
 | `Removed` | Retired: no longer needed. Stays in place, with one line saying why. |
 
 - A story carries one line, `**State:** New`, `Active`, `Closed (<date>)` or
