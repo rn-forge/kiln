@@ -113,6 +113,7 @@ yet, so `kiln new` creates one only with `--allow-untested`.
 | [F35.7 — Coverage and the Sonar gate](../../../specs/epics/E31-E40/E35-ci/F35.7-coverage-and-the-sonar-gate.md) | E35 | Closed |
 | [F35.8 — CI for a Node library](../../../specs/epics/E31-E40/E35-ci/F35.8-node-library-ci.md) | E35 | Closed |
 | [F35.9 — Publishing from CI](../../../specs/epics/E31-E40/E35-ci/F35.9-publishing-from-ci.md) | E35 | Closed |
+| [F35.10 — CI runs every check it claims](../../../specs/epics/E31-E40/E35-ci/F35.10-ci-runs-every-check-it-claims.md) | E35 | New |
 | [F36.1 — The site configuration](../../../specs/epics/E31-E40/E36-docs-and-work-items/F36.1-site-configuration.md) | E36 | Closed |
 | [F36.2 — Navigation and areas](../../../specs/epics/E31-E40/E36-docs-and-work-items/F36.2-navigation.md) | E36 | Closed |
 | [F36.3 — Docs rules and checks](../../../specs/epics/E31-E40/E36-docs-and-work-items/F36.3-rules-and-checks.md) | E36 | Closed |
@@ -124,6 +125,7 @@ yet, so `kiln new` creates one only with `--allow-untested`.
 | [F37.2 — The doctor report](../../../specs/epics/E31-E40/E37-doctor/F37.2-doctor-report.md) | E37 | Closed |
 | [F37.3 — Where doctor runs](../../../specs/epics/E31-E40/E37-doctor/F37.3-where-doctor-runs.md) | E37 | Closed |
 | [F37.4 — Your own content never stops an apply](../../../specs/epics/E31-E40/E37-doctor/F37.4-your-content-never-stops-an-apply.md) | E37 | Closed |
+| [F37.5 — Two checks that miss a mistake](../../../specs/epics/E31-E40/E37-doctor/F37.5-checks-that-miss-mistakes.md) | E37 | New |
 | [F38.1 — The command set](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.1-command-set.md) | E38 | Closed |
 | [F38.2 — Creating a repository](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.2-creating-a-repository.md) | E38 | Closed |
 | [F38.3 — Keeping a repository current](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.3-changing-a-repository.md) | E38 | Closed |
@@ -134,6 +136,8 @@ yet, so `kiln new` creates one only with `--allow-untested`.
 | [F38.8 — Moving an existing repository onto kiln](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.8-moving-an-existing-repository.md) | E38 | Closed |
 | [F38.9 — A generated repository works as generated](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.9-generated-repository-works.md) | E38 | Closed |
 | [F38.10 — Every repository current, then no migrations](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.10-retiring-the-migrations.md) | E38 | Active |
+| [F38.11 — Messages you can act on](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.11-messages-you-can-act-on.md) | E38 | New |
+| [F38.12 — kiln does what your configuration says](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.12-settings-kiln-honours.md) | E38 | New |
 | [F39.1 — kiln on the rn-forge libraries](../../../specs/epics/E31-E40/E39-dependencies-and-baseline/F39.1-kiln-on-pykit.md) | E39 | Closed |
 | [F39.2 — A repository's rn-forge dependencies](../../../specs/epics/E31-E40/E39-dependencies-and-baseline/F39.2-repository-dependencies.md) | E39 | Closed |
 | [F39.3 — One version, on the package that ships](../../../specs/epics/E31-E40/E39-dependencies-and-baseline/F39.3-one-version.md) | E39 | Closed |
@@ -246,6 +250,14 @@ open. In short:
 - the ports for the dev servers are built, and wait for the owner to run two web
   apps side by side
   ([F34.7](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.7-dev-server-ports.md))
+- CI is to run the checks it leaves out today in a Node library and a web app
+  ([F35.10](../../../specs/epics/E31-E40/E35-ci/F35.10-ci-runs-every-check-it-claims.md))
+- two of kiln's checks miss a mistake
+  ([F37.5](../../../specs/epics/E31-E40/E37-doctor/F37.5-checks-that-miss-mistakes.md))
+- some of kiln's messages lose text or give advice that does not work
+  ([F38.11](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.11-messages-you-can-act-on.md))
+- kiln ignores or replaces some of the settings you give it
+  ([F38.12](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.12-settings-kiln-honours.md))
 
 Once the release has shipped, `feature/v1` stops moving. Repositories that
 follow it are to follow `main` instead, but that work

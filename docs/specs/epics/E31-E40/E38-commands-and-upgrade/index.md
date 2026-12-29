@@ -34,6 +34,8 @@ F23.10, F23.12, F23.13, F23.14, F28.2, F30.1, F30.10
 | [F38.8 — Moving an existing repository onto kiln](F38.8-moving-an-existing-repository.md) | Closed | release-1 | 2 Closed |
 | [F38.9 — A generated repository works as generated](F38.9-generated-repository-works.md) | Closed | release-1 | 6 Closed |
 | [F38.10 — Every repository current, then no migrations](F38.10-retiring-the-migrations.md) | Active | release-1 | 1 Active · 1 New |
+| [F38.11 — Messages you can act on](F38.11-messages-you-can-act-on.md) | New | release-1 | 4 New |
+| [F38.12 — kiln does what your configuration says](F38.12-settings-kiln-honours.md) | New | release-1 | 5 New |
 
 <!-- END derived features -->
 
@@ -58,3 +60,7 @@ converted by *migrations*, which [F38.7](F38.7-migrations.md) describes and
 before kiln goes through a *cutover*, which lays a freshly generated reference
 repository over it ([F38.8](F38.8-moving-an-existing-repository.md),
 [ADR-0019](../../../../adr/ADR-0019.md)).
+
+Two features are still to be built. [F38.11](F38.11-messages-you-can-act-on.md)
+makes kiln's messages complete, and [F38.12](F38.12-settings-kiln-honours.md)
+makes kiln follow your configuration, or say why it cannot.

@@ -31,6 +31,17 @@ the table below counts as Active or New in release 1:
 - **Ports you can choose for the dev servers**
   ([F34.7](epics/E31-E40/E34-tasks-and-formatting/F34.7-dev-server-ports.md)).
   This is built. It waits for the owner to run two web apps side by side.
+- **CI that runs every check it claims**
+  ([F35.10](epics/E31-E40/E35-ci/F35.10-ci-runs-every-check-it-claims.md)).
+  Today CI skips the dependency audit and the licence check of a Node library,
+  and the frontend tests of a web app. This comes first of the fixes, because
+  a release can go out without those checks.
+- **Smaller fixes to kiln's checks, messages and settings**
+  ([F37.5](epics/E31-E40/E37-doctor/F37.5-checks-that-miss-mistakes.md),
+  [F38.11](epics/E31-E40/E38-commands-and-upgrade/F38.11-messages-you-can-act-on.md)
+  and
+  [F38.12](epics/E31-E40/E38-commands-and-upgrade/F38.12-settings-kiln-honours.md)).
+  They were found while the docs were rewritten.
 - **`feature/v1` on `main`, as one commit**
   ([F18.4](epics/E11-E20/E18-kiln-simplification/F18.4-one-commit-on-main.md)).
   This is the last step. The board lists it as deferred and not under
@@ -68,7 +79,7 @@ page.
 | Release | Status | Features |
 | -- | -- | -- |
 | [Release 2 — Azure DevOps as a second CI provider](../releases/R1-R10/release-2/index.md) | planned | 5 New |
-| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/R1-R10/release-1/index.md) | in progress | 12 Active · 84 Closed |
+| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/R1-R10/release-1/index.md) | in progress | 12 Active · 4 New · 84 Closed |
 | [Release 0 — the canon and the hand-authored goldens](../releases/release-0/index.md) | shipped (2026-09-12) | — |
 
 ## Backlog
