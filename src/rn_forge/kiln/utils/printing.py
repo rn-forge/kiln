@@ -7,12 +7,14 @@ literal text, with a `{}` for each value.
 
 from __future__ import annotations
 
+from rn_forge.commons.findings import Finding, Severity
 from rn_forge.commons.runtime.console import OutputMode, console
 
 __all__ = [
     "confirm",
     "detail",
     "error",
+    "finding",
     "info",
     "prompt",
     "success",
@@ -52,6 +54,19 @@ def warning(message: str, *values: object) -> None:
 def error(message: str, *values: object) -> None:
     """`console.error`, with each value printed as it is."""
     console.error(message, *_escaped(values))
+
+
+def finding(value: Finding) -> None:
+    """Print *value* in the style of its severity.
+
+    Off a terminal there is no colour or symbol, so the line names the severity.
+    """
+    helpers = {Severity.ERROR: error, Severity.WARNING: warning, Severity.INFO: info}
+    report = helpers[value.severity]
+    if console.mode is OutputMode.RICH:
+        report("{}", value)
+    else:
+        report("{}: {}", value.severity, value)
 
 
 def confirm(question: str, *values: object, default: bool = False) -> bool:

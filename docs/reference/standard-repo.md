@@ -780,7 +780,14 @@ every check, even after one has failed, and prints a line for each thing it
 found, a *finding*:
 
 ```text
-.github/workflows/mine.yml:8: [ci.entrypoint] step invokes `uv` directly — use `task` instead
+✗ .github/workflows/mine.yml:8: [ci.entrypoint] step invokes `uv` directly — use `task` instead
+```
+
+That is the line on a terminal. Where the output is not a terminal, such as in a
+CI log, there is no colour or symbol, so the line names the severity instead:
+
+```text
+error: .github/workflows/mine.yml:8: [ci.entrypoint] step invokes `uv` directly — use `task` instead
 ```
 
 The line gives the file, the finding's *code* in brackets and what is wrong. A
@@ -793,7 +800,9 @@ run `kiln apply`, run `task kiln:apply`. Run it after any change to
 `kiln doctor --json` prints each finding's code with its severity. Every finding
 is an error and fails the gate, except three: `kiln.pin-missing` and
 `deps.replaced` are warnings, and `kiln.release` is information. The printed
-line does not say which kind it is.
+line says which kind it is. On a terminal an error starts with `✗` and a warning
+with `!`, and information has no mark. Elsewhere the line starts with `error:`,
+`warning:` or `info:`.
 
 **What also stops an apply.** The checks are of two kinds
 ([ADR-0003](../adr/ADR-0003.md)):

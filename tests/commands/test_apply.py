@@ -798,3 +798,23 @@ def test_a_failed_apply_prints_the_code_of_the_finding(
 
     captured = capsys.readouterr()
     assert f"[{code}]" in captured.out + captured.err
+
+
+def test_an_apply_names_the_severity_of_what_stopped_it(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    config = repo / CONFIG_PATH
+    text = config.read_text(encoding="utf-8")
+    assert "# setup = []" in text
+    config.write_text(
+        text.replace("# setup = []", 'setup = ["./.github/actions/ghost"]', 1),
+        encoding="utf-8",
+    )
+    _change_doctor_full(repo)
+    capsys.readouterr()
+
+    with pytest.raises(AppException, match=r"check\(s\) failed"):
+        apply()
+
+    printed = capsys.readouterr().err.splitlines()
+    assert any(line.startswith("error: ") for line in printed)

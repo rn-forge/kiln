@@ -83,6 +83,10 @@
   `kiln_version`.
 - kiln now prints the code of each finding, such as `[artifact.drift]`, and
   keeps other text in square brackets in what it prints.
+- A finding says whether it is an error or a warning. On a terminal it is shown
+  by its mark and colour. Elsewhere, such as in a CI log, the line starts with
+  `error:`, `warning:` or `info:`, so a script that reads the text output has
+  to expect the prefix. `--json` is unchanged.
 - `kiln new` prints a configuration you can copy, with its table names and
   without wrapped lines.
 - `kiln apply` no longer fails, and undoes its work, over your own content: an

@@ -249,7 +249,7 @@ heading, such as `--- [6/11] kiln:doctor`, names the part that failed.
 These are the two messages you are most likely to meet after a template change:
 
 ```text
-.editorconfig: [artifact.stale] would be update by a fresh render ...
+✗ .editorconfig: [artifact.stale] would be update by a fresh render ...
 ```
 
 You changed a template or the configuration, and this repository's own file is
@@ -257,7 +257,7 @@ still the old one. Run `task kiln:apply`, then commit the file and
 `.rn-forge/kiln/state.json`.
 
 ```text
-.editorconfig: [artifact.drift] managed artifact has drifted from the committed state ...
+✗ .editorconfig: [artifact.drift] managed artifact has drifted from the committed state ...
 ```
 
 Somebody edited the generated file itself, which kiln calls *drift*. Put the

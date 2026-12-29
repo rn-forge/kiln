@@ -93,7 +93,7 @@ def _run_all(paths: list[Path], full: bool) -> None:
             if found:
                 console.print("{}", path, markup=False)
             for finding in found:
-                printing.error("{}", finding)
+                printing.finding(finding)
 
     output.emit(
         {

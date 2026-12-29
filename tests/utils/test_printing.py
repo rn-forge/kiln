@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import ast
 import io
+import re
 import sys
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
-from rn_forge.commons.runtime.console import OutputMode, console
+from rich.console import Console
+from rn_forge.commons.findings import Finding, Severity
+from rn_forge.commons.runtime.console import DEFAULT_THEME, OutputMode, console
 
 from rn_forge.kiln.utils import printing
 
@@ -80,6 +83,81 @@ def test_verbatim_prints_nothing_in_json_mode(
     printing.verbatim("[table]")
 
     assert capsys.readouterr().out == ""
+
+
+def _finding(severity: Severity) -> Finding:
+    return Finding("x.y", severity, "message", path="a.toml")
+
+
+@pytest.mark.parametrize(
+    ("severity", "stream"),
+    [(Severity.ERROR, "err"), (Severity.WARNING, "err"), (Severity.INFO, "out")],
+)
+def test_a_finding_names_its_severity_off_a_terminal(
+    severity: Severity, stream: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    printing.finding(_finding(severity))
+
+    captured = capsys.readouterr()
+    line = f"{severity.value}: a.toml: [x.y] message\n"
+    assert getattr(captured, stream) == line
+    assert captured.out + captured.err == line
+
+
+def _terminal() -> tuple[Console, Callable[[], str]]:
+    raw = io.BytesIO()
+    stream = io.TextIOWrapper(raw, encoding="utf-8")
+    terminal = Console(
+        force_terminal=True,
+        theme=DEFAULT_THEME,
+        file=stream,
+        highlight=False,
+        color_system="standard",
+        no_color=False,
+    )
+
+    def printed() -> str:
+        stream.flush()
+        return raw.getvalue().decode("utf-8")
+
+    return terminal, printed
+
+
+@pytest.mark.parametrize(
+    ("severity", "symbol", "style"),
+    [
+        (Severity.ERROR, "✗ ", "\x1b[1;31m"),
+        (Severity.WARNING, "! ", "\x1b[33m"),
+        (Severity.INFO, "", ""),
+    ],
+)
+def test_a_finding_shows_its_symbol_on_a_terminal(
+    severity: Severity, symbol: str, style: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    out, printed_out = _terminal()
+    err, printed_err = _terminal()
+    monkeypatch.setattr(console, "_out", out)
+    monkeypatch.setattr(console, "_err", err)
+    console.set_mode(OutputMode.RICH)
+
+    printing.finding(_finding(severity))
+
+    printed = printed_out() + printed_err()
+    plain = re.sub(r"\x1b\[[0-9;]*m", "", printed)
+    assert plain == f"{symbol}a.toml: [x.y] message\n"
+    assert printed.startswith(style or symbol + "a.toml")
+
+
+def test_a_finding_prints_nothing_in_json_mode(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    console.set_mode(OutputMode.JSON)
+
+    for severity in Severity:
+        printing.finding(_finding(severity))
+
+    captured = capsys.readouterr()
+    assert captured.out + captured.err == ""
 
 
 def _dotted(node: ast.expr) -> str:

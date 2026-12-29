@@ -222,7 +222,7 @@ task lint
 
 ```text
 ...
-mkdocs.yml: [artifact.drift] managed artifact has drifted from the committed state (...) — run `kiln apply` or revert the edit
+✗ mkdocs.yml: [artifact.drift] managed artifact has drifted from the committed state (...) — run `kiln apply` or revert the edit
 1 check(s) failed in .
 ...
 ```

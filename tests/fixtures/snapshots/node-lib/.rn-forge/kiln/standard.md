@@ -271,6 +271,8 @@ auditConfig:
 **kiln's checks.** `task lint` runs them as `kiln:doctor`. A message gives the
 file and what is wrong. Where it says `kiln apply`, run `task kiln:apply`. If it
 says that a file has drifted, first read section 2, "If you edited a kiln file".
+When the output is not a terminal, a line starts with `error:` or `warning:`,
+and only an error fails the command.
 
 | Check | What it protects | How to fix it |
 | -- | -- | -- |

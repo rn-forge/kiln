@@ -554,6 +554,38 @@ def test_warnings_alone_exit_0_across_repos(
     doctor([fleet / "clean", fleet / "warned"], all=True)
 
 
+def _severity_lines(text: str, severity: str) -> list[str]:
+    return [line for line in text.splitlines() if line.startswith(f"{severity}: ")]
+
+
+@pytest.mark.parametrize("every", [False, True], ids=["one-path", "all"])
+def test_doctor_tells_a_warning_from_an_error(
+    copy: Path,
+    every: bool,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _break_generated(copy)
+    _warn_only(monkeypatch, "copy")
+    capsys.readouterr()
+
+    with pytest.raises(AppException):
+        doctor([copy], all=every)
+
+    captured = capsys.readouterr()
+    assert len(_severity_lines(captured.err, "error")) == 1
+    assert len(_severity_lines(captured.err, "warning")) == 1
+
+
+@pytest.mark.parametrize("every", [False, True], ids=["one-path", "all"])
+def test_a_warning_alone_does_not_fail_doctor(
+    copy: Path, every: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _warn_only(monkeypatch, "copy")
+
+    doctor([copy], all=every)
+
+
 def test_a_named_release_is_not_counted_as_a_warning(
     rendered_copy: Callable[..., Path], capsys: pytest.CaptureFixture[str]
 ) -> None:

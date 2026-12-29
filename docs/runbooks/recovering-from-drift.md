@@ -3,7 +3,7 @@
 Use this page when `task lint` or CI fails with a line like this:
 
 ```text
-Taskfile.yml: [artifact.drift] managed artifact has drifted from the committed state …
+✗ Taskfile.yml: [artifact.drift] managed artifact has drifted from the committed state …
 ```
 
 It means that someone edited a file that kiln owns, or kiln's *block* in a file

@@ -56,7 +56,7 @@ def report_findings(
         AppException: A finding is an error; the message is `"<n> <what> <where>"`.
     """
     for finding in findings:
-        printing.error("{}", finding)
+        printing.finding(finding)
     errors = [finding for finding in findings if finding.is_error]
     if errors:
         raise AppException("{} " + what + " {}", len(errors), where)
