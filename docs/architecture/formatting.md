@@ -13,9 +13,9 @@ Which tool formats this file? It depends only on the type of the file:
 
 An *archetype* is a kind of repository that kiln makes, and the Python ones are
 those whose names start with `python-`. In a `python-web-app`, ruff formats the
-backend and Prettier the frontend. ruff looks only in `src` and `tests`. You do
-not run any of these tools yourself: `task format` fixes the files, and
-`task lint` checks them without changing anything.
+backend and Prettier the frontend. ruff looks only in `src`, `tests` and the top
+folder's `scripts/`. You do not run any of these tools yourself: `task format`
+fixes the files, and `task lint` checks them without changing anything.
 
 When two tools format the same file, each undoes the other's work. When one type
 is formatted differently in two archetypes, a file that kiln writes into both
@@ -83,8 +83,8 @@ files each time (`xargs -0 -r -n 20 -P 4`). The TOML and YAML tasks run one
 process.
 
 ruff and Prettier do not use this list. ruff formats `src` and `tests`, in each
-package where there are several. Prettier walks the whole tree and leaves out
-what its ignore file names.
+package where there are several, and the top folder's `scripts/`. Prettier walks
+the whole tree and leaves out what its ignore file names.
 
 To replace the command of one task, set `[tasks.command_overrides]` with the
 task's name, such as `quality:lint:markdown`

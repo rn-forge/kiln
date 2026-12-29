@@ -13,11 +13,13 @@ tasks:
       - uv sync --all-packages --group dev --group docs
 
   lint:
-    desc: Lint the API package with ruff, and check formatting.
+    desc: Lint the API package and scripts/ with ruff, and check formatting.
     internal: true
     cmds:
       - uv run --directory apps/api --package python-web-api-backend-fastapi-api ruff check src $(test -d apps/api/tests && echo tests)
       - uv run --directory apps/api --package python-web-api-backend-fastapi-api ruff format --check src $(test -d apps/api/tests && echo tests)
+      - if test -d scripts; then uv run ruff check scripts; fi
+      - if test -d scripts; then uv run ruff format --check scripts; fi
 
   lint:imports:
     desc: Enforce the import-boundary contracts in .importlinter.
@@ -75,7 +77,7 @@ tasks:
         if: '[ -z "${KILN_SKIP_PRUNE:-}" ]'
 
   format:
-    desc: Fix and format the API package in place with ruff.
+    desc: Fix and format the API package and scripts/ in place with ruff.
     internal: true
     # `check --fix` first, then `format`: the linter's fixes are edits, and an
     # unused-import removal or a comprehension rewrite lands unformatted unless
@@ -84,6 +86,8 @@ tasks:
     cmds:
       - uv run --directory apps/api --package python-web-api-backend-fastapi-api ruff check --fix src $(test -d apps/api/tests && echo tests)
       - uv run --directory apps/api --package python-web-api-backend-fastapi-api ruff format src $(test -d apps/api/tests && echo tests)
+      - if test -d scripts; then uv run ruff check --fix scripts; fi
+      - if test -d scripts; then uv run ruff format scripts; fi
 
   typecheck:
     desc: Type-check the API package with pyright in strict mode.

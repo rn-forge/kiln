@@ -282,10 +282,10 @@ keep the packages apart. `task lint` runs them.
 `rn-forge-tooling` replace some modules you might otherwise import. ruff's
 `TID251` rule reports an import of the original, and its message names what to
 use instead. kiln writes the list, `banned-api`, from the versions you declare,
-so it never asks for something you may not have. Tests are exempt. If another
-file must import the original, such as the one place that starts processes, list
-it in `raw_imports` under `[archetype]`. A package that provides replacements is
-exempt in its own source folder.
+so it never asks for something you may not have. Tests are exempt, and so is the
+top folder's `scripts/`. If another file must import the original, such as the
+one place that starts processes, list it in `raw_imports` under `[archetype]`. A
+package that provides replacements is exempt in its own source folder.
 
 ## 5. What `task validate` proves
 

@@ -35,7 +35,7 @@ from rn_forge.kiln.composition.manager import load as load_config
 
 # `uv run [--directory D --package P] X` becomes "run X in D"; `test -d` and the
 # command substitution around it run first, at the repo root, as `task` runs them.
-_UV_SHIM = 'uv() { shift; if [ "$1" = --directory ]; then d=$2; shift 2; fi; if [ "$1" = --package ]; then shift 2; fi; (cd "${d:-.}" && "$@"); }'
+_UV_SHIM = 'uv() { d=.; shift; if [ "$1" = --directory ]; then d=$2; shift 2; fi; if [ "$1" = --package ]; then shift 2; fi; (cd "$d" && "$@"); }'
 
 
 def _ruff_commands(root: Path, task: str, item: str = "packages/alpha") -> list[str]:
@@ -50,13 +50,22 @@ def _ruff_commands(root: Path, task: str, item: str = "packages/alpha") -> list[
     ]
 
 
-def _run_commands(root: Path, commands: list[str]) -> int:
+def _ran(root: Path, commands: list[str]) -> subprocess.CompletedProcess[str]:
     bin_dir = str(Path(sys.executable).parent)
     env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"}
     script = "\n".join([_UV_SHIM, "set -e", *commands])
     return subprocess.run(
-        ["sh", "-c", script], cwd=root, env=env, capture_output=True, check=False
-    ).returncode
+        ["sh", "-c", script],
+        cwd=root,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def _run_commands(root: Path, commands: list[str]) -> int:
+    return _ran(root, commands).returncode
 
 
 def _quality_root(tmp_path: Path, archetype: str) -> tuple[Path, Path]:
@@ -319,8 +328,15 @@ def _quality_tasks(tmp_path: Path, packages: bool) -> dict[str, list[object]]:
 def test_a_python_lib_with_no_packages_renders_commands_that_say_so(
     tmp_path: Path,
 ) -> None:
+    scripted = {
+        "lint": ["ruff check", "ruff format --check"],
+        "format": ["ruff check --fix", "ruff format"],
+    }
     for name, cmds in _quality_tasks(tmp_path, packages=False).items():
-        assert len(cmds) == 1, name
+        assert cmds[1:] == [
+            f"if test -d scripts; then uv run {tool} scripts; fi"
+            for tool in scripted.get(name, [])
+        ], name
         assert isinstance(cmds[0], str)
         assert cmds[0].startswith('echo "no packages to check'), name
 

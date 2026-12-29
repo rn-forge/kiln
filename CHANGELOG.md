@@ -4,6 +4,10 @@
 
 ### You may have to act
 
+- **A Python file in your top folder's `scripts/` can now fail `task lint`.**
+  ruff checks that folder too. Run `task format`, which corrects most of it,
+  and correct the rest by hand. A repository that overrides `python:lint` or
+  `python:format` keeps its own command and gets no script check.
 - **Tasks that call each other in a loop through `[tasks.extra_refs]` now fail**
   `task lint` and `kiln apply`. `task` could never finish them.
 - **Remove an `extra_refs` entry for a command your repository does not have.**

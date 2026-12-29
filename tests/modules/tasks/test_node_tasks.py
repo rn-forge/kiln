@@ -223,8 +223,8 @@ def test_the_bodies_moved_unchanged(tmp_path: Path) -> None:
     tasks = _load(root, "tasks/python.yml")["tasks"]
     assert tasks["install"]["cmds"] == ["uv sync --group dev --group docs"]
     assert tasks["lint"]["cmds"] == [
-        "uv run ruff check src $(test -d tests && echo tests)",
-        "uv run ruff format --check src $(test -d tests && echo tests)",
+        "uv run ruff check src $(test -d tests && echo tests) $(test -d scripts && echo scripts)",
+        "uv run ruff format --check src $(test -d tests && echo tests) $(test -d scripts && echo scripts)",
     ]
     assert tasks["typecheck"]["cmds"] == ["uv run pyright src"]
     assert tasks["test"]["cmds"] == ["uv run pytest -q {{.CLI_ARGS}}"]

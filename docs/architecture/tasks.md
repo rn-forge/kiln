@@ -26,8 +26,9 @@ Suppose you type `task lint` in a `python-tool`, one of kiln's *archetypes*
    prefix for the tasks of one file. The `includes:` list in the root file
    says that `python` is `tasks/python.yml`.
 1. In that file, the task `lint` holds the real commands:
-   `uv run ruff check src tests` and `uv run ruff format --check src tests`,
-   without `tests` if there is no such folder.
+   `uv run ruff check src tests scripts` and
+   `uv run ruff format --check src tests scripts`, without `tests` or
+   `scripts` if there is no such folder.
 1. `uv run` starts the version of ruff that the repository's lock file names. If
    ruff finds a problem, `task lint` stops there and fails. If not, go-task
    makes the next call.

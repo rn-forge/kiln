@@ -79,7 +79,8 @@ def _break_generated(root: Path) -> None:
 def _break_deps(root: Path) -> None:
     (root / "pyproject.toml").write_text(
         MISSING_REQUIRED
-        + '\n[tool.ruff.lint.per-file-ignores]\n"tests/*" = ["TID251"]\n',
+        + '\n[tool.ruff.lint.per-file-ignores]\n"tests/*" = ["TID251"]\n'
+        '"scripts/**" = ["TID251"]\n',
         encoding="utf-8",
     )
 

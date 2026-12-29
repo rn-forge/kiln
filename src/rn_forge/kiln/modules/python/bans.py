@@ -23,6 +23,7 @@ from rn_forge.kiln.utils import versions
 __all__ = ["reconcile"]
 
 CODE = "TID251"
+SCRIPTS = "scripts/**"
 
 
 def reconcile(root: Path, config: KilnConfig, *, write: bool = True) -> list[Path]:
@@ -100,6 +101,7 @@ def _exempt_globs(
     found: set[str] = set()
     if relative == Path("pyproject.toml"):
         found.update(raw_imports(config))
+        found.add(SCRIPTS)
     if not workspace_root:
         return found
     providers = {name for name, _ in replacements.PACKAGES}

@@ -27,10 +27,12 @@ tasks:
       - uv sync --all-packages --group dev --group docs
 
   lint:
-    desc: Lint every workspace package with ruff, and check formatting.
+    desc: Lint every workspace package and scripts/ with ruff, and check formatting.
     internal: true
     cmds:
       - echo "no packages to check; add one with 'kiln generate package <name>'"
+      - if test -d scripts; then uv run ruff check scripts; fi
+      - if test -d scripts; then uv run ruff format --check scripts; fi
 
   lint:imports:
     desc: Enforce the import-boundary contracts in .importlinter.
@@ -86,7 +88,7 @@ tasks:
         if: '[ -z "${KILN_SKIP_PRUNE:-}" ]'
 
   format:
-    desc: Fix and format every workspace package in place with ruff.
+    desc: Fix and format every workspace package and scripts/ in place with ruff.
     internal: true
     # `check --fix` first, then `format`: the linter's fixes are edits, and an
     # unused-import removal or a comprehension rewrite lands unformatted unless
@@ -94,6 +96,8 @@ tasks:
     # same order.
     cmds:
       - echo "no packages to check; add one with 'kiln generate package <name>'"
+      - if test -d scripts; then uv run ruff check --fix scripts; fi
+      - if test -d scripts; then uv run ruff format scripts; fi
 
   typecheck:
     desc: Type-check every workspace package with pyright in strict mode.

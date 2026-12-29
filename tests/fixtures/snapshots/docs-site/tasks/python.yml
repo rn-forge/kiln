@@ -13,11 +13,11 @@ tasks:
       - uv sync --group dev --group docs
 
   lint:
-    desc: Lint src/ (and tests/, when present) with ruff, and check formatting.
+    desc: Lint src/ (and tests/ and scripts/, when present) with ruff, and check formatting.
     internal: true
     cmds:
-      - uv run ruff check src $(test -d tests && echo tests)
-      - uv run ruff format --check src $(test -d tests && echo tests)
+      - uv run ruff check src $(test -d tests && echo tests) $(test -d scripts && echo scripts)
+      - uv run ruff format --check src $(test -d tests && echo tests) $(test -d scripts && echo scripts)
 
   lint:imports:
     desc: Enforce the import-boundary contracts in .importlinter.
@@ -55,15 +55,15 @@ tasks:
         if: '[ -z "${KILN_SKIP_PRUNE:-}" ]'
 
   format:
-    desc: Fix and format src/ (and tests/, when present) in place with ruff.
+    desc: Fix and format src/ (and tests/ and scripts/, when present) in place with ruff.
     internal: true
     # `check --fix` first, then `format`: the linter's fixes are edits, and an
     # unused-import removal or a comprehension rewrite lands unformatted unless
     # the formatter runs after it. `lint` asserts the same pair in the
     # same order.
     cmds:
-      - uv run ruff check --fix src $(test -d tests && echo tests)
-      - uv run ruff format src $(test -d tests && echo tests)
+      - uv run ruff check --fix src $(test -d tests && echo tests) $(test -d scripts && echo scripts)
+      - uv run ruff format src $(test -d tests && echo tests) $(test -d scripts && echo scripts)
 
   typecheck:
     desc: Type-check src/ with pyright in strict mode.

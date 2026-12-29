@@ -14,10 +14,7 @@ replaces `tests/fixtures/snapshots/<cell name>/` with the files it leaves.
 
 from __future__ import annotations
 
-from rn_forge.kiln.config import docs_members
-
 import copy
-import difflib
 import json
 import os
 import shlex
@@ -34,6 +31,8 @@ from unittest import mock
 
 from rn_forge.commons.fs.documents import YamlUtils
 
+from rn_forge.kiln.config import docs_members
+
 ROOT = Path(__file__).resolve().parent.parent
 GOLDENS = ROOT / ".goldens"
 SNAPSHOTS = ROOT / "tests" / "fixtures" / "snapshots"
@@ -46,7 +45,9 @@ SNAPSHOT_EXCLUDED = (
     ".rn-forge/kiln/rendered/",
 )
 """Run state, not artifacts; an entry ending in `/` excludes everything beneath it."""
-SNAPSHOT_UPDATE = "run task self:snapshots:update, then review and commit the snapshot diff"
+SNAPSHOT_UPDATE = (
+    "run task self:snapshots:update, then review and commit the snapshot diff"
+)
 LIB_ORIGIN = "https://github.com/rn-forge/golden-lib"
 LIB_PACKAGES = ("golden-alpha", "golden-beta")
 PARITY_FILES = (
@@ -427,7 +428,7 @@ def _parity_value(path: Path, relative: str, web: bool) -> object:
                         value["tasks"].pop(name, None)
                 _allow_clean(value["tasks"], web)
             return value
-    except (ValueError, KeyError, TypeError, AttributeError):
+    except ValueError, KeyError, TypeError, AttributeError:
         pass
     if web and relative == ".gitignore":
         return _without_groups(data.decode("utf-8")).encode("utf-8")
@@ -440,7 +441,7 @@ def _package_name_ok(path: Path) -> bool:
     """False when *path* is a `package.json` whose `name` is not `@<directory name>/source`."""
     try:
         name = json.loads(path.read_bytes()).get("name")
-    except (OSError, ValueError, AttributeError):
+    except OSError, ValueError, AttributeError:
         return True
     if name is None:
         return True
@@ -473,9 +474,13 @@ def parity_cells(
             lines.append(f"missing in lib: {relative}")
         if not web.is_file():
             lines.append(f"missing in web: {relative}")
-        if lib.is_file() and web.is_file():
-            if _parity_value(lib, relative, False) != _parity_value(web, relative, True):
-                lines.append(f"differs: {relative}")
+        if (
+            lib.is_file()
+            and web.is_file()
+            and _parity_value(lib, relative, False)
+            != _parity_value(web, relative, True)
+        ):
+            lines.append(f"differs: {relative}")
     return lines
 
 
@@ -551,9 +556,7 @@ def _python_tasks(cell_dir: Path) -> set[str] | None:
     return set(YamlUtils.load(file.read_text(encoding="utf-8"))["tasks"])
 
 
-def python_parity_cells(
-    cells: dict[str, Path], *, tables: bool = True
-) -> list[str]:
+def python_parity_cells(cells: dict[str, Path], *, tables: bool = True) -> list[str]:
     """Differences between each Python cell and `python-tool`, one line each, in cell order.
 
     Args:
@@ -585,10 +588,10 @@ def python_parity_cells(
         if found is None or ref_tables is None:
             lines.append(f"{name}: pyproject.toml missing")
             continue
-        expected = (
-            _without_lib_bans(ref_tables) if name == "python-lib" else ref_tables
-        )
-        lines += [f"{name}: {key} differs" for key in found if found[key] != expected[key]]
+        expected = _without_lib_bans(ref_tables) if name == "python-lib" else ref_tables
+        lines += [
+            f"{name}: {key} differs" for key in found if found[key] != expected[key]
+        ]
     return lines
 
 
@@ -619,7 +622,10 @@ def parity(out_root: Path) -> int:
     lib_dir, web_dir, python = _parity_dirs(out_root / ref_dir(""))
     for cell_dir in (lib_dir, *python.values()):
         if not cell_dir.is_dir():
-            print(f"missing cell: {cell_dir} (run task self:golden:render)", file=sys.stderr)
+            print(
+                f"missing cell: {cell_dir} (run task self:golden:render)",
+                file=sys.stderr,
+            )
             return 1
     lines = [*parity_cells(lib_dir, web_dir), *python_parity_cells(python)]
     print("\n".join(lines))

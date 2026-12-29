@@ -286,6 +286,29 @@ def test_a_dropped_raw_import_is_removed(
     assert "TID251" in ignores["tests/*"]
 
 
+def test_scripts_are_exempt_from_the_banned_modules(
+    monkeypatch: pytest.MonkeyPatch, rendered_copy: Callable[..., Path]
+) -> None:
+    root = rendered_copy(ArchetypeName.PYTHON_WEB_APP)
+    monkeypatch.chdir(root)
+    _map(monkeypatch, RMTREE)
+    config = load_config(root)
+    pyproject = root / "pyproject.toml"
+    DocumentUtils.update(
+        pyproject,
+        {"tool": {"ruff": {"lint": {"per-file-ignores": {"scripts/**": ["T201"]}}}}},
+    )
+
+    bans.reconcile(root, config)
+
+    assert _ignores(pyproject)["scripts/**"] == ["T201", "TID251"]
+    member = root / config.settings.api_dir / "pyproject.toml"
+    document = DocumentUtils.read(member)
+    ignores = DictUtils.get_mapping(document, "tool").get("ruff", {})
+    assert "scripts/**" not in ignores.get("lint", {}).get("per-file-ignores", {})
+    assert bans.reconcile(root, config) == []
+
+
 def test_kiln_renders_its_own_bans(tmp_path: Path) -> None:
     source = Path(__file__).resolve().parents[3]
     committed = DocumentUtils.read(source / "pyproject.toml")

@@ -35,6 +35,12 @@ def _line(d: str, name: str, tool: str) -> str:
     return f"uv run --directory {d} --package {name} {tool} src {TESTS.format(d=d)}"
 
 
+def _script_lines(check: str, fmt: str) -> list[str]:
+    return [
+        f"if test -d scripts; then uv run {tool} scripts; fi" for tool in (check, fmt)
+    ]
+
+
 def _api_lines(root: Path, task: str) -> list[str]:
     return _ruff_commands(root, task)[:2]
 
@@ -55,6 +61,7 @@ def test_lint_and_format_cover_each_package(
     for d in PACKAGES:
         name = Path(d).name
         expected += [_line(d, name, first), _line(d, name, second)]
+    expected += _script_lines(first, second)
     assert _ruff_commands(root, task) == expected
     assert _ruff_commands(root, task)[2] == _line(
         "packages/render-engine", "render-engine", first
@@ -149,10 +156,8 @@ def test_app_lint_and_format_cover_each_package(
     tmp_path: Path, archetype: str, task: str, check: str, fmt: str
 ) -> None:
     root = _app_root(tmp_path, archetype)
-    expected = [
-        f"uv run {check} src $(test -d tests && echo tests)",
-        f"uv run {fmt} src $(test -d tests && echo tests)",
-    ]
+    folders = "src $(test -d tests && echo tests) $(test -d scripts && echo scripts)"
+    expected = [f"uv run {check} {folders}", f"uv run {fmt} {folders}"]
     for d, name in (
         ("packages/core", "core"),
         ("packages/render-engine", "render-engine"),

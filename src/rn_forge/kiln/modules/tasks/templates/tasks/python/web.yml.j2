@@ -15,7 +15,7 @@ tasks:
 {% else %}      - uv sync --all-packages --group dev --group docs
 {% endif %}
   lint:
-    desc: Lint the API package with ruff, and check formatting.
+    desc: Lint the API package and scripts/ with ruff, and check formatting.
     internal: true
     cmds:
 {% if overrides.get("python:lint") %}      - [[ override("python:lint") ]]
@@ -23,7 +23,9 @@ tasks:
       - uv run --directory [[ api_dir ]] --package [[ api_package ]] ruff format --check src $(test -d [[ api_dir ]]/tests && echo tests)
 {% for p in internal_packages %}      - uv run --directory [[ p.dir ]] --package [[ p.name ]] ruff check src $(test -d [[ p.dir ]]/tests && echo tests)
       - uv run --directory [[ p.dir ]] --package [[ p.name ]] ruff format --check src $(test -d [[ p.dir ]]/tests && echo tests)
-{% endfor %}{% endif %}
+{% endfor %}      - if test -d scripts; then uv run ruff check scripts; fi
+      - if test -d scripts; then uv run ruff format --check scripts; fi
+{% endif %}
   lint:imports:
     desc: Enforce the import-boundary contracts in .importlinter.
     internal: true
@@ -33,7 +35,7 @@ tasks:
 {% endif %}
 [[ lint_audit() ]][[ lint_licenses() ]][[ clean() ]][[ sync() ]]
   format:
-    desc: Fix and format the API package in place with ruff.
+    desc: Fix and format the API package and scripts/ in place with ruff.
     internal: true
     # `check --fix` first, then `format`: the linter's fixes are edits, and an
     # unused-import removal or a comprehension rewrite lands unformatted unless
@@ -45,7 +47,9 @@ tasks:
       - uv run --directory [[ api_dir ]] --package [[ api_package ]] ruff format src $(test -d [[ api_dir ]]/tests && echo tests)
 {% for p in internal_packages %}      - uv run --directory [[ p.dir ]] --package [[ p.name ]] ruff check --fix src $(test -d [[ p.dir ]]/tests && echo tests)
       - uv run --directory [[ p.dir ]] --package [[ p.name ]] ruff format src $(test -d [[ p.dir ]]/tests && echo tests)
-{% endfor %}{% endif %}
+{% endfor %}      - if test -d scripts; then uv run ruff check --fix scripts; fi
+      - if test -d scripts; then uv run ruff format scripts; fi
+{% endif %}
   typecheck:
     desc: Type-check the API package with pyright in strict mode.
     internal: true

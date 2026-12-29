@@ -29,15 +29,17 @@ tasks:
 {% else %}      - uv sync --all-packages --group dev --group docs
 {% endif %}
   lint:
-    desc: Lint every workspace package with ruff, and check formatting.
+    desc: Lint every workspace package and scripts/ with ruff, and check formatting.
     internal: true
     cmds:
 {% if overrides.get("python:lint") %}      - [[ override("python:lint") ]]
-{% elif not packages %}      - echo "no packages to check; add one with 'kiln generate package <name>'"
+{% else %}{% if not packages %}      - echo "no packages to check; add one with 'kiln generate package <name>'"
 {% else %}      - for: {var: PACKAGE_DIRS, split: " "}
         cmd: uv run --directory {{.ITEM}} --package {{base .ITEM}} ruff check src $(test -d {{.ITEM}}/tests && echo tests)
       - for: {var: PACKAGE_DIRS, split: " "}
         cmd: uv run --directory {{.ITEM}} --package {{base .ITEM}} ruff format --check src $(test -d {{.ITEM}}/tests && echo tests)
+{% endif %}      - if test -d scripts; then uv run ruff check scripts; fi
+      - if test -d scripts; then uv run ruff format --check scripts; fi
 {% endif %}
   lint:imports:
     desc: Enforce the import-boundary contracts in .importlinter.
@@ -49,7 +51,7 @@ tasks:
 {% endif %}
 [[ lint_audit() ]][[ lint_licenses() ]][[ clean() ]][[ sync() ]]
   format:
-    desc: Fix and format every workspace package in place with ruff.
+    desc: Fix and format every workspace package and scripts/ in place with ruff.
     internal: true
     # `check --fix` first, then `format`: the linter's fixes are edits, and an
     # unused-import removal or a comprehension rewrite lands unformatted unless
@@ -57,11 +59,13 @@ tasks:
     # same order.
     cmds:
 {% if overrides.get("python:format") %}      - [[ override("python:format") ]]
-{% elif not packages %}      - echo "no packages to check; add one with 'kiln generate package <name>'"
+{% else %}{% if not packages %}      - echo "no packages to check; add one with 'kiln generate package <name>'"
 {% else %}      - for: {var: PACKAGE_DIRS, split: " "}
         cmd: uv run --directory {{.ITEM}} --package {{base .ITEM}} ruff check --fix src $(test -d {{.ITEM}}/tests && echo tests)
       - for: {var: PACKAGE_DIRS, split: " "}
         cmd: uv run --directory {{.ITEM}} --package {{base .ITEM}} ruff format src $(test -d {{.ITEM}}/tests && echo tests)
+{% endif %}      - if test -d scripts; then uv run ruff check --fix scripts; fi
+      - if test -d scripts; then uv run ruff format scripts; fi
 {% endif %}
   typecheck:
     desc: Type-check every workspace package with pyright in strict mode.

@@ -179,9 +179,7 @@ def _changes(old: str, new: str) -> list[str]:
             differ(f"{name} state", story.state, now.state)
             differ(f"{name} acceptance lines", story.acceptance, now.acceptance)
         else:
-            differ(
-                name, "present" if story else "none", "present" if now else "none"
-            )
+            differ(name, "present" if story else "none", "present" if now else "none")
     return sorted(found)
 
 

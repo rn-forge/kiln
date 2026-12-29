@@ -307,7 +307,7 @@ The docs tree is split in the same way:
   kiln and with your dependencies. `kiln apply` rewrites them and leaves the
   rest to you. They are all in `tool.ruff`:
     - In `lint`: `TID251` in `extend-select` and in the per-file ignores of the
-      test glob and of each `raw_imports` file, and the
+      test glob, of `scripts/**` and of each `raw_imports` file, and the
       `flake8-tidy-imports.banned-api` table. The `banned-api` check compares
       them. [Section 4](#4-the-import-boundary) says what they do.
     - `target-version`, in a Python repository whose root is a workspace with no
@@ -698,10 +698,10 @@ replacement maps that `rn-forge-commons`, `rn-forge-cli` and `rn-forge-tooling`
 ship. It keeps only the entries whose replacement is already in the lowest
 version you declare, so a ban never asks for something your pykit may not have.
 
-Tests are exempt. If one of your files must import a replaced module, such as
-the one place that starts processes, list it under `raw_imports` in the
-`[archetype]` table. In pykit's own workspace, each package that ships a map is
-exempt in its own source directory.
+Tests are exempt, and so is the top folder's `scripts/`. If one of your files
+must import a replaced module, such as the one place that starts processes, list
+it under `raw_imports` in the `[archetype]` table. In pykit's own workspace,
+each package that ships a map is exempt in its own source directory.
 
 ## 5. What `task validate` proves
 
@@ -727,7 +727,7 @@ Where the last column is empty, the tool's own message says what to change.
 
 | Step | What it proves | How to fix it |
 | -- | -- | -- |
-| `python:lint` | ruff finds no fault in `src` and `tests`, and the files there are formatted | `task format`, then correct what is left |
+| `python:lint` | ruff finds no fault in `src`, `tests` and the top folder's `scripts/`, and the files there are formatted | `task format`, then correct what is left |
 | `python:lint:imports` | the [import contracts](#4-the-import-boundary) hold | import through the rn-forge library or the layer the contract allows |
 | `quality:lint:markdown` | every Markdown file git does not ignore is formatted, except those `.mdformat.toml` excludes | `task format` |
 | `quality:lint:toml` | the same for TOML and `.taplo.toml` | `task format` |
@@ -1108,7 +1108,9 @@ explains how it works and how to exclude a file.
 
 - **ruff runs in two steps.** `python:format` runs `check --fix` and then
   `format`, because the first edits files that the second must format.
-  `python:lint` checks both.
+  `python:lint` checks both. They cover `src`, `tests` and the top folder's
+  `scripts/`, never a `scripts/` folder inside a package. A repository that
+  overrides `python:lint` or `python:format` runs its own command instead.
 
 - **Each tool leaves the others' types alone.** Its ignore file or configuration
   lists the ones it does not own. Prettier could also format Markdown, TOML
