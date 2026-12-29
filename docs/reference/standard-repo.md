@@ -1851,7 +1851,9 @@ of the kiln you run, and that default changes when kiln's does.
 
 After that, `kiln upgrade` applies, formats and validates. If a step fails, it
 restores the previous pin, files and locks. Only `--force` keeps an upgrade
-whose setup, formatting or validation failed.
+whose setup, formatting or validation failed. Because a restore loses any edit
+made meanwhile to a file kiln wrote, `kiln upgrade` warns you, before it changes
+anything, not to edit the repository until it finishes.
 
 **Starting from a file.** `kiln new --config <path>` takes a local `config.toml`
 as the repository's first choices, and does not record where they came from.

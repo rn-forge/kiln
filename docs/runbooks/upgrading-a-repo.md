@@ -50,6 +50,11 @@ no `task kiln:pin`.
     in `.rn-forge/kiln/config.toml`. A SHA records no `track`, so after pinning
     one you must name a ref the next time.
 
+    Do not edit this repository until the upgrade finishes, and keep other
+    sessions and agents from editing it too. If the upgrade fails, kiln puts
+    back every file it wrote, so edits to those files are lost. kiln warns you
+    of this before it changes anything.
+
     kiln moves the pin, applies that version's files, then runs `task setup`,
     `task format` and `task validate`. You should see `kiln ref <old> → <new>`,
     then one line for each generated file, where `update` marks a changed one,

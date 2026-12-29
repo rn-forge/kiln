@@ -209,3 +209,9 @@ def test_the_upgrade_runbook_is_listed_in_the_index() -> None:
     text = page.read_text(encoding="utf-8")
     for needle in ("task kiln:upgrade -- <ref>", "FORCE=1", "task kiln:pin"):
         assert needle in text, needle
+
+
+def test_the_upgrade_runbook_gives_the_same_warning() -> None:
+    text = _folded("docs/runbooks/upgrading-a-repo.md")
+
+    assert "Do not edit this repository until the upgrade finishes" in text

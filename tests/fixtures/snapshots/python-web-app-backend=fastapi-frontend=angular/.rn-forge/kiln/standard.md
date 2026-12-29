@@ -261,9 +261,10 @@ where `<ref>` is a branch, a tag or a commit. Without one it follows the branch
 or tag recorded as `track`. It moves the pin, brings `config.toml` up to date
 with your values kept, writes the new files, and runs `task setup`,
 `task format` and `task validate`. It leaves your rn-forge and `@rn-forge/ng*`
-requirements alone. If a step fails, it restores the old pin, files and locks.
-To keep an upgrade that only these last commands reject, and fix it yourself,
-add `FORCE=1`, as in `task kiln:upgrade FORCE=1 -- <ref>`.
+requirements alone. If a step fails, it restores the old pin, files and locks,
+so do not edit the repository while it runs: your edits to the files it wrote
+would be lost. To keep an upgrade that only these last commands reject, and fix
+it yourself, add `FORCE=1`, as in `task kiln:upgrade FORCE=1 -- <ref>`.
 
 `task kiln:pin -- <ref>` only moves the pin, up or down, and writes the files.
 Use it to try a kiln fix, to go back, or while this repository cannot pass a

@@ -40,7 +40,8 @@ def upgrade(
     keys kept as overrides. With no ref, follow the current tracking branch. A
     failed gate restores the previous pin, files and locks unless `--force`
     keeps the applied upgrade. An interrupted gate, or one that raises, restores
-    them with or without `--force`.
+    them with or without `--force`. Before it changes anything, the upgrade warns
+    you not to edit the repository until it finishes.
     `--pin-only` moves only the `[kiln]` pin and writes nothing else; it does
     not apply, `task kiln:pin` does. A branch or a tag
     pins its commit and is recorded as `track`; a SHA pins itself and drops
@@ -200,6 +201,10 @@ def _apply(root: Path, target_ref: str, target_track: str | None, force: bool) -
             "— commit or stash them, so a failed upgrade can be restored"
         )
 
+    printing.warning(
+        "Do not edit this repository until the upgrade finishes: if it fails, "
+        "kiln puts back every file it wrote, and edits to those files are lost."
+    )
     footprint = cycle.Footprint(root)
     old = _pin(root, target_ref, target_track, footprint)
     try:

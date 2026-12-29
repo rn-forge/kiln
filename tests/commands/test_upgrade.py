@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import json
 import os
 import subprocess
@@ -299,6 +300,69 @@ def test_target_leaves_rn_forge_and_ngkit_requirements_alone(
         ("task", "format"),
         ("task", "validate"),
     ]
+
+
+def _warnings(printed: str) -> int:
+    return " ".join(printed.split()).count("Do not edit this repository")
+
+
+def test_an_upgrade_warns_before_it_changes_a_file(
+    repo: Repo,
+    kiln_remote_sha: str,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    module = importlib.import_module("rn_forge.kiln.commands.upgrade")
+    real = module._pin
+    before_pin: list[str] = []
+    capsys.readouterr()
+
+    def observe(*args: Any) -> str:
+        captured = capsys.readouterr()
+        before_pin.append(captured.out + captured.err)
+        return real(*args)
+
+    monkeypatch.setattr(module, "_pin", observe)
+    upgrade(target_ref=kiln_remote_sha)
+
+    captured = capsys.readouterr()
+    (printed,) = before_pin
+    assert _warnings(printed) == 1
+    assert _warnings(captured.out + captured.err) == 0
+
+
+def test_a_refused_upgrade_does_not_warn(
+    repo: Repo, kiln_remote_sha: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (repo.root / "untracked.txt").write_text("keep me", encoding="utf-8")
+    capsys.readouterr()
+    with pytest.raises(AppException, match="upgrade.dirty"):
+        upgrade(target_ref=kiln_remote_sha)
+
+    captured = capsys.readouterr()
+    assert _warnings(captured.out + captured.err) == 0
+
+
+def test_moving_only_the_pin_does_not_warn(
+    repo: Repo, kiln_remote_sha: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    capsys.readouterr()
+    upgrade(kiln_remote_sha, pin_only=True)
+
+    captured = capsys.readouterr()
+    assert _warnings(captured.out + captured.err) == 0
+
+
+def test_an_upgrade_in_json_mode_prints_no_warning(
+    repo: Repo, kiln_remote_sha: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    capsys.readouterr()
+    console.set_mode(OutputMode.JSON)
+    upgrade(target_ref=kiln_remote_sha)
+
+    captured = capsys.readouterr()
+    assert _warnings(captured.err) == 0
+    assert isinstance(json.loads(captured.out), dict)
 
 
 def test_target_refuses_an_untracked_tree_unchanged(

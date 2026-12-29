@@ -111,6 +111,9 @@
 - A failed, refused or declined `kiln apply` also puts back the files and
   folders its migrations changed. It leaves your other changes under `docs/`
   alone.
+- `kiln upgrade` warns you, before it changes anything, not to edit the
+  repository until it finishes, because a failed upgrade puts back the files
+  it wrote and edits to them are lost.
 - A failed `kiln upgrade` tells you what its checks left changed. It lists
   tracked and untracked files apart, and prints the `git restore` command for
   the tracked ones. Ctrl-C during the checks restores the previous pin, files
