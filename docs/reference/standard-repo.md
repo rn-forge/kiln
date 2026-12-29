@@ -1227,174 +1227,252 @@ the file.
 
 ## 8. CI shape
 
-Every archetype's CI follows one contract: the same triggers, gating, change
-plan, Sonar gate, default-branch-only release and `ci-ok`, whatever the stack,
-planned by `kiln-devops` ([ADR-0016](../adr/ADR-0016.md),
-[ADR-0017](../adr/ADR-0017.md)). Only what runs under each `task` differs.
+Every repository has one CI workflow, `ci.yml`, whose stages always come in the
+same order, and one check to require before a merge, `ci-ok`. Nothing is
+released until every required check has passed. kiln writes the workflow and you
+commit it. If each kind of repository had its own rules, a fix to one would not
+reach the others, and a release could slip past a check that only some of them
+had ([ADR-0016](../adr/ADR-0016.md)).
 
-`kiln-devops` fails one way: it exits 2 for bad input or usage and 1 when a
-check found a problem, and each message on stderr starts with `kiln-devops: `,
-after `::error::` where it is a GitHub annotation. Where it runs another tool (a
-smoke import, tests, a scan, `gh`, `git`), a failure of that tool passes its
-exit status through.
+This section holds the rules. [CI](../architecture/ci.md) explains how the jobs
+work, what each event runs and
+[which checks each archetype has](../architecture/ci.md#checks-by-archetype).
 
-`validate → sonar → release`, with the release job a matrix over the workspace
-members for `python-lib`.
+**The stages.** They run in this order, and the four from `test` to `suites`
+side by side. `plan` picks the packages a change affects, and `suites` runs the
+tests you declare for the whole repository:
 
-Every archetype's stages run in this order, each a stack-specific `task` or not
-applicable: `validate`, `test`, `integration`, `smoke`, `suites`, `sonar`,
-`release`, `verify-release`, `docs`, then `ci-ok`, with `plan` selecting the
-units before `test`. Docs, release and the post-release install are stages of
-`ci.yml`, never a separate workflow.
+```text
+validate  plan  test  integration  smoke  suites  sonar  release  verify-release  docs  ci-ok
+```
 
-`kiln-devops` imports the standard library and `packaging`, no framework and
-nothing else from `rn_forge`, and no other kiln code imports it.
+- Each stage that does work calls a `task` command, as
+  [section 1](#1-one-entrypoint) requires. Only what runs under it differs
+  between archetypes, and an archetype leaves out a stage it has no use for.
+- Docs, the release and the check that installs it afterwards are stages of
+  `ci.yml`, never a workflow of their own.
+- No setting removes `validate` or `ci-ok`.
+- Setup that several jobs need is in one place, the local action
+  `.github/actions/setup`, not copied into each job.
 
-A `python-lib` workspace gets change-scoped tests and an ordered release,
-planned by `kiln-devops` ([ADR-0017](../adr/ADR-0017.md)) through the public
-`ci:*` task namespace, outside the root vocabulary
-([ADR-0014](../adr/ADR-0014.md)):
+**The standard checks.** Workflow linting and dependency updates are part of
+every repository. So are a dependency audit where there is code, and signed
+provenance, the statement of where something was built, where there is a
+release. The secret scan and the licence check are on by default, and you can
+turn them off in [`[ci.checks]`](#cichecks).
 
-- `ci` namespace: `ci:plan`, `ci:adapters`, `ci:test -- <package>`,
-  `ci:integration`, `ci:smoke`, `ci:suites`, `ci:release:build`,
-  `ci:release:publish` and `ci:verify-release`.
-- `python-lib` jobs, in order: `validate`, `dependency-review`, `plan`, `test`,
-  `integration`, `smoke`, `suites`, `sonar`, `release`, `verify-release`,
-  `ci-ok`.
+- `task lint` checks the workflows with `zizmor --offline` and `actionlint`. It
+  also audits the locked dependencies, with `pip-audit` for Python and
+  `pnpm audit` for Node.
+- The `dependency-review` job fails a pull request that adds a dependency with a
+  known vulnerability. It runs after `validate`, with `contents: read`.
+  `ci-ok` depends on it, and counts the skipped run on a push as a pass.
+- Three more checks in `task lint` read the workflow files. `ci-entrypoint`
+  rejects a step in any workflow that calls a tool `task` wraps. In the
+  workflows and actions kiln does not manage, `ci-pins` rejects an unpinned
+  action and a job without `permissions:`. `ci-hooks` rejects an action or job
+  in your configuration whose file is missing or cannot be called.
 
-[CI](../architecture/ci.md#python-lib-event-by-event) walks through each event.
+**Permissions and pinned actions.** An action is code from someone else that
+runs with your token. These rules limit what it can do and keep it from changing
+unnoticed:
 
-A `node-lib` repository's `ci.yml` runs `test-local` on a GitHub runner unless
-the repository variable `USE_NX_CLOUD` is `true` (or a dispatch checks
-`use-nx-cloud`), which selects `test-cloud` on Nx Cloud agents instead.
+- Every `uses:` that names an outside action is pinned to a commit SHA, with the
+  version in a comment after it.
+- Every job declares the least `permissions:` it needs.
+- Every `actions/checkout` sets `persist-credentials: false`, except in a job
+  that pushes with the checkout's token. There are two: `docs` in a
+  `python-lib`, which runs `mike deploy --push`, and `release` in a
+  `node-lib`, which pushes the tag.
+- `attestations: write` is only on the `release` job. `id-token: write` is only
+  on the jobs that must prove who they are to another service: `release`,
+  `docs`, to deploy to GitHub Pages, and the weekly `scorecard`, if you turn
+  it on.
 
-A `node-lib` repository's `validate` job runs `task ci:validate`, the checks
-that do not run Nx and the repository's own `[tasks.extra_refs]`, because
-`test-cloud` or `test-local` runs lint, test and build on the affected projects.
-`task validate` is unchanged locally.
+**Updates.** kiln pins the actions in the files it writes, and Dependabot
+updates the rest:
 
-A `node-lib` repository releases from `ci.yml` (`[ci] release = "nx-dispatch"`,
-its default), as the `release` and `verify-release` jobs. The version is bumped
-in a pull request (`task version -- <patch|minor|major|x.y.z>`); on a push to
-the default branch, after `checks-ok`, `release` tags `v<version>`, creates the
-GitHub Release and publishes it last. `nx-dispatch` does not publish to npm;
-`release = "npm"` also publishes to npm by trusted publishing. The tag is pushed
-with a GitHub App token; CI never commits. It may call `nx start-ci-run` and
-`nx fix-ci` directly, the only `ci-entrypoint` exemption
-([ADR-0015](../adr/ADR-0015.md)).
+- kiln's action SHAs come from `core/pins.toml` in kiln. You get new ones when
+  you move `[kiln] ref` and apply. Changing one by hand is
+  [drift](#2-one-owner-per-file-or-per-block): `kiln doctor` fails, and
+  `kiln apply` refuses until you let it put kiln's SHA back. You do that by
+  answering `y` on a terminal, or with `--force <path>` or `--force-all` in a
+  script. kiln keeps a backup under `.rn-forge/kiln/backups`.
+- Dependabot watches the actions that your workflows and your `[ci.hooks]` use,
+  and ignores those kiln pins. It also watches the `uv` dependencies, and
+  `npm` where there is a Node workspace. Those pull requests change
+  `pyproject.toml`, `package.json` and `pnpm-lock.yaml`, which kiln does not
+  manage, so they are not drift.
+- `UV_LOCKED: "1"` is set for the whole workflow, so CI uses the committed
+  `uv.lock` and never rewrites it.
+- The workflow declares `concurrency:` for each ref, so two runs for one branch
+  do not overlap.
 
-The `node-lib` release group is `release_group`: `fixed` (the default) releases
-every publishable project under one `v<version>` tag; `independent` releases
-each as `<project>-v<version>`.
+**The Sonar gate.** Sending an analysis is not the same as passing it, so the
+scan sets `sonar.qualitygate.wait=true` and waits for the result, and `release`
+depends on it. The `sonar` job is skipped for a pull request from a fork, which
+cannot see `SONAR_TOKEN`, and when a job it waits for failed, was cancelled or
+timed out, because that job's coverage is missing. A skipped scan counts as
+passed, so by itself it stops neither a merge nor a release. The failed job
+stops both, and `validate` stays required.
+[CI](../architecture/ci.md#when-a-job-is-skipped) lists every case.
 
-The rules:
+**Releases.**
 
-- `ci-pins` reads every workflow and action file under `.github/workflows/` and
-  `.github/actions/` that kiln does not manage, `ci-entrypoint` every
-  workflow, and `ci-hooks` every declared hook and job; all three run in
-  `task lint`.
-- Workflow linting, dependency updates, a dependency audit and release
-  provenance are standard; the secret scan and the licence check are on by
-  default. No switch removes `validate` or `ci-ok`.
-- Repeated setup lives in the committed composite action
-  `.github/actions/setup`, not in a copy per job.
-- Every `uses:` is SHA-pinned with the version in a trailing comment; every job
-  declares least-privilege `permissions:`; the workflow declares
-  `concurrency:` per ref. Dependabot watches the repository's hook actions,
-  `github-actions` at `/` with the actions kiln pins ignored, `uv`, and `npm`
-  on a repository with a Node workspace; generated files are pinned by kiln.
-- Action SHAs in generated files are kiln's. They move when `core/pins.toml`
-  changes and a repository moves `[kiln] ref` and runs `kiln apply`; an edit
-  in place is drift, so `kiln doctor` fails, `kiln apply` refuses and
-  answering `y` when `kiln apply` asks on a terminal (or `--force-all`, or
-  `--force <path>` in a script) restores kiln's SHA, keeping a backup under
-  `.rn-forge/kiln/backups`. Dependabot's `uv` and `npm` pull requests edit
-  `pyproject.toml`, `package.json` and `pnpm-lock.yaml`, which are not
-  managed, so they are not drift.
-- Every `actions/checkout` sets `persist-credentials: false`, except a job that
-  pushes with the checkout token (`python-lib`'s `docs`, which runs
-  `mike deploy --push`). The workflows pass `zizmor --offline` and
-  `actionlint` in `task lint`.
-- Every archetype's CI has a `dependency-review` job after `validate`: it runs
-  on pull requests only, with `contents: read`, and `ci-ok` needs it, so a
-  skipped run on a push is a pass. `task lint` also audits the locked
-  dependencies with `pip-audit` (`lint:audit`); a vulnerability that cannot be
-  fixed is accepted in `[ci.checks] pip-audit` (`ignore` entries with `id` and
-  `reason`).
-- The `release` job attests what it ships before it publishes: build provenance
-  (`actions/attest`) over each distribution and its CycloneDX SBOM, which
-  `task build` writes beside them as `*.cdx.json` and lists runtime
-  dependencies only. `id-token: write` and `attestations: write` are on that
-  job alone (and `python-lib` splits `ci:release` into `ci:release:build` and
-  `ci:release:publish` with the attestation between them). The release carries
-  the wheels, the sdists and the `*.cdx.json`, and nothing else.
-- `UV_LOCKED: "1"` at workflow level: CI resolves the committed lockfile and
-  never rewrites it.
-- The Sonar job is skipped for fork pull requests, whose workflows cannot see
-  `SONAR_TOKEN`. Validation stays required. It is also skipped when a job it
-  waits on failed or was cancelled, a timeout included, because that job's
-  coverage is missing.
-- `sonar.qualitygate.wait=true`, and `release` depends on `sonar`. Submitting an
-  analysis is not passing a gate.
-- Release runs only on the default branch, never on a pull request, and only for
-  units whose every check passed. A dispatched release on the default branch,
-  gated on a green CI run ([ADR-0015](../adr/ADR-0015.md)), satisfies this.
-- `[ci] release = "pypi"` (`python-lib` only) does everything `tag-exists` does
-  and uploads each package to pypi.org by trusted publishing
-  (`uv publish --trusted-publishing always`, with each wheel's and sdist's PEP
-  740 `*.publish.attestation`, which `ci:release:sign` writes) first, unless
-  pypi.org already has the version, so a published GitHub release implies the
-  version is on PyPI. The package's `CHANGELOG.md` section is the release
-  notes, and a per-package release is never "Latest". A `workflow_dispatch`
-  with `testpypi` set runs the release job in the `testpypi` environment
-  instead: it uploads every package to test.pypi.org unless that has the
-  version, and creates no tags and no GitHub releases. `verify-release` then
-  installs `name==version` from PyPI, retrying up to ten times. Once per
-  repository, the owner creates the GitHub environments `pypi` (deployment
-  branch `main`) and `testpypi`, and adds a trusted publisher per package on
-  pypi.org and test.pypi.org, naming workflow `ci.yml` and the environment
-  (not `_release.yml`; PyPI rejects an upload from a called workflow); kiln
-  does not automate either.
-- Release is idempotent: the **release**, not the tag, is the record of what
-  shipped, and the tag is created by the publish step itself. A failed publish
-  is therefore resumable; a tag-first design made it permanent.
+- A release runs only on the default branch, `main`, never on a pull request,
+  and only for a package whose checks have all passed. A
+  [trial upload to TestPyPI](#publishing-to-pypi) is the one exception to the
+  branch rule.
+- You raise the version in a pull request, never at release time
+  ([how](../architecture/ci.md#versions-in-the-pull-request)). CI never
+  commits.
+- The published GitHub release is the record of what shipped, not the tag. A tag
+  without one counts as unfinished, so a rerun picks up from it. This is also
+  why a `node-lib` can push its tag before it publishes. If the tag were the
+  record, a failure after tagging could never be repaired.
+- `release` attests what it ships before it publishes, with `actions/attest`.
+  That covers each distribution and its SBOM, the list of what it contains.
+  The SBOM is a CycloneDX file, `*.cdx.json`, and lists runtime dependencies
+  only.
+- A release carries those files and nothing else: the wheels, the sdists and
+  their `*.cdx.json` in a Python repository, where `task build` writes the
+  SBOM, and the tarballs and their `*.cdx.json` in a `node-lib`.
+
+**The planner.** `kiln-devops` is the program that decides what CI tests and
+releases ([ADR-0017](../adr/ADR-0017.md)). It imports only the standard library
+and `packaging`, no framework and nothing else from `rn_forge`, and no other
+kiln code imports it. It always fails in the same way:
+
+- It exits with 2 for bad input or usage, and with 1 when a check found a
+  problem. If a tool it runs fails, such as a test, a scan, `gh` or `git`, it
+  passes on that tool's exit status.
+- Each of its messages on stderr starts with `kiln-devops: `, after `::error::`
+  where GitHub should show it on the run.
+
+**Only in a `python-lib`.** `release` publishes the changed packages one by one,
+in dependency order ([ADR-0014](../adr/ADR-0014.md)). Attesting comes between
+building and publishing, so there are two commands, `ci:release:build` and
+`ci:release:publish`. The package's `CHANGELOG.md` section is its release notes,
+and its release is never marked "Latest", because no one package's release is
+the latest of the whole repository.
+[CI](../architecture/ci.md#python-lib-event-by-event) goes through each event.
+
+**Only in a `node-lib`** ([ADR-0015](../adr/ADR-0015.md)):
+
+- `validate` runs `task ci:validate`: the checks that do not use Nx, and your
+  own `[tasks.extra_refs]`. Nx's lint, test and build run on the projects the
+  change affects, in `test-local` on a GitHub runner or `test-cloud` on Nx
+  Cloud's machines. On your machine `task validate` still runs everything.
+- CI may call two Nx Cloud commands directly, `nx start-ci-run` and `nx fix-ci`.
+  The first runs before anything is installed, when a task would find no `nx`
+  to call. There is no other exception to the rule about `task`.
+- `release` pushes the tag with the token of a GitHub App. It publishes the
+  GitHub release last, once everything before it has worked. It publishes to
+  npm only with `[ci] release = "npm"`.
+- `release_group` under `[archetype]` decides whether the libraries release
+  together, as `v<version>`, or each alone, as `<project>-v<version>`.
+
+[CI](../architecture/ci.md#node-lib) explains how to choose between `test-local`
+and `test-cloud`, and what a release does step by step.
+
+### Publishing to PyPI
+
+This applies only to a `python-lib` with `[ci] release = "pypi"`. CI then does
+everything [`tag-exists`](#ci) does, but uploads each package to PyPI first. A
+published GitHub release therefore means that the version is on PyPI.
+
+- The upload is `uv publish --trusted-publishing always`, so there is no PyPI
+  token to store. It includes a PEP 740 attestation, a `*.publish.attestation`
+  file that `ci:release:sign` writes for each wheel and sdist. A version PyPI
+  already has is not uploaded again.
+- `verify-release` installs `name==version` from PyPI. It tries up to ten times,
+  because a new version takes a while to appear.
+- To try an upload, start the workflow by hand with `testpypi` set. It uploads
+  each package to test.pypi.org, unless that already has the version, and
+  creates no tag and no GitHub release.
+
+kiln cannot do the setup for you. Once per repository:
+
+1. Create two GitHub environments: `pypi` for releases, with `main` as its
+   deployment branch, and `testpypi` for trial uploads.
+1. On pypi.org and on test.pypi.org, add a trusted publisher for each package.
+   Name the workflow `ci.yml` and the environment. Do not name `_release.yml`,
+   because PyPI rejects an upload from a called workflow.
 
 ### A long-lived working branch
 
-A rendered `ci.yml` runs on pushes and pull requests to `main` only. A working
-branch that lives longer than one change is checked by a **draft pull request**
-from it into `main`:
+`ci.yml` runs only for pushes to `main` and pull requests into it, so a branch
+you work on for weeks would get no CI. Open a **draft pull request** from it
+into `main`:
 
-- it is opened when the branch is, and stays a draft until the branch's work is
-  ready to land;
-- CI and Sonar then run on every push to the branch, and no extra run is added;
-- `KILN_DOCTOR_FULL` follows `[ci] doctor_full`: under `default-branch` a pull
-  request run does not set it, because it is not a push to the default branch;
-- Dependabot still targets `main`, so the branch's lock is updated by hand;
-- the pull request is closed when the branch's work reaches `main`.
+- Open it with the branch, keep it a draft until the work is ready to land, and
+  close it when the work reaches `main`.
+- CI and Sonar then run on every push to the branch, with no extra run.
+- The full check, `KILN_DOCTOR_FULL`, follows `[ci] doctor_full`. With
+  `default-branch` it does not run here, because this is not a push to the
+  default branch.
+- Dependabot still opens its pull requests against `main`, so you update the
+  branch's lock file by hand.
 
 ### The releasing runbook
 
-- kiln owns `docs/runbooks/releasing.md` whole. It renders the page for the
-  archetype and the `[ci]` release settings, regenerates it, and `task lint`
-  fails on an edit in place. It renders only where kiln generates a release.
-- The page says what the generated pipeline does. It is written once, in kiln,
-  and changes in the same commit as the pipeline: `_release.yml`,
-  `_verify-release.yml`, the `version` verb, or the evidence page, which is a
-  listed step when `release-evidence` is on.
-- A repository's own release steps, those that depend on its registry,
-  dependencies or history, go in `docs/runbooks/releasing-repo.md`. kiln seeds
-  it once, never rewrites it, and the managed page links to it.
-- A wrong or missing generic step is fixed in kiln, or goes in
-  `releasing-repo.md` when it is the repository's own.
+How to release follows from the pipeline kiln generates, so kiln also writes the
+page that explains it, `docs/runbooks/releasing.md`. A copy that each repository
+kept by hand would go stale whenever the pipeline changed
+([ADR-0023](../adr/ADR-0023.md)).
+
+- kiln owns the whole page, and `task lint` fails if you edit it. It exists only
+  where kiln generates a release. kiln writes it for the archetype and the
+  `[ci]` release settings. With `release-evidence` on, it includes the step
+  for the evidence page, `security.md`, which records how a release's security
+  checks went.
+- Your own release steps, those that depend on your registry, dependencies or
+  history, go in `docs/runbooks/releasing-repo.md`. kiln creates that page
+  once and never rewrites it, and the managed page links to it.
+- If a general step is wrong or missing, fix it in kiln. In kiln, the page
+  changes in the same commit as what it describes: `_release.yml`,
+  `_verify-release.yml`, the `version` verb or the evidence page.
 
 ## 9. Configuration
 
-`.rn-forge/kiln/config.toml` is the one committed input
-([ADR-0004](../adr/ADR-0004.md)). It is a pydantic strict model; every failure
-is reported with its dotted path, never just the first. kiln owns its namespace
-under `.rn-forge/kiln/`; sibling directories under `.rn-forge/` belong to other
-tools and are ignored by kiln.
+You tell kiln what your repository is in one file, `.rn-forge/kiln/config.toml`.
+It is the only file you write by hand for kiln ([ADR-0004](../adr/ADR-0004.md)).
+It must state the file's format, a name, an owner and an archetype. State the
+version of kiln too: without `[kiln]`, `kiln doctor` warns, and the repository
+follows a branch of kiln that moves. This is all a `python-web-app` needs:
+
+```toml
+schema_version = 1
+
+[repository]
+name = "my-app"
+owner = "my-org"
+archetype = "python-web-app"
+
+[kiln]
+ref = "0123456789abcdef0123456789abcdef01234567"
+```
+
+Three archetypes need more, and `kiln new` writes it for them. The program in a
+`python-app` or `python-tool` needs `name` under [`[cli]`](#cli-and-lifecycle),
+and a `python-tool` also `product` under `[lifecycle]`, such as
+`"my_tool.product:PRODUCT"`. A `docs-site` needs `sonar = false` under `[ci]`.
+
+To change something, edit the file and run `task kiln:apply`. The keys are
+strict:
+
+- kiln checks the file every time it reads it. An unknown key is an error, and
+  so is a value of the wrong type, such as `port = "8080"`. kiln names every
+  key that breaks the schema, by its dotted path, and not only the first.
+- A few rules depend on what kiln would write, so `kiln apply` reports them and
+  not the first read. The tables below say which.
+- Under `.rn-forge/`, only `kiln/` is kiln's. Other folders there belong to
+  other tools.
+
+### A full example
+
+This is a `python-tool` with most of its keys set. The commented lines are
+optional, or for other archetypes.
 
 ```toml
 schema_version = 1
@@ -1405,9 +1483,7 @@ owner = "my-org"            # the GitHub owner; required, no default
 archetype = "python-tool"  # python-app | python-tool | python-lib
                            # python-web-api | python-web-app
                            # node-lib | docs-site
-                           # node-web-app   (deferred)
 description = "What this repository is."
-                           # optional; mkdocs.yml's site_description
 
 [kiln]
 ref = "0123456789abcdef0123456789abcdef01234567"  # the commit of kiln this repository runs
@@ -1415,40 +1491,43 @@ track = "v0.1.0"           # the release tag or branch it was taken from
 
 [docs]
 site_dir = ".docs-site"
-port = 8080                # the port `task docs:serve` listens on, on 127.0.0.1
-work = true                # false turns the work-item model off (section 2)
+port = 8080                # the port of `task docs:serve`
+work = true                # false turns the work items off (section 2)
+
+# [docs.mkdocs]            # additions to the mkdocs.yml kiln writes
+# extra_css = ["stylesheets/extra.css"]
 
 [ci]
-sonar = true               # docs-site takes only false, and `kiln new` writes it
-sonar_exclusions = []      # paths added to the archetype's own sonar.exclusions
+sonar = true
+sonar_exclusions = []      # paths Sonar skips
 sonar_coverage_exclusions = []
                            # paths Sonar counts but does not expect to have coverage
 release = "tag-exists"     # tag-exists | pypi | nx-dispatch | npm | none
-                           # npm: node-lib only; nx-dispatch plus an npm upload
-                           # pypi: python-lib only; tag-exists plus a PyPI upload (section 8)
-                           # nx-dispatch: node-lib only, and its default; tag-exists and pypi
-                           # are refused there. Unset, the archetype's default applies.
-                           # none: no release (node-lib renders no release or verify-release job);
-                           # docs-site takes only none, and its default is none
-
-# [[ci.checks.pip-audit.ignore]]   # optional: a vulnerability the audit accepts; a table
-# id = "PYSEC-0000-0000"           # only, never a boolean; id and reason are both
-# reason = "not reachable: we never parse untrusted input with it"   # required, ids unique
+                           # the archetype limits the choice
+doctor_full = "every-run"  # every-run | default-branch
 
 [ci.hooks]
 setup = ["./.github/actions/setup-node"]
-                           # optional: local composite actions the setup action runs as its
-                           # last steps; ./.github/actions/<name>, not setup, no repeats
+                           # your own actions, run at the end of kiln's setup action
 
-[[ci.jobs]]
+[[ci.jobs]]                # a job of your own, which calls your workflow after validate
 name = "golden-render"
 uses = "./.github/workflows/golden-render.yml"
 events = ["pull_request"]
-contents = "read"          # read | write; the job's contents permission, read by default
-                           # optional: a reusable-workflow call after validate; uses is
-                           # ./.github/workflows/<file>.yml, not ci.yml; name is kebab-case
-                           # and not a generated job's; events defaults to all three;
-                           # contents = "write" for a job that creates releases
+contents = "read"          # read | write
+required = true            # a failure stops the release and the merge
+scoped = false             # true skips the job on a change only to documentation
+
+[ci.checks]
+licenses = true            # or a table: { deny = ["GPL-*"], ignore = ["some-package"] }
+secret-scan = true
+scorecard = false
+umbrella-release = false
+release-evidence = false
+
+# [[ci.checks.pip-audit.ignore]]   # a vulnerability the audit accepts
+# id = "PYSEC-0000-0000"
+# reason = "not reachable: we never parse untrusted input with it"
 
 [tasks]
 includes = [{ namespace = "self", taskfile = "tasks/self.yml" }]
@@ -1460,38 +1539,41 @@ lint = ["self:check:dist"]
 "python:test" = "uv run pytest -q -p no:randomly"
 
 [archetype]                      # the keys below, by archetype
+# python-app, python-tool:
+# module = "rn_forge.agentkit"
+# packages = ["packages/my-parser"]
+# modules = { "packages/my-parser" = "my_org.parser" }
+# raw_imports = ["src/my_tool/adapters/process.py"]
+#
 # python-lib:
 # packages = ["packages/rn-forge-commons", "packages/rn-forge-django"]
-# import_contracts = "own"       # optional: "kiln" (default) renders the contracts; "own" leaves them to the repo
-# modules = { "packages/rn-forge-commons" = "rn_forge.commons" }  # optional: dotted import module; default is the path name with `-` as `_`
-
-# python-app, python-tool:
-# packages = []                  # internal-only; never published; the root package depends on each
-# raw_imports = []               # optional: file globs allowed to import a module pykit replaces (TID251)
-# module = "rn_forge.agentkit"   # optional: dotted import module; default is the repository name with '-' as '_'
+# modules = { "packages/rn-forge-commons" = "rn_forge.commons" }
+# raw_imports = []
+# import_contracts = "own"       # kiln | own
 #
-# python-web-api:
-# packages = []                  # internal-only; never published; the API depends on each
+# python-web-api, and python-web-app:
+# packages = []
+# modules = {}
+# raw_imports = []
 # backend = "fastapi"            # fastapi (shipped) | django (untested)
 # api_dir = "apps/api"
-# api_port = 8000                # the API dev server's port
+# api_port = 8000
 #
-# python-web-app:
-# packages = []                  # internal-only; never published; the API depends on each
-# backend = "fastapi"            # fastapi (shipped) | django (untested)
+# python-web-app only:
 # frontend = "angular"           # angular (shipped) | react | svelte (untested)
-# api_dir = "apps/api"
 # web_dir = "apps/web"
-# api_port = 8000                # the API dev server's port
-# web_port = 4200                # the frontend dev server's port; differs from api_port
+# web_port = 4200
+#
+# node-lib:
+# release_group = "fixed"        # fixed | independent
 
-[cli]                            # shared CLI design; read by rn-forge-cli, not by kiln
+[cli]                            # the command line; read by rn-forge-cli
 name = "my-tool"
 help = "What this tool does."
 distribution = "my-tool"
 # extend = "my_tool.cli:root"          # options on the root command; also on a [[cli.commands]] entry
 
-[lifecycle]                      # python-tool only; read by rn-forge-tooling, not by kiln
+[lifecycle]                      # python-tool only; read by rn-forge-tooling
 product = "my_tool.product:PRODUCT"
 # extend = "my_tool.cli:self_group"    # options on `self`, run before any verb
 
@@ -1501,76 +1583,300 @@ product = "my_tool.product:PRODUCT"
 # target = "my_tool.lifecycle:repair"  # adds `self repair`
 ```
 
-kiln copies `[cli]` and `[lifecycle]` into the package's `cli.toml` as written,
-`extend` and `[lifecycle.commands.<name>]` included, and does not validate them:
-`rn-forge-cli` and `rn-forge-tooling` refuse a bad entry, naming the key.
+### Every key
 
-`--backend` and `--frontend` map to the matching keys under `[archetype]`,
-validated by the archetype's own model. They select an implementation library,
-never a topology ([ADR-0005](../adr/ADR-0005.md)): a pnpm-managed Nx workspace —
-Nx's own documented shape — is what the `-app` archetypes mean, and the presence
-of a separate frontend package is what separates `python-web-app` from
-`python-web-api`. A flag value without a golden repo, or an archetype or flag
-value with no adopter, is `untested`: `kiln new` refuses it without
-`--allow-untested`.
+"Required" means that kiln refuses the file without it. A change to any of them
+takes effect at the next `task kiln:apply`, unless the table says otherwise.
 
-The archetype selects the toolchain and which components exist. Reject a backend
-or frontend selector when that archetype has no corresponding component, and
-reject implementations outside its supported values. `frontend = "none"` cannot
-turn a web app into an API-only repo. There is no `framework` alias,
-`web_runner`, `stack`, or separate `runtime` selector. Additional ecosystems
-such as Java require new archetypes; none is planned.
+| Key | Accepts | Default | What it does |
+| -- | -- | -- | -- |
+| `schema_version` | a whole number | required | The version of this file's format, currently 1. `kiln upgrade` raises it, so do not edit it by hand. |
+
+#### `[repository]`
+
+| Key | Accepts | Default | What it does |
+| -- | -- | -- | -- |
+| `name` | text | required | The repository's name, which also names its package. If you change it, the files kiln generates follow, but the files it wrote once keep the old name, such as `[project] name` in `pyproject.toml` and `<name>.code-workspace`. |
+| `owner` | text | required | The GitHub user or organisation. It is part of every full URL kiln writes, for the docs site and for each published package, and it is the Sonar organisation. |
+| `archetype` | a shipped name in [the catalogue](#archetype-catalogue) | required | The kind of repository. Changing it changes most generated files, but kiln does not move your code. |
+| `description` | text | `<name> — architecture, guides, and API reference.` | One sentence about the repository, used as `site_description` in `mkdocs.yml`. |
+
+#### `[kiln]`
+
+The table is optional, so that kiln's own repository can leave it out. In any
+other repository `kiln doctor` warns when it is missing (`kiln.pin-missing`).
+
+| Key | Accepts | Default | What it does |
+| -- | -- | -- | -- |
+| `ref` | a full 40-character commit SHA, or a release tag `v<x.y.z>` | required in this table | The kiln this repository runs, on your machine and in CI. kiln refuses a branch name, because a branch moves. Move the ref with `task kiln:pin` or `task kiln:upgrade`, which turn a branch or tag into its commit. |
+| `track` | a branch or a release tag | none | Where the commit came from. `task kiln:upgrade` follows it when you give no ref. It is allowed only when `ref` is a SHA. |
+
+#### `[docs]`
+
+| Key | Accepts | Default | What it does |
+| -- | -- | -- | -- |
+| `site_dir` | a path | `".docs-site"` | Where MkDocs builds the site. git ignores the folder and `task clean` removes it. |
+| `port` | 1 to 65535 | `8080` | The port of `task docs:serve`, on 127.0.0.1. |
+| `work` | `true`, `false` | `true` | Whether kiln manages epics, stories and releases as pages ([the work-item switch](#the-work-item-switch)). |
+
+#### `[docs.mkdocs]`
+
+These keys add to the `mkdocs.yml` that kiln writes, which you cannot edit. None
+is set by default. The navigation is not here, because it comes from
+`docs/_areas.yml`.
+
+| Key | Accepts | What it does |
+| -- | -- | -- |
+| `plugins` | a list of names or tables | Adds plugins after kiln's own. |
+| `markdown_extensions` | a list of names or tables | Adds Markdown extensions after kiln's own. |
+| `theme` | a table | Adds keys under `theme:`. kiln refuses `name`, `features` and `palette`, because it sets them. |
+| `extra` | a table | Becomes `extra:`. |
+| `extra_css` | a list of paths | Becomes `extra_css:`. |
+| `extra_javascript` | a list of paths or tables | Becomes `extra_javascript:`. |
+
+#### `[ci]`
+
+| Key | Accepts | Default | What it does |
+| -- | -- | -- | -- |
+| `sonar` | `true`, `false` | `true` | Whether CI runs a Sonar analysis. `false` removes the job and `sonar-project.properties`, and is the only value for a `docs-site`. |
+| `sonar_exclusions` | a list of paths | `[]` | Paths Sonar skips, added to those the archetype already excludes. An entry may not be empty or hold a comma or a line break. |
+| `sonar_coverage_exclusions` | a list of paths, with the same limits | `[]` | Paths Sonar counts but does not expect to have coverage. |
+| `release` | a release mode, below | by archetype | How CI publishes a release, if at all. |
+| `doctor_full` | `"every-run"`, `"default-branch"` | `"every-run"` | When CI runs [`kiln doctor --full`](#6-what-kiln-doctor-full-adds): on every run, or only on a push to the default branch and when you start CI by hand. |
+
+The archetype decides which *release modes* you can choose, and kiln refuses any
+other:
+
+| `release` | Allowed in | What CI does |
+| -- | -- | -- |
+| `"tag-exists"` | the Python archetypes, as their default | Creates a GitHub release and its tag when the version has none yet. |
+| `"pypi"` | `python-lib` | The same, after [uploading to PyPI](#publishing-to-pypi). |
+| `"nx-dispatch"` | `node-lib`, as its default | Tags the version and creates a GitHub release. |
+| `"npm"` | `node-lib` | The same, and publishes to npm by trusted publishing. |
+| `"none"` | every archetype; the only choice for a `docs-site` | Nothing. There is no `release` or `verify-release` job. |
+
+#### `[ci.hooks]`
+
+| Key | Accepts | Default | What it does |
+| -- | -- | -- | -- |
+| `setup` | a list of `./.github/actions/<name>` | `[]` | Your own local actions. kiln's setup action runs them last, so every job that uses it gets them. A name has only lower-case letters, digits and hyphens. You may not repeat one or name kiln's own `setup`. |
+
+#### `[[ci.jobs]]`
+
+Each entry adds a job that calls a workflow of yours after `validate`.
+
+| Key | Accepts | Default | What it does |
+| -- | -- | -- | -- |
+| `name` | a kebab-case name | required | The job's name. It must be unique, and not the name of a job kiln generates. |
+| `uses` | `./.github/workflows/<file>.yml` | required | The workflow to call. It may not be `ci.yml`. The `ci-hooks` check also reports a file that is missing, that has no `workflow_call` trigger, or that is one of kiln's own `_<stage>.yml` files. |
+| `events` | one or more of `"pull_request"`, `"push"`, `"workflow_dispatch"` | all three | The events the job runs on. |
+| `contents` | `"read"`, `"write"` | `"read"` | The job's `contents` permission. Use `"write"` for a job that creates releases. |
+| `required` | `true`, `false` | `true` | Whether a failure of the job stops the release and, once you have [made `ci-ok` a required check](../runbooks/releasing.md#one-time-setup) on GitHub, the merge. |
+| `scoped` | `true`, `false` | `false` | Whether a change only to documentation skips the job. `kiln apply` refuses `true` in a `docs-site`. |
+
+#### `[ci.checks]`
+
+You can switch only these checks. kiln refuses the name of any other, because it
+is always on or follows from the repository.
+
+| Key | Accepts | Default | What it does |
+| -- | -- | -- | -- |
+| `licenses` | `true`, `false`, or a table | `true` | Fails on a dependency with a denied licence. |
+| `licenses.deny` | a list of licences; `*` matches any text | `["GPL", "GPL-*", "AGPL", "AGPL-*", "UNKNOWN"]` | The licences to refuse. Your list replaces the default one. |
+| `licenses.ignore` | a list of package names | `[]` | Packages the licence check skips. |
+| `secret-scan` | `true`, `false` | `true` | Searches the git history for leaked secrets. |
+| `scorecard` | `true`, `false` | `false` | Runs OpenSSF Scorecard every week. For public repositories only. |
+| `umbrella-release` | `true`, `false` | `false` | Creates one GitHub release for the newest release page, under `docs/releases/`, whose status is `shipped`. |
+| `release-evidence` | `true`, `false` | `false` | Records the result of each security check behind a release. |
+| `pip-audit.ignore` | a list of tables, each with `id` and `reason` | `[]` | Vulnerabilities that `pip-audit` accepts. It is always on, so it takes this table and never `true` or `false`. kiln has no such list for `pnpm audit`. |
+
+- In `pip-audit.ignore` both keys are required. `id` is the advisory's ID
+  (`PYSEC-…`, `GHSA-…` or `CVE-…`), and you may list each one once. `reason`
+  says why you accept it, and may not be empty. There is no expiry date: an
+  entry holds until you remove it.
+- `kiln apply` refuses `umbrella-release` and `release-evidence` with
+  `[ci] release = "none"` or `[docs] work = false`, because they need a
+  release and its page.
+
+[CI](../architecture/ci.md#cichecks) says more about what each one does.
+
+#### `[tasks]`
+
+[Extending the surface](../architecture/tasks.md#extending-the-surface) has an
+example of each.
+
+| Key | Accepts | Default | What it does |
+| -- | -- | -- | -- |
+| `includes` | a list of tables, each with `namespace` and `taskfile` | `[]` | Connects task files of your own. `namespace` is the name before the colon and may not be one kiln generates, such as `python` or `ci`. `taskfile` is the path from the repository root. kiln creates the file if it is missing. |
+| `extra_refs` | a table: a root verb, and the list of tasks it also calls | `{}` | Adds your tasks to a root verb. The key is one of the eleven, so not `dev`. A verb the archetype does not have is ignored. Each task is a root verb, or is in a namespace that kiln generates or that you include. |
+| `command_overrides` | a table: a task, and its new command | `{}` | Replaces the shell line of one task. `kiln apply` refuses a task you cannot override and lists those you can. |
+
+#### `[archetype]`
+
+What this table accepts depends on the archetype, and kiln refuses a key that
+yours does not have. A `docs-site` has none.
+
+| Key | Archetypes | Accepts | Default | What it does |
+| -- | -- | -- | -- | -- |
+| `packages` | the Python archetypes | a list of folders | `[]` | The packages in the workspace. Add one with `kiln generate package`, which also creates its files. In a `python-lib` they are what you publish. In the others they are internal and never published, and the root package or the API depends on each. There an entry must be `packages/<kebab-name>`. |
+| `modules` | the Python archetypes | a table: an entry of `packages`, and a dotted module | `{}` | The import name of a package, where it is not the folder's name with `-` as `_`. |
+| `raw_imports` | the Python archetypes | a list of file patterns | `[]` | Files that may import [a module that pykit, rn-forge's shared Python libraries, replaces](#4-the-import-boundary). |
+| `module` | `python-app`, `python-tool` | a dotted module | the repository's name with `-` as `_` | The import name of the main package. |
+| `import_contracts` | `python-lib` | `"kiln"`, `"own"` | `"kiln"` | Who writes [the import contracts](#4-the-import-boundary). With `"own"`, kiln's block holds only the list of root packages. |
+| `backend` | `python-web-api`, `python-web-app` | `"fastapi"`, `"django"` | `"fastapi"` | The API framework. |
+| `api_dir` | `python-web-api`, `python-web-app` | a path not in `packages` | `"apps/api"` | The API's folder. Changing it does not move your code. |
+| `api_port` | `python-web-api`, `python-web-app` | 1 to 65535 | `8000` | The port of the API's dev server. |
+| `frontend` | `python-web-app` | `"angular"`, `"react"`, `"svelte"` | `"angular"` | The frontend framework. |
+| `web_dir` | `python-web-app` | a path | `"apps/web"` | The frontend's folder. Changing it does not move your code. |
+| `web_port` | `python-web-app` | 1 to 65535, but not `api_port` | `4200` | The port of the frontend's dev server. |
+| `release_group` | `node-lib` | `"fixed"`, `"independent"` | `"fixed"` | Whether the libraries [release together or each alone](#8-ci-shape). `kiln new` also writes it into `nx.json`, which is yours, so if you change it later you edit that file by hand. |
+
+#### `[cli]` and `[lifecycle]`
+
+These two tables describe your own program's command line. Two rn-forge
+libraries read them, `rn-forge-cli` and `rn-forge-tooling`, and they refuse a
+bad entry and name the key. kiln does not check what is inside.
+
+| Key | What it does |
+| -- | -- |
+| `[cli] name`, `help`, `distribution` | The program's name, its help text, and the installed package whose version `--version` prints. |
+| `[[cli.commands]]` | One command: its `name`, and as `target` the function that runs it. |
+| `[lifecycle] product` | For a `python-tool`, the object that describes how it installs itself. |
+| `extend` | A function that adds options. Use it in `[cli]`, `[lifecycle]`, a `[[cli.commands]]` entry or `[lifecycle.commands.<name>]`. |
+| `[lifecycle.commands.<name>] target` | Adds a command of your own under `self`. |
+
+- In a `python-tool`, kiln copies both tables into the package's `cli.toml` as
+  you wrote them. A `python-app` reads `[cli]` from `config.toml` itself.
+
+### Shipped and untested choices
+
+kiln accepts some values that nobody has used yet. It marks those `untested`: an
+archetype that no repository uses, or a flag value that no repository uses or
+that has no golden repository, one kiln generates to prove that it works.
+
+| Choice | Shipped | `untested` |
+| -- | -- | -- |
+| archetype | `python-app`, `python-tool`, `python-lib`, `python-web-app`, `node-lib`, `docs-site` | `python-web-api` |
+| `backend` | `fastapi` | `django`, which has no starter code |
+| `frontend` | `angular` | `react`, `svelte` |
+
+`kiln new` refuses `--archetype`, `--backend` or `--frontend` with an untested
+value unless you also pass `--allow-untested`. It does not look for one in the
+file you give with `--config`. For `react` and `svelte` kiln has nothing that
+creates the workspace, so `kiln new` fails even with `--allow-untested`.
+
+**What the flags may choose.** `--backend` and `--frontend` set the keys of the
+same name under `[archetype]`. They choose a library, never the shape of the
+repository ([ADR-0005](../adr/ADR-0005.md)). The archetype alone decides the
+toolchain and which parts exist. A separate frontend package is what makes a
+`python-web-app` different from a `python-web-api`, and its workspace is Nx,
+managed by pnpm, in the layout Nx documents.
+
+- kiln refuses a backend or frontend where the archetype has no such part, and
+  any value not in the table. You cannot turn a web app into an API with
+  `frontend = "none"`.
+- There is no `framework`, `web_runner`, `stack` or `runtime` key.
+- Another ecosystem, such as Java, would need new archetypes. None is planned.
 
 ### The command set
 
-The root commands are `new`, `apply`, `upgrade`, `configure`, `diff`, `doctor`,
-`generate docs`, `generate package` and `prompt`. The installed tool is managed
-under `self`: `install`, `upgrade`, `uninstall`, `cleanup`, `status` and
-`doctor`. The root `--version` flag shows the version. `apply` rewrites
-`config.toml` as kiln renders it, the comments and defaults, and changes no key
-set by hand. `diff` takes the files to show; `diff --old <path>` compares with
-another checkout and takes none. `upgrade --pin-only` moves only the pin, and
-`upgrade` runs the target's `repo-upgrade`, a hidden command whose name and
-options stay stable. Every answer a command asks for has a flag or a
-`config.toml` key, and without a terminal a missing value fails naming its flag.
+The root commands act on a repository, and the ones under `self` on the kiln
+installed on your machine ([ADR-0022](../adr/ADR-0022.md)):
+
+```text
+kiln       new  apply  upgrade  configure  diff  doctor  generate docs  generate package  prompt
+kiln self  install  upgrade  uninstall  cleanup  status  doctor
+```
+
+- `kiln --version` prints the version.
+- `kiln diff` takes the files to show, or none for all of them.
+  `kiln diff --old <path>` compares with another checkout instead, and takes
+  no files.
+- `kiln upgrade --pin-only` moves only the pin. Without it, the kiln you are
+  moving to does the upgrade, through a hidden command, `repo-upgrade`, whose
+  name and options stay stable.
+- Whatever a command asks you, you can also give as a flag or a `config.toml`
+  key. Without a terminal, a missing value is an error that names the flag.
 
 ### A sparse configuration
 
-`config.toml` holds the repository's choices as active keys. Every other key is
-written commented out, with its description and kiln's current default, and
-follows the running kiln: a kiln upgrade that changes a default reaches it with
-no config change. `kiln new` makes active only the values that differ from the
-defaults; a key set by hand stays active even when it equals the default. A key
-whose default is resolved from other keys, such as `ci.release`, is written
-commented with the value it resolves to.
+If the file listed every default as though you had chosen it, a better default
+in a newer kiln would never reach you. So only your own choices are active keys.
+kiln writes every other key commented out, with its description and the default
+of the kiln you run, and that default changes when kiln's does.
 
-`kiln new --config <path>` reads a local `config.toml` as the repository's
-starting choices, under the flags, and does not record it. **Lists replace**: a
-flag that sets a list owns the whole list.
+- `kiln new` makes active only the values that differ from the defaults.
+- A key you set by hand stays active, even if it equals the default.
+- For a key whose default depends on others, such as `ci.release`, the comment
+  shows the value it works out to.
 
-| Command | Reads | Writes |
+| Command | Reads | Writes to `config.toml` |
 | -- | -- | -- |
-| `kiln apply` | only the committed `config.toml` | `config.toml` as kiln renders it: the comments and commented defaults |
-| `kiln doctor`, `kiln diff` | only the committed `config.toml` | — |
-| `kiln upgrade [REF]` (`task kiln:upgrade`) | the committed `config.toml`, with the target kiln's schema and defaults | `config.toml` re-rendered with the same keys active, at the target's `schema_version`; then applies, formats and validates; a failure restores the previous pin, files and locks |
+| `kiln apply` | only the committed file | the comments and commented defaults, never a key you set |
+| `kiln doctor`, `kiln diff` | only the committed file | nothing |
+| `kiln upgrade [REF]` (`task kiln:upgrade`) | the committed file, with the newer kiln's schema and defaults | the pin, the new `schema_version` and the newer comments; the same keys stay active |
 
-`kiln configure [PREFIX]` asks for each key on a terminal, previews the change
-and applies it; it writes nothing a hand edit and `kiln apply` could not.
+After that, `kiln upgrade` applies, formats and validates. If a step fails, it
+restores the previous pin, files and locks. Only `--force` keeps an upgrade
+whose setup, formatting or validation failed.
 
-Every load validates against the running kiln's schema; a config written by a
-newer kiln is refused with the version it needs.
+**Starting from a file.** `kiln new --config <path>` takes a local `config.toml`
+as the repository's first choices, and does not record where they came from.
+Flags win over the file. A list is replaced, never merged, so whichever sets a
+list last sets all of it. For a `python-app` or `python-tool`, `kiln new` writes
+the name, help, distribution and commands of `[cli]` itself, over the ones in
+your file.
+
+**Being asked.** `kiln configure [PREFIX]` asks for keys one by one on a
+terminal, shows what would change and applies it. A prefix such as `ci` limits
+the questions. It asks only for keys with a simple value or a list of them, so
+you edit the tables by hand, and it leaves out `schema_version`, the
+repository's name, `[kiln]`, `[cli]` and `[lifecycle]`.
+
+**Files from another version.** kiln refuses a `config.toml` whose
+`schema_version` is newer than it understands, and says which version the file
+needs. If the version is older but the file is still valid, kiln reads it and
+tells you to run `task kiln:upgrade`.
 
 ## 10. kiln's architecture baseline
 
-kiln renders its architecture records under `docs/adr/kiln/`, as decided in
-[ADR-0010](../adr/ADR-0010.md); the conditions below say which apply where.
-Record IDs are global and are never renumbered or reused. A repository departs
-from a record through an ADR of its own naming it. ARCH-0001 and ARCH-0002 apply
-to `python-app`, `python-tool` and the API member of the web archetypes,
-ARCH-0003 applies to `python-lib`, ARCH-0004 applies to the FastAPI cells
-(`python-web-api` and `python-web-app` with `backend = "fastapi"`), ARCH-0005
-applies to `python-web-app` with `backend = "fastapi"`, ARCH-0006 applies to
-every non-workspace repository with a `[cli]` table, and `node-lib` has none.
-The `dependencies-point-inward` contract in `.importlinter` renders for every
-repository with one root package: not for a workspace, `node-lib` or
+The rest of this standard is about what surrounds your code. The *architecture
+baseline* is about the code itself: a few design decisions, such as where a
+program may read a file or call a service, that hold whatever the product does.
+They are for the person or agent who writes a repository's Python product, so
+that the first feature starts from a stated design. kiln writes those that fit
+your repository into `docs/adr/kiln/`, and each one binds until your repository
+records a decision to depart from it ([ADR-0010](../adr/ADR-0010.md)).
+
+| Record | What it decides | Applies to |
+| -- | -- | -- |
+| ARCH-0001 | Dependencies point inward, and I/O lives at the edges | `python-app`, `python-tool`, and the API of a `python-web-api` or `python-web-app` |
+| ARCH-0002 | Errors, settings and logs each cross one boundary | the same |
+| ARCH-0003 | A library's surface is explicit, and importing it does nothing else | `python-lib` |
+| ARCH-0004 | HTTP is an adapter at the edge | `python-web-api` and `python-web-app`, with `backend = "fastapi"` |
+| ARCH-0005 | The API schema is the contract between backend and frontend | `python-web-app`, with `backend = "fastapi"` |
+| ARCH-0006 | Commands are a package, with one module per command or group | any repository with a `[cli]` table, except a `python-lib` |
+
+A `node-lib` or `docs-site` has no Python product, so it normally gets none.
+
+**Departing from a record.** kiln owns these files, so do not edit one:
+`task lint` would report it. Write a decision record of your own in `docs/adr/`.
+Name the record, the part you replace and why. If a record is wrong for every
+repository, change it in kiln.
+
+**Citing a record.** Its ID is the same in every repository. kiln never
+renumbers one or uses it again.
+
+**What is checked.** Part of the baseline is enforced by contracts in
+`.importlinter`. The one for ARCH-0001, `dependencies-point-inward`, is in every
+repository with one main Python package, so not in a `python-lib`, `node-lib` or
 `docs-site`.
+[The architecture baseline](../architecture/generator.md#the-architecture-baseline)
+describes the others and what is left to review.
+
+If you depart from a record that has a contract, `task lint` fails. You cannot
+exempt a single import, because the contract is in kiln's block. You can only
+stop running the whole contract: override `python:lint:imports` under
+[`[tasks.command_overrides]`](#tasks) with `uv run lint-imports` and a
+`--contract <id>` for each one to keep. A contract kiln adds later then does not
+run until you list it.

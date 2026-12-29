@@ -99,17 +99,24 @@ def test_the_reference_names_the_cli_extension_keys() -> None:
     assert '# extend = "my_tool.cli:root"' in text
 
 
+def _config_examples() -> tuple[str, str]:
+    """The configuration section's smallest and full examples."""
+    smallest, full = re.findall(r"```toml\n(.*?)```", _section(9), re.DOTALL)
+    return smallest, full
+
+
 def _config_example() -> str:
-    section = REFERENCE.read_text(encoding="utf-8").split("## 9. Configuration")[1]
-    return section.split("```toml\n")[1].split("```")[0]
+    return _config_examples()[1]
 
 
 def _config_document() -> dict[str, object]:
     return DocumentUtils.loads(_config_example(), ConfigFormat.TOML)
 
 
-def test_the_config_example_loads() -> None:
-    ConfigManager().validate(_config_document(), source="x")
+def test_the_config_examples_load() -> None:
+    for example in _config_examples():
+        document = DocumentUtils.loads(example, ConfigFormat.TOML)
+        ConfigManager().validate(document, source="x")
 
 
 def test_the_config_example_s_cli_tables_load() -> None:
