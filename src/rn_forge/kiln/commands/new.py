@@ -12,7 +12,7 @@ from rn_forge.commons.lang.collections import DictUtils
 from rn_forge.commons.runtime.console import console
 
 from rn_forge.kiln import archetypes
-from rn_forge.kiln.commands import ask, output
+from rn_forge.kiln.commands import ask, output, staging
 from rn_forge.kiln.commands.choices import flag_layer, refuse_unsupported
 from rn_forge.kiln.commands.packages import add_package
 from rn_forge.kiln.composition import catalog, cycle, tooling
@@ -32,7 +32,7 @@ from rn_forge.kiln.modules.python import scaffold as python_scaffold
 from rn_forge.kiln.modules.python import starter as python_starter
 from rn_forge.kiln.utils import printing
 
-__all__ = ["STAGING", "new", "resolve_config"]
+__all__ = ["new", "resolve_config"]
 
 
 def new(
@@ -66,7 +66,8 @@ def new(
     produce, and writes nothing. With `--yes`, writes `config.toml`, scaffolds
     the tree and applies it. A `python-lib` config's `packages`
     are then generated in order, as `kiln generate package` would; if any
-    fails, DIRECTORY is not created.
+    fails, DIRECTORY is not created. The tree is built in `.staging/<name>/`,
+    which is removed after a success and kept after a failure.
 
     `--backend` and `--frontend` are omitted (left `None`) unless given, so a
     config-selected value or the archetype's own default survives; passing
@@ -151,7 +152,7 @@ def new(
     if directory.exists() and any(directory.iterdir()):
         raise AppException("{} is not empty", directory)
 
-    workspace = _stage(directory.name)
+    workspace = staging.stage(directory.name)
     catalog.write(workspace, bare)
     if resolved.manifest.python_product:
         raw_backend = workspace.parent / "backend"
@@ -190,6 +191,7 @@ def new(
     # Last, so a failed run leaves no repository; the file linters need a root.
     run("git-init", "git", "init", "-q", cwd=directory)
     cycle.record_scaffolded(directory)
+    staging.remove(workspace)
     rows = output.change_rows(result.changes)
     _report(directory, resolved, rows)
     printing.success("Created {}", directory)
@@ -287,27 +289,3 @@ def _report(directory: Path, config: KilnConfig, rows: list[dict[str, str]]) -> 
             printing.info("{} {} {}", row["key"], row["kind"], row["action"])
 
     output.emit(payload, text)
-
-
-STAGING = ".staging"
-"""Where `kiln new` builds a repository, beneath the invocation directory."""
-
-
-def _stage(name: str) -> Path:
-    """Create `.staging/<name>/{backend,frontend,workspace}`; return `workspace`.
-
-    Staging is review state: it is never reused, cleaned or moved here.
-
-    Raises:
-        AppException: `.staging/<name>/` already exists.
-    """
-    staging = Path.cwd() / STAGING
-    run = staging / name
-    if run.exists():
-        raise AppException("{} already exists; staging is never reused", run)
-    staging.mkdir(exist_ok=True)
-    # Anchor the rule so Nx's scanner does not ignore every descendant file.
-    (staging / ".gitignore").write_text("/*\n", encoding="utf-8")
-    for part in ("backend", "frontend", "workspace"):
-        (run / part).mkdir(parents=True)
-    return run / "workspace"

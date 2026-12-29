@@ -81,6 +81,9 @@
 
 ### Changed
 
+- **`kiln new` removes its working copy after a success.** It used to leave
+  `.staging/<name>/` behind, and you had to delete it before you could use the
+  name again. A failed run still keeps it.
 - **`kiln new` keeps the program name and help of your `--config` file.** The
   `[cli] name` and `help` of a `python-app` or `python-tool` used to be
   replaced. The program now runs, and a tool installs, under that name. kiln

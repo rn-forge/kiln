@@ -38,8 +38,9 @@ task setup
 ```
 
 kiln builds the repository in a folder named `.staging/`, inside the directory
-you ran the command from, and leaves that copy there. Delete that folder once
-the new repository looks right, because kiln refuses to use the same copy twice.
+you ran the command from, and removes that copy once the repository is complete.
+If a run fails, `.staging/my-repo/` stays so you can see how far it got, and you
+delete it before you use the name again.
 
 Install the tools, then make the first commit. Commit after `task setup`,
 because it writes `uv.lock`, which CI needs.

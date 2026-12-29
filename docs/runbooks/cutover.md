@@ -243,9 +243,10 @@ How you treat a file depends on its *class*. The first four are
 
 1. **Rebuild the reference and re-run the overlay.** Move `[kiln] ref` in your
    config to the kiln that has the absorbed work, and rebuild the reference as
-   in step 1. First delete the old reference and the `.staging/<name>/` folder
-   beside it, because `kiln new` refuses to run while either exists. Then take
-   the cutover branch back to the formatted commit.
+   in step 1. First delete the old reference, and the `.staging/<name>/`
+   folder beside it if a failed run left one, because `kiln new` refuses to
+   run while either exists. Then take the cutover branch back to the formatted
+   commit.
 
     **This throws the last overlay away.** You lose:
 

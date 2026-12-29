@@ -163,7 +163,6 @@ def render_cell(cell: Cell, dest: Path, kiln_cmd: list[str]) -> None:
             _require([*kiln_cmd, "generate", "package", package], built)
     if built != dest:
         built.rename(dest)
-    shutil.rmtree(dest.parent / ".staging", ignore_errors=True)
 
 
 def _remove(path: Path, attempts: int = 3) -> None:

@@ -1,15 +1,18 @@
-"""`kiln new`: staging, retention and the git repository it leaves."""
+"""`kiln new`: staging, removal and the git repository it leaves."""
 
 from __future__ import annotations
 import inspect
 import json
 import os
 import pytest
+import shutil
 import subprocess
 from pathlib import Path
 from rn_forge.commons.exceptions import AppException
+from rn_forge.commons.fs.paths import PathUtils
 from rn_forge.commons.runtime.console import OutputMode, console
 from rn_forge.kiln.commands.new import new
+from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.instructions import scaffold as instructions_scaffold
 from tests.conftest import new_repo
 from typing import Any
@@ -37,28 +40,113 @@ def _hashes(root: Path) -> dict[str, bytes]:
     }
 
 
-def test_success_retains_staging_and_target_equals_workspace(
-    tmp_path: Path,
+def _fail_at_the_last_step(monkeypatch: pytest.MonkeyPatch) -> None:
+    def boom(*_args: object) -> None:
+        raise AppException("boom")
+
+    monkeypatch.setattr(cycle, "record_scaffolded", boom)
+
+
+def _new_that_fails_at_the_last_step(
+    target: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _fail_at_the_last_step(monkeypatch)
+    with pytest.raises(AppException, match="boom"):
+        new_repo(target, archetype=ArchetypeName.PYTHON_TOOL, yes=True)
+
+
+def test_success_removes_the_working_copy(tmp_path: Path) -> None:
+    new_repo(tmp_path / "demo", archetype=ArchetypeName.PYTHON_TOOL, yes=True)
+
+    assert not (tmp_path / ".staging" / "demo").exists()
+    assert not (tmp_path / ".staging").exists()
+
+
+def test_target_equals_workspace(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     target = tmp_path / "out" / "demo"
+    workspace = tmp_path / ".staging" / "demo" / "workspace"
+    staged: dict[str, bytes] = {}
+    copytree = shutil.copytree
+
+    def record(src: Any, *args: Any, **kwargs: Any) -> Any:
+        if Path(src) == workspace:
+            staged.update(_hashes(workspace))
+        return copytree(src, *args, **kwargs)
+
+    monkeypatch.setattr(shutil, "copytree", record)
     new_repo(target, archetype=ArchetypeName.PYTHON_TOOL, yes=True)
 
-    run = tmp_path / ".staging" / "demo"
-    assert all((run / part).is_dir() for part in ("backend", "frontend", "workspace"))
-    assert (run / "backend" / "pyproject.toml").is_file()
     state = STATE_PATH.as_posix()
-    staged, final = _hashes(run / "workspace"), _hashes(target)
+    final = _hashes(target)
     # `new` records the scaffolded list in the target's state.json last.
     for hashes in (staged, final):
         document = json.loads(hashes[state])
         document["metadata"].pop("scaffolded", None)
         hashes[state] = json.dumps(document, sort_keys=True).encode()
     assert staged == final
-    assert (tmp_path / ".staging" / ".gitignore").read_text(encoding="utf-8") == "/*\n"
 
 
-def test_workspace_holds_only_reconciled_files(tmp_path: Path) -> None:
+def test_another_runs_working_copy_is_kept(tmp_path: Path) -> None:
+    other = tmp_path / ".staging" / "other" / "keep"
+    other.parent.mkdir(parents=True)
+    other.write_text("review state", encoding="utf-8")
+
     new_repo(tmp_path / "demo", archetype=ArchetypeName.PYTHON_TOOL, yes=True)
+
+    assert other.read_text(encoding="utf-8") == "review state"
+    assert (tmp_path / ".staging" / ".gitignore").read_text(encoding="utf-8") == "/*\n"
+    assert not (tmp_path / ".staging" / "demo").exists()
+
+
+def test_a_copy_that_cannot_be_removed_is_a_warning(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    run = tmp_path / ".staging" / "demo"
+    delete = PathUtils.delete
+
+    def refuse(path: str | Path, **kwargs: Any) -> None:
+        if Path(path) == run:
+            raise OSError("busy")
+        delete(path, **kwargs)
+
+    monkeypatch.setattr(PathUtils, "delete", staticmethod(refuse))
+    target = tmp_path / "demo"
+    new_repo(target, archetype=ArchetypeName.PYTHON_TOOL, yes=True)
+
+    assert (target / ".git").is_dir()
+    assert (target / "pyproject.toml").is_file()
+    captured = capsys.readouterr()
+    # The console wraps long lines.
+    printed = (captured.out + captured.err).replace("\n", "")
+    assert f"Could not remove {run}" in printed
+
+
+def test_a_failure_after_the_copy_keeps_the_working_copy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _new_that_fails_at_the_last_step(tmp_path / "demo", monkeypatch)
+
+    assert (tmp_path / ".staging" / "demo" / "workspace").is_dir()
+
+
+def test_a_name_can_be_used_again_after_a_success(tmp_path: Path) -> None:
+    target = tmp_path / "demo"
+    new_repo(target, archetype=ArchetypeName.PYTHON_TOOL, yes=True)
+    target.rename(tmp_path / "moved")
+
+    new_repo(target, archetype=ArchetypeName.PYTHON_TOOL, yes=True)
+
+    assert (target / "pyproject.toml").is_file()
+
+
+def test_workspace_holds_only_reconciled_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _new_that_fails_at_the_last_step(tmp_path / "demo", monkeypatch)
 
     run = tmp_path / ".staging" / "demo"
     raw = (run / "backend" / "pyproject.toml").read_text(encoding="utf-8")
@@ -70,9 +158,11 @@ def test_workspace_holds_only_reconciled_files(tmp_path: Path) -> None:
     assert not (run / "backend" / "README.md").exists()
 
 
-def test_staging_is_ignored_inside_a_git_worktree(tmp_path: Path) -> None:
+def test_staging_is_ignored_inside_a_git_worktree(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
-    new_repo(tmp_path / "demo", archetype=ArchetypeName.PYTHON_TOOL, yes=True)
+    _new_that_fails_at_the_last_step(tmp_path / "demo", monkeypatch)
 
     check = subprocess.run(
         ["git", "check-ignore", ".staging/demo/workspace"], cwd=tmp_path, check=False

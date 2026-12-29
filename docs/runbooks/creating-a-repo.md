@@ -94,7 +94,7 @@ can be reviewed. An existing archetype bent out of shape has neither.
     | `untested value(s) …` | Pass `--allow-untested` if you accept the risk. `from --config` marks a value your file sets |
     | `new.frontend-unsupported` | Choose a frontend that the message lists, in the flag or in your `--config` file. `--allow-untested` does not help |
     | `../my-repo is not empty` | Choose an empty or new directory |
-    | `… already exists; staging is never reused` | An earlier run left its working copy in `.staging/<name>/`, in the directory you ran kiln from. If that run failed, look there for how far it got. Then delete that folder and run again |
+    | `… already exists; staging is never reused` | An earlier run failed and left its working copy in `.staging/<name>/`, in the directory you ran kiln from. Look there for how far it got. Then delete that folder and run again |
 
 1. **Install the environment**, in the new repository:
 

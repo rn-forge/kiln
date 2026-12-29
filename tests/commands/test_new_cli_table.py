@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 from rn_forge.commons.exceptions import AppException
 
-from rn_forge.kiln.commands.new import STAGING
+from rn_forge.kiln.commands.staging import STAGING
 from rn_forge.kiln.composition.manager import load as load_config
 from rn_forge.kiln.constants import CONFIG_PATH, ArchetypeName
 
