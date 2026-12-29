@@ -72,13 +72,14 @@ here, so there is no `typecheck`, `test`, `test:coverage` or `version`.
 | `task build` | Builds the docs site, like `task docs:build` |
 | `task clean` | Removes everything you can regenerate, the installed environments included. It asks first, and `--yes` skips the question. Run `task setup` after it |
 
-These are the commands for the docs:
+These are the commands for the docs and the lock files:
 
 | Command | What it does |
 | -- | -- |
 | `task docs:serve` | Shows the docs on `http://127.0.0.1:8080`, and reloads them as you write |
 | `task docs:build` | Builds the docs site, and fails on a broken link |
 | `task docs:generate` | Rebuilds the parts of the docs that come from other pages, such as the navigation |
+| `task deps:upgrade -- <package>` | Upgrades one locked package, such as one you do not list that has a known vulnerability, and installs it |
 
 `task --list` prints every command you can run. A name you cannot run yourself,
 such as `quality:lint:yaml`, is a step that belongs to one of the commands

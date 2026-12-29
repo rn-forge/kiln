@@ -98,6 +98,7 @@ repository of JavaScript libraries built with Nx.
 | `consumer` | [Tries a packed library as its users would](#the-consumer-matrix) | `ci:consumer` |
 | `site-assemble` | [Completes the docs site](#site-assemble) | `ci:docs:site` |
 | `licenses` | [Fails on a denied licence](#licenses) | `lint` |
+| `upgrade-package` | [Upgrades one locked package](#upgrade-package) | `deps:upgrade` |
 | `sonar-target` | [Prints the branch for CI's Sonar scan](#sonar-target) | `ci:sonar:target` |
 | `sonar-local` | [Scans your branch from your machine](#sonar-local) | `sonar:local` |
 | `umbrella` | [Creates the GitHub release of a release page](#umbrella) | `ci:release:umbrella` |
@@ -507,6 +508,23 @@ Runs `task test:coverage`, then `sonar-scanner` with the checked-out branch and
 `SONAR_TOKEN` set and `sonar-scanner` on your `PATH`. It refuses to scan `main`.
 `--branch` names the branch when none is checked out. `--dry-run` prints the
 branch and both commands, and runs neither.
+
+## Upgrading a locked package
+
+### `upgrade-package`
+
+`upgrade-package PACKAGE`, which `task deps:upgrade -- <package>` runs, moves
+one package in `uv.lock` and `pnpm-lock.yaml`, in each of them that holds it.
+`uv` and `pnpm` both succeed and change nothing when you mistype a name, so the
+command first refuses a name that no lock file holds. Your repository's own
+packages count as not held.
+
+It runs `uv lock --upgrade-package` or
+`pnpm update --recursive --no-save --lockfile-only --depth Infinity`, so no
+`pyproject.toml` or `package.json` changes. It then prints each package that
+moved, with its old and new version, and runs `task sync`. A package that no
+newer version is allowed for is not a failure. If a command fails or you
+interrupt it, the lock files are put back.
 
 ## Release pages and security evidence
 

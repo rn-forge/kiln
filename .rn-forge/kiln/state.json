@@ -106,7 +106,7 @@
     },
     ".rn-forge/kiln/standard.md": {
       "begin_marker": null,
-      "content_hash": "58e96b767790151cc18d106df6a3f1e5ff0953abadd526c8d9fd49e8a1a6baa3",
+      "content_hash": "82df9b6e587dbc1fdc60bc3ccecd62ca75e7f8d6097e3b1039d5a802315b4e82",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -138,7 +138,7 @@
     },
     "Taskfile.yml": {
       "begin_marker": null,
-      "content_hash": "ecbb3714b2c528b27bb77c5f7340a711772f24b92f226b89966d7a667d682510",
+      "content_hash": "84a3c220e6d48bcfbb60b4a247b72345cd79d9da3d57f175908842c96ac64ae6",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -330,7 +330,7 @@
     },
     "docs/runbooks/releasing.md": {
       "begin_marker": null,
-      "content_hash": "7bbe288bbca768e781a784bd90b444059156fcfd8b1089e36953e438543f7dbc",
+      "content_hash": "20f915d533c4bb5427c7d01454f7033a139b4475f4663c6be4c56c499b5ba47a",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -407,6 +407,14 @@
       "key_paths": null,
       "kind": "managed",
       "path": "tasks/ci.yml"
+    },
+    "tasks/deps.yml": {
+      "begin_marker": null,
+      "content_hash": "ff1b30446a3573e38ac22c930cb845af1cbefe341fde01e829d9a99cd1cdc2da",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "tasks/deps.yml"
     },
     "tasks/docs.yml": {
       "begin_marker": null,

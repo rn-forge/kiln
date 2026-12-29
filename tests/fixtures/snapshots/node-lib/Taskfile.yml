@@ -30,6 +30,7 @@ includes:
   python: tasks/python.yml
   kiln: tasks/kiln.yml
   docs: tasks/docs.yml
+  deps: tasks/deps.yml
   workspace: tasks/workspace.yml
   ci: tasks/ci.yml
   sonar: tasks/sonar.yml

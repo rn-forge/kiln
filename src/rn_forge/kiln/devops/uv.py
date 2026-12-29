@@ -51,7 +51,32 @@ def read_manifest(directory: Path) -> dict[str, Any]:
         OSError: When the file cannot be read.
         ValueError: When it is not UTF-8 or not TOML.
     """
-    return tomllib.loads((directory / MANIFEST).read_text(encoding="utf-8"))
+    return _read_toml(directory / MANIFEST)
+
+
+def _read_toml(path: Path) -> dict[str, Any]:
+    return tomllib.loads(path.read_text(encoding="utf-8"))
+
+
+def locked_versions(lock: Path) -> dict[str, list[str]]:
+    """Return the locked versions of each package in a `uv.lock`, by canonical name.
+
+    A package whose source is a local path, such as the repository's own, is left
+    out: no newer version of it can be locked.
+
+    Raises:
+        OSError: When the file cannot be read.
+        ValueError: When it is not UTF-8 or not TOML.
+    """
+    found: dict[str, list[str]] = {}
+    for package in _read_toml(lock).get("package", []):
+        source = package.get("source", {})
+        if source.keys() & {"editable", "virtual", "directory", "path"}:
+            continue
+        if "version" in package:
+            name = canonicalize_name(package["name"])
+            found.setdefault(name, []).append(package["version"])
+    return found
 
 
 def find_root(start: Path) -> Path:

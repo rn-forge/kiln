@@ -233,6 +233,7 @@ def render(config: KilnConfig) -> list[Artifact]:
             TemplateArtifact("tasks/python.yml"),
             TemplateArtifact("tasks/kiln.yml"),
             TemplateArtifact("tasks/docs.yml"),
+            TemplateArtifact("tasks/deps.yml"),
             TemplateArtifact("tasks/api.yml", enabled=web),
             TemplateArtifact("tasks/web.yml", enabled=web_app),
             TemplateArtifact("tasks/node.yml", enabled=node),

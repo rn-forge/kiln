@@ -38,6 +38,7 @@ TASK_KEYS = (
     "tasks/python.yml",
     "tasks/kiln.yml",
     "tasks/docs.yml",
+    "tasks/deps.yml",
 )
 
 
@@ -316,7 +317,7 @@ def test_task_list_json_lists_exactly_the_ten_root_verbs(
     names = {
         entry["name"]
         for entry in json.loads(result.stdout)["tasks"]
-        if not entry["name"].startswith(("ci:", "docs:", "kiln:", "sonar:"))
+        if not entry["name"].startswith(("ci:", "deps:", "docs:", "kiln:", "sonar:"))
     }
     assert names == {
         "setup",

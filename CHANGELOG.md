@@ -4,6 +4,8 @@
 
 ### You may have to act
 
+- **`deps` is now a namespace kiln generates.** If a `[tasks] includes` entry of
+  yours uses it, give it another name.
 - **A Python file in your top folder's `scripts/` can now fail `task lint`.**
   ruff checks that folder too. Run `task format`, which corrects most of it,
   and correct the rest by hand. A repository that overrides `python:lint` or
@@ -59,6 +61,9 @@
 
 ### New
 
+- **`task deps:upgrade -- <package>` upgrades one locked package**, including
+  one that another package brings in, and then installs what the lock files
+  list.
 - You can run two generated apps at once. `python-web-api` and `python-web-app`
   take `[archetype] api_port` (default 8000), and `python-web-app` takes
   `web_port` (default 4200).

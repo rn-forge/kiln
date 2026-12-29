@@ -219,8 +219,9 @@ dependencies = ["rn-forge-commons>=0.10.6,<0.11"]
 {% endif %}
 **Who changes one.** kiln writes these requirements{% if web_app %}, and the `@rn-forge/ng*`
 packages in `package.json`,{% endif %} once. Then they are yours, and Dependabot updates
-them. To take every newer version your ranges allow, run `uv lock --upgrade`, the
-one thing here with no `task` command. To take a breaking one, change the
+them. `task deps:upgrade -- <package>` moves one locked package. To take every
+newer version your ranges allow, run `uv lock --upgrade`, the one thing here with
+no `task` command. To take a breaking one, change the
 requirement and your code. The `rn-forge-deps` check holds you to these rules, and
 reports a lower limit too old for the files kiln writes.
 
@@ -299,8 +300,9 @@ exempt in its own source folder.{% endif %}
   builds with `--strict`;
 - none of kiln's own checks, below, reports an error.
 
-{% if not docs_site %}To fix a vulnerable dependency, raise its version in {% if node_lib %}`package.json`{% elif web_app %}`pyproject.toml` or
-`package.json`{% else %}`pyproject.toml`{% endif %} and run `task sync`.{% if python_code %} If no fixed Python version exists, you can accept
+{% if not docs_site %}To fix a vulnerable dependency that you list yourself, raise its version in {% if node_lib %}`package.json`{% elif web_app %}`pyproject.toml` or
+`package.json`{% else %}`pyproject.toml`{% endif %} and run `task sync`. If another package brings it in, run
+`task deps:upgrade -- <package>`.{% if python_code %} If no fixed Python version exists, you can accept
 the risk, with a reason, under `[[ci.checks.pip-audit.ignore]]`.{% endif %}{% if node_lib or web_app %} If a vulnerable npm
 package has no fixed version, you can accept the risk under
 `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml`, a file that is yours, with

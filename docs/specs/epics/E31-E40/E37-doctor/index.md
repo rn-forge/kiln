@@ -15,8 +15,9 @@ defines. Content that no rule covers is left alone
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-09-13 |
+| **Closed Date** | 2026-12-29 |
 
 Replaces: F4.1, F4.6, F23.7, F23.11
 

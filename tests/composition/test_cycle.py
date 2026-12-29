@@ -90,6 +90,7 @@ def test_applying_core_into_an_empty_directory_only_creates_and_inserts(
         "tasks/quality.yml": Action.CREATE,
         "tasks/python.yml": Action.CREATE,
         "tasks/kiln.yml": Action.CREATE,
+        "tasks/deps.yml": Action.CREATE,
         "tasks/ci.yml": Action.CREATE,
         "tasks/sonar.yml": Action.CREATE,
         ".github/actions/setup/action.yml": Action.CREATE,

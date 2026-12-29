@@ -45,6 +45,7 @@ These are your commands. A setting you turn on later may add one:
 | -- | -- |
 | `task build` | Build the docs site. |
 | `task clean` | Remove build outputs, caches, the docs site and the installed environments, after asking; run task setup after. |
+| `task deps:upgrade` | Upgrade one locked package: task deps:upgrade -- \<package>. |
 | `task docs:build` | Build the MkDocs site into .docs-site/ (or $1 when given). |
 | `task docs:generate` | Regenerate the docs' derived regions. |
 | `task docs:serve` | Serve the docs site locally with live reload on http://127.0.0.1:8080. |

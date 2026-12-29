@@ -37,6 +37,7 @@ ARGV = {
     "licenses": ["--format", "pnpm"],
     "requirements": [],
     "umbrella": ["--sha", "abc1234"],
+    "upgrade-package": ["pkg"],
     "evidence": ["collect", "--run", "1", "--sha", "abc1234", "--controls", "c.json"],
 }
 

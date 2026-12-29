@@ -25,6 +25,7 @@ from rn_forge.kiln.devops import (
     github,
     integration,
     licenses,
+    lockfiles,
     notes,
     nx,
     package_json,
@@ -220,6 +221,11 @@ def _parser() -> argparse.ArgumentParser:
     release_all.add_argument("--sha", required=True, metavar="SHA")
     release_all.add_argument("--dry-run", action="store_true")
     release_all.add_argument("--evidence", action="store_true")
+    one = commands.add_parser(
+        "upgrade-package", help="upgrade one package in the lock files and install"
+    )
+    one.set_defaults(func=_upgrade_package, validate=_check_upgrade)
+    one.add_argument("packages", nargs="*", metavar="PACKAGE")
     proof = commands.add_parser(
         "evidence", help="read a release run's security controls"
     )
@@ -307,6 +313,13 @@ def _check_changelog(args: argparse.Namespace) -> None:
 
 def _check_bump(args: argparse.Namespace) -> None:
     args.changelog = _inside(args.changelog, os.getcwd())
+
+
+def _check_upgrade(args: argparse.Namespace) -> None:
+    if len(args.packages) != 1:
+        raise ValueError("pass one package: task deps:upgrade -- <package>")
+    if args.packages[0].startswith("-"):
+        raise ValueError(f"'{args.packages[0]}' is an option, not a package name")
 
 
 def _validate(args: argparse.Namespace) -> None:
@@ -561,6 +574,10 @@ def _evidence_render(args: argparse.Namespace) -> int:
         return failure.fail(str(error), 2)
     print(page, file=sys.stderr)
     return 0
+
+
+def _upgrade_package(args: argparse.Namespace) -> int:
+    return lockfiles.upgrade(Path.cwd(), args.packages[0])
 
 
 def _workspace() -> ci.Workspace:

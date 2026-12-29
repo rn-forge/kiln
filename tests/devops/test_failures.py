@@ -85,6 +85,7 @@ CASES: dict[str, tuple[Callable[[Path], None], dict[str, str], str, list[str]]] 
     "licenses": (empty, {}, "not json", ["licenses", "--format", "pnpm"]),
     "requirements": (empty, {}, "", ["requirements"]),
     "umbrella": (empty, {}, "", ["umbrella", "--sha", "abc1234"]),
+    "upgrade-package": (empty, {}, "", ["upgrade-package", "nope"]),
     "evidence": (empty, {}, "", EVIDENCE),
     "evidence-collect": (
         empty,

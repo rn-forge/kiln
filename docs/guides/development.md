@@ -299,6 +299,7 @@ next apply would overwrite the edit or stop at it.
 ```bash
 task setup       # install the project with its dev and docs tools
 task sync        # install what the lock files list, after a pull
+task deps:upgrade -- idna   # move one locked package, and install it
 task format      # fix the formatting of Python, Markdown, TOML and YAML
 task test -- tests/commands/test_apply.py   # run one test file
 task validate    # every check: lint, types, tests, docs build
@@ -335,6 +336,9 @@ order. `lint` runs, in order:
 
 Some of these are easy to trip by accident:
 
+- **A vulnerable dependency** fails `python:lint:audit`. If you list the package
+  yourself, raise its lowest version in `pyproject.toml` and run `task sync`.
+  If another package brings it in, run `task deps:upgrade -- <package>`.
 - **`kiln:doctor`'s `generated` check** compares every managed file, one that
   kiln owns, with `.rn-forge/kiln/state.json`, the record `task kiln:apply`
   writes. With `KILN_DOCTOR_FULL=1` kiln also compares it with a fresh render.

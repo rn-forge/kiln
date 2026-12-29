@@ -48,6 +48,7 @@ These are your commands. A setting you turn on later may add one:
 | -- | -- |
 | `task build` | Build one package's wheel and sdist into dist/ (pass -- \<package>), or every package's. |
 | `task clean` | Remove build outputs, caches, the docs site and the installed environments, after asking; run task setup after. |
+| `task deps:upgrade` | Upgrade one locked package: task deps:upgrade -- \<package>. |
 | `task docs:build` | Build the MkDocs site into .docs-site/ (or $1 when given). |
 | `task docs:generate` | Regenerate the docs' derived regions. |
 | `task docs:serve` | Serve the docs site locally with live reload on http://127.0.0.1:8080. |
@@ -230,11 +231,11 @@ dependencies = ["rn-forge-commons>=0.10.6,<0.11"]
   enough. In `dependencies` it still needs a range or a pinned URL.
 
 **Who changes one.** kiln writes these requirements once. Then they are yours,
-and Dependabot updates them. To take every newer version your ranges allow, run
-`uv lock --upgrade`, the one thing here with no `task` command. To take a
-breaking one, change the requirement and your code. The `rn-forge-deps` check
-holds you to these rules, and reports a lower limit too old for the files kiln
-writes.
+and Dependabot updates them. `task deps:upgrade -- <package>` moves one locked
+package. To take every newer version your ranges allow, run `uv lock --upgrade`,
+the one thing here with no `task` command. To take a breaking one, change the
+requirement and your code. The `rn-forge-deps` check holds you to these rules,
+and reports a lower limit too old for the files kiln writes.
 
 **Where the version is.** Each package has its own, in its `pyproject.toml`. The
 root is no package, so it has no `[project]` table and no version.
@@ -302,9 +303,10 @@ package that provides replacements is exempt in its own source folder.
   builds with `--strict`;
 - none of kiln's own checks, below, reports an error.
 
-To fix a vulnerable dependency, raise its version in `pyproject.toml` and run
-`task sync`. If no fixed Python version exists, you can accept the risk, with a
-reason, under `[[ci.checks.pip-audit.ignore]]`.
+To fix a vulnerable dependency that you list yourself, raise its version in
+`pyproject.toml` and run `task sync`. If another package brings it in, run
+`task deps:upgrade -- <package>`. If no fixed Python version exists, you can
+accept the risk, with a reason, under `[[ci.checks.pip-audit.ignore]]`.
 
 **kiln's checks.** `task lint` runs them as `kiln:doctor`. A message gives the
 file and what is wrong. Where it says `kiln apply`, run `task kiln:apply`. If it

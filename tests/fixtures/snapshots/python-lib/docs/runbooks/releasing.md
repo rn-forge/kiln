@@ -90,9 +90,10 @@ in the branch or put off on purpose.
       changed only the lock file: that is what makes the next command take the
       update. Run `task setup`, which writes the lock file again with that
       version or a newer one. Then `git add` both files and `git commit`.
-    - **It does not**, because another package brings it in. No `task` command
-      updates such a package. Run `git merge --abort` and put the update off,
-      as in the next step.
+    - **It does not**, because another package brings it in. Run
+      `git merge --abort`, then `task deps:upgrade -- <package>` and
+      `task validate`, and commit the lock file. If the package stays where it
+      is, put the update off, as in the next step.
 
 1. **Record each one you put off**, such as a major update that needs work of
    its own. List it with its reason under

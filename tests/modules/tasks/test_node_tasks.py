@@ -646,7 +646,9 @@ def test_ten_root_verbs(tmp_path: Path, archetype: str) -> None:
         "kiln:upgrade",
     }
     assert {
-        n for n in names if not n.startswith(("ci:", "docs:", "kiln:", "sonar:"))
+        n
+        for n in names
+        if not n.startswith(("ci:", "deps:", "docs:", "kiln:", "sonar:"))
     } == set(ROOT_VERBS)
     assert not [
         f

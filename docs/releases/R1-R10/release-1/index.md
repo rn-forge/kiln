@@ -104,7 +104,7 @@ yet, so `kiln new` creates one only with `--allow-untested`.
 | [F34.5 — One formatter for each file type](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.5-one-formatter-for-each-file-type.md) | E34 | Closed |
 | [F34.6 — A fast gate](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.6-a-fast-gate.md) | E34 | Closed |
 | [F34.7 — Dev servers that run side by side](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.7-dev-server-ports.md) | E34 | Active |
-| [F34.8 — Upgrading one locked package](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.8-upgrading-one-package.md) | E34 | New |
+| [F34.8 — Upgrading one locked package](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.8-upgrading-one-package.md) | E34 | Closed |
 | [F34.9 — ruff checks `scripts/` too](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.9-ruff-checks-scripts.md) | E34 | Closed |
 | [F35.1 — One workflow and its stages](../../../specs/epics/E31-E40/E35-ci/F35.1-one-workflow-and-its-stages.md) | E35 | Closed |
 | [F35.2 — The check registry and the dependency checks](../../../specs/epics/E31-E40/E35-ci/F35.2-the-check-registry-and-dependency-checks.md) | E35 | Closed |
@@ -251,16 +251,12 @@ open. In short:
 - the ports for the dev servers are built, and wait for the owner to run two web
   apps side by side
   ([F34.7](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.7-dev-server-ports.md))
-- CI is to run the checks it leaves out today in a Node library and a web app
+- CI now runs the checks it left out in a Node library and a web app, and waits
+  for the owner to look at one run of each
   ([F35.10](../../../specs/epics/E31-E40/E35-ci/F35.10-ci-runs-every-check-it-claims.md))
-- two of kiln's checks miss a mistake
-  ([F37.5](../../../specs/epics/E31-E40/E37-doctor/F37.5-checks-that-miss-mistakes.md))
-- some of kiln's messages lose text or give advice that does not work
+- kiln's errors lose any text in square brackets, until a library that kiln uses
+  releases the fix
   ([F38.11](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.11-messages-you-can-act-on.md))
-- kiln ignores or replaces some of the settings you give it
-  ([F38.12](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.12-settings-kiln-honours.md))
-- kiln's rules disagree on how a feature is proved done
-  ([F36.8](../../../specs/epics/E31-E40/E36-docs-and-work-items/F36.8-acceptance-without-scripts.md))
 
 Once the release has shipped, `feature/v1` stops moving. Repositories that
 follow it are to follow `main` instead, which is the first work of

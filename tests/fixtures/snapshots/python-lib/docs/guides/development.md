@@ -53,7 +53,7 @@ run `task lint`, `task typecheck`, `task test` or `task docs:build`.
 | `quality:lint:markdown`, `quality:lint:toml`, `quality:lint:yaml` | the layout of those files | `task format` |
 | `kiln:doctor` | the files kiln writes, the workflows, the dependencies and the docs | see the next table |
 | `ci:lint:workflows` | mistakes and security risks in the CI workflows | correct the workflow the message names |
-| `python:lint:audit` | known vulnerabilities in the Python packages you use | update the package. If no fixed version exists, you can accept the risk, with a reason, under `[[ci.checks.pip-audit.ignore]]` in `.rn-forge/kiln/config.toml`. This step needs the network |
+| `python:lint:audit` | known vulnerabilities in the Python packages you use | raise the version of a package you list yourself; run `task deps:upgrade -- <package>` for one you do not. If no fixed version exists, you can accept the risk, with a reason, under `[[ci.checks.pip-audit.ignore]]` in `.rn-forge/kiln/config.toml`. This step needs the network |
 | `python:lint:licenses` | licences this repository does not accept, such as the GPL | use another package, or add this one to `licenses.ignore` under `[ci.checks]` in `.rn-forge/kiln/config.toml` |
 | `python:typecheck` | the types in the Python code, in strict mode | correct the line the message names |
 | `python:test` | the Python tests | correct the code or the test |
@@ -91,13 +91,14 @@ generates.
 | `task version -- <package>` | Prints one package's version. Without a name, it prints them all |
 | `task clean` | Removes everything you can regenerate, the installed environments included. It asks first, and `--yes` skips the question. Run `task setup` after it |
 
-These are the commands for the docs:
+These are the commands for the docs and the lock files:
 
 | Command | What it does |
 | -- | -- |
 | `task docs:serve` | Shows the docs on `http://127.0.0.1:8080`, and reloads them as you write |
 | `task docs:build` | Builds the docs site, and fails on a broken link |
 | `task docs:generate` | Rebuilds the parts of the docs that come from other pages, such as the navigation |
+| `task deps:upgrade -- <package>` | Upgrades one locked package, such as one you do not list that has a known vulnerability, and installs it |
 
 `task --list` prints every command you can run. A name you cannot run yourself,
 such as `quality:lint:yaml`, is a step that belongs to one of the commands

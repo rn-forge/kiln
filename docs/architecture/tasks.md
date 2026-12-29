@@ -104,6 +104,7 @@ your configuration. The root file includes each one under its own name, so
 | `tasks/workspace.yml` | Print progress, remove build outputs | none | every archetype |
 | `tasks/ci.yml` | Do CI's work | [the CI surface](#the-ci-surface) | every archetype, with its own body |
 | `tasks/docs.yml` | Build the docs site | `docs:build`, `docs:serve`, `docs:generate` | every archetype |
+| `tasks/deps.yml` | Upgrade a locked package | `deps:upgrade` | every archetype |
 | `tasks/node.yml` | Run pnpm, Nx and Prettier | none | `python-web-app`, `node-lib` |
 | `tasks/api.yml` | Run the API | `api:dev`, `api:migrate` | `python-web-api`, `python-web-app` |
 | `tasks/web.yml` | Run the frontend | `web:dev`, `web:client` | `python-web-app` |
@@ -145,6 +146,7 @@ These are the tasks a person runs.
 | `build` | Build what the repository ships | all |
 | `version` | Print or bump the version | all but `docs-site` |
 | `docs:build`, `docs:serve`, `docs:generate` | Build, serve or regenerate the docs site | all |
+| `deps:upgrade -- <package>` | Upgrade one locked package and install | all |
 | `kiln:diff`, `kiln:apply` | Show, or apply, what kiln would change | all |
 | `kiln:pin -- <ref>` | Move the pin and apply | all but kiln itself |
 | `kiln:upgrade -- <ref>` | Move the pin, then apply and validate | all but kiln itself |

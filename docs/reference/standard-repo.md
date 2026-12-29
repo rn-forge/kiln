@@ -69,11 +69,17 @@ it also moves the notes under `## [Unreleased]` in `CHANGELOG.md` to a new
 `## [x.y.z] - YYYY-MM-DD` heading. `kiln doctor` accepts no other shape of
 release heading in a `python-lib` package's changelog.
 
-**The other public tasks.** Every repository has three for its docs:
+**The other public tasks.** Every repository has three for its docs and one for
+its lock files:
 
 ```text
 docs:build  docs:serve  docs:generate
+deps:upgrade
 ```
+
+`deps:upgrade -- <package>` moves one locked package to the newest version that
+your requirements, and those of the packages that use it, allow. Then it
+installs what the lock files list, as `sync` does.
 
 The rest depend on the repository:
 
@@ -257,7 +263,7 @@ you configure yourself still run in their own tasks.
 | `.rn-forge/kiln/standard.md` | kiln | managed: the standard for this archetype |
 | `.rn-forge/kiln/security-controls.json` | kiln, where `[ci.checks] release-evidence` is on | managed |
 | `.rn-forge/kiln/backups/`, `rendered/`, `state.lock` | kiln | derived data |
-| `Taskfile.yml`, `tasks/workspace.yml`, `tasks/quality.yml`, `tasks/python.yml`, `tasks/kiln.yml`, `tasks/docs.yml`, `tasks/ci.yml` | kiln | managed |
+| `Taskfile.yml`, `tasks/workspace.yml`, `tasks/quality.yml`, `tasks/python.yml`, `tasks/kiln.yml`, `tasks/docs.yml`, `tasks/deps.yml`, `tasks/ci.yml` | kiln | managed |
 | `tasks/api.yml` (the web archetypes), `tasks/web.yml` (`python-web-app`), `tasks/node.yml` (`python-web-app`, `node-lib`), `tasks/sonar.yml` and `tasks/release.yml` (where Sonar or `release-evidence` is on) | kiln | managed |
 | `tasks/self.yml`, and any file `[tasks] includes` names | you | seeded |
 | `.github/workflows/ci.yml` and the `_<stage>.yml` workflows it calls; `.github/workflows/scorecard.yml` (where that check is on); `.github/dependabot.yml`; `.github/actions/setup`; `sonar-project.properties`; `.nx/workflows/agents.yaml` (`node-lib`) | kiln | managed |
@@ -741,9 +747,10 @@ Where the last column is empty, the tool's own message says what to change.
 | `docs:build` | the docs site builds with `--strict` |  |
 
 **A vulnerable dependency.** If you declare it, raise its lowest version in
-`pyproject.toml` to a fixed one and run `task sync`, which locks it again. No
-`task` command upgrades one you do not declare. If you cannot take a fixed
-version, you can accept the vulnerability, with a reason, under
+`pyproject.toml` or `package.json` to a fixed one and run `task sync`, which
+locks it again. If another package brings it in, so that only a lock file names
+it, run `task deps:upgrade -- <package>`. If you cannot take a fixed version,
+you can accept the vulnerability, with a reason, under
 [`[[ci.checks.pip-audit.ignore]]`](#9-configuration).
 
 For an npm package with no fixed version, the list is pnpm's own:

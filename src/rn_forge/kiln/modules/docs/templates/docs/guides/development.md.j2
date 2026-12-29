@@ -103,8 +103,8 @@ run {% if docs_site %}`task lint` or `task docs:build`{% else %}`task lint`, `ta
 {% endif %}| `quality:lint:markdown`, `quality:lint:toml`, `quality:lint:yaml` | the layout of those files | `task format` |
 | `kiln:doctor` | the files kiln writes, the workflows{% if not (docs_site or node_lib) %}, the dependencies{% endif %} and the docs | see the next table |
 | `ci:lint:workflows` | mistakes and security risks in the CI workflows | correct the workflow the message names |
-{% if python %}| `python:lint:audit` | known vulnerabilities in the Python packages you use | update the package. If no fixed version exists, you can accept the risk, with a reason, under `[[ci.checks.pip-audit.ignore]]` in `.rn-forge/kiln/config.toml`. This step needs the network |
-{% endif %}{% if node_lib or web_app %}| `node:lint:audit` | known vulnerabilities in the npm packages you ship | update the package. If no fixed version exists, you can accept the risk under `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml`, as shown below the table. This step needs the network |
+{% if python %}| `python:lint:audit` | known vulnerabilities in the Python packages you use | raise the version of a package you list yourself; run `task deps:upgrade -- <package>` for one you do not. If no fixed version exists, you can accept the risk, with a reason, under `[[ci.checks.pip-audit.ignore]]` in `.rn-forge/kiln/config.toml`. This step needs the network |
+{% endif %}{% if node_lib or web_app %}| `node:lint:audit` | known vulnerabilities in the npm packages you ship | raise the version of a package you list yourself; run `task deps:upgrade -- <package>` for one you do not. If no fixed version exists, you can accept the risk under `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml`, as shown below the table. This step needs the network |
 {% endif %}{% if python %}| `python:lint:licenses` | licences this repository does not accept, such as the GPL | use another package, or add this one to `licenses.ignore` under `[ci.checks]` in `.rn-forge/kiln/config.toml` |
 {% endif %}{% if node_lib or web_app %}| `node:lint:licenses` | {% if web_app %}the same, for npm packages{% else %}licences this repository does not accept, such as the GPL{% endif %} | use another package, or add this one to `licenses.ignore` under `[ci.checks]` in `.rn-forge/kiln/config.toml` |
 {% endif %}{% if python %}| `python:typecheck` | the types in the Python code, in strict mode | correct the line the message names |
@@ -165,13 +165,14 @@ generates.
 | `task version` | Prints the version |
 {% endif %}| `task clean` | Removes everything you can regenerate, the installed environments included. It asks first, and `--yes` skips the question. Run `task setup` after it |
 
-These are the commands for the docs{% if web %} and for running the application{% endif %}:
+These are the commands for the docs{% if web %}, the lock files and running the application{% else %} and the lock files{% endif %}:
 
 | Command | What it does |
 | -- | -- |
 | `task docs:serve` | Shows the docs on `http://127.0.0.1:{{ docs_port }}`, and reloads them as you write |
 | `task docs:build` | Builds the docs site, and fails on a broken link |
 | `task docs:generate` | Rebuilds the parts of the docs that come from other pages, such as the navigation |
+| `task deps:upgrade -- <package>` | Upgrades one locked package, such as one you do not list that has a known vulnerability, and installs it |
 {% if web %}| `task api:dev` | Runs the API |
 {% endif %}{% if web_app %}| `task web:dev` | Runs the frontend |
 | `task dev` | Runs both. Ctrl-C stops both |

@@ -9,8 +9,9 @@ keep to the rules a program can judge.
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-09-26 |
+| **Closed Date** | 2026-12-29 |
 
 Replaces: F11.1, F11.2, F11.3, F11.4, F11.5, F13.1, F13.2, F13.3, F13.4, F14.1,
 F14.2, F16.2, F16.10, F19.2, F19.3, F20.1, F20.2, F26.1, F26.2, F26.3, F28.12,

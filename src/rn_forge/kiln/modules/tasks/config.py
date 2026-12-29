@@ -22,6 +22,7 @@ GENERATED_NAMESPACES = frozenset(
         "python",
         "kiln",
         "docs",
+        "deps",
         "workspace",
         "ci",
         "sonar",

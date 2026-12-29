@@ -52,6 +52,7 @@ These are your commands. A setting you turn on later may add one:
 | -- | -- |
 | `task build` | Build every project with Nx. |
 | `task clean` | Remove build outputs, caches, the docs site and the installed environments, after asking; run task setup after. |
+| `task deps:upgrade` | Upgrade one locked package: task deps:upgrade -- \<package>. |
 | `task docs:build` | Build the MkDocs site into .docs-site/ (or $1 when given). |
 | `task docs:generate` | Regenerate the docs' derived regions. |
 | `task docs:serve` | Serve the docs site locally with live reload on http://127.0.0.1:8080. |
@@ -258,10 +259,11 @@ checks it. There is no `.importlinter` here, because it is for Python code.
   builds with `--strict`;
 - none of kiln's own checks, below, reports an error.
 
-To fix a vulnerable dependency, raise its version in `package.json` and run
-`task sync`. If a vulnerable npm package has no fixed version, you can accept
-the risk under `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml`, a file that
-is yours, with the reason in a comment:
+To fix a vulnerable dependency that you list yourself, raise its version in
+`package.json` and run `task sync`. If another package brings it in, run
+`task deps:upgrade -- <package>`. If a vulnerable npm package has no fixed
+version, you can accept the risk under `auditConfig.ignoreGhsas` in
+`pnpm-workspace.yaml`, a file that is yours, with the reason in a comment:
 
 ```yaml
 auditConfig:

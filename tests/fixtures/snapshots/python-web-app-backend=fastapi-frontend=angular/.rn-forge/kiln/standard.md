@@ -48,6 +48,7 @@ These are your commands. A setting you turn on later may add one:
 | `task api:dev` | Run the API dev server on port 8000. |
 | `task build` | Build the API's wheel and sdist, and the frontend. |
 | `task clean` | Remove build outputs, caches, the docs site and the installed environments, after asking; run task setup after. |
+| `task deps:upgrade` | Upgrade one locked package: task deps:upgrade -- \<package>. |
 | `task dev` | Run the API and the frontend dev servers together; Ctrl-C stops both. |
 | `task docs:build` | Build the MkDocs site into .docs-site/ (or $1 when given). |
 | `task docs:generate` | Regenerate the docs' derived regions. |
@@ -241,10 +242,11 @@ dependencies = ["rn-forge-commons>=0.10.6,<0.11"]
 
 **Who changes one.** kiln writes these requirements, and the `@rn-forge/ng*`
 packages in `package.json`, once. Then they are yours, and Dependabot updates
-them. To take every newer version your ranges allow, run `uv lock --upgrade`,
-the one thing here with no `task` command. To take a breaking one, change the
-requirement and your code. The `rn-forge-deps` check holds you to these rules,
-and reports a lower limit too old for the files kiln writes.
+them. `task deps:upgrade -- <package>` moves one locked package. To take every
+newer version your ranges allow, run `uv lock --upgrade`, the one thing here
+with no `task` command. To take a breaking one, change the requirement and your
+code. The `rn-forge-deps` check holds you to these rules, and reports a lower
+limit too old for the files kiln writes.
 
 **Where the version is.** The API's `pyproject.toml`, in `apps/api`, holds it.
 The root is no package, so it has no `[project]` table and no version. You can
@@ -312,12 +314,13 @@ one place that starts processes, list it in `raw_imports` under `[archetype]`.
   builds with `--strict`;
 - none of kiln's own checks, below, reports an error.
 
-To fix a vulnerable dependency, raise its version in `pyproject.toml` or
-`package.json` and run `task sync`. If no fixed Python version exists, you can
-accept the risk, with a reason, under `[[ci.checks.pip-audit.ignore]]`. If a
-vulnerable npm package has no fixed version, you can accept the risk under
-`auditConfig.ignoreGhsas` in `pnpm-workspace.yaml`, a file that is yours, with
-the reason in a comment:
+To fix a vulnerable dependency that you list yourself, raise its version in
+`pyproject.toml` or `package.json` and run `task sync`. If another package
+brings it in, run `task deps:upgrade -- <package>`. If no fixed Python version
+exists, you can accept the risk, with a reason, under
+`[[ci.checks.pip-audit.ignore]]`. If a vulnerable npm package has no fixed
+version, you can accept the risk under `auditConfig.ignoreGhsas` in
+`pnpm-workspace.yaml`, a file that is yours, with the reason in a comment:
 
 ```yaml
 auditConfig:
