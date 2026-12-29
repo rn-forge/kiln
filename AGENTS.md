@@ -19,18 +19,24 @@ for every repository kiln generates, and it is the text that counts.
 
 ## Rules
 
-- Run everything through `task`; the block below says which verbs.
+- Run everything through `task`, so that you run the same checks as CI. The
+  block below says which verbs.
 
 ## Guardrails
 
-- **A template change lands on this repo in the same change.** Run
-  `task kiln:apply` here after editing a template, so kiln's own generated
-  files match a fresh render, and prove it with
+- **A template change lands on this repo in the same change.** The templates
+  also render this repo's own files, and a plain `task lint` does not notice
+  when those are out of date. So run `task kiln:apply` here after editing a
+  template, and prove that the files match a fresh render with
   `task lint KILN_DOCTOR_FULL=1`. CI runs the same check on every pull request
-  (`[ci] doctor_full`). Never hand-copy a rendered file into this repo; S4.8.1
-  retired that.
-- Other sessions may commit in this checkout. Commit by explicit path, never
-  with `git add -A` or `git add .`, and re-check `HEAD` before you commit.
+  into `main` (`[ci] doctor_full`).
+- **Never hand-copy a rendered file into this repo.** kiln's record of what it
+  wrote would not match the copy, and `task lint` would report drift. S4.8.1
+  retired hand-copying.
+- **Commit by explicit path, never with `git add -A` or `git add .`, and
+  re-check `HEAD` before you commit.** Other sessions may commit in this
+  checkout, so it can hold their unfinished files, and `HEAD` can move while
+  you work.
 - **Every worktree, scratch checkout and local snapshot repository goes under
   `../kiln-wt/`**, named for the story or branch it serves:
   `kiln-wt/S9.1.6-ngkit-shape`, `kiln-wt/F16.6-cutover`, never `exp` or
@@ -39,13 +45,15 @@ for every repository kiln generates, and it is the text that counts.
 ## Do and don't
 
 - Before you write or rewrite a page under `docs/` or `README.md`, read
-  [the writing guide](docs/guides/writing-docs.md).
+  [the writing guide](docs/guides/writing-docs.md), so that every page aims at
+  the same voice.
 - An ADR carries a decision and the alternatives rejected. The moment it starts
   enumerating — verbs, paths, dependency sets — it has become a spec and
   belongs in `docs/reference/standard-repo.md`.
 - Work is an epic under `docs/specs/`, a decision is an ADR, and an open
   question lives on the feature it blocks until it becomes one or the other.
-- Do not add a paragraph to `AGENTS.md` that `README.md` already says; link it
+- Do not add a paragraph to `AGENTS.md` that `README.md` already says; link it.
+  Each file has one audience, and text kept in two places drifts apart
   ([ADR-0003](docs/adr/ADR-0003.md), [ADR-0020](docs/adr/ADR-0020.md)).
 
 ## Examples
@@ -53,6 +61,8 @@ for every repository kiln generates, and it is the text that counts.
 Changing a template: edit the template, run `task kiln:apply`, run
 `task self:snapshots:update`, add a line under `## [Unreleased]` in
 `CHANGELOG.md`, then run `task lint KILN_DOCTOR_FULL=1`.
+[Development](docs/guides/development.md#changing-a-template) works through one
+and explains each step.
 
 ## Story workflow
 
