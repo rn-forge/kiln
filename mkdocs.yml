@@ -238,5 +238,18 @@ nav:
               - Design — docs written for people: specs/epics/E41-E50/E41-docs-for-people/design.md
       - Ideas:
           - specs/ideas/index.md
+          - Show the work in Azure DevOps Boards: specs/ideas/ado-boards-sync.md
+          - Heading links that work on GitHub too: specs/ideas/github-heading-slugs.md
+          - Install a package before tagging it: specs/ideas/install-before-tag.md
+          - Publish the CI planner on its own: specs/ideas/kiln-devops-own-distribution.md
+          - Publish kiln to PyPI: specs/ideas/kiln-on-pypi.md
+          - Keep kiln's action versions current: specs/ideas/kiln-pins-freshness.md
+          - Generate a library in a `node-lib`: specs/ideas/node-generate-package.md
+          - '`node-lib` CI in a private repository': specs/ideas/node-lib-private-repos.md
+          - An expected error while creating a `node-lib`: specs/ideas/node-scaffold-ignored-builds.md
+          - The pnpm layout warning in CI: specs/ideas/node-setup-pnpm-layout.md
+          - Reuse the coverage from Nx Cloud: specs/ideas/nx-cloud-coverage-reuse.md
+          - An install section in a tool's README: specs/ideas/tool-install-section.md
+          - The uv cache in CI: specs/ideas/uv-cache-in-ci.md
   - Decisions: adr/index.md
 # END derived nav

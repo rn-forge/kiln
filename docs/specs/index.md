@@ -1,10 +1,65 @@
 # Specs
 
-What kiln is made of and what is left to build. Read this before adding an epic,
-starting a feature, or cutting a release. **Start here in a new session:** the
-board says what is next; the epic says how; its ADRs say why. The Releases and
-Backlog sections below are derived from the epic, feature and release pages by
-`task docs:generate`; never edit inside their fence.
+This page says where the work on kiln stands and what comes next. After that
+come the rules for adding to the work.
+
+Work here comes in three sizes. An *epic* is one body of work, such as kiln's
+CI. It is made of *features*, and a feature is made of *stories*, each a piece
+that one person or agent builds and checks. A *release* is the set of features
+that ship together. To see what kiln is made of, use
+[the epic list](epics/index.md).
+
+## Where kiln stands
+
+Release 1 is the first version of kiln, and most of it is built: kiln generates
+its Python, web, Node and docs-only repositories, checks them, and generates its
+own files too. The code is on the branch `feature/v1`. There is no release tag.
+The release ships when the owner, who decides what goes into kiln, lands that
+branch on `main`.
+
+This work is still open, and comes before that. Together it covers every feature
+the table below counts as Active or New in release 1:
+
+- **The docs, rewritten for human readers**
+  ([E41](epics/E41-E50/E41-docs-for-people/index.md)). The owner reads a
+  sample of each part before it closes. It comes before the branch lands, so
+  that `main` starts with readable docs.
+- **Every repository on kiln, brought up to date**
+  ([F38.10](epics/E31-E40/E38-commands-and-upgrade/F38.10-retiring-the-migrations.md)).
+  kiln still carries code that converts repositories made by older versions.
+  Once every repository has been upgraded, that code is deleted.
+- **Ports you can choose for the dev servers**
+  ([F34.7](epics/E31-E40/E34-tasks-and-formatting/F34.7-dev-server-ports.md)).
+  This is built. It waits for the owner to run two web apps side by side.
+- **`feature/v1` on `main`, as one commit**
+  ([F18.4](epics/E11-E20/E18-kiln-simplification/F18.4-one-commit-on-main.md)).
+  This is the last step. The board lists it as deferred and not under
+  release 1, because it starts only when the owner picks it up.
+
+### What comes next
+
+Release 2 adds Azure DevOps as a second CI provider
+([E8](epics/E1-E10/E8-ado-provider/index.md)), for teams whose code is in Azure
+DevOps. It starts after release 1, once the open questions on its pages are
+answered.
+
+The rest is agreed but not scheduled. Each item waits for something to happen:
+
+| Work | What it waits for |
+| -- | -- |
+| [F7.9](epics/E1-E10/E7-pykit-release-pin-flip/F7.9-repos-follow-main.md), repositories follow kiln's `main` instead of `feature/v1` | Release 1 has shipped, and the owner picks it up |
+| [E10](epics/E1-E10/E10-kiln-generators/index.md), commands that generate framework code, such as a new Django app | Release 1 has shipped, and the owner picks it up |
+| [F5.4](epics/E1-E10/E5-web-archetypes/F5.4-django-scaffold.md), starter code for a Django API | A real repository needs Django |
+| [F21.3](epics/E21-E30/E21-release-security-evidence/F21.3-scorecard-on-the-release-commit.md), a security score for the exact commit a release was made from | Someone who uses a release needs that score |
+
+Ideas that nobody has agreed to build are in the [ideas list](ideas/index.md).
+
+## The board
+
+`task docs:generate` builds the two sections below, Releases and Backlog, from
+the epic, feature and release pages. Never edit between the markers, because the
+next run replaces what is there. To change a status, change it on the item's own
+page.
 
 <!-- BEGIN derived board -->
 
@@ -13,7 +68,7 @@ Backlog sections below are derived from the epic, feature and release pages by
 | Release | Status | Features |
 | -- | -- | -- |
 | [Release 2 — repositories on kiln's `main`](../releases/R1-R10/release-2/index.md) | planned | 5 New |
-| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/R1-R10/release-1/index.md) | in progress | 10 Active · 4 New · 82 Closed |
+| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/R1-R10/release-1/index.md) | in progress | 11 Active · 3 New · 82 Closed |
 | [Release 0 — the canon and the hand-authored goldens](../releases/release-0/index.md) | shipped (2026-09-12) | — |
 
 ## Backlog
@@ -32,82 +87,70 @@ Features with no Iteration, by State and epic.
 
 <!-- END derived board -->
 
-Ideas not yet agreed as work are parked in the [ideas list](ideas/index.md).
-
-Every epic, by number, is on [the epic list](epics/index.md).
-
-## What is open
-
-- [E41](epics/E41-E50/E41-docs-for-people/index.md), rewriting the docs for
-  people, release 1: starts with
-  [F41.1](epics/E41-E50/E41-docs-for-people/F41.1-voice-and-page-shapes.md)
-  and [F41.2](epics/E41-E50/E41-docs-for-people/F41.2-tests-check-facts.md),
-  and comes before F18.4.
-- [F34.7](epics/E31-E40/E34-tasks-and-formatting/F34.7-dev-server-ports.md),
-  ports a repository can choose for its dev servers, release 1: its stories
-  are closed, and it waits for the owner to run two web apps side by side.
-- [F18.4](epics/E11-E20/E18-kiln-simplification/F18.4-one-commit-on-main.md),
-  `feature/v1` as one commit on `main`: the owner picks it up.
-- [F5.4](epics/E1-E10/E5-web-archetypes/F5.4-django-scaffold.md), deferred: a
-  repository needs Django.
-- [F7.9](epics/E1-E10/E7-pykit-release-pin-flip/F7.9-repos-follow-main.md),
-  deferred: release 1 has shipped and the owner picks it up.
-- [F21.3](epics/E21-E30/E21-release-security-evidence/F21.3-scorecard-on-the-release-commit.md),
-  deferred: a consumer needs the Scorecard score at the release commit.
-- [E10](epics/E1-E10/E10-kiln-generators/index.md), deferred: release 1 has
-  shipped and the owner picks it up.
-- [E8](epics/E1-E10/E8-ado-provider/index.md), release 2: waits for its
-  features' open questions to be settled.
-
 ## Building a story
 
-1. Read `README.md`, this page's conventions, the feature page and the story's
-   brief.
-1. Write the tests first, each named `test_<subject>_<behaviour>` for the
-   behaviour it proves, with no spec ID in its name, docstring or comments.
-   Every acceptance item a script can check is a test, so `task validate` is
-   the whole scripted check.
-1. Build what the brief says and nothing it does not list.
+A story that is ready to build has a *brief*, a temporary file with the build
+instructions, in its epic's `_briefs/` folder.
+
+1. Read `README.md`, the [conventions](#conventions) below, the feature's page
+   and the story's brief.
+1. Write the tests first, and name each `test_<subject>_<behaviour>` after the
+   behaviour it proves. Put no spec ID in its name, docstring or comments.
+   Every acceptance item that a script can check is a test, so that
+   `task validate` is the whole scripted check.
+1. Build what the brief says, and nothing it does not list.
 1. Run `task validate`.
 1. Record in the brief's result what the build settled.
-1. Commit nothing before review.
+1. Commit nothing before the review.
 
 ## Conventions
 
-- **Taxonomy.** Epic `E<n>` → feature `F<n>.<m>` → story `S<n>.<m>.<k>`. The
-  prefix chain locates a bare ID without a lookup. IDs are permanent once a
-  commit names them or work starts; a `New` item no commit names takes its new
-  parent's next ID when it moves. Gaps are fine.
-- **Every piece of work is an epic**, closed work included. There is no build
-  log.
-- **State lives on the work.** Epics and features carry `State` in a metadata
-  table, stories on a `**State:**` line: `New`, `Active`, `Closed` or
-  `Removed`. The board above is derived from them, never a second copy.
-- **A feature's `Iteration` is its release.** A release page's Scope table is
-  derived from it, so moving a feature edits only the feature.
-- **A story is closed when its acceptance holds.** Each story carries an
-  `**Acceptance:**` list of observable results, and the tests that prove it
-  belong in that list.
-- **A feature states its predecessors and its acceptance**: a `Predecessors`
-  row, and, when it has several stories, a `## Acceptance` block. The block
-  holds only what needs the owner's judgement, such as reading rendered prose;
-  it never holds a shell script, because every scripted check is a story's
-  test and `task validate` runs them. Fenced command blocks anywhere in the
-  specs carry no column-aligned comments: a comment goes on its own line above
-  the command, where `task format` cannot leave it misaligned. The acceptance
-  blocks of closed features keep their text.
-- **Ideas are a parking lot.** An idea not yet agreed as work is a row in
-  `ideas/index.md`, with no ID and no state, and a page beside it when the row
-  is not enough. Agreed work that is not ready is tagged `deferred`, with
-  entry criteria.
-- **Design lives with the work** — a `## Design` section on the feature, or the
-  epic's `design.md`. Current behaviour belongs in
+The full rules for a spec page, with templates, are in
+`docs/specs/_structure.md`. kiln writes that file into every repository that
+tracks its work this way. These are the ones you need to read the specs, and the
+few that are kiln's own.
+
+### Finding and reading the work
+
+- **An ID tells you where an item lives.** Epic `E<n>` holds feature `F<n>.<m>`,
+  which holds story `S<n>.<m>.<k>`. So S34.7.1 is in F34.7, in E34. An ID does
+  not change once a commit names it or its work starts.
+- **Every piece of work is in an epic**, finished work included. There is no
+  separate build log.
+- **Each state is written once, on the item itself:** `New`, `Active`, `Closed`
+  or `Removed`. It is in the table on an epic or feature page, and on a
+  story's `**State:**` line. A second copy would soon be wrong, so the board
+  is built from these.
+- **A feature's `Iteration` is its release.** To move a feature to another
+  release, change only that row. The release page's scope follows.
+- **A story is closed when its acceptance holds.** Its `**Acceptance:**` list
+  gives results you can observe, and the tests that prove them belong to it.
+- **`deferred` marks agreed work that is not scheduled.** Its entry criteria say
+  what has to happen first. An idea is different: nobody has agreed to it, so
+  it has no ID and no state.
+
+### Where things are written down
+
+- **Design stays with the work**, in a feature's `## Design` section or the
+  epic's `design.md`. How kiln behaves today is in
   [architecture](../architecture/index.md).
-- **Decisions are ADRs**, one file per topic, revised in place with a dated line
-  under `## Background` when they change — see [the log](../adr/index.md).
-- **Open questions live on the feature or epic they block.** Answered, a
-  question becomes an ADR or a rejected option recorded on the feature, and
-  leaves the page.
-- **Why things are the way they are** is the decision log
-  ([ADR index](../adr/index.md)) and git history. The planning record that was
-  `docs/plans/` was retired on 2026-11-17 and survives in git history.
+- **A decision is an ADR**, a decision record. Each topic has one, revised in
+  place when the decision changes. [The decision log](../adr/index.md) lists
+  them.
+- **An open question stays on the feature or epic it blocks.** Once answered, it
+  becomes an ADR or a rejected option on the feature, and the question is
+  removed.
+- **To learn why something is the way it is**, read the decision log, then git
+  history. kiln's early planning record was in `docs/plans/` until 2026-11-17
+  and is now only in git.
+
+### kiln's own rules
+
+- **A feature's `## Acceptance` section holds no script.** `task validate`
+  already runs every check that a script can make, because each is a story's
+  test. The section holds only what the owner has to judge, such as whether a
+  page reads well. Every feature with several stories has this section.
+  Features that were already closed keep the text they had.
+- **A comment in a command block goes on its own line**, above the command. If
+  you line comments up in a column beside the commands, `task format` can
+  leave them misaligned.
