@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import re
 from pathlib import Path
 from typing import get_args
@@ -14,11 +15,14 @@ from rn_forge.commons.fs.documents import ConfigFormat, DocumentUtils
 from rn_forge.tooling.cli.lifecycle import LifecycleSurface
 
 from rn_forge.kiln import archetypes, checks
+from rn_forge.kiln.commands import doctor
 from rn_forge.kiln.composition.manager import ConfigManager
 from rn_forge.kiln.composition.registry import builtin
 from rn_forge.kiln.constants import BACKUPS_KEPT
 from rn_forge.kiln.devops import cli
 from rn_forge.kiln.modules.cicd.config import CiConfig
+from rn_forge.kiln.modules.docs.work import model
+from rn_forge.kiln.modules.python.checks import workspace_ci
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -124,21 +128,100 @@ def test_the_config_example_lists_every_release_value() -> None:
     assert listed == set(get_args(literal))
 
 
-def _section_six() -> str:
-    return _text().split("## 6. ")[1].split("| Code prefix")[0]
-
-
 def test_the_reference_names_every_module() -> None:
-    section = _section_six()
+    section = _section(6)
     for module in builtin().modules:
         assert f"`{module.name}`" in section, module.name
 
 
 def test_the_reference_describes_every_quality_check_in_section_six() -> None:
-    section = _section_six()
+    section = _section(6)
     for check in checks.CHECKS:
         if check.scope == "quality":
             assert f"`{check.name}`" in section, check.name
+
+
+def _strings(node: ast.expr, names: dict[str, set[str]]) -> set[str]:
+    """Every string *node* can be, given the strings each name can hold."""
+    match node:
+        case ast.Constant(value=str(value)):
+            return {value}
+        case ast.Name(id=name):
+            return names.get(name, set())
+        case ast.JoinedStr(values=parts):
+            found = {""}
+            for part in parts:
+                value = part.value if isinstance(part, ast.FormattedValue) else part
+                # A helper's own `code` argument is read at its calls instead.
+                if isinstance(value, ast.Name) and value.id == "code":
+                    return set()
+                found = {a + b for a in found for b in _strings(value, names)}
+            return found
+        case _:
+            return set()
+
+
+def _names(tree: ast.Module) -> dict[str, set[str]]:
+    """The literal strings assigned to each name, by `=` or by a loop over pairs."""
+    names: dict[str, set[str]] = {}
+    for node in ast.walk(tree):
+        pairs: list[tuple[ast.expr, ast.expr]] = []
+        if isinstance(node, ast.Assign):
+            pairs = [(target, node.value) for target in node.targets]
+        elif isinstance(node, ast.For) and isinstance(node.target, ast.Tuple):
+            rows = node.iter.elts if isinstance(node.iter, ast.Tuple) else []
+            for row in rows:
+                if isinstance(row, ast.Tuple):
+                    pairs += zip(node.target.elts, row.elts)
+        for target, value in pairs:
+            if isinstance(target, ast.Name):
+                names.setdefault(target.id, set()).update(_strings(value, {}))
+    return names
+
+
+def _finding_codes() -> set[str]:
+    """Every code a check, the full run, an apply or a migration can report."""
+    codes = set(doctor._CODES.values())  # pyright: ignore[reportPrivateUsage]
+    regions = {
+        block.name.removeprefix("derived ")
+        for name, block in vars(model).items()
+        if name.endswith("_BLOCK")
+    }
+    package = ROOT / "src/rn_forge/kiln"
+    for folder in ("commands", "composition", "migrations", "modules"):
+        for path in (package / folder).rglob("*.py"):
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            names = {"name": regions, **_names(tree)}
+            local = path.name == Path(workspace_ci.__file__).name
+            # Each call that makes a finding: its code's position, and its prefix.
+            calls = {
+                "Finding": (0, ""),
+                "error": (0, f"{workspace_ci.CODE}." if local else "docs."),
+                "err": (1, "docs.work-"),
+            }
+            for node in ast.walk(tree):
+                if not isinstance(node, ast.Call):
+                    continue
+                name = ast.unparse(node.func).removeprefix("report.")
+                if name in calls:
+                    position, prefix = calls[name]
+                    found = _strings(node.args[position], names)
+                    codes |= {prefix + code for code in found}
+    return codes
+
+
+def test_the_reference_lists_every_finding_code_and_no_other() -> None:
+    codes = _finding_codes()
+    prefixes = {code.split(".")[0] for code in codes if "." in code}
+    files = (".json", ".toml")
+    listed = {
+        token
+        for token in re.findall(r"`([a-z-]+\.[a-z-]+)`", _section(5) + _section(6))
+        if token.split(".")[0] in prefixes and not token.endswith(files)
+    }
+    dotted = {code for code in codes if "." in code}
+    assert sorted(dotted - listed) == []
+    assert sorted(listed - dotted) == []
 
 
 _RETIRED_CLAIMS = (

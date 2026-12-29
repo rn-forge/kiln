@@ -704,74 +704,370 @@ exempt in its own source directory.
 
 ## 5. What `task validate` proves
 
-CI runs the pinned kiln read-only ([ADR-0006](../adr/ADR-0006.md)): it never
-runs `kiln apply` and never writes a generated file. `task validate` runs every
-render-free `kiln doctor` check. The ownership checks are `generated`,
-`banned-api`, `task-layout` and `ci-hooks`. They read what kiln owns and what
-the configuration connects to it: `task-layout` the task files, `ci-hooks` the
-actions and workflows. kiln writes those names into its own files, so a missing
-one would leave a generated file that calls something that does not exist. The
-quality checks hold a repository-owned file to a rule this standard defines:
-`kiln-pin` (`[kiln] ref` names the running kiln; run kiln through `task`, or
-`task kiln:pin`), `config-comments` (`config.toml`'s comments are the ones kiln
-writes; `task kiln:apply`), `rn-forge-deps` (the dependency set, §3; edit the
-`pyproject.toml` that holds the requirement), `workspace-ci` (a `python-lib`
-member's `[tool.workspace-ci]` tables; edit the member's `pyproject.toml`),
-`nx-version` (a node-lib's `nx` is not behind kiln's pin; `nx migrate`, which
-the finding names), `ci-entrypoint` (a workflow step calls `task`, never a
-wrapped tool; edit the workflow), `ci-pins` (an action is fixed to a commit and
-a job states its permissions; edit the workflow or action), `docs-generate` (the
-derived regions are current and the work pages' metadata is valid;
-`task docs:generate`, or edit the page), `docs-structure` and `docs-site` (the
-docs area model and its links; `task docs:generate`) and `release-evidence` (the
-newest shipped release has its `security.md`; `task release:evidence`)
-([ADR-0003](../adr/ADR-0003.md)). The root `lint` runs them once, through the
-internal task `kiln:doctor`. It also runs the workflow linters `zizmor` and
-`actionlint` (`lint:workflows`) and the dependency audit (`lint:audit`, which
-runs `pip-audit` against the lock and needs the network). `kiln doctor --full`,
-which adds a full render and diff, runs where the workflow asks for it:
-`kiln:doctor` runs it when the `KILN_DOCTOR_FULL` task variable is set, by
-default on every CI run. `[ci] doctor_full` chooses where: every run by default,
-or, as `default-branch`, only pushes to the default branch and manual dispatch.
+`task validate` is the gate: the checks that must pass before work moves on. In
+a repository with code it runs `lint`, `typecheck`, `test` and `docs:build`, and
+in a `docs-site` only `lint` and `docs:build`. Part of `lint` is `kiln doctor`,
+kiln's own checks on the files it owns and on the rules this page sets for
+yours.
 
-A cold clone with go-task and the pinned language toolchain — `uv sync`, but no
-installed kiln, no `$RNF_HOME`, no bootstrap script — proves all of this:
+If the gate failed, the end of the output names the task that failed. If that is
+`kiln:doctor`, find the message under [kiln's checks](#kilns-checks). Otherwise,
+find the task under [the steps of the gate](#the-steps-of-the-gate).
 
-- ruff is clean and everything is ruff-formatted — `python:lint` asserts both,
-  and `python:format` applies them in the order that makes them agree
-  (`check --fix`, then `format`);
-- the archetype's dependency set is present, allowed, and a pinned URL or a
-  range with a ceiling;
-- the import contracts hold;
-- the task layout is intact and no gate has been removed from `validate`;
-- no workflow step invokes a wrapped tool;
-- every TOML file outside `.taplo.toml`'s `exclude` is taplo-formatted;
-- every YAML file outside the formatter's exclude is formatted by
-  google-yamlfmt;
-- the docs tree matches the repo's `docs/_areas.yml`, the derived nav is
-  current, every tracked Markdown file is mdformat-clean, and no link or
-  anchor is broken. mdformat formats every Markdown file; a repository that
-  uses Prettier lists `*.md`, `*.toml`, `*.yml` and `*.yaml` there
-  ([ADR-0012](../adr/ADR-0012.md)). Revised 2026-11-09: kiln renders
-  `.prettierrc` and a fenced `.prettierignore` block for node-lib and
-  python-web-app; the block lists `*.md`, `*.toml`, `*.yml` and `*.yaml`, so
-  Prettier and mdformat still never format the same file;
-- **every managed file and every managed block still hashes to the value
-  committed in `.rn-forge/kiln/state.json`**;
-- pyright is clean in strict mode ([ADR-0002](../adr/ADR-0002.md));
-- the tests pass;
-- the docs site builds `--strict`. `docs:build` builds the root site and then,
-  for `python-lib`, every package's own site `--strict`, standalone, from the
-  repository root.
+A fresh clone with go-task and the pinned language toolchain can run it after
+`task setup`, with no kiln installed, no `$RNF_HOME` and no bootstrap script. CI
+runs the same checks with the kiln the repository pins. It only reads: it never
+runs `kiln apply` and never writes a generated file
+([ADR-0006](../adr/ADR-0006.md)).
 
-A `node-lib` repository's assembled sites sit under the built site at
-`api/<project>/` (Compodoc) and `storybook/<project>/`, and a missing output
-fails the assembly.
+### The steps of the gate
+
+Where the last column is empty, the tool's own message says what to change.
+
+| Step | What it proves | How to fix it |
+| -- | -- | -- |
+| `python:lint` | ruff finds no fault in `src` and `tests`, and the files there are formatted | `task format`, then correct what is left |
+| `python:lint:imports` | the [import contracts](#4-the-import-boundary) hold | import through the rn-forge library or the layer the contract allows |
+| `quality:lint:markdown` | every Markdown file git does not ignore is formatted, except those `.mdformat.toml` excludes | `task format` |
+| `quality:lint:toml` | the same for TOML and `.taplo.toml` | `task format` |
+| `quality:lint:yaml` | the same for YAML and `.yamlfmt.yaml` | `task format` |
+| `kiln:doctor` | none of kiln's checks reports an error | [kiln's checks](#kilns-checks) |
+| `ci:lint:workflows` | `zizmor` finds no security problem under `.github`, and `actionlint` no mistake in a workflow |  |
+| `python:lint:audit` | `pip-audit` knows of no vulnerability in a locked dependency; it needs the network | take a fixed version, as below |
+| `python:lint:licenses` | no dependency has a licence you deny, where `[ci.checks] licenses` is on | replace the dependency, or add it to `ignore` in that table |
+| `python:typecheck` | pyright is clean in strict mode ([ADR-0002](../adr/ADR-0002.md)) |  |
+| `python:test` | the tests pass |  |
+| `docs:build` | the docs site builds with `--strict` |  |
+
+**A vulnerable dependency.** If you declare it, raise its lowest version in
+`pyproject.toml` to a fixed one and run `task sync`, which locks it again. No
+`task` command upgrades one you do not declare. If you cannot take a fixed
+version, you can accept the vulnerability, with a reason, under
+[`[[ci.checks.pip-audit.ignore]]`](#9-configuration).
+
+**Only in a `python-lib`.** `docs:build` builds the root site and then each
+package's own site alone, also with `--strict`.
+
+**Only with a frontend.** A `node-lib` has `node:` steps in place of the
+`python:` ones, and a `python-web-app` has both: `node:lint`, `node:typecheck`,
+`node:test`, `node:lint:licenses`, `node:lint:format` (Prettier) and
+`node:lint:audit` (`pnpm audit`, production dependencies only). A
+`python-web-app` with the FastAPI backend also has `web:client:check`, which
+fails when the committed API client is out of date. `task web:client` writes it
+again.
+
+**Only in a `node-lib`.** The sites of its projects are put under the built docs
+site, at `api/<project>/` for Compodoc and `storybook/<project>/` for Storybook.
+If one of those outputs is missing, putting the site together fails.
+
+### kiln's checks
+
+`task lint` runs `kiln doctor` once, as the internal task `kiln:doctor`. It runs
+every check, even after one has failed, and prints a line for each thing it
+found, a *finding*:
+
+```text
+.github/workflows/mine.yml:8:  step invokes `uv` directly — use `task` instead
+```
+
+The line gives the file and what is wrong, but not the check's name. So the
+tables below quote words from each message for you to search for. A message may
+wrap in your terminal, so search for two or three words. Where a message tells
+you to run `kiln apply`, run `task kiln:apply`. Run it after any change to
+`config.toml` too.
+
+Each finding also has a *code*, a fixed name such as `ci.entrypoint`, which
+`kiln doctor --json` prints with its severity. Every finding is an error and
+fails the gate, except three: `kiln.pin-missing` and `deps.replaced` are
+warnings, and `kiln.release` is information. The printed line does not say which
+kind it is.
+
+**What also stops an apply.** The checks are of two kinds
+([ADR-0003](../adr/ADR-0003.md)):
+
+- An **ownership check** reads what kiln owns, and what `config.toml` connects
+  to it, such as a task file or a workflow of yours. `kiln new`, `kiln apply`,
+  `kiln configure` and `kiln upgrade` run these after they write, and fail on
+  an error. An apply then
+  [puts the files back](#2-one-owner-per-file-or-per-block). A file whose
+  change you declined when `kiln apply` asked does not count. The ownership
+  checks are `generated`, `banned-api`, `task-layout` and `ci-hooks`.
+- A **quality check** holds your own content to a rule on this page. It fails
+  the gate, but it does not undo an apply, because a mistake in your content
+  is no reason to stop kiln writing its own files. The other checks are of
+  this kind. `task kiln:upgrade` does more than an apply: it ends with
+  `task validate`, so there an error of either kind undoes the upgrade, unless
+  you pass `FORCE=1`.
+
+#### `generated`
+
+*Ownership check.* It protects the files and blocks kiln owns: each must still
+be what kiln last wrote, as recorded in [`state.json`](#7-the-state-baseline).
+Otherwise an apply would meet an edit nobody had decided to keep. An edit by
+hand usually sets it off.
+
+| The message says | Code | How to fix it |
+| -- | -- | -- |
+| "has drifted" | `artifact.drift` | see the edit with `task kiln:diff -- <path>`. `task kiln:apply -- --force <path>` discards it and keeps a backup. [To keep it](../runbooks/recovering-from-drift.md), change kiln |
+| "is malformed" | `artifact.drift` | the markers around kiln's part are damaged; the same |
+| "is missing" | `artifact.missing` | `task kiln:apply -- --force <path>` |
+| "this is not a kiln repo" | `state.missing` | restore `.rn-forge/kiln/state.json` from git |
+| "schema_version is …, and this kiln understands" | `state.schema-version` | `task kiln:upgrade -- <ref>`, to a kiln that reads this `state.json` |
+| "has unknown kind" | `state.unknown-kind` | restore `state.json` from git |
+| "state must not hash itself" | `state.self-hash` | restore `state.json` from git |
+
+#### `banned-api`
+
+*Ownership check.* It protects the list of modules you should not import because
+pykit has a better one. kiln [writes that list](#4-the-import-boundary) into
+`pyproject.toml` from the rn-forge versions you declare. So raising one of those
+versions usually sets it off, as does editing the list by hand. The list belongs
+to ruff's `TID251` rule.
+
+| The message says | Code | How to fix it |
+| -- | -- | -- |
+| "TID251 keys differ" | `banned-api.stale` | `task kiln:apply` |
+
+#### `task-layout`
+
+*Ownership check.* It protects the calls from kiln's task files into yours,
+which would otherwise fail only when someone runs the task. Renaming or moving a
+task or a task file without changing `config.toml` usually sets it off. It
+reports nothing if `[tasks] includes` is empty.
+
+| The message says | Code | How to fix it |
+| -- | -- | -- |
+| "points at …, which does not exist" | `taskgraph.missing-include` | create the file, or correct `[tasks] includes` |
+| "does not define" | `taskgraph.unresolved` | add the task to your file, or correct [`[tasks.extra_refs]`](#1-one-entrypoint), the calls you add to kiln's commands |
+| "task reference cycle" | `taskgraph.cycle` | remove one of the calls in the loop the message prints |
+
+#### `ci-hooks`
+
+*Ownership check.* It protects the calls from kiln's workflows to actions and
+workflows of yours, which would otherwise fail only in CI. You declare them in
+`config.toml`, under `[ci.hooks] setup` and `[[ci.jobs]]`. Naming one before it
+exists, or moving it, usually sets it off.
+
+| The message says | Code | How to fix it |
+| -- | -- | -- |
+| "has no action.yml or action.yaml" | `ci.hook-missing` | add the action, or correct `[ci.hooks] setup` |
+| "calls …, which does not exist" | `ci.hook-missing` | add the workflow, or correct the job's `uses` |
+| "lacks `workflow_call`" | `ci.hook-not-callable` | add `workflow_call` to the workflow's `on:` |
+| "a workflow kiln renders" | `ci.hook-reserved` | call a workflow of your own, not one of kiln's `_<stage>.yml` files |
+
+#### `kiln-pin`
+
+*Quality check.* It protects the pin: the kiln that runs must be the one
+`[kiln] ref` names, or two people could get different files from the same
+configuration. Running kiln without `task`, or editing `ref` by hand, usually
+sets it off.
+
+| The message says | Code | How to fix it |
+| -- | -- | -- |
+| "but kiln … is running" | `kiln.pin-mismatch` | run kiln through `task`. If you edited `ref`, run `task kiln:pin -- <ref>` |
+| "pin the kiln this repository runs" | `kiln.pin-missing`, a warning | `task kiln:pin -- <ref>` |
+| "pins kiln release" | `kiln.release`, information | nothing: `ref` is the commit of the release in `[kiln] track`, the branch or tag it was taken from |
+
+kiln compares versions if `ref` is a release tag. If it is a commit, kiln
+compares commits, where it can tell which one it was installed from. A mismatch
+does stop an apply: `kiln apply` and `kiln configure` refuse to start.
+
+#### `config-comments`
+
+*Quality check.* It protects the comments in `.rn-forge/kiln/config.toml`, which
+explain each key and show its default. The file must read exactly as kiln would
+write it. Adding or changing a comment by hand usually sets it off.
+
+| The message says | Code | How to fix it |
+| -- | -- | -- |
+| "is not as kiln renders it" | `config-comments` | `task kiln:apply`, which keeps your values and drops comments of your own |
+
+#### `rn-forge-deps`
+
+*Quality check.* It protects [the dependency set](#3-the-dependency-set), which
+has the rules and their reasons. A hand edit to a `pyproject.toml` usually sets
+it off. Fix it in the `pyproject.toml` the message names, unless the table says
+otherwise.
+
+| The message says | Code | How to fix it |
+| -- | -- | -- |
+| "this archetype requires a dependency on" | `deps.required-missing` | add the library to `[project] dependencies`; in a workspace, to those of a member, one of its packages |
+| "allowed set" | `deps.not-allowed` | remove the library |
+| "rn-forge-kiln is in" | `deps.kiln-in-lock` | remove it; kiln runs from `[kiln] ref` |
+| "names no tag or rev" | `deps.unpinned` | name a tag or a commit in the git URL |
+| "has no ceiling" | `deps.no-ceiling` | add an upper limit, `<…`, or an exact version, `==…` |
+| "without a direct URL or a version range" | `deps.not-direct` | add a version range |
+| "overrides an rn-forge dependency" | `deps.shadowing-source` | remove the entry from `[tool.uv.sources]` |
+| "pykit's retired index" | `deps.pykit-index` | delete that `[[tool.uv.index]]` table, then run `task setup` |
+| "below the minimum" | `deps.below-minimum` | raise the lowest version you accept to the one the message gives |
+| "move it to a dependency group" | `deps.codegen-runtime` | move the requirement with the `[codegen]` extra, which only development needs, there |
+| "carries no project table" | `deps.root-project` | `task kiln:apply`, which removes the table |
+| "the archetype expects it" | `deps.pyproject-missing` | restore the file, or correct `packages` in `config.toml` |
+| "directly; use" | `deps.replaced`, a warning | use the rn-forge replacement the message names, unless you declare the package only to fix its version |
+
+#### `ci-entrypoint`
+
+*Quality check.* It protects the rule that
+[everything runs through `task`](#1-one-entrypoint), so that CI does what you
+can do on your machine. A workflow step that calls `uv`, `kiln` or another tool
+your archetype forbids sets it off. The check reads every file in
+`.github/workflows/`.
+
+| The message says | Code | How to fix it |
+| -- | -- | -- |
+| "step invokes … directly" | `ci.entrypoint` | call the `task` command that covers it. If there is none, put the command in a task of [your own](../architecture/tasks.md#extending-the-surface) and call that |
+
+#### `ci-pins`
+
+*Quality check.* It protects CI from code that changes without you and from more
+access than a job needs. A tag such as `@v4` can move to other code, and a full
+commit cannot. Copying a step or a job from an action's documentation usually
+sets it off. The check reads the workflows and actions under `.github/` that
+kiln does not own.
+
+| The message says | Code | How to fix it |
+| -- | -- | -- |
+| "is not pinned to a commit SHA" | `ci.unpinned` | write `uses: <action>@<40-character commit> # <version>`; an action in this repository, `./…`, needs none |
+| "has no `permissions:` key" | `ci.permissions` | add `permissions:` to the job, with only what it needs |
+
+#### `docs-generate`
+
+*Quality check.* It protects two things: the *derived regions*, the fenced parts
+of files that kiln builds from your pages, such as the navigation and the spec
+board; and the metadata tables it builds them from. A *fence* is the pair of
+`BEGIN` and `END` markers around a region. A new, renamed or retitled page sets
+off the first, and a mistake in an epic, feature or release page the second.
+
+| The message says | Code | How to fix it |
+| -- | -- | -- |
+| "the derived … is stale" | `docs.nav-stale`, `docs.board-stale`, `docs.epics-stale`, `docs.scope-stale`, `docs.features-stale`, `docs.stories-stale` | `task docs:generate` |
+| "has no derived … fence" | `docs.features-markers`, `docs.stories-markers` | `task kiln:apply`, which adds the fence |
+| "has no complete derived … fence", "has an incomplete derived … fence" | `docs.board-markers`, `docs.epics-markers`, `docs.scope-markers`, and the two above | put back the missing `BEGIN` or `END` marker |
+| "is … but … is …" | `docs.state-contradicts-work` | correct the state of the epic or feature, or of the item under it ([ADR-0011](../adr/ADR-0011.md)) |
+
+The rest are about the metadata table of an epic, feature or release page, or
+about a *brief*, the build instructions for one story. Correct the page the
+message names. The rules are in `docs/specs/_structure.md` and
+`docs/releases/_structure.md`.
+
+| The message says | Code |
+| -- | -- |
+| "has no metadata table after its title" | `docs.work-no-metadata` |
+| "has unknown key", "repeats key", "out of order", "has no '…'" | `docs.work-unknown-key`, `docs.work-repeated-key`, `docs.work-key-order`, `docs.work-missing-key` |
+| "not one of" and the allowed states | `docs.work-invalid-state` |
+| "Start Date", "Closed Date", "Finish Date" | `docs.work-dates` |
+| "Iteration" | `docs.work-iteration` |
+| "Entry criteria" | `docs.work-entry-criteria` |
+| "listed more than once", "shares ID" | `docs.work-duplicate-id` |
+| "has a feature table with no State column" | `docs.work-no-state-column` |
+| "by hand; its derived features table shows it" | `docs.work-feature-table` |
+| "lists … as … but … has State" | `docs.work-state-mismatch` |
+| "is a brief for …, which is not a story" | `docs.work-brief-unknown` |
+| "is a brief for …; delete it" | `docs.work-brief-closed` |
+
+kiln's own repository has one more, `docs.ci-matrix-stale`, for the checks table
+in its CI page.
+
+#### `docs-structure`
+
+*Quality check.* It protects the layout of `docs/`: the areas in
+`docs/_areas.yml` exist, and every page has a name and a place that people and
+kiln can predict. A page with a capital or a space in its name, or a new area
+without its two standard pages, usually sets it off.
+
+| The message says | Code | How to fix it |
+| -- | -- | -- |
+| any message about `_areas.yml` | `docs.areas-manifest` | restore or correct the file; everything else in this table waits for it |
+| "/ does not exist" | `docs.missing-area` | create the folder, or remove the area from `docs/_areas.yml` |
+| `has no _structure.md` | `docs.missing-structure-md` | add it. If kiln [owns that one](#2-one-owner-per-file-or-per-block), run `task kiln:apply -- --force <path>` |
+| "has no index.md" | `docs.missing-index` | add the page |
+| "not kebab-case" | `docs.kebab-case` | rename the page: small letters, digits and hyphens |
+| "does not match", "is not a range of ten", "belongs in", "a range folder holds only" | `docs.naming` | give the decision record, epic, feature or release the [name and folder](#epic-and-release-folders) the message shows |
+| "duplicate ADR numbers", "expected …, found" | `docs.duplicate-number`, `docs.number-gap` | number the decision records 1, 2, 3 and so on, each once |
+| "missing or invalid", of a status line | `docs.status` | start the record's `**Status:**` line with `proposed`, `accepted` or `deprecated` |
+| "links to", then a name that starts with `_` | `docs.underscore-referenced` | remove the link; pages whose names start with `_` are not on the site |
+| "move it to specs/ideas/index.md" | `docs.ideas-moved` | move the file |
+| "is not linked from specs/ideas/index.md" | `docs.idea-unlisted` | link the idea there |
+| "no instruction file" | `docs.missing-instruction-file` | `task kiln:apply -- --force AGENTS.md` |
+| "block does not link both" | `docs.missing-docs-pointer` | the same: kiln's block in `AGENTS.md` was changed |
+
+**In every archetype but `python-lib`,** a package has no docs site of its own:
+
+| The message says | Code | How to fix it |
+| -- | -- | -- |
+| "package docs sites are python-lib only" | `docs.package-docs-not-allowed` | move the package's docs into the root `docs/` ([ADR-0008](../adr/ADR-0008.md)) |
+
+**Only in a `python-lib`,** each package needs a
+[docs site](#package-docs-sites) that makes sense alone:
+
+| The message says | Code | How to fix it |
+| -- | -- | -- |
+| "is a workspace member not listed" | `docs.package-unlisted` | add the package to `packages` in `config.toml` |
+| "no mkdocs.yml", "no docs/index.md", "no docs/guides/" | `docs.package-missing-mkdocs`, `docs.package-missing-index`, `docs.package-missing-guides` | add what is missing |
+| "belongs in the root docs" | `docs.package-governance-area` | move the package's `adr`, `specs`, `releases`, `plans` or `runbooks` folder to the root `docs/` |
+| "CHANGELOG.md does not exist", "YYYY-MM-DD", "no '## [Unreleased]' heading" | `docs.package-changelog` | keep a `CHANGELOG.md` with `## [Unreleased]`, and `## [x.y.z] - YYYY-MM-DD` for each release |
+| "docs/changelog.md does not exist", "does not contain", "nav does not name changelog.md" | `docs.package-changelog-page` | add the page, the line that includes the changelog, or the navigation entry |
+| "must be an https:// URL" | `docs.package-urls` | set `Documentation`, `Source`, `Changelog` and `Issues` in `[project.urls]` |
+| "is a relative link" | `docs.package-readme-relative-link` | use an absolute URL in the package's README |
+
+#### `docs-site`
+
+*Quality check.* It protects readers of the docs site from dead ends: every link
+and heading anchor leads somewhere, and every page can be reached. Renaming or
+removing a page or a heading usually sets it off.
+
+| The message says | Code | How to fix it |
+| -- | -- | -- |
+| "broken link to", "links to a page excluded from the site" | `docs.broken-link` | correct the link |
+| "broken anchor in" | `docs.broken-anchor` | link to a heading the page has |
+| "not reachable from mkdocs.yml nav" | `docs.orphan-page` | `task docs:generate`. If the area lists only its index, or the message comes back, link the page from one that is reachable |
+| "nav references missing page" | `docs.nav-missing-page` | `task docs:generate`. In a package's own `mkdocs.yml`, correct the entry |
+| "use an absolute URL" | `docs.link-leaves-docs` | link to a file outside `docs/` by its full URL |
+| "links outside", with no advice on a URL | `docs.package-link-escapes` | the same: a package's site must build alone |
+| "mkdocs.yml is missing" | `docs.missing-config` | `task kiln:apply -- --force mkdocs.yml` |
+
+#### `workspace-ci`
+
+*Quality check, only in a `python-lib`.* It protects CI from a service, such as
+a database, that a package's tests need and that CI could not start. You declare
+one in the package's `pyproject.toml`, in a
+`[tool.workspace-ci.integration.<name>]` table, which `task ci:plan` reads. A
+mistake in that table sets it off.
+
+| The message says | Code | How to fix it |
+| -- | -- | -- |
+| "was replaced by" | `workspace-ci.legacy-service` | rename `[tool.workspace-ci.postgres]` or `[tool.workspace-ci.redis]` to `[tool.workspace-ci.integration.<name>]` |
+| "needs an image" | `workspace-ci.missing-image` | add `image` |
+| "must be a whole number of seconds" | `workspace-ci.bad-health-wait` | set `health-wait` to 1 or more, or leave it out |
+
+#### `nx-version`
+
+*Quality check, only in a `node-lib`.* It keeps your Nx from falling behind the
+one kiln's files are written for. A kiln upgrade usually sets it off. kiln does
+not run the migration for you, because it edits your own code.
+
+| The message says | Code | How to fix it |
+| -- | -- | -- |
+| "is below kiln's" | `node.nx-behind` | run the `pnpm exec nx migrate <version>` command in the message, then the migrations it prepares |
+
+#### `release-evidence`
+
+*Quality check, only where `[ci.checks] release-evidence` is on.* It protects
+the record of the security checks behind a release: the newest release marked
+`shipped` must have its `security.md`. Marking a release as shipped without
+writing that page sets it off.
+
+| The message says | Code | How to fix it |
+| -- | -- | -- |
+| "is shipped but has no security.md" | `docs.release-evidence-missing` | `task release:evidence -- <run-id> <n>`, with the CI run and the release's number |
 
 ### Formatting
 
-One formatter owns each file type, in every archetype the type occurs in. A file
-is formatted the same way in a Python repository and in a Node one.
+One formatter owns each type of file, in every archetype where kiln formats that
+type. If two tools formatted the same file, each would undo the other's work, so
+a file is formatted the same way in a Python repository and in a Node one
+([ADR-0021](../adr/ADR-0021.md)). [Formatting](../architecture/formatting.md)
+explains how it works and how to exclude a file.
 
 | Type | Tool | Tasks | Archetypes |
 | -- | -- | -- | -- |
@@ -781,87 +1077,110 @@ is formatted the same way in a Python repository and in a Node one.
 | YAML | google-yamlfmt | `quality:` | every archetype |
 | TypeScript, HTML, SCSS, JSON | Prettier | `node:` | `node-lib`, and the frontend of `python-web-app` |
 
-- A type that no language toolchain owns has a uv-installed formatter and a pair
-  of internal tasks, `quality:lint:<type>` and `quality:format:<type>`, fed by
-  the same file list. The root `lint` and `format` verbs call the pair.
-- A toolchain's formatter stays in the toolchain's namespace. A type belongs to
-  one kind or the other, never both, and each tool's ignore file or config
-  lists the types it does not own.
-- YAML is formatted by google-yamlfmt in every archetype, the Node ones
-  included. Prettier does not format YAML.
-- YAML that kiln owns or writes is formatted too: workflows, `Taskfile.yml`,
-  `tasks/*.yml`, `mkdocs.yml` and the composite actions. `pnpm-lock.yaml`, and
-  anything else a package manager writes, is excluded by the formatter's
-  config (`.yamlfmt.yaml`), not by a kiln check.
-- A fresh render of every archetype is clean for Markdown, TOML and YAML, and a
-  test in kiln proves it. Otherwise `task format` could rewrite a kiln-owned
-  file that `kiln doctor` then reports as drift. The fix is always in the
-  template.
-- The Python archetypes format no JSON. A repository with hand-written JSON adds
-  its own task through `[tasks] includes`.
-- A new file type needs a formatter, a task pair, and an ignore line wherever
-  another tool would otherwise touch it.
+- **Where the tasks are.** A language's own formatter stays in that language's
+  namespace. Every other type has a formatter that uv installs and a pair of
+  internal tasks, `quality:lint:<type>` and `quality:format:<type>`, which
+  work on the same list of files. The root `lint` and `format` call the pair.
+
+- **ruff runs in two steps.** `python:format` runs `check --fix` and then
+  `format`, because the first edits files that the second must format.
+  `python:lint` checks both.
+
+- **Each tool leaves the others' types alone.** Its ignore file or configuration
+  lists the ones it does not own. Prettier could also format Markdown, TOML
+  and YAML. So in a `node-lib` or `python-web-app`, kiln writes `.prettierrc`
+  and a block in `.prettierignore` that lists `*.md`, `*.toml`, `*.yml` and
+  `*.yaml` ([ADR-0012](../adr/ADR-0012.md)).
+
+- **kiln's own YAML is formatted too:** the workflows, `Taskfile.yml`,
+  `tasks/*.yml`, `mkdocs.yml` and the composite actions.
+
+- **A file a package manager writes is left out,** such as `pnpm-lock.yaml`. The
+  formatter's configuration, `.yamlfmt.yaml`, excludes it, not a kiln check.
+
+- **JSON has a formatter only where Prettier runs.** Elsewhere, if you write
+  JSON by hand, add a task of your own through `[tasks] includes`.
+
+**For people changing kiln.** Every file kiln writes must already be clean for
+Markdown, TOML and YAML. Otherwise `task format` could change a file kiln owns,
+and `kiln doctor` would report that as drift. A test renders every archetype to
+prove it, and the fix is always in the template. A new type of file needs a
+formatter, a pair of tasks, and an ignore line wherever another tool would touch
+it.
 
 ## 6. What `kiln doctor --full` adds
 
-Exactly one question `kiln doctor` cannot ask without `--full`: whether a newer
-kiln, or an edited config, would now render something different from what is
-committed. Everything else `--full` reports, `kiln doctor` reports too. `--json`
-prints the same findings as one JSON object. `--json` may be given before the
-command (`kiln --json doctor`) or after it (`kiln doctor --json`), with the same
-result; a flag given at either level holds, and `--quiet` with `--json` is an
-error.
+An ordinary `kiln doctor` compares kiln's files with what kiln last wrote. It
+cannot see that you changed `config.toml` and did not apply it, or that a newer
+kiln would write something else. `kiln doctor --full` also renders every file
+again and compares, without changing anything. That is all it adds.
 
-kiln is modules under one contract ([ADR-0001](../adr/ADR-0001.md)): `core`,
-`python`, `node`, `docs`, `tasks`, `cicd` and `instructions`, each owning its
-config section, its `kiln new` options, its `artifacts()` and its `checks()`.
-`kiln doctor` collects every module's `Finding` rows into one report; a module's
-render-free checks are the ones `kiln doctor` runs by default. The ownership
-checks are those that read what kiln owns and what the configuration connects to
-it, and `kiln new`, `kiln apply` and `kiln upgrade` fail on them alone. The
-quality checks read repository-owned content against a rule this standard
-defines and kiln supplies the means to meet: `kiln-pin` (run kiln through
-`task`, or `task kiln:pin`), `config-comments` (`task kiln:apply`),
-`rn-forge-deps` (the dependency set, §3; edit the `pyproject.toml` that holds
-the requirement), `workspace-ci` (the service tables `task ci:plan` reads, in
-the member's `pyproject.toml`), `nx-version` (`nx migrate`, which the finding
-names), `ci-entrypoint` (a workflow step calls `task`, never a wrapped tool;
-edit the workflow), `ci-pins` (an action is fixed to a commit and a job states
-its permissions; edit the workflow or action), `docs-generate` (the derived
-regions are current and the work pages' metadata is valid; `task docs:generate`,
-or edit the page), `docs-structure` and `docs-site` (the area model and the
-links; `task docs:generate`) and `release-evidence` (`task release:evidence`).
-`kiln doctor` runs every check, so an unpinned action, a broken link or a
-dependency edit fails `task validate` and never a regeneration.
+**When it runs.** In CI, by default on every run. With
+`[ci] doctor_full = "default-branch"` it runs only on a push to the default
+branch and when you start the workflow by hand. On your machine, set the task
+variable `KILN_DOCTOR_FULL`:
 
-| Code prefix | Check |
-| -- | -- |
-| `config.*` | `config.toml` parses and validates |
-| `artifact.missing` / `.drift` / `.stale` | present; disk == committed; committed == fresh render |
-| `block.missing` / `.stale` | every fenced block present and current |
-| `taskgraph.missing-include` / `.unresolved` / `.cycle` | a `tasks.includes` file exists; an `extra_refs` target into one names a task it defines; the owned tasks and the root verbs' `extra_refs` form no cycle |
-| `ci.entrypoint` | no forbidden tool, `kiln` included, invoked directly in a workflow |
-| `kiln.pin-missing` / `kiln.pin-mismatch` | `[kiln] ref` is set, and a tag ref names the running kiln's version |
-| `kiln.release` | info: `[kiln] track` is a release tag, and the pin is that release |
-| `deps.no-ceiling` | an rn-forge version range has a ceiling (`<…` or `==…`) |
-| `deps.pykit-index` | the root declares no `[[tool.uv.index]]` with pykit's retired URL |
-| `deps.root-project` | error: a virtual workspace root has a `[project]` table; `kiln apply` removes it |
-| `deps.below-minimum` | error: an rn-forge floor is below the lowest release kiln's templates work with |
-| `deps.replaced` | warning: a direct dependency on a third-party distribution an rn-forge package the repository declares already replaces |
-| `banned-api.stale` | a `pyproject.toml`'s TID251 keys differ from the replacement map; `task kiln:apply` rewrites them |
-| `ci.unpinned` / `ci.permissions` | every `uses:` SHA-pinned with a version comment; every job has `permissions:` |
-| `ci.hook-missing` / `ci.hook-not-callable` / `ci.hook-reserved` | every `[ci.hooks]` action and declared job's workflow exists; a declared job's workflow has `workflow_call` in its `on:`; no declared job calls a `_<stage>.yml` workflow kiln renders |
-| `docs.nav-stale` | the derived nav (`docs-generate`) differs from what regenerating it from the docs tree would write |
-| `docs.board-*` / `docs.epics-*` / `docs.scope-*` | the derived board, epic list and release Scope regions are present (`-markers`) and current (`-stale`) |
-| `docs.state-contradicts-work` | a work item's state agrees with its children and Iteration ([ADR-0011](../adr/ADR-0011.md)) |
-| `legacy.kiln-state` (error) | a pre-kiln `.rn-forge/kiln/` or `$RNF_HOME/kiln/` tree |
+```bash
+task lint KILN_DOCTOR_FULL=1
+```
 
-`kiln doctor --all <paths>` runs the same checks across many repos and prints
-one table.
+**What it reports.** Only a full run gives these findings, and all are errors.
+`task kiln:diff` shows the difference before you decide. A seeded file is never
+compared.
+
+| The message says | Code | How to fix it |
+| -- | -- | -- |
+| "by a fresh render" | `artifact.stale` for a file, `block.stale` for a block | `task kiln:apply`, then commit what changed |
+| "is conflict against a fresh render" | `artifact.conflict` | kiln would write a file here, and one it never wrote is in the way. Move yours, or let kiln replace it with `task kiln:apply -- --force <path>` |
+
+**When kiln stops before it checks anything.** This can happen without `--full`
+too. The message is then not a finding:
+
+- **`config.toml` is missing or not valid.** The message names each wrong key.
+  Correct it, or run `task kiln:upgrade` if the message says so. With `--all`,
+  below, it is a finding, `config.load`.
+- **`core.block-unfenced`**, from an apply or a full run. Your `.importlinter`
+  has content but no kiln markers, and kiln cannot add a second
+  `[importlinter]` section to it. The message says where to put the markers.
+- **`legacy.kiln-state`**, from `kiln apply` and `kiln upgrade`. A
+  `.rn-forge/kiln/` or `$RNF_HOME/kiln/` folder belongs to the tool that came
+  before kiln. Remove it and run kiln again.
+
+**Reading the report from a script.** `--json` prints the same findings as one
+JSON object. You can give it before the command (`kiln --json doctor`) or after
+it (`kiln doctor --json`). `--quiet` with `--json` is an error. No `task`
+command passes `--json` or `--all`, so both are for a kiln you installed
+yourself.
+
+**Several repositories at once.** `kiln doctor --all <paths>` runs the same
+checks in each and prints one table, with the errors and warnings of each
+repository.
+
+**Where the checks come from.** kiln is made of modules, one for each concern
+([ADR-0001](../adr/ADR-0001.md)). Each has its own part of the configuration,
+its `kiln new` options, its `artifacts()` (the files it writes) and its checks,
+if it needs any. `kiln doctor` puts all their findings in one report.
+
+| Module | Ownership checks | Quality checks |
+| -- | -- | -- |
+| `core` | [`generated`](#generated) | [`kiln-pin`](#kiln-pin), [`config-comments`](#config-comments) |
+| `python` | [`banned-api`](#banned-api) | [`rn-forge-deps`](#rn-forge-deps), [`workspace-ci`](#workspace-ci) |
+| `node` | — | [`nx-version`](#nx-version) |
+| `docs` | — | [`docs-structure`](#docs-structure), [`docs-generate`](#docs-generate), [`docs-site`](#docs-site), [`release-evidence`](#release-evidence) |
+| `tasks` | [`task-layout`](#task-layout) | — |
+| `cicd` | [`ci-hooks`](#ci-hooks) | [`ci-entrypoint`](#ci-entrypoint), [`ci-pins`](#ci-pins) |
+| `instructions` | — | — |
 
 ## 7. The state baseline
 
-`.rn-forge/kiln/state.json` is generated and committed:
+To notice an edit to one of its files, kiln must remember what it wrote. It
+keeps that record, the *baseline*, in `.rn-forge/kiln/state.json`. The
+`generated` check compares your files with it, without rendering anything, so
+the check is quick enough to run every time ([ADR-0006](../adr/ADR-0006.md)).
+Commit it together with the files it describes, because CI compares the two and
+would report drift if only one had changed. Never edit it by hand.
+
+Shortened, it looks like this:
 
 ```json
 {
@@ -878,19 +1197,33 @@ one table.
 }
 ```
 
-It is written by tooling's generation engine, in that engine's format: a
-`content_hash` is the SHA-256 hex digest of the file — of a block's body, as
-read between its markers — and a block's key is its path and block name. It
-never contains an entry for itself. `kiln doctor`'s `generated` check reads it
-without rendering anything ([ADR-0006](../adr/ADR-0006.md)). `scaffolded` lists
-the paths `kiln new` wrote that no artifact owns; nothing checks them.
+**`entries`** has one entry for each file or block kiln writes, but never one
+for `state.json` itself.
 
-`kiln_ref` is the `[kiln] ref` the repository was rendered with, or kiln's
-default branch when it pins none. `migrations` lists, sorted, the ID (module
-name) of every migration that has run or found nothing to do. `kiln apply`,
-`kiln upgrade` and `kiln new` record them; a dry run or a failed apply does not.
-`kiln configure` and `kiln generate package` keep the recorded IDs and add none.
-It only records: every migration still looks for its own work on every apply.
+- The key is the path, and for a block the path and the block's name.
+- `kind` is `managed`, `block` or `seeded`
+  ([what they mean](#2-one-owner-per-file-or-per-block)).
+- `content_hash` is the SHA-256 of the file, as a hex digest. For a block it
+  covers only the text between the markers. For `mkdocs.yml` the navigation is
+  emptied first, so that a new page is not drift. A seeded file has none,
+  because it is yours to change.
+
+**`metadata`** says how the files came about:
+
+| Key | What it holds |
+| -- | -- |
+| `kiln_ref` | the `[kiln] ref` the repository was rendered with, or kiln's default branch if it pins none |
+| `migrations` | the ID of each *migration*, a step that brings an older repository up to date, that has run or found nothing to do. The ID is its module's name, and the list is sorted |
+| `config_hash` | the hash of what `config.toml` held; nothing compares it |
+| `scaffolded` | the files `kiln new` wrote that are yours from the start; nothing checks them |
+
+`kiln apply`, `kiln upgrade` and `kiln new` add to `migrations`. A dry run or a
+failed apply does not, and `kiln configure` and `kiln generate package` keep the
+list as it is. The list is only a record: every migration still looks for its
+own work on every apply.
+
+The format is that of the generation engine in `rn-forge-commons`, which writes
+the file.
 
 ## 8. CI shape
 
