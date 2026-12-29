@@ -10,13 +10,14 @@ from rn_forge.commons.fs.documents import ConfigFormat, DocumentUtils
 from rn_forge.commons.lang.collections import DictUtils
 from rn_forge.commons.lang.models import ModelValidationError
 
-from rn_forge.kiln.config import KilnConfig, WebAppSettings
+from rn_forge.kiln import archetypes
+from rn_forge.kiln.config import KilnConfig, WebAppSettings, root_verbs
 from rn_forge.kiln.composition import manager as manager_module
 from rn_forge.kiln.composition.catalog import set_paths
 from rn_forge.kiln.composition.manager import ConfigManager, load
 from rn_forge.kiln.modules.core.config.schema import SCHEMA_VERSION
 from rn_forge.kiln.modules.python.config import LibSettings
-from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.constants import DOCS_SITE_VERBS, ROOT_VERBS, ArchetypeName
 
 FLAGS = {
     "repository": {
@@ -307,3 +308,73 @@ def test_load_reads_the_committed_config(tmp_path: Path) -> None:
     )
 
     assert load(root).name == "demo"
+
+
+def _extra_refs_config(root: Path, archetype: str, *verbs: str) -> Path:
+    tables = ""
+    for key, value in archetypes.load(archetype).fixed.items():
+        section, name = key.rsplit(".", 1)
+        tables += f"\n[{section}]\n{name} = {str(value).lower()}\n"
+    entries = "".join(f'"{verb}" = ["docs:build"]\n' for verb in verbs)
+    return _archetype_config(
+        root, archetype, f"{tables}\n[tasks.extra_refs]\n{entries}"
+    )
+
+
+def _archetype_verbs() -> list[tuple[str, str]]:
+    cases: list[tuple[str, str]] = []
+    for archetype in archetypes.shipped():
+        repository = {**FLAGS["repository"], "archetype": archetype}
+        flags: dict[str, object] = {"repository": repository}
+        for key, value in archetypes.load(archetype).fixed.items():
+            section, name = key.rsplit(".", 1)
+            flags[section] = {name: value}
+        config = ConfigManager().resolve(flags=flags)
+        cases += [(archetype, verb) for verb in root_verbs(config) if verb != "dev"]
+    return cases
+
+
+@pytest.mark.parametrize(
+    "verb", [verb for verb in ROOT_VERBS if verb not in DOCS_SITE_VERBS]
+)
+def test_extra_refs_for_a_command_the_archetype_lacks_is_refused(
+    tmp_path: Path, verb: str
+) -> None:
+    root = _extra_refs_config(tmp_path, ArchetypeName.DOCS_SITE, verb)
+
+    with pytest.raises(AppException) as caught:
+        ConfigManager().load(root)
+
+    assert caught.value.message == (
+        f".rn-forge/kiln/config.toml: tasks.extra_refs.{verb} — a docs-site has "
+        f"no `{verb}` command; it has {', '.join(DOCS_SITE_VERBS)}"
+    )
+
+
+@pytest.mark.parametrize(("archetype", "verb"), _archetype_verbs())
+def test_extra_refs_for_each_command_an_archetype_has_is_accepted(
+    tmp_path: Path, archetype: str, verb: str
+) -> None:
+    config = ConfigManager().load(_extra_refs_config(tmp_path, archetype, verb))
+
+    assert config.to_document()["tasks"]["extra_refs"] == {verb: ["docs:build"]}
+
+
+def test_extra_refs_for_dev_stays_refused(tmp_path: Path) -> None:
+    root = _extra_refs_config(tmp_path, ArchetypeName.PYTHON_WEB_APP, "dev")
+
+    with pytest.raises(AppException, match=r"tasks\.extra_refs\.dev") as caught:
+        ConfigManager().load(root)
+
+    taken = caught.value.message.split("root verbs (")[1].split(")")[0]
+    assert "dev" not in taken.split(", ")
+
+
+def test_every_wrong_extra_refs_key_is_named_at_once(tmp_path: Path) -> None:
+    root = _extra_refs_config(tmp_path, ArchetypeName.DOCS_SITE, "typecheck", "test")
+
+    with pytest.raises(AppException) as caught:
+        ConfigManager().load(root)
+
+    assert "tasks.extra_refs.typecheck" in caught.value.message
+    assert "tasks.extra_refs.test " in caught.value.message

@@ -140,7 +140,7 @@ yet, so `kiln new` creates one only with `--allow-untested`.
 | [F38.9 — A generated repository works as generated](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.9-generated-repository-works.md) | E38 | Closed |
 | [F38.10 — Every repository current, then no migrations](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.10-retiring-the-migrations.md) | E38 | Active |
 | [F38.11 — Messages you can act on](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.11-messages-you-can-act-on.md) | E38 | Active |
-| [F38.12 — kiln does what your configuration says](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.12-settings-kiln-honours.md) | E38 | New |
+| [F38.12 — kiln does what your configuration says](../../../specs/epics/E31-E40/E38-commands-and-upgrade/F38.12-settings-kiln-honours.md) | E38 | Active |
 | [F39.1 — kiln on the rn-forge libraries](../../../specs/epics/E31-E40/E39-dependencies-and-baseline/F39.1-kiln-on-pykit.md) | E39 | Closed |
 | [F39.2 — A repository's rn-forge dependencies](../../../specs/epics/E31-E40/E39-dependencies-and-baseline/F39.2-repository-dependencies.md) | E39 | Closed |
 | [F39.3 — One version, on the package that ships](../../../specs/epics/E31-E40/E39-dependencies-and-baseline/F39.3-one-version.md) | E39 | Closed |

@@ -6,6 +6,9 @@
 
 - **Tasks that call each other in a loop through `[tasks.extra_refs]` now fail**
   `task lint` and `kiln apply`. `task` could never finish them.
+- **Remove an `extra_refs` entry for a command your repository does not have.**
+  A `docs-site` has no `typecheck`, `test`, `test:coverage` or `version`. kiln
+  used to ignore such an entry and now refuses it.
 - **CI of a `python-web-app` now runs the frontend's tests**, in a job called
   `test-frontend`, so a failing one fails CI. A `[[ci.jobs]]` job of your own
   with that name has to be renamed.

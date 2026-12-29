@@ -22,6 +22,7 @@ from rn_forge.kiln.config import (
     SECTION_OWNERS,
     ConfigDocument,
     KilnConfig,
+    root_verbs,
     settings_model,
 )
 from rn_forge.kiln.constants import CONFIG_PATH
@@ -110,7 +111,8 @@ class ConfigManager:
             AppException: *document* declares a schema version other than this
                 kiln's (unless *allow_schema_upgrade* and it is older), names
                 an unknown archetype, sets a `ci.release` its archetype
-                cannot take, or fails the schema — in which case
+                cannot take, sets `tasks.extra_refs` for a command its archetype
+                does not have, or fails the schema — in which case
                 every failing key is named by its dotted path.
         """
         document = convert(document)
@@ -158,6 +160,17 @@ class ConfigManager:
                         f"`{key} = {_toml(value)}`" for key, value in fixed.items()
                     ),
                 )
+        verbs = [verb for verb in root_verbs(config) if verb != "dev"]
+        missing = [v for v in config.document.tasks.extra_refs if v not in verbs]
+        if missing:
+            raise AppException(
+                "{}",
+                "\n".join(
+                    f"{source}: tasks.extra_refs.{verb} — a {name} has no "
+                    f"`{verb}` command; it has {', '.join(verbs)}"
+                    for verb in missing
+                ),
+            )
         try:
             config.release  # noqa: B018 - reading it is the check
         except ValueError as error:

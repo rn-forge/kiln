@@ -155,7 +155,7 @@ attach your own tasks in `.rn-forge/kiln/config.toml`:
 | Key | Effect |
 | -- | -- |
 | `[tasks] includes` | connects a task file of yours to the root Taskfile, under a namespace you choose |
-| `[tasks.extra_refs]` | adds calls to one of the eleven root verbs. They run after kiln's own calls, except on `clean`, where they run first, while the tools are still installed |
+| `[tasks.extra_refs]` | adds calls to a root verb your archetype has. They run after kiln's own calls, except on `clean`, where they run first, while the tools are still installed |
 | `[tasks.command_overrides]` | replaces the shell line of one internal task, including each toolchain's cleanup (`workspace:clean`, `python:clean`, `node:clean`, `docs:clean`) and the dev servers `api:dev` and `web:dev` |
 
 You cannot override a dependency audit, the licences check, the secret scan or
@@ -1736,7 +1736,7 @@ example of each.
 | Key | Accepts | Default | What it does |
 | -- | -- | -- | -- |
 | `includes` | a list of tables, each with `namespace` and `taskfile` | `[]` | Connects task files of your own. `namespace` is the name before the colon and may not be one kiln generates, such as `python` or `ci`. `taskfile` is the path from the repository root. kiln creates the file if it is missing. |
-| `extra_refs` | a table: a root verb, and the list of tasks it also calls | `{}` | Adds your tasks to a root verb. The key is one of the eleven, so not `dev`. A verb the archetype does not have is ignored. Each task is a root verb, or is in a namespace that kiln generates or that you include. |
+| `extra_refs` | a table: a root verb, and the list of tasks it also calls | `{}` | Adds your tasks to a root verb. The key is a root verb your archetype has, and never `dev`. kiln refuses any other. Each task is a root verb, or is in a namespace that kiln generates or that you include. |
 | `command_overrides` | a table: a task, and its new command | `{}` | Replaces the shell line of one task. `kiln apply` refuses a task you cannot override and lists those you can. |
 
 #### `[archetype]`

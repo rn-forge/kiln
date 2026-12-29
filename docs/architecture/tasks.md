@@ -288,11 +288,12 @@ Here `task validate` also runs the `check` task in your own `tasks/my.yml`, and
 - **`[tasks] includes`** connects a task file of yours to the root file, under a
   namespace you choose. kiln refuses a namespace it generates itself when it
   loads the config.
-- **`[tasks.extra_refs]`** adds calls to a root verb. The key is one of the
-  eleven root verbs, so you cannot extend `dev`. Each target is a root verb,
-  or a task in a namespace that kiln generates or `includes` declares. Your
-  calls come after kiln's, except in `clean`, where they come first, while
-  `uv` and `pnpm` still work.
+- **`[tasks.extra_refs]`** adds calls to a root verb. The key is a root verb
+  your archetype has, and never `dev`. A `docs-site`, for example, has no
+  `test`, so kiln refuses a `test` entry there, which could never run. Each
+  target is a root verb, or a task in a namespace that kiln generates or
+  `includes` declares. Your calls come after kiln's, except in `clean`, where
+  they come first, while `uv` and `pnpm` still work.
 - **`[tasks.command_overrides]`** replaces the command of one task and leaves
   the tasks beside it alone. The key is the task's name.
 

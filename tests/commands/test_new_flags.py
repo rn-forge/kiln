@@ -436,3 +436,22 @@ def test_the_printed_configuration_is_the_one_kiln_writes(
         allow_untested=False,
     )
     assert tomllib.loads(toml) == expected.to_document()
+
+
+def test_new_refuses_extra_refs_for_a_missing_command(tmp_path: Path) -> None:
+    layer = tmp_path / "config.toml"
+    layer.write_text(
+        '[tasks.extra_refs]\ntypecheck = ["docs:build"]\n', encoding="utf-8"
+    )
+    directory = tmp_path / "demo-docs"
+
+    with pytest.raises(AppException, match=r"tasks\.extra_refs\.typecheck"):
+        new_repo(
+            directory,
+            archetype=ArchetypeName.DOCS_SITE,
+            config=str(layer),
+            yes=True,
+        )
+
+    assert not directory.exists()
+    assert not (tmp_path / ".staging").exists()

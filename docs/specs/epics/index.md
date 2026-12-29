@@ -46,7 +46,7 @@ Jump to:
 | [E35 — CI](E31-E40/E35-ci/index.md) | Active | 1 Active · 9 Closed | release-1 |
 | [E36 — Docs and work items](E31-E40/E36-docs-and-work-items/index.md) | Active | 1 New · 7 Closed | release-1 |
 | [E37 — Doctor and checks](E31-E40/E37-doctor/index.md) | Active | 5 Closed | release-1 |
-| [E38 — Commands, install and upgrade](E31-E40/E38-commands-and-upgrade/index.md) | Active | 2 Active · 1 New · 9 Closed | release-1 |
+| [E38 — Commands, install and upgrade](E31-E40/E38-commands-and-upgrade/index.md) | Active | 3 Active · 9 Closed | release-1 |
 
 ### New
 
@@ -94,7 +94,7 @@ Jump to:
 | [E35 — CI](E31-E40/E35-ci/index.md) | Active | 1 Active · 9 Closed | release-1 |
 | [E36 — Docs and work items](E31-E40/E36-docs-and-work-items/index.md) | Active | 1 New · 7 Closed | release-1 |
 | [E37 — Doctor and checks](E31-E40/E37-doctor/index.md) | Active | 5 Closed | release-1 |
-| [E38 — Commands, install and upgrade](E31-E40/E38-commands-and-upgrade/index.md) | Active | 2 Active · 1 New · 9 Closed | release-1 |
+| [E38 — Commands, install and upgrade](E31-E40/E38-commands-and-upgrade/index.md) | Active | 3 Active · 9 Closed | release-1 |
 | [E39 — Dependencies and the architecture baseline](E31-E40/E39-dependencies-and-baseline/index.md) | Closed | 6 Closed | release-1 |
 | [E40 — Releases](E31-E40/E40-releases/index.md) | Closed | 6 Closed | release-1 |
 
