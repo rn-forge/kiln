@@ -17,7 +17,7 @@ tasks:
         if: '[ -n "{{.KILN_DOCTOR_FULL}}" ]'
 
   diff:
-    desc: Show every generated file that differs from a fresh render, writing nothing. Pass paths after `--` to limit it to those files.
+    desc: Show what an apply would change in the generated files, deletions included, writing nothing. Pass paths after `--` to limit it to those files.
     cmds:
       - '{{.KILN}} diff {{.CLI_ARGS}}'
 

@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import dataclasses
-from collections.abc import Sequence
+import difflib
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Annotated
 
@@ -16,6 +17,7 @@ from rn_forge.kiln.commands import output
 from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.composition.inventory import KINDS, inventory
 from rn_forge.kiln.modules.core import umbrella
+from rn_forge.kiln.modules.core.checks.generated import block_body
 
 __all__ = ["diff"]
 
@@ -31,8 +33,9 @@ def diff(
     """Unified diff of on-disk content against a fresh render, writing nothing.
 
     With no PATHS, every managed and block artifact whose disk content differs
-    from its fresh render is diffed; PATHS (generated files, relative to the
-    current directory) limit it to those files.
+    from its fresh render is diffed, and so is every file and block an apply
+    would remove because kiln no longer renders it; PATHS (generated files,
+    relative to the current directory) limit it to those files.
 
     `--old` is another repository's checkout: instead of diffing the artifacts,
     list every file of this (reference) repository and of that one with its
@@ -70,7 +73,8 @@ def _diff_inventory(old: str) -> None:
 
 def _diff_artifacts(paths: list[Path]) -> None:
     root = umbrella.find_root(Path.cwd())
-    changes = cycle.prepare(root).plan.changes
+    prepared = cycle.prepare(root)
+    changes = prepared.plan.changes
 
     if paths:
         wanted = {_relative(root, path): path for path in paths}
@@ -81,7 +85,7 @@ def _diff_artifacts(paths: list[Path]) -> None:
                 )
         changes = [c for c in changes if c.path in wanted]
 
-    diffs = _diffs(root, changes)
+    diffs = _diffs(root, changes, prepared.store.load())
 
     def diff_text() -> None:
         for _, text in diffs:
@@ -103,14 +107,47 @@ def _relative(root: Path, path: Path) -> str:
         return path.as_posix()
 
 
-def _diffs(root: Path, changes: Sequence[generation.Change]) -> list[tuple[str, str]]:
-    """`(path, unified diff)` for every managed/block change that differs from disk."""
+def _diffs(
+    root: Path,
+    changes: Sequence[generation.Change],
+    entries: Mapping[str, generation.StateEntry],
+) -> list[tuple[str, str]]:
+    """`(path, unified diff)` for every change an apply would make to a managed file or block."""
     results: list[tuple[str, str]] = []
     for change in changes:
         artifact = change.artifact
-        if artifact is None or artifact.kind is generation.ArtifactKind.SEEDED:
+        if artifact is None:
+            text = _removal(root, change, entries)
+        elif artifact.kind is generation.ArtifactKind.SEEDED:
             continue
-        text = generation.diff(root, change)
+        else:
+            text = generation.diff(root, change)
         if text:
-            results.append((artifact.path, text))
+            results.append((change.path, text))
     return results
+
+
+def _removal(
+    root: Path,
+    change: generation.Change,
+    entries: Mapping[str, generation.StateEntry],
+) -> str:
+    """The diff of a file or block kiln no longer renders; `""` if an apply only forgets it."""
+    if change.intent not in (generation.Action.DELETE, generation.Action.REMOVE):
+        return ""
+    # newline="" keeps CRLF, as the library reads it.
+    with (root / change.path).open(encoding="utf-8", newline="") as handle:
+        disk = handle.read()
+    after = "/dev/null"
+    if change.intent is generation.Action.REMOVE:
+        begin = entries[change.key].begin_marker or ""
+        disk = block_body(disk, begin) or ""
+        after = change.path
+    return "".join(
+        difflib.unified_diff(
+            disk.splitlines(keepends=True),
+            [],
+            fromfile=change.path,
+            tofile=after,
+        )
+    )

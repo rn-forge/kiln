@@ -106,7 +106,7 @@
     },
     ".rn-forge/kiln/standard.md": {
       "begin_marker": null,
-      "content_hash": "3d9589903606954950335a873b1bd3b6f896afe729ea548a9aba5e55983e9cd8",
+      "content_hash": "7049dd0d99a859d16b7b986b8819cad6b98623a9269e2a300a3289cdd11da47b",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -418,7 +418,7 @@
     },
     "tasks/kiln.yml": {
       "begin_marker": null,
-      "content_hash": "ed9791930bd34363f74ee6625a5122c75d3d75c7d0f5b3701d89fb7fda7f8a5a",
+      "content_hash": "98c3684277f7ebed54e71ed0228bd34d9ba752fe0d0b02164790dcc7c6066a7f",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",

@@ -22,7 +22,8 @@ from rn_forge.commons.runtime.console import OutputMode, console
 
 from rn_forge.kiln.commands.diff import diff
 from rn_forge.kiln.composition import cycle
-from rn_forge.kiln.constants import ArchetypeName
+from rn_forge.kiln.constants import STATE_PATH, ArchetypeName
+from rn_forge.kiln.modules.core.checks.generated import block_body, digest
 
 
 @pytest.fixture
@@ -92,6 +93,129 @@ def test_an_unknown_path_is_refused_by_name(repo: Path) -> None:
     key = next(c.key for c in cycle.prepare(repo).plan.changes if c.key != c.path)
     with pytest.raises(AppException, match="diff.unknown-path"):
         diff([Path(key)])
+
+
+def _turn_sonar_off(repo: Path) -> None:
+    config = repo / ".rn-forge" / "kiln" / "config.toml"
+    text = config.read_text(encoding="utf-8")
+    assert "# sonar = true" in text
+    config.write_text(text.replace("# sonar = true", "sonar = false"), encoding="utf-8")
+
+
+def _record(repo: Path, key: str, **entry: str) -> None:
+    state_path = repo / STATE_PATH
+    state = json.loads(state_path.read_text(encoding="utf-8"))
+    state["entries"][key] = entry
+    state_path.write_text(json.dumps(state), encoding="utf-8")
+
+
+def _diff_rows(
+    capsys: pytest.CaptureFixture[str], paths: list[Path] | None = None
+) -> dict[str, str]:
+    with pytest.raises(AppException, match="differ"):
+        diff(paths, json=True)
+    return {row["path"]: row["diff"] for row in _last_json(capsys)["diffs"]}
+
+
+def test_a_file_an_apply_would_delete_is_shown_as_deleted(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    content = (repo / "tasks" / "sonar.yml").read_text(encoding="utf-8")
+    _turn_sonar_off(repo)
+
+    text = _diff_rows(capsys)["tasks/sonar.yml"]
+
+    lines = text.splitlines()
+    assert lines[:2] == ["--- tasks/sonar.yml", "+++ /dev/null"]
+    assert lines[3:] == [f"-{line}" for line in content.splitlines()]
+
+
+def test_an_edited_file_an_apply_would_delete_shows_the_edit(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    target = repo / "tasks" / "sonar.yml"
+    target.write_text(target.read_text(encoding="utf-8") + "# mine\n", encoding="utf-8")
+    _turn_sonar_off(repo)
+
+    text = _diff_rows(capsys)["tasks/sonar.yml"]
+
+    assert "+++ /dev/null" in text
+    assert "-# mine" in text.splitlines()
+
+
+@pytest.mark.parametrize("edit", [False, True], ids=["clean", "edited"])
+def test_a_block_an_apply_would_remove_is_shown_as_removed(
+    repo: Path, capsys: pytest.CaptureFixture[str], edit: bool
+) -> None:
+    begin, end = "# BEGIN mine", "# END mine"
+    text = f"above\n{begin}\nfirst\nsecond\n{end}\nbelow\n"
+    body = block_body(text, begin)
+    assert body is not None
+    _record(
+        repo,
+        "notes.txt#mine",
+        path="notes.txt",
+        kind="block",
+        content_hash=digest(body),
+        begin_marker=begin,
+        end_marker=end,
+    )
+    if edit:
+        text = text.replace("second", "changed")
+    (repo / "notes.txt").write_text(text, encoding="utf-8")
+
+    lines = _diff_rows(capsys)["notes.txt"].splitlines()
+
+    assert lines[:2] == ["--- notes.txt", "+++ notes.txt"]
+    assert lines[3:] == ["-first", "-changed" if edit else "-second"]
+
+
+def test_a_deletion_alone_makes_diff_fail(repo: Path) -> None:
+    (repo / "old.txt").write_text("kiln's\n", encoding="utf-8")
+    _record(
+        repo, "old.txt", path="old.txt", kind="managed", content_hash=digest("kiln's\n")
+    )
+
+    with pytest.raises(AppException, match=r"1 artifact\(s\) differ from disk"):
+        diff()
+
+
+def test_diff_takes_the_path_of_a_file_an_apply_would_delete(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _turn_sonar_off(repo)
+
+    rows = _diff_rows(capsys, [Path("tasks/sonar.yml")])
+
+    assert list(rows) == ["tasks/sonar.yml"]
+
+
+def test_a_forgotten_file_is_not_shown(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _record(repo, "gone.txt", path="gone.txt", kind="managed", content_hash="0")
+
+    diff(json=True)
+
+    assert _last_json(capsys)["diffs"] == []
+
+
+def test_diff_agrees_with_what_an_apply_deletes(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _turn_sonar_off(repo)
+    shown = {
+        path for path, text in _diff_rows(capsys).items() if "+++ /dev/null" in text
+    }
+    before = {path for path in repo.rglob("*") if path.is_file()}
+
+    cycle.apply(repo)
+
+    deleted = {
+        path.relative_to(repo).as_posix() for path in before if not path.exists()
+    }
+    assert shown
+    assert shown == deleted
 
 
 @pytest.fixture

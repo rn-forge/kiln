@@ -122,9 +122,9 @@ task kiln:diff
 ```
 
 The first writes nothing and marks each file `update`, `create`, `delete` or
-`unchanged`. The second shows the new text, but leaves out files that would be
-deleted. If one of those surprises you, correct `config.toml` instead of
-applying. Otherwise:
+`unchanged`. The second shows the changes to the text, including the files and
+blocks that would be removed. If any of it surprises you, correct `config.toml`
+instead of applying. Otherwise:
 
 ```bash
 task kiln:apply

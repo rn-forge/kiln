@@ -75,6 +75,9 @@
 - **In a Node library, the evidence record takes the source scan from the job
   that ran it**, `test-cloud` or `test-local`, not from `validate`, which runs
   no Nx target.
+- **`kiln diff` shows what an apply would remove.** A file kiln no longer
+  renders, or its block in one of your files, now appears as removed lines.
+  `kiln diff` exits 1 when that is the only difference.
 - **`BASE=HEAD~1 task ci:plan` works.** `BASE` also takes forms such as `HEAD~1`
   and `HEAD^`, which selected every package before.
 - Every generated file changes once with this upgrade, because the header no

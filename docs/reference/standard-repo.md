@@ -1816,7 +1816,8 @@ kiln self  install  upgrade  uninstall  cleanup  status  doctor
 ```
 
 - `kiln --version` prints the version.
-- `kiln diff` takes the files to show, or none for all of them.
+- `kiln diff` takes the files to show, or none for all of them. It also shows
+  the files and blocks an apply would delete or remove.
   `kiln diff --old <path>` compares with another checkout instead, and takes
   no files.
 - `kiln upgrade --pin-only` moves only the pin. Without it, the kiln you are
