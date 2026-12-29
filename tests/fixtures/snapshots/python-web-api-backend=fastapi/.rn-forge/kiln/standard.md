@@ -53,7 +53,7 @@ These are your commands. A setting you turn on later may add one:
 | `task format` | Format Python code, TOML, YAML and Markdown prose in place. |
 | `task kiln:apply` | Re-render the generated files from .rn-forge/kiln/config.toml with the kiln [kiln] ref pins. On a terminal it asks before overwriting a drifted or conflicting file; pass --force-all, --dry-run or --force \<path> after `--`. |
 | `task kiln:diff` | Show what an apply would change in the generated files, deletions included, writing nothing. Pass paths after `--` to limit it to those files. |
-| `task kiln:pin` | Pin kiln to a branch's newest commit, a tag or a SHA and re-render with it. Pass it after `--`; with none, follow `track`. |
+| `task kiln:pin` | Pin kiln to a branch's newest commit, a tag or a SHA and re-render with it. Pass it after `--`; with none, follow `track`. If the apply fails, the pin goes back. |
 | `task kiln:upgrade` | Pin kiln to a ref after `--` (or follow `track`), re-resolve config.toml against the new kiln's defaults, apply its standard and run `task setup`, `task format` and `task validate`. A failure restores the previous pin, files and locks unless FORCE=1. |
 | `task lint` | Every lint — Python, imports, Markdown, TOML and YAML formatting, kiln's checks (generated files, task layout, CI, dependencies, docs), workflow security, dependency vulnerabilities, dependency licences. |
 | `task setup` | Install the project and its dev + docs dependency groups. |
@@ -247,9 +247,10 @@ keep an upgrade that only these last commands reject, and fix it yourself, add
 
 `task kiln:pin -- <ref>` only moves the pin, up or down, and writes the files.
 Use it to try a kiln fix, to go back, or while this repository cannot pass a
-newer kiln's checks. It checks and restores nothing, so run `task validate`
-afterwards. A tag does not move, so to go on from a release, name the next one.
-Do not edit `ref` by hand: `task kiln:apply` would then run the old kiln.
+newer kiln's checks. If the apply fails, it puts the old pin back. It runs no
+checks, so run `task validate` afterwards. A tag does not move, so to go on from
+a release, name the next one. Do not edit `ref` by hand: `task kiln:apply` would
+then run the old kiln.
 
 ## 4. The import boundary
 

@@ -172,8 +172,9 @@ Some of them need more than a phrase:
   `python-lib`, which holds several packages, its *members*.
 - **`kiln:pin`** takes a tag, a branch or a commit SHA. kiln writes a tag or a
   branch into `[kiln] ref` as its commit, and keeps the name in `track`. The
-  task runs `kiln upgrade --pin-only <ref>`, then `kiln apply` with the
-  version of kiln that `kiln upgrade --show` prints.
+  task runs `kiln upgrade --pin-and-apply <ref>`, which moves the pin and then
+  runs `kiln apply` with the version of kiln at that pin. If the apply fails
+  or is interrupted, the pin goes back.
 - **`kiln:upgrade`** moves the pin, applies the new kiln's standard, then runs
   `setup`, `format` and `validate`. If any of that fails, kiln restores the
   previous pin, files and locks. With `FORCE=1`, a failure in those last three

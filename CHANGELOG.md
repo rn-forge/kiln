@@ -138,6 +138,9 @@
 
 ### Fixed
 
+- **A failed `task kiln:pin` leaves the pin alone.** When the apply is refused,
+  fails or is interrupted, `[kiln] ref` and `track` are what they were, and so
+  is the rest of `config.toml`. You get the fixed task with your next upgrade.
 - **The tables of CI checks match what CI runs.** "Services, smoke, suites" is
   marked for every Python archetype, the Nx check is called "Nx lint, test,
   build" and names the frontend's tests in a `python-web-app`, and

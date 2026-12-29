@@ -1827,9 +1827,13 @@ kiln self  install  upgrade  uninstall  cleanup  status  doctor
   the files and blocks an apply would delete or remove.
   `kiln diff --old <path>` compares with another checkout instead, and takes
   no files.
-- `kiln upgrade --pin-only` moves only the pin. Without it, the kiln you are
-  moving to does the upgrade, through a hidden command, `repo-upgrade`, whose
-  name and options stay stable.
+- `kiln upgrade --pin-only` moves only the pin.
+- `kiln upgrade --pin-and-apply`, which `task kiln:pin` runs, moves the pin and
+  then applies with the kiln at that pin. If the apply fails or is
+  interrupted, `config.toml` goes back to what it was. It takes no
+  `--pin-only`, `--show` or `--force`.
+- Without either option, the kiln you are moving to does the upgrade, through a
+  hidden command, `repo-upgrade`, whose name and options stay stable.
 - Whatever a command asks you, you can also give as a flag or a `config.toml`
   key. Without a terminal, a missing value is an error that names the flag.
 

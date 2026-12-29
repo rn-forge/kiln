@@ -29,6 +29,7 @@ def upgrade(
         str, Argument(help="A branch, tag or SHA of kiln; none follows `track`.")
     ] = "",
     pin_only: bool = False,
+    pin_and_apply: bool = False,
     show: bool = False,
     force: bool = False,
     target_ref: str = "",
@@ -43,19 +44,29 @@ def upgrade(
     them with or without `--force`. Before it changes anything, the upgrade warns
     you not to edit the repository until it finishes.
     `--pin-only` moves only the `[kiln]` pin and writes nothing else; it does
-    not apply, `task kiln:pin` does. A branch or a tag
+    not apply. `--pin-and-apply`, which `task kiln:pin` runs, moves the pin and
+    applies with the kiln at that pin; if the apply fails or is interrupted,
+    `config.toml` gets back the bytes it had. A branch or a tag
     pins its commit and is recorded as `track`; a SHA pins itself and drops
     `track`. `--show`
     prints the current pinned `ref` and writes nothing. The launcher sets the
     internal options `--target-ref` and `--target-track`.
 
     Raises:
-        AppException: `--show` comes with a ref, `--pin-only` or `--force`; or
-            the ref is not a branch or tag at kiln's remote.
+        AppException: `--show` comes with a ref, `--pin-only`, `--pin-and-apply`
+            or `--force`; `--pin-and-apply` comes with `--pin-only` or
+            `--force`; the ref is not a branch or tag at kiln's remote; or the
+            apply of `--pin-and-apply` fails.
     """
-    if show and (ref or pin_only or force):
+    if show and (ref or pin_only or pin_and_apply or force):
         raise AppException(
-            "upgrade.show-alone: --show takes no ref, --pin-only or --force"
+            "upgrade.show-alone: --show takes no ref, --pin-only, "
+            "--pin-and-apply or --force"
+        )
+    if pin_and_apply and (pin_only or force):
+        raise AppException(
+            "upgrade.pin-and-apply-alone: --pin-and-apply takes no --pin-only "
+            "or --force"
         )
     root = umbrella.find_root(Path.cwd())
     if show or pin_only:
@@ -68,6 +79,9 @@ def upgrade(
         old = kiln_ref.write_pin(path, new, track)
         printing.info("kiln ref {} \u2192 {}", old, new)
         return
+    if pin_and_apply:
+        _pin_and_apply(root, ref)
+        return
     if target_ref:
         if kiln_ref.TAG.match(target_ref):
             # An older kiln dispatches a tag by name.
@@ -79,23 +93,55 @@ def upgrade(
     document = DocumentUtils.read_document(root / CONFIG_PATH)
     table: dict[str, Any] = document.get("kiln") or {}
     new, track = kiln_ref.target(ref, table.get("track"))
-    rc = process.run(
-        "kiln-upgrade",
-        "uvx",
-        "--from",
-        f"rn-forge-kiln @ {KILN_GIT}@{new}",
-        "kiln",
+    rc = _kiln_at(
+        root,
+        new,
         "repo-upgrade",
         "--target-ref",
         new,
         *(("--target-track", track) if track else ()),
         *(("--force",) if force else ()),
+    )
+    if rc:
+        raise AppException("upgrade.target-failed: the kiln at {} exited {}", new, rc)
+
+
+def _kiln_at(root: Path, ref: str, *args: str) -> int:
+    """Run the kiln at *ref* in *root*, on this terminal, and return its exit code."""
+    return process.run(
+        f"kiln-{args[0]}",
+        "uvx",
+        "--from",
+        f"rn-forge-kiln @ {KILN_GIT}@{ref}",
+        "kiln",
+        *args,
         cwd=root,
         check=False,
         capture_output=False,
     ).return_code
+
+
+def _pin_and_apply(root: Path, ref: str) -> None:
+    """Move the pin and apply with the kiln there; put the pin back if that fails."""
+    path = root / CONFIG_PATH
+    before = path.read_bytes()
+    table: dict[str, Any] = DocumentUtils.read_document(path).get("kiln") or {}
+    new, track = kiln_ref.target(ref, table.get("track"))
+    try:
+        old = kiln_ref.write_pin(path, new, track)
+        printing.info("kiln ref {} \u2192 {}", old, new)
+        rc = _kiln_at(root, new, "apply")
+    except BaseException:
+        path.write_bytes(before)
+        raise
     if rc:
-        raise AppException("upgrade.target-failed: the kiln at {} exited {}", new, rc)
+        path.write_bytes(before)
+        raise AppException(
+            "upgrade.pin-failed: kiln apply at {} exited {}; the pin is back at {}",
+            new,
+            rc,
+            old,
+        )
 
 
 def _status(root: Path) -> tuple[list[str], list[str]]:

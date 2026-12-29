@@ -1,10 +1,12 @@
-"""`kiln upgrade --pin-only`: move a repository's `[kiln] ref`, and nothing else."""
+"""`kiln upgrade --pin-only` and `--pin-and-apply`: move a repository's `[kiln] ref`."""
 
 from __future__ import annotations
 
 import tomllib
 from collections.abc import Callable
 from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
 
 import pytest
 
@@ -13,11 +15,11 @@ from rn_forge.commons.runtime.console import OutputMode, console
 
 from rn_forge.kiln.commands.upgrade import upgrade
 from rn_forge.kiln.main import app
-from rn_forge.kiln.modules.core import kiln_ref
+from rn_forge.kiln.modules.core import kiln_ref, process
 from rn_forge.kiln.composition import cycle
 
 from tests.conftest import git, write_config
-from rn_forge.kiln.constants import ArchetypeName, CONFIG_PATH
+from rn_forge.kiln.constants import KILN_GIT, ArchetypeName, CONFIG_PATH
 from rn_forge.kiln.composition.manager import load as load_config
 
 CONFIG = Path(CONFIG_PATH.as_posix())
@@ -194,4 +196,109 @@ def test_show_stands_alone(root: Path, options: dict[str, object]) -> None:
     before = (root / CONFIG).read_bytes()
     with pytest.raises(AppException, match="upgrade.show-alone"):
         upgrade(show=True, **options)
+    assert (root / CONFIG).read_bytes() == before
+
+
+class _Apply:
+    """A fake `process.run` that records the `uvx` command and fakes its exit."""
+
+    def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        self.commands: list[tuple[str, ...]] = []
+        self.return_code = 0
+        self.error: BaseException | None = None
+        self._real = process.run
+        monkeypatch.setattr(process, "run", self._run)
+
+    def _run(self, label: str, *args: str, **kwargs: Any) -> Any:
+        if args[0] != "uvx":
+            return self._real(label, *args, **kwargs)
+        self.commands.append(args)
+        if self.error:
+            raise self.error
+        return SimpleNamespace(return_code=self.return_code)
+
+
+@pytest.fixture
+def applied(monkeypatch: pytest.MonkeyPatch) -> _Apply:
+    return _Apply(monkeypatch)
+
+
+def _edited_config(root: Path, table: str) -> bytes:
+    """Commit the config with *table*, edit it, and return the edited bytes."""
+    path = root / CONFIG
+    path.write_text(path.read_text(encoding="utf-8") + table, encoding="utf-8")
+    git(root, "init", "-q")
+    git(root, "add", str(CONFIG))
+    git(root, "commit", "-q", "-m", "initial")
+    path.write_text(path.read_text(encoding="utf-8") + "# my note\n", encoding="utf-8")
+    return path.read_bytes()
+
+
+@pytest.mark.parametrize(
+    "table",
+    [
+        f'\n[kiln]\nref = "{"b" * 40}"  # held\ntrack = "main"\n',
+        f'\n[kiln]\nref = "{"b" * 40}"  # held\n',
+        "",
+    ],
+    ids=["tracked", "untracked", "no-table"],
+)
+def test_a_failed_apply_puts_the_pin_back(
+    root: Path, applied: _Apply, table: str
+) -> None:
+    before = _edited_config(root, table)
+    applied.return_code = 3
+    with pytest.raises(AppException, match="upgrade.pin-failed.*exited 3"):
+        upgrade("feature/v1", pin_and_apply=True)
+    assert len(applied.commands) == 1
+    assert (root / CONFIG).read_bytes() == before
+
+
+def test_an_interrupted_apply_puts_the_pin_back(root: Path, applied: _Apply) -> None:
+    before = _edited_config(root, "")
+    applied.error = KeyboardInterrupt()
+    with pytest.raises(KeyboardInterrupt):
+        upgrade("feature/v1", pin_and_apply=True)
+    assert (root / CONFIG).read_bytes() == before
+
+
+def test_a_successful_apply_keeps_the_new_pin(
+    root: Path, applied: _Apply, kiln_remote_sha: str
+) -> None:
+    upgrade("feature/v1", pin_and_apply=True)
+    assert _kiln(root) == {"ref": kiln_remote_sha, "track": "feature/v1"}
+    assert applied.commands == [
+        (
+            "uvx",
+            "--from",
+            f"rn-forge-kiln @ {KILN_GIT}@{kiln_remote_sha}",
+            "kiln",
+            "apply",
+        )
+    ]
+
+
+@pytest.mark.parametrize(
+    ("options", "code"),
+    [
+        ({"show": True}, "upgrade.show-alone"),
+        ({"pin_only": True}, "upgrade.pin-and-apply-alone"),
+        ({"force": True}, "upgrade.pin-and-apply-alone"),
+    ],
+)
+def test_pin_and_apply_stands_alone(
+    root: Path, applied: _Apply, options: dict[str, bool], code: str
+) -> None:
+    before = (root / CONFIG).read_bytes()
+    with pytest.raises(AppException, match=code):
+        upgrade(pin_and_apply=True, **options)
+    assert applied.commands == []
+    assert (root / CONFIG).read_bytes() == before
+
+
+def test_a_ref_that_does_not_exist_starts_no_apply(root: Path, applied: _Apply) -> None:
+    before = (root / CONFIG).read_bytes()
+    with pytest.raises(AppException, match="kiln.ref-unknown"):
+        upgrade("no-such-branch", pin_and_apply=True)
+    assert applied.commands == []
     assert (root / CONFIG).read_bytes() == before

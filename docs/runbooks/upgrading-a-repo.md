@@ -140,8 +140,7 @@ stay in the stash until you drop it.
 
 `task kiln:pin` applies another version without running the checks. Commit or
 stash your work first. Unlike an upgrade it does not insist on a clean tree, so
-its changes would mix with yours, and if the apply is refused it leaves the pin
-moved.
+its changes would mix with yours.
 
 ```bash
 task kiln:pin -- <ref>
@@ -150,12 +149,11 @@ task kiln:pin -- <ref>
 It takes the same refs. You should see `kiln ref <old> → <new>`, then the list
 of files, and no error. Run `task validate` before you commit.
 
-If it is refused, put the old pin back. This discards any other uncommitted
-change to that file:
-
-```bash
-git restore .rn-forge/kiln/config.toml
-```
+If the apply fails or kiln refuses it, you see `upgrade.pin-failed`. The pin is
+back where it was, and the rest of `.rn-forge/kiln/config.toml` is as you left
+it. Fix what the message above it names, then run the command again. Declining a
+change when kiln asks is not a failure: the pin moves, and `task validate`
+reports the file you kept.
 
 ## Rewriting your own docs (optional)
 
