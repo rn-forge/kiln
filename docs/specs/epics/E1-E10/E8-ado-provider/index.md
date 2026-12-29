@@ -143,9 +143,9 @@ omitted jobs, something else covers part of the ground:
   runs it. Every feature therefore has checks that you would run yourself on a
   real project, with a SonarQube Cloud organization bound to it and an Azure
   Artifacts feed. The answer is the name of an organization and a project you
-  can use for this. Each feature lists these checks as owner-run under its
-  acceptance block, and until you name a project none of them can be run.
-  Blocks S8.1.1, the first story of the epic.
+  can use for this. Each feature lists these checks in its `## Acceptance`
+  section, and until you name a project none of them can be run. Blocks
+  S8.1.1, the first story of the epic.
 - **Does one repository ever render both providers?** If yes, a repository could
   run on GitHub and on ADO at once, and kiln would keep two sets of CI files
   in it. If no, `provider` picks one, and switching it removes the other

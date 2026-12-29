@@ -191,7 +191,8 @@ will not fit the table cell, or the feature's trigger>
 
 ## Acceptance
 
-<the feature's acceptance block, when it has two or more stories>
+<what a person has to check, each line naming its story, when the feature has
+two or more stories>
 ```
 
 Leave out the `Iteration` row until the feature has a release.
@@ -350,30 +351,19 @@ what the reviewer checks, so two people must read it the same way.
   implementation. Accepting an ADR already written is not a story: its
   `**Status:**` line records it, and the features that need it name it under
   `Predecessors`.
-- A feature with several stories has a `## Acceptance` block that exercises
-  every story. The block is a shell script, and each command ends with a
-  comment naming the story it proves. What cannot be scripted, such as an
-  approval, is a list under the block, tagged the same way. A one-story
+- What a script can check is a test that `task validate` runs. The test belongs
+  to the story, so the page holds no script.
+- A feature with several stories ends with `## Acceptance`, which lists only
+  what a person has to check, such as whether a page reads well. Each line
+  names its story. When there is nothing to judge, the section holds one line:
+  "Nothing to judge: the stories' tests prove this feature." A one-story
   feature keeps its acceptance on the story.
-- The block fails loudly, because a check that hides its failure proves nothing.
-  Use `set -euo pipefail`, never `|| echo`. For negative checks use the two
-  helpers below instead of a bare `! cmd`, which `set -e` ignores. `absent`
-  passes when a search finds nothing, and `fails_with` when a command fails
-  with the given message.
+- Something no test in the repository can see, such as the state of a remote, is
+  also a line in `## Acceptance`. The line may name the command to run.
+- These rules once asked for a shell script in `## Acceptance`. A feature closed
+  under the old rule keeps it.
 
-```bash
-absent() { local rc=0; rg -q --hidden --glob '!.git' "$@" </dev/null || rc=$?; [ "$rc" -eq 1 ]; }
-fails_with() { local out rc=0; out=$("${@:2}" 2>&1) || rc=$?; [ "$rc" -ne 0 ] && grep -qF -- "$1" <<<"$out"; }
-```
-
-With those helpers defined, two lines of a block might read:
-
-```bash
-task test -- tests/test_import.py   # S1.2.1
-absent 'old_import' src             # S1.2.2
-```
-
-**Checking removed behaviour:** a check that a removed symbol is gone asks "does
+**Checking removed behaviour:** a test that a removed symbol is gone asks "does
 any current page describe it as present?", not "does the name appear?". A page
 may name removed behaviour to say it is gone.
 
@@ -383,9 +373,9 @@ may name removed behaviour to say it is gone.
    `Start Date`, and give the feature its `Iteration`. Write each story's
    brief when its decisions are settled, and validate the work as
    [Briefs](#briefs) describes.
-1. A story is `Closed (<date>)` when its acceptance holds. Run the feature's
-   acceptance block, then flip the story's state. [Briefs](#briefs) says what
-   else that commit does.
+1. A story is `Closed (<date>)` when its acceptance holds. Check what the
+   feature's `## Acceptance` lists for that story, then flip its state.
+   [Briefs](#briefs) says what else that commit does.
 1. When every story is closed, the feature is `Closed` with its `Closed Date`,
    and its `Iteration` stays. The page keeps its explanation, because later
    readers come to learn what problem the feature solved. The commit that
@@ -397,10 +387,9 @@ may name removed behaviour to say it is gone.
       it
     - each story's heading, `**State:**` line, introduction, acceptance and at
       most one outcome line, and a `Removed` story's reason
-    - the acceptance block with what is listed under it, and *Considered and
-      rejected*
+    - the `## Acceptance` section, and *Considered and rejected*
 1. When every feature is closed, the epic is `Closed` with its `Closed Date` and
-   the acceptance as run. Closed work is never deleted.
+   its acceptance as checked. Closed work is never deleted.
 1. An answered open question becomes an ADR, or a rejected option recorded on
    the feature under *Considered and rejected*. The question is then removed.
 1. Run `task docs:generate` after every state or `Iteration` change.
@@ -449,7 +438,8 @@ stand on their own:
 
 - Every acceptance line is checkable inside this repository. When acceptance
   needs a host, such as an application or a library workspace, a test builds
-  one in a temporary directory.
+  one in a temporary directory. The exception is what a person checks in
+  `## Acceptance`, such as the state of a remote.
 - A dependency on another repository's software is a version or git pin in the
   manifest of the code that uses it, plus at most an entry criterion that can
   be observed from outside that repository ("its release-1 tags exist").

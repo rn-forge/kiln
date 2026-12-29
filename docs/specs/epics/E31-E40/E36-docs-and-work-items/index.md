@@ -27,7 +27,7 @@ F30.2, F30.5
 | [F36.5 — Work items](F36.5-work-items.md) | Closed | release-1 | 5 Closed |
 | [F36.6 — Derived tables](F36.6-derived-regions.md) | Closed | release-1 | 4 Closed |
 | [F36.7 — Instruction files](F36.7-instruction-files.md) | Closed | release-1 | 4 Closed |
-| [F36.8 — Acceptance without scripts](F36.8-acceptance-without-scripts.md) | New | release-1 | 1 New |
+| [F36.8 — Acceptance without scripts](F36.8-acceptance-without-scripts.md) | Closed | release-1 | 1 Closed |
 
 <!-- END derived features -->
 

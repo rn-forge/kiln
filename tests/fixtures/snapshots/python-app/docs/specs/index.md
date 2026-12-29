@@ -74,8 +74,9 @@ templates, are in `docs/specs/_structure.md`.
 - **A feature's `Iteration` is its release.** To move a feature to another
   release, change only that row. The release page's scope follows.
 - **A feature names what it waits for** in its `Predecessors` row. When it has
-  several stories, it also has an `## Acceptance` section that exercises every
-  story and fails loudly.
+  several stories, it also ends with `## Acceptance`, which lists only what a
+  person has to check, each line naming its story. What a script can check is
+  a test that `task validate` runs.
 - **A story is closed when its acceptance holds.** Its `**Acceptance:**` list
   gives results you can observe, and the tests that prove them belong to it.
 - **`deferred` marks agreed work that is not ready to start.** Its entry

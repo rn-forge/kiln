@@ -90,6 +90,9 @@
   refuses a `[cli] distribution`, `[cli] commands` or `[lifecycle] product`
   that differs from what it creates, with `new.config-later`, because the new
   repository does not have it yet.
+- A feature's `## Acceptance` section now lists only what a person has to check.
+  The rules for specs no longer ask for a shell script, because what a script
+  can check is a test. A page of finished work can stay as it is.
 - **The message for an edited or missing file gives a command that also works in
   a script:** `task kiln:apply -- --force <path>`. A refused apply names one
   such command for all the files.

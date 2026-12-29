@@ -123,7 +123,7 @@ yet, so `kiln new` creates one only with `--allow-untested`.
 | [F36.5 — Work items](../../../specs/epics/E31-E40/E36-docs-and-work-items/F36.5-work-items.md) | E36 | Closed |
 | [F36.6 — Derived tables](../../../specs/epics/E31-E40/E36-docs-and-work-items/F36.6-derived-regions.md) | E36 | Closed |
 | [F36.7 — Instruction files](../../../specs/epics/E31-E40/E36-docs-and-work-items/F36.7-instruction-files.md) | E36 | Closed |
-| [F36.8 — Acceptance without scripts](../../../specs/epics/E31-E40/E36-docs-and-work-items/F36.8-acceptance-without-scripts.md) | E36 | New |
+| [F36.8 — Acceptance without scripts](../../../specs/epics/E31-E40/E36-docs-and-work-items/F36.8-acceptance-without-scripts.md) | E36 | Closed |
 | [F37.1 — The check registry and the ownership boundary](../../../specs/epics/E31-E40/E37-doctor/F37.1-check-registry-and-ownership.md) | E37 | Closed |
 | [F37.2 — The doctor report](../../../specs/epics/E31-E40/E37-doctor/F37.2-doctor-report.md) | E37 | Closed |
 | [F37.3 — Where doctor runs](../../../specs/epics/E31-E40/E37-doctor/F37.3-where-doctor-runs.md) | E37 | Closed |
