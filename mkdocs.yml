@@ -183,6 +183,7 @@ nav:
               - F35.8 — CI for a Node library: specs/epics/E31-E40/E35-ci/F35.8-node-library-ci.md
               - F35.9 — Publishing from CI: specs/epics/E31-E40/E35-ci/F35.9-publishing-from-ci.md
               - F35.10 — CI runs every check it claims: specs/epics/E31-E40/E35-ci/F35.10-ci-runs-every-check-it-claims.md
+              - F35.11 — Coverage with parallel tests: specs/epics/E31-E40/E35-ci/F35.11-coverage-with-parallel-tests.md
           - E36 — Docs and work items:
               - specs/epics/E31-E40/E36-docs-and-work-items/index.md
               - F36.1 — The site configuration: specs/epics/E31-E40/E36-docs-and-work-items/F36.1-site-configuration.md

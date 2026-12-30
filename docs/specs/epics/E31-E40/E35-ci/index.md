@@ -36,6 +36,7 @@ F25.3, F30.4, F30.11, F30.13, F30.14
 | [F35.8 — CI for a Node library](F35.8-node-library-ci.md) | Closed | release-1 | 7 Closed |
 | [F35.9 — Publishing from CI](F35.9-publishing-from-ci.md) | Closed | release-1 | 5 Closed |
 | [F35.10 — CI runs every check it claims](F35.10-ci-runs-every-check-it-claims.md) | Active | release-1 | 5 Closed |
+| [F35.11 — Coverage with parallel tests](F35.11-coverage-with-parallel-tests.md) | New | release-1 | 1 New |
 
 <!-- END derived features -->
 
@@ -53,7 +54,8 @@ The features fall into three groups:
   [F35.6](F35.6-what-a-python-run-selects-and-tests.md) and
   [F35.8](F35.8-node-library-ci.md) cover the tests of a Python repository and
   of a Node library, and [F35.7](F35.7-coverage-and-the-sonar-gate.md) covers
-  the Sonar scan.
+  the Sonar scan. [F35.11](F35.11-coverage-with-parallel-tests.md) repairs the
+  coverage of tests that run in parallel.
 - **What comes out.** [F35.9](F35.9-publishing-from-ci.md) publishes a release.
 
 [F35.10](F35.10-ci-runs-every-check-it-claims.md) is still to be built. It adds
