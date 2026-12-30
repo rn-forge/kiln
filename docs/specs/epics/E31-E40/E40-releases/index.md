@@ -16,9 +16,8 @@ also to PyPI or npm, the public package indexes for Python and Node
 
 |  |  |
 | -- | -- |
-| **State** | Closed |
+| **State** | Active |
 | **Start Date** | 2026-10-14 |
-| **Closed Date** | 2026-12-11 |
 
 Replaces: F6.11, F6.12, F7.6, F7.11, F9.5, F9.7, F15.5, F21.1, F21.2, F24.1,
 F24.2, F24.3, F24.4, F24.5
@@ -33,6 +32,7 @@ F24.2, F24.3, F24.4, F24.5
 | [F40.4 — The umbrella release](F40.4-the-umbrella-release.md) | Closed | release-1 | 2 Closed |
 | [F40.5 — Security evidence for a release](F40.5-security-evidence.md) | Closed | release-1 | 4 Closed |
 | [F40.6 — The releasing runbook and Dependabot](F40.6-the-releasing-runbook.md) | Closed | release-1 | 3 Closed |
+| [F40.7 — One commit for each Dependabot update](F40.7-one-commit-per-update.md) | New | release-1 | 1 New |
 
 <!-- END derived features -->
 
@@ -52,6 +52,8 @@ The features follow a release from the version number to the runbook:
 - **Doing it again.** [F40.6](F40.6-the-releasing-runbook.md) gives the
   repository a runbook for all of it
   ([ADR-0023](../../../../adr/ADR-0023.md)).
+  [F40.7](F40.7-one-commit-per-update.md) makes each dependency update one
+  commit in it.
 
 [CI](../../../../architecture/ci.md) explains how the release stages work and
 how a release is decided. [F35.9](../E35-ci/F35.9-publishing-from-ci.md) covers
