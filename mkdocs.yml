@@ -263,6 +263,7 @@ nav:
           - The pnpm layout warning in CI: specs/ideas/node-setup-pnpm-layout.md
           - Reuse the coverage from Nx Cloud: specs/ideas/nx-cloud-coverage-reuse.md
           - Reasons for old decisions: specs/ideas/reasons-for-old-decisions.md
+          - Refresh the settings kiln writes once: specs/ideas/refresh-seeded-settings.md
           - An install section in a tool's README: specs/ideas/tool-install-section.md
   - Decisions: adr/index.md
 # END derived nav
