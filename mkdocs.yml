@@ -169,6 +169,7 @@ nav:
               - F34.7 — Dev servers that run side by side: specs/epics/E31-E40/E34-tasks-and-formatting/F34.7-dev-server-ports.md
               - F34.8 — Upgrading one locked package: specs/epics/E31-E40/E34-tasks-and-formatting/F34.8-upgrading-one-package.md
               - F34.9 — ruff checks `scripts/` too: specs/epics/E31-E40/E34-tasks-and-formatting/F34.9-ruff-checks-scripts.md
+              - F34.10 — A gate you can run for every story: specs/epics/E31-E40/E34-tasks-and-formatting/F34.10-a-gate-for-every-story.md
           - E35 — CI:
               - specs/epics/E31-E40/E35-ci/index.md
               - F35.1 — One workflow and its stages: specs/epics/E31-E40/E35-ci/F35.1-one-workflow-and-its-stages.md

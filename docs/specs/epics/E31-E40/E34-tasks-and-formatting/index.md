@@ -33,6 +33,7 @@ Replaces: F4.10, F4.12, F17.1, F17.2, F17.3, F17.4, F17.5, F19.1
 | [F34.7 — Dev servers that run side by side](F34.7-dev-server-ports.md) | Active | release-1 | 3 Closed |
 | [F34.8 — Upgrading one locked package](F34.8-upgrading-one-package.md) | Closed | release-1 | 1 Closed |
 | [F34.9 — ruff checks `scripts/` too](F34.9-ruff-checks-scripts.md) | Closed | release-1 | 1 Closed |
+| [F34.10 — A gate you can run for every story](F34.10-a-gate-for-every-story.md) | Active | release-1 | 1 Active · 3 New |
 
 <!-- END derived features -->
 
@@ -55,6 +56,8 @@ The features, in order:
   package, for when the audit finds a vulnerable one.
 - [F34.9](F34.9-ruff-checks-scripts.md) makes ruff check `scripts/` as well as
   `src` and `tests`.
+- [F34.10](F34.10-a-gate-for-every-story.md) makes kiln's slowest tests cheaper
+  and adds a quick form of the gate, to run while you work.
 
 [Tasks](../../../../architecture/tasks.md) and
 [Formatting](../../../../architecture/formatting.md) describe how these work

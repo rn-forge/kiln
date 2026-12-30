@@ -36,6 +36,11 @@ the table below counts as Active or New in release 1:
   Its other fixes are built. An error still loses whatever stands in square
   brackets, and the fix belongs in the `rn-forge-cli` library, so it waits for
   a release of that.
+- **A gate you can run for every story**
+  ([F34.10](epics/E31-E40/E34-tasks-and-formatting/F34.10-a-gate-for-every-story.md)).
+  kiln's own tests take over seven minutes. The slowest are being made
+  cheaper, and then every repository with code gets a quick form of
+  `task validate`.
 - **`feature/v1` on `main`, as one commit**
   ([F18.4](epics/E11-E20/E18-kiln-simplification/F18.4-one-commit-on-main.md)).
   This is the last step. The board lists it as deferred and not under
@@ -76,7 +81,7 @@ page.
 | Release | Status | Features |
 | -- | -- | -- |
 | [Release 2 — Azure DevOps as a second CI provider](../releases/R1-R10/release-2/index.md) | planned | 6 New |
-| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/R1-R10/release-1/index.md) | in progress | 4 Active · 99 Closed |
+| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/R1-R10/release-1/index.md) | in progress | 5 Active · 99 Closed |
 | [Release 0 — the canon and the hand-authored goldens](../releases/release-0/index.md) | shipped (2026-09-12) | — |
 
 ## Backlog
