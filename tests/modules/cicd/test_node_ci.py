@@ -5,7 +5,6 @@ import hashlib
 import json
 import pytest
 import subprocess
-from collections.abc import Callable
 from pathlib import Path
 from rn_forge.commons.fs.documents import YamlUtils
 from rn_forge.commons.lang.models import ModelValidationError
@@ -27,7 +26,7 @@ from tests.modules.cicd.support import (
     _with_ci,
 )
 from rn_forge.kiln.constants import ArchetypeName
-from tests.conftest import write_config
+from tests.conftest import render_in_process, write_config
 from rn_forge.kiln.composition.manager import load as load_config
 
 
@@ -440,17 +439,15 @@ def test_exactly_one_of_ci_cloud_and_ci_local_runs(
     assert (ran_cloud, ran_local) == (cloud, not cloud)
 
 
-@pytest.mark.network
-def test_web_app_config_has_no_nx_cloud(
-    tmp_path: Path, rendered: Callable[[str], Path]
-) -> None:
+def test_web_app_config_has_no_nx_cloud(tmp_path: Path) -> None:
     root = _web_root(tmp_path, ArchetypeName.PYTHON_WEB_APP, extra="nx_cloud = false")
     with pytest.raises(ModelValidationError) as caught:
         load_config(root)
     kinds = {error.path: error.kind for error in caught.value.errors}
     assert kinds["archetype.nx_cloud"] == "extra_forbidden"
 
-    document = load_config(rendered(ArchetypeName.PYTHON_WEB_APP)).to_document()
+    web_app = render_in_process(ArchetypeName.PYTHON_WEB_APP, tmp_path / "web-app")
+    document = load_config(web_app).to_document()
     assert "nx_cloud" not in document["archetype"]
 
 

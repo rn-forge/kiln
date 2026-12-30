@@ -103,6 +103,7 @@ def test_only_the_nx_archetypes_are_shared(rendered) -> None:
 
 @requires("pnpm")
 @pytest.mark.network
+@pytest.mark.slow
 def test_nx_archetypes_use_the_shared_build(rendered) -> None:
     assert "shared" in rendered(ArchetypeName.NODE_LIB).parts
     assert "shared" in rendered(ArchetypeName.PYTHON_WEB_APP).parts
@@ -274,3 +275,37 @@ def test_no_story_banners() -> None:
         if banner.search(path.read_text(encoding="utf-8"))
     ]
     assert offenders == []
+
+
+def test_a_nested_pytest_gets_a_temp_root_inside_this_session(
+    tmp_path_factory: pytest.TempPathFactory,
+) -> None:
+    out = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import os; print(os.environ.get('PYTEST_DEBUG_TEMPROOT', ''))",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    root = out.stdout.strip()
+    assert root, "PYTEST_DEBUG_TEMPROOT is not set"
+    assert Path(root).is_relative_to(tmp_path_factory.getbasetemp())
+    assert SESSION_ENV["PYTEST_DEBUG_TEMPROOT"] == root
+
+
+def test_a_rendered_copy_leaves_node_modules_behind(tmp_path: Path) -> None:
+    source = tmp_path / "source"
+    for name in ("node_modules/a/index.js", "apps/web/node_modules/b.js", "src/c.py"):
+        path = source / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("x", encoding="utf-8")
+    shutil.copytree(source, tmp_path / "copy", ignore=conftest.IGNORE)
+    copied = sorted(
+        path.relative_to(tmp_path / "copy").as_posix()
+        for path in (tmp_path / "copy").rglob("*")
+        if path.is_file()
+    )
+    assert copied == ["src/c.py"]

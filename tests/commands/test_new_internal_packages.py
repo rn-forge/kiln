@@ -142,6 +142,7 @@ def gated(built: Path) -> Path:
 
 @requires("task")
 @pytest.mark.network
+@pytest.mark.slow
 def test_new_with_packages_passes_the_gate(gated: Path) -> None:
     for args in (
         ("validate", *_tools()),
@@ -162,45 +163,37 @@ def test_new_with_packages_passes_the_gate(gated: Path) -> None:
 
 @requires("task")
 @pytest.mark.network
-@pytest.mark.parametrize(
-    ("verb", "text", "file"),
-    [
-        ("lint", "import os\n", "__init__.py"),
-        ("typecheck", 'x: int = "s"\n', "__init__.py"),
-        ("test", "def test_x():\n    assert False\n", "tests/test_fail.py"),
-        ("lint", "import demo_api\n", "__init__.py"),
-    ],
-)
-def test_a_package_fault_fails_the_gate(
-    gated: Path, verb: str, text: str, file: str
-) -> None:
+@pytest.mark.slow
+def test_a_package_fault_fails_the_gate(gated: Path) -> None:
+    """Every case runs in one repository, which is installed once. The last
+    check is the other direction: the api may import a package.
+    """
     member = gated / "packages/render-engine"
-    path = (
-        member / "src/render_engine" / file if file == "__init__.py" else member / file
+    init = member / "src/render_engine/__init__.py"
+    failing = member / "tests/test_fail.py"
+    cases = (
+        ("lint", init, "import os\n"),
+        ("typecheck", init, 'x: int = "s"\n'),
+        ("test", failing, "def test_x():\n    assert False\n"),
+        ("lint", init, "import demo_api\n"),
     )
-    original = path.read_text(encoding="utf-8") if path.exists() else None
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text((original or "") + text, encoding="utf-8")
-        done = _run_task(gated, verb, *_tools())
-        assert done.returncode != 0, done.stdout
-    finally:
-        if original is None:
-            path.unlink()
-        else:
-            path.write_text(original, encoding="utf-8")
+    for verb, path, text in cases:
+        original = path.read_text(encoding="utf-8") if path.exists() else None
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text((original or "") + text, encoding="utf-8")
+            done = _run_task(gated, verb, *_tools())
+            assert done.returncode != 0, f"{verb} passed with {text!r}: {done.stdout}"
+        finally:
+            if original is None:
+                path.unlink()
+            else:
+                path.write_text(original, encoding="utf-8")
 
-
-@requires("task")
-@pytest.mark.network
-def test_the_api_may_import_a_package(gated: Path) -> None:
-    path = gated / "apps/api/tests/test_uses_package.py"
-    path.write_text(
+    uses = gated / "apps/api/tests/test_uses_package.py"
+    uses.write_text(
         "import render_engine\n\n\ndef test_it():\n    assert render_engine.__spec__\n",
         encoding="utf-8",
     )
-    try:
-        done = _run_task(gated, "test", *_tools())
-        assert done.returncode == 0, done.stdout + done.stderr
-    finally:
-        path.unlink()
+    done = _run_task(gated, "test", *_tools())
+    assert done.returncode == 0, done.stdout + done.stderr

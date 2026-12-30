@@ -118,6 +118,7 @@ WEB_CMDS = [
 
 @requires("task")
 @pytest.mark.network
+@pytest.mark.slow
 def test_clean_removes_everything_regenerable_in_a_python_lib(
     rendered_copy: Callable[..., Path],
 ) -> None:

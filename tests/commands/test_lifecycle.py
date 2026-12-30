@@ -233,6 +233,7 @@ def _retired_ci_provider(root: Path) -> None:
 
 @pytest.mark.network
 @requires("uv", "git")
+@pytest.mark.slow
 def test_self_install_from_an_archive_puts_kiln_on_path(installed: Path) -> None:
     link = installed / "bin" / "kiln"
     assert link.is_symlink()
@@ -249,6 +250,7 @@ def test_self_install_from_an_archive_puts_kiln_on_path(installed: Path) -> None
 
 @pytest.mark.network
 @requires("uv", "git")
+@pytest.mark.slow
 def test_self_doctor_after_an_install_reports_install_ok(
     kiln_cli: CliApp, installed: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

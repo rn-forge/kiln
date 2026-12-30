@@ -264,6 +264,7 @@ def test_add_ngkit_adds_the_ngkit_dependency(tmp_path: Path) -> None:
 
 @requires("pnpm")
 @pytest.mark.network
+@pytest.mark.slow
 def test_new_records_seeded(rendered) -> None:
     directory = rendered(ArchetypeName.PYTHON_WEB_APP)
     entries = json.loads(

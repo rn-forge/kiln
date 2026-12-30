@@ -62,6 +62,8 @@ venv = ".venv"
 # core, and a fixture with `scope="session"` is built once per worker.
 addopts = "-ra --import-mode=importlib -n auto"
 testpaths = ["tests"]
+# Each run's tree holds whole generated repositories, too large to keep three of.
+tmp_path_retention_count = 1
 # Same reason: a golden repo's tests are run by that repo's own `task test`.
 norecursedirs = ["fixtures"]
 markers = [
@@ -71,6 +73,7 @@ markers = [
     "missing_tool: a tool is absent in CI, so the test fails",
     "network: reaches PyPI or the npm registry",
     "docs: reads this repository's own docs/, mkdocs.yml or top-level Markdown",
+    "slow: installs or validates a whole generated repository",
 ]
 
 [tool.workspace-ci.suites]

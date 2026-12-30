@@ -280,6 +280,22 @@ def rendered(
     return build
 
 
+def render_in_process(archetype: str, root: Path) -> Path:
+    """Write *archetype*'s files under *root* as the snapshots render them, with
+    no subprocess, install or Nx build; return *root*.
+    """
+    # Only test modules may load a script by path.
+    from tests.scripts.test_golden_matrix import _load
+
+    matrix = _load()
+    cell = next(cell for cell in matrix.CELLS if cell.archetype == archetype)
+    for relative, data in matrix.snapshot_files(cell).items():
+        path = root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    return root
+
+
 def new_repo(directory: Path, **kwargs: Any) -> None:
     """`new` with `owner="rn-forge"` unless the call gives one.
 
@@ -401,8 +417,8 @@ def pytest_configure(config: pytest.Config) -> None:
 def pytest_collection_modifyitems(
     config: pytest.Config, items: list[pytest.Item]
 ) -> None:
-    """Mark a test that builds a shared archetype `network`; in offline mode,
-    skip the `network` tests.
+    """Mark a test that builds a shared archetype `network` and `slow`; in offline
+    mode, skip the `network` tests.
     """
     builds = {"rendered", "rendered_copy", "shared_build"}
     for item in items:
@@ -415,6 +431,7 @@ def pytest_collection_modifyitems(
             )
         ):
             item.add_marker(pytest.mark.network)
+            item.add_marker(pytest.mark.slow)
     if not offline():
         return
     skip = pytest.mark.skip(reason=UNREACHABLE)
@@ -483,7 +500,7 @@ def _no_network(
 
 
 @pytest.fixture(autouse=True, scope="session")
-def _no_shell_leaks() -> Iterator[None]:
+def _no_shell_leaks(tmp_path_factory: pytest.TempPathFactory) -> Iterator[None]:
     """A developer's shell sets `VIRTUAL_ENV`, Nx sets `NX_WORKSPACE_ROOT_PATH` and CI
     sets `UV_LOCKED=1` for kiln's own lock; a subprocess test, and a shared build
     that restores `SESSION_ENV`, must inherit none of them, and tests that run
@@ -495,6 +512,10 @@ def _no_shell_leaks() -> Iterator[None]:
     `uv run` around pytest holds that cache's lock, and a nested `task sync` would
     wait on it to prune until uv times out.
 
+    A nested pytest gets a temp root of its own, so that on exit it does not
+    delete earlier runs' trees from the user's shared one, which takes minutes.
+    `NX_DAEMON=false` stops a test leaving an Nx daemon running after it.
+
     Session-scoped with its own MonkeyPatch, so a test's `monkeypatch.undo()`
     cannot bring a variable back.
     """
@@ -504,6 +525,10 @@ def _no_shell_leaks() -> Iterator[None]:
         patch.delenv("UV_LOCKED", raising=False)
         patch.delenv("COVERAGE_FILE", raising=False)
         patch.setenv("KILN_SKIP_PRUNE", "1")
+        # `mktemp` resolves this session's base temp before the variable moves it.
+        nested = tmp_path_factory.mktemp("nested-temproot")
+        patch.setenv("PYTEST_DEBUG_TEMPROOT", str(nested))
+        patch.setenv("NX_DAEMON", "false")
         SESSION_ENV.update(os.environ)
         yield
 
@@ -550,8 +575,10 @@ IGNORE = shutil.ignore_patterns(
     ".docs-site",
     ".git",
     "__pycache__",
+    "node_modules",
 )
-"""What a copy of a rendered golden leaves behind."""
+"""What a copy of a rendered golden leaves behind; `node_modules` alone takes
+over a minute to copy."""
 
 
 @pytest.fixture

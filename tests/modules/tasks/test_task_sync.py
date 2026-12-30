@@ -173,6 +173,7 @@ def test_node_sync_installs_then_resets_nx(
 
 @requires("task")
 @pytest.mark.network
+@pytest.mark.slow
 def test_sync_trims_a_python_lib_to_its_lock(
     rendered_copy: Callable[..., Path], monkeypatch: pytest.MonkeyPatch
 ) -> None:

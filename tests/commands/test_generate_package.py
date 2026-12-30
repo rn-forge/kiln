@@ -511,6 +511,7 @@ def test_an_unsupported_archetype_names_the_supported_ones(tmp_path: Path) -> No
 
 @requires("task")
 @pytest.mark.network
+@pytest.mark.slow
 def test_generate_then_validate_a_web_api(tmp_path: Path) -> None:
     root = _web_api(tmp_path)
     generate_package("render-engine", path=root)
@@ -546,6 +547,7 @@ def test_generate_package_adds_an_internal_package_to_an_app(
 
 @requires("task")
 @pytest.mark.network
+@pytest.mark.slow
 def test_generate_then_validate_an_app(tmp_path: Path) -> None:
     root = _new(tmp_path, "app", archetype=ArchetypeName.PYTHON_TOOL)
     generate_package("core", path=root)
@@ -560,6 +562,7 @@ def test_generate_then_validate_an_app(tmp_path: Path) -> None:
 
 @requires("task")
 @pytest.mark.network
+@pytest.mark.slow
 def test_a_repository_with_its_own_program_name_passes_validate(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -9,7 +9,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from tests.conftest import write_config
+from tests.conftest import SHARED_ARCHETYPES, render_in_process, write_config
 
 from rn_forge.kiln.modules.instructions.scaffold import scaffold
 from rn_forge.kiln.constants import ArchetypeName
@@ -213,31 +213,6 @@ STANDARD_ARCHETYPES = (
 )
 
 
-FLAGS = {
-    ArchetypeName.PYTHON_WEB_API: {"backend": "fastapi", "allow_untested": True},
-    ArchetypeName.PYTHON_WEB_APP: {"backend": "fastapi", "frontend": "angular"},
-}
-
-
-def _cell(
-    archetype: str, profile: str, tmp_path: Path, rendered: Callable[[str], Path]
-) -> Path:
-    if profile == "mkdocs":
-        return rendered(archetype)
-    from rn_forge.kiln.commands.new import new
-
-    with pytest.MonkeyPatch.context() as patch:
-        patch.chdir(tmp_path)
-        new(
-            Path(archetype),
-            archetype=archetype,
-            owner="rn-forge",
-            yes=True,
-            **FLAGS.get(archetype, {}),
-        )
-    return tmp_path / archetype
-
-
 @pytest.mark.parametrize("archetype", ARCHETYPES)
 def test_standard_says_kiln_writes_no_instruction_body(
     archetype: str, rendered: Callable[[str], Path]
@@ -253,15 +228,15 @@ def test_standard_says_kiln_writes_no_instruction_body(
     assert "`CLAUDE.md` is `@AGENTS.md`" not in text
 
 
-@pytest.mark.parametrize("profile", ["mkdocs", "none"])
 @pytest.mark.parametrize("archetype", STANDARD_ARCHETYPES)
 def test_standard_is_mdformat_clean(
-    archetype: str,
-    profile: str,
-    tmp_path: Path,
-    rendered: Callable[[str], Path],
+    archetype: str, tmp_path: Path, request: pytest.FixtureRequest
 ) -> None:
-    cell = _cell(archetype, profile, tmp_path, rendered)
+    if archetype in SHARED_ARCHETYPES:
+        cell = render_in_process(archetype, tmp_path / "cell")
+    else:
+        # Asked for here, so that no case is marked as needing the shared build.
+        cell = request.getfixturevalue("rendered")(archetype)
     root = tmp_path / "check"
     (root / ".rn-forge" / "kiln").mkdir(parents=True)
     (root / ".mdformat.toml").write_bytes((cell / ".mdformat.toml").read_bytes())

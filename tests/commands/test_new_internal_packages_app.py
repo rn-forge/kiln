@@ -122,6 +122,7 @@ def gated(built: Path) -> Path:
 
 @requires("task")
 @pytest.mark.network
+@pytest.mark.slow
 def test_new_app_with_packages_passes_the_gate(gated: Path) -> None:
     for args in (
         ("validate", *_tools()),
@@ -139,6 +140,7 @@ def test_new_app_with_packages_passes_the_gate(gated: Path) -> None:
 
 @requires("task")
 @pytest.mark.network
+@pytest.mark.slow
 def test_an_app_package_fault_fails_the_gate(gated: Path) -> None:
     root_module = _toml(gated / "pyproject.toml")["project"]["name"].replace("-", "_")
     init = gated / "packages/core/src/core/__init__.py"
@@ -168,6 +170,7 @@ def test_an_app_package_fault_fails_the_gate(gated: Path) -> None:
 
 @requires("task")
 @pytest.mark.network
+@pytest.mark.slow
 def test_a_tool_with_a_package_installs(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -26,6 +26,7 @@ def _run(
 
 @pytest.mark.network
 @requires("uv")
+@pytest.mark.slow
 def test_a_generated_tool_installs_itself_from_an_archive(
     rendered_copy: Callable[..., Path], tmp_path: Path
 ) -> None:
