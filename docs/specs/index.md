@@ -81,7 +81,7 @@ page.
 | Release | Status | Features |
 | -- | -- | -- |
 | [Release 2 — Azure DevOps as a second CI provider](../releases/R1-R10/release-2/index.md) | planned | 6 New |
-| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/R1-R10/release-1/index.md) | in progress | 5 Active · 99 Closed |
+| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/R1-R10/release-1/index.md) | in progress | 5 Active · 1 New · 99 Closed |
 | [Release 0 — the canon and the hand-authored goldens](../releases/release-0/index.md) | shipped (2026-09-12) | — |
 
 ## Backlog
