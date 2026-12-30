@@ -264,6 +264,5 @@ nav:
           - Reuse the coverage from Nx Cloud: specs/ideas/nx-cloud-coverage-reuse.md
           - Reasons for old decisions: specs/ideas/reasons-for-old-decisions.md
           - An install section in a tool's README: specs/ideas/tool-install-section.md
-          - The uv cache in CI: specs/ideas/uv-cache-in-ci.md
   - Decisions: adr/index.md
 # END derived nav
