@@ -170,6 +170,7 @@ nav:
               - F34.8 — Upgrading one locked package: specs/epics/E31-E40/E34-tasks-and-formatting/F34.8-upgrading-one-package.md
               - F34.9 — ruff checks `scripts/` too: specs/epics/E31-E40/E34-tasks-and-formatting/F34.9-ruff-checks-scripts.md
               - F34.10 — A gate you can run for every story: specs/epics/E31-E40/E34-tasks-and-formatting/F34.10-a-gate-for-every-story.md
+              - F34.11 — Run kiln's checks on their own: specs/epics/E31-E40/E34-tasks-and-formatting/F34.11-kilns-checks-on-their-own.md
           - E35 — CI:
               - specs/epics/E31-E40/E35-ci/index.md
               - F35.1 — One workflow and its stages: specs/epics/E31-E40/E35-ci/F35.1-one-workflow-and-its-stages.md
@@ -230,6 +231,7 @@ nav:
               - F40.4 — The umbrella release: specs/epics/E31-E40/E40-releases/F40.4-the-umbrella-release.md
               - F40.5 — Security evidence for a release: specs/epics/E31-E40/E40-releases/F40.5-security-evidence.md
               - F40.6 — The releasing runbook and Dependabot: specs/epics/E31-E40/E40-releases/F40.6-the-releasing-runbook.md
+              - F40.7 — One commit for each Dependabot update: specs/epics/E31-E40/E40-releases/F40.7-one-commit-per-update.md
       - E41–E50:
           - E41 — Docs written for people:
               - specs/epics/E41-E50/E41-docs-for-people/index.md
