@@ -20,6 +20,7 @@ from rn_forge.kiln.composition.manager import ConfigManager, read_start
 from rn_forge.kiln.composition.manager import load as load_config
 from rn_forge.kiln.config import KilnConfig, docs_members, internal_packages
 from rn_forge.kiln.migrations import runner
+from rn_forge.kiln.migrations.conversions import convert
 from rn_forge.kiln.modules.core import kiln_ref
 from rn_forge.kiln.modules.core.names import module_name
 from rn_forge.kiln.modules.core.process import run
@@ -53,14 +54,15 @@ def new(
     The repository's name is `--config`'s `[repository] name`, else the
     directory's. Its GitHub owner is `--owner`, else `--config`'s
     `[repository] owner`; there is no default (`new.owner-required`).
-    `--config` takes a local `config.toml`.
+    `--config` takes a local `config.toml`. The archetype is `--archetype`, else
+    `--config`'s `[repository] archetype`.
 
     On a terminal, without `--yes` or `--json`, each value no flag and no
     `--config` gave is asked for: the archetype, the owner, the backend and
     frontend and the import module where the archetype has them. The
-    archetype, backend and frontend are arrow-key
-    menus. After the preview it prints a table of what it will create and asks
-    to create the repository; `--dry-run` never asks that.
+    archetype, backend and frontend are arrow-key menus. After the preview it
+    prints a table of what it will create and asks to create the repository;
+    `--dry-run` never asks that.
 
     Without `--yes`, prints the resolved config and the artifacts it would
     produce, and writes nothing. With `--yes`, writes `config.toml`, scaffolds
@@ -84,7 +86,7 @@ def new(
     one derived from the name.
 
     Raises:
-        AppException: `--archetype` is missing or unknown, no owner is given
+        AppException: The archetype is missing or unknown, no owner is given
             (`new.owner-required`), the frontend is one kiln cannot create
             (`new.frontend-unsupported`), the archetype, or a value from a flag
             or `--config`, is untested and `--allow-untested` is not given,
@@ -93,7 +95,12 @@ def new(
             config's packages.
     """
     CliOptions.current(json_output=json).apply()
-    refuse_unsupported(frontend, read_start(config) if config else None)
+    start = read_start(config) if config else None
+    refuse_unsupported(frontend, start)
+    given = convert(start) if start is not None else {}
+    configured = DictUtils.get(given, "repository.archetype")
+    if not archetype and isinstance(configured, str):
+        archetype = configured
     asking = ask.interactive(yes=yes, json=json)
     if asking:
         filled = ask.fill(
@@ -103,7 +110,7 @@ def new(
             backend=backend,
             frontend=frontend,
             module=module,
-            config=config,
+            start=given,
             allow_untested=allow_untested,
         )
         archetype, owner = filled.archetype, filled.owner

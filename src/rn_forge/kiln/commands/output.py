@@ -20,13 +20,19 @@ __all__ = [
     "emit_rows",
     "fail_on_errors",
     "finding_json",
+    "json_mode",
     "report_findings",
 ]
 
 
+def json_mode() -> bool:
+    """Whether the output mode is JSON, in which the console prints no message."""
+    return console.mode is OutputMode.JSON
+
+
 def emit(payload: Mapping[str, object], text: Callable[[], None]) -> None:
     """Print *payload* as JSON in JSON mode, else call *text* to print the text form."""
-    if console.mode is OutputMode.JSON:
+    if json_mode():
         console.json(payload)
     else:
         text()

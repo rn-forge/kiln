@@ -357,3 +357,102 @@ def test_the_summary_title_keeps_its_brackets(
     _summary(Path("a[b]c"), [("Owner", "x")])
 
     assert "Create a[b]c" in capsys.readouterr().out
+
+
+def _given(directory: Path, text: str) -> str:
+    path = directory / "given.toml"
+    path.write_text(text, encoding="utf-8")
+    return str(path)
+
+
+def test_new_asks_nothing_the_config_gave(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    config = _given(
+        tmp_path,
+        "[repository]\n"
+        f'archetype = "{ArchetypeName.PYTHON_WEB_APP}"\n'
+        'owner = "acme"\n'
+        '[archetype]\nbackend = "fastapi"\nfrontend = "angular"\n',
+    )
+    terminal = _terminal(monkeypatch, [], [False])
+
+    new(tmp_path / "demo", config=config)
+
+    assert terminal.questions == []
+    assert terminal.confirmed == [f"Create {tmp_path / 'demo'}?"]
+
+
+def test_new_keeps_the_module_of_the_config(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    config = _given(
+        tmp_path,
+        '[repository]\nowner = "acme"\n[archetype]\nmodule = "acme.demo"\n',
+    )
+    terminal = _terminal(monkeypatch, [""], [True])
+
+    new(tmp_path / "demo", archetype=ArchetypeName.PYTHON_TOOL, config=config)
+
+    assert terminal.questions == []
+    assert _config(tmp_path / "demo")["archetype"]["module"] == "acme.demo"
+
+
+def test_new_asks_for_an_owner_the_config_lacks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    config = _given(
+        tmp_path, f'[repository]\narchetype = "{ArchetypeName.PYTHON_TOOL}"\n'
+    )
+    terminal = _terminal(monkeypatch, ["acme", ""], [False])
+
+    new(tmp_path / "demo", config=config)
+
+    assert terminal.questions == ["GitHub owner", "Import module"]
+
+
+def test_new_suggests_the_module_of_the_configured_name(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    config = _given(tmp_path, '[repository]\nname = "other-name"\nowner = "acme"\n')
+    terminal = _terminal(monkeypatch, [""], [False])
+
+    new(tmp_path / "demo", archetype=ArchetypeName.PYTHON_TOOL, config=config)
+
+    assert dict(terminal.rows)["Module"] == "other_name"
+
+
+@pytest.mark.parametrize("yes", [True, False], ids=["yes", "preview"])
+def test_the_config_gives_the_archetype_without_a_terminal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, yes: bool
+) -> None:
+    config = _given(
+        tmp_path,
+        f'[repository]\narchetype = "{ArchetypeName.PYTHON_TOOL}"\nowner = "acme"\n',
+    )
+    terminal = _terminal(monkeypatch, [], tty=False)
+
+    new(tmp_path / "demo", config=config, yes=yes)
+
+    assert terminal.questions == []
+    assert (tmp_path / "demo").exists() is yes
+
+
+def test_the_archetype_flag_wins_over_the_config(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    config = _given(
+        tmp_path,
+        f'[repository]\narchetype = "{ArchetypeName.PYTHON_WEB_APP}"\nowner = "acme"\n',
+    )
+    _terminal(monkeypatch, [], tty=False)
+
+    new(
+        tmp_path / "demo",
+        archetype=ArchetypeName.PYTHON_TOOL,
+        config=config,
+        yes=True,
+    )
+
+    written = _config(tmp_path / "demo")
+    assert written["repository"]["archetype"] == ArchetypeName.PYTHON_TOOL

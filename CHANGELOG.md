@@ -149,6 +149,11 @@
 
 ### Fixed
 
+- **`kiln --json upgrade` answers in JSON.** Standard output holds one JSON
+  object. The checks' output, and why an upgrade failed, go to standard error.
+- **`kiln new --config` no longer asks for what your file says.** On a terminal
+  it asks only for what neither the file nor a flag gives, and the file may
+  name the archetype.
 - **A failed `task kiln:pin` leaves the pin alone.** When the apply is refused,
   fails or is interrupted, `[kiln] ref` and `track` are what they were, and so
   is the rest of `config.toml`. You get the fixed task with your next upgrade.

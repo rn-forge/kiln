@@ -36,7 +36,7 @@ F23.10, F23.12, F23.13, F23.14, F28.2, F30.1, F30.10
 | [F38.10 — Every repository current, then no migrations](F38.10-retiring-the-migrations.md) | Active | release-1 | 1 Active · 1 New |
 | [F38.11 — Messages you can act on](F38.11-messages-you-can-act-on.md) | Active | release-1 | 1 New · 5 Closed |
 | [F38.12 — kiln does what your configuration says](F38.12-settings-kiln-honours.md) | Closed | release-1 | 7 Closed |
-| [F38.13 — kiln uses what you already gave it](F38.13-kiln-uses-what-you-gave-it.md) | New | release-1 | 2 New |
+| [F38.13 — kiln uses what you already gave it](F38.13-kiln-uses-what-you-gave-it.md) | Closed | release-1 | 2 Closed |
 
 <!-- END derived features -->
 

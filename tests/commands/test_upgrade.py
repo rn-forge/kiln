@@ -99,6 +99,7 @@ class Repo:
     raises: dict[tuple[str | Path, ...], BaseException] = field(default_factory=dict)
     update_lock: bool = False
     task_envs: list[dict[str, str]] = field(default_factory=list)
+    redirects: list[bool] = field(default_factory=list)
 
     @property
     def task_calls(self) -> list[tuple[str | Path, ...]]:
@@ -127,6 +128,7 @@ def _install_fakes(root: Path, monkeypatch: pytest.MonkeyPatch) -> Repo:
         repo.calls.append(args)
         if args[0] == "task":
             repo.task_envs.append(kwargs.pop("env", None))
+            repo.redirects.append(kwargs.pop("stdout_to_stderr", False))
         assert kwargs == {
             "cwd": root.resolve(),
             "check": False,
@@ -994,3 +996,96 @@ def test_a_stopped_upgrade_prints_bracketed_paths_as_they_are(
     warning = capsys.readouterr().err
     assert "a[b]c.txt" in warning
     assert "\\" not in warning
+
+
+def _json_dispatch(ref: str, command: str) -> tuple[str, ...]:
+    return (*_dispatch(ref)[:4], "--json", command)
+
+
+@pytest.mark.parametrize("command", ["repo-upgrade", "pin_and_apply"])
+def test_json_is_passed_to_the_other_kiln(
+    repo: Repo, kiln_remote_sha: str, command: str
+) -> None:
+    if command == "pin_and_apply":
+        options, expected = (
+            ["--pin-and-apply"],
+            _json_dispatch(kiln_remote_sha, "apply"),
+        )
+    else:
+        options, expected = (
+            [],
+            (
+                *_json_dispatch(kiln_remote_sha, command),
+                "--target-ref",
+                kiln_remote_sha,
+            ),
+        )
+
+    assert app(["--json", "upgrade", kiln_remote_sha, *options]) == 0
+
+    assert repo.calls == [expected]
+
+
+@pytest.mark.parametrize("mode", [OutputMode.JSON, OutputMode.PLAIN])
+def test_a_json_upgrade_keeps_the_checks_off_standard_output(
+    repo: Repo, kiln_remote_sha: str, mode: OutputMode
+) -> None:
+    console.set_mode(mode)
+
+    upgrade(target_ref=kiln_remote_sha)
+
+    assert repo.redirects == [mode is OutputMode.JSON] * 3
+
+
+def test_a_failed_json_upgrade_says_why(
+    repo: Repo, kiln_remote_sha: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    repo.exit_codes[("task", "validate")] = [1]
+    capsys.readouterr()
+
+    code = app(["--json", "repo-upgrade", "--target-ref", kiln_remote_sha])
+
+    captured = capsys.readouterr()
+    assert code == 1
+    assert isinstance(json.loads(captured.out), dict)
+    assert "upgrade.failed" in captured.err
+
+
+def test_a_refused_json_upgrade_says_why(
+    repo: Repo, kiln_remote_sha: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (repo.root / "untracked.txt").write_text("keep me", encoding="utf-8")
+    capsys.readouterr()
+
+    code = app(["--json", "repo-upgrade", "--target-ref", kiln_remote_sha])
+
+    captured = capsys.readouterr()
+    assert code == 1
+    assert "upgrade.dirty" in captured.err
+    assert captured.out == ""
+
+
+def test_a_json_restore_command_is_not_on_standard_output(
+    repo: Repo, kiln_remote_sha: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    capsys.readouterr()
+    console.set_mode(OutputMode.JSON)
+
+    _fail_gate_after(repo, kiln_remote_sha, lambda: _edit(repo.root, "README.md"))
+
+    captured = capsys.readouterr()
+    assert isinstance(json.loads(captured.out), dict)
+    assert "README.md" in _restore_command(captured.err)
+
+
+def test_a_json_failure_names_a_bracketed_path_as_it_is(
+    repo: Repo, kiln_remote_sha: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _commit_files(repo.root, "docs/[draft].md")
+    console.set_mode(OutputMode.JSON)
+
+    message = _fail_gate_after(
+        repo, kiln_remote_sha, lambda: _edit(repo.root, "docs/[draft].md")
+    )
+
+    assert "still changed: docs/[draft].md" in message

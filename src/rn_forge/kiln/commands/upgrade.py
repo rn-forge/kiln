@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import shlex
+import sys
 from pathlib import Path
 from typing import Annotated, Any, NoReturn
 
@@ -52,12 +53,45 @@ def upgrade(
     prints the current pinned `ref` and writes nothing. The launcher sets the
     internal options `--target-ref` and `--target-track`.
 
+    With `--json`, the other kiln runs with `--json` too, the repository's
+    tasks write their standard output to standard error, and so do the reason
+    for a failure and the restore command, so standard output holds only the
+    JSON.
+
     Raises:
         AppException: `--show` comes with a ref, `--pin-only`, `--pin-and-apply`
             or `--force`; `--pin-and-apply` comes with `--pin-only` or
             `--force`; the ref is not a branch or tag at kiln's remote; or the
             apply of `--pin-and-apply` fails.
     """
+    try:
+        _upgrade(
+            ref,
+            pin_only=pin_only,
+            pin_and_apply=pin_and_apply,
+            show=show,
+            force=force,
+            target_ref=target_ref,
+            target_track=target_track,
+        )
+    except AppException as error:
+        # The console prints no error in JSON mode.
+        if output.json_mode():
+            sys.stderr.write(f"{error.message}\n")
+        raise
+
+
+def _upgrade(
+    ref: str,
+    *,
+    pin_only: bool,
+    pin_and_apply: bool,
+    show: bool,
+    force: bool,
+    target_ref: str,
+    target_track: str,
+) -> None:
+    """What `upgrade` does, apart from reporting a failure in JSON mode."""
     if show and (ref or pin_only or pin_and_apply or force):
         raise AppException(
             "upgrade.show-alone: --show takes no ref, --pin-only, "
@@ -114,6 +148,7 @@ def _kiln_at(root: Path, ref: str, *args: str) -> int:
         "--from",
         f"rn-forge-kiln @ {KILN_GIT}@{ref}",
         "kiln",
+        *(("--json",) if output.json_mode() else ()),
         *args,
         cwd=root,
         check=False,
@@ -164,6 +199,8 @@ def _status(root: Path) -> tuple[list[str], list[str]]:
 
 
 def _task(root: Path, verb: str) -> int:
+    # Standard output is kept for the JSON.
+    redirect: dict[str, Any] = {"stdout_to_stderr": True} if output.json_mode() else {}
     # kiln's own uvx holds the uv cache shared; a prune would wait on it forever.
     return process.run(
         f"task-{verb}",
@@ -173,6 +210,7 @@ def _task(root: Path, verb: str) -> int:
         check=False,
         capture_output=False,
         env={**os.environ, "KILN_SKIP_PRUNE": "1"},
+        **redirect,
     ).return_code
 
 
@@ -205,12 +243,14 @@ def _residual(root: Path) -> str:
             "git --literal-pathspecs restore --staged --worktree -- "
             f"{shlex.join(tracked)}"
         )
-        console.rich.print(
+        advice = (
             "If no other session wrote these files, run this from the repository "
-            f"root to put them back:\n{command}",
-            markup=False,
-            soft_wrap=True,
+            f"root to put them back:\n{command}"
         )
+        if output.json_mode():
+            sys.stderr.write(f"{advice}\n")
+        else:
+            console.rich.print(advice, markup=False, soft_wrap=True)
         paths = ", ".join(tracked)
         residual += f"; still changed: {paths} (the command above puts them back)"
     if untracked:
@@ -236,7 +276,8 @@ def _roll_back(root: Path, footprint: cycle.Footprint, verb: str) -> NoReturn:
         "are restored{}{}",
         verb,
         recovery,
-        console.escape(residual),
+        # In JSON mode the message is written as it is, with no markup to escape.
+        residual if output.json_mode() else console.escape(residual),
     )
 
 

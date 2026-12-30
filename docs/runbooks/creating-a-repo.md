@@ -81,10 +81,10 @@ can be reviewed. An existing archetype bent out of shape has neither.
     ```
 
     To look before anything is written, replace `--yes` with `--dry-run`. Without
-    either, `kiln new` on a terminal asks for the values you left out, shows
-    the preview, and writes only when you answer yes. With no terminal it only
-    previews. Every question has a flag, so an agent can run the same command
-    unattended.
+    either, `kiln new` on a terminal asks for the values you left out of the
+    command and the `--config` file, shows the preview, and writes only when
+    you answer yes. With no terminal it only previews. Every question has a
+    flag, so an agent can run the same command unattended.
 
     If it stops instead, your target directory is unchanged:
 

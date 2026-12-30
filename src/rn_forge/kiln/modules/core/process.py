@@ -18,6 +18,7 @@ def run(
     env: Mapping[str, str] | None = None,
     check: bool = True,
     capture_output: bool = True,
+    stdout_to_stderr: bool = False,
 ) -> Process:
     """Run a command and return its `Process` record.
 
@@ -28,6 +29,8 @@ def run(
         env: The whole environment, if not the inherited one.
         check: Raise when the command exits non-zero.
         capture_output: Capture stdout and stderr instead of streaming them.
+        stdout_to_stderr: Send the command's standard output to standard error.
+            It needs `capture_output=False`.
 
     Returns:
         The finished `Process`.
@@ -38,6 +41,8 @@ def run(
     options: dict[str, Any] = {}
     if env is not None:
         options["env"] = env
+    if stdout_to_stderr:
+        options["stdout"] = 2
     return Process.execute(
         label,
         *(str(a) for a in args),

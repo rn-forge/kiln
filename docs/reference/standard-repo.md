@@ -1868,10 +1868,17 @@ whose setup, formatting or validation failed. Because a restore loses any edit
 made meanwhile to a file kiln wrote, `kiln upgrade` warns you, before it changes
 anything, not to edit the repository until it finishes.
 
+`kiln --json upgrade` runs the kiln at the new pin with `--json` too, and
+standard output is then one JSON object, the list of changed files. The output
+of the repository's checks, the reason for a failure and the command that
+restores leftover changes go to standard error.
+
 **Starting from a file.** `kiln new --config <path>` takes a local `config.toml`
 as the repository's first choices, and does not record where they came from.
 Flags win over the file. A list is replaced, never merged, so whichever sets a
-list last sets all of it.
+list last sets all of it. The file may name the archetype, as
+`[repository] archetype`, and on a terminal `kiln new` asks only for what
+neither the file nor a flag gives.
 
 For a `python-app` or `python-tool`, your file may give the program a name and
 help of its own in `[cli]`. kiln keeps both, and the program runs under that

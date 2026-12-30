@@ -1,12 +1,14 @@
-"""Questions `kiln new` asks on a terminal for a value no flag gave."""
+"""Questions `kiln new` asks on a terminal for a value nobody gave."""
 
 from __future__ import annotations
 
 import sys
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
+from rn_forge.commons.lang.collections import DictUtils
 from rn_forge.commons.runtime.console import Choice, console
 
 from rn_forge.kiln import archetypes
@@ -58,10 +60,15 @@ def fill(
     backend: str | None,
     frontend: str | None,
     module: str | None,
-    config: str | None,
+    start: Mapping[str, Any],
     allow_untested: bool,
 ) -> Missing:
-    """Ask for each value of `new` that no flag and no `--config` gave."""
+    """Ask for each value of `new` that no flag and no `--config` file gave.
+
+    *start* is the converted document of the `--config` file, or empty. A value it
+    gives stays `None`, so that the file's is kept. The caller has already taken
+    *archetype* from it.
+    """
     if not archetype:
         archetype = choose(
             "Archetype",
@@ -73,7 +80,7 @@ def fill(
             ],
             None,
         )
-    if owner is None and config is None:
+    if owner is None and not DictUtils.get(start, "repository.owner"):
         owner = text("GitHub owner", None)
     specs = {spec.path: spec for spec in catalog.for_archetype(archetype)}
     untested = archetypes.load(archetype).untested
@@ -90,6 +97,8 @@ def fill(
         spec = specs.get(path)
         if answers[flag] is not None or spec is None or spec.choices is None:
             continue
+        if DictUtils.get(start, path) is not None:
+            continue
         hidden = [] if allow_untested else untested.get(flag, [])
         default = spec.default
         answers[flag] = choose(
@@ -101,8 +110,14 @@ def fill(
             ],
             default if isinstance(default, str) else None,
         )
-    if module is None and "archetype.module" in specs:
-        module = text("Import module", module_name(directory.name))
+    if (
+        module is None
+        and "archetype.module" in specs
+        and DictUtils.get(start, "archetype.module") is None
+    ):
+        name = DictUtils.get(start, "repository.name")
+        suggested = name if isinstance(name, str) else directory.name
+        module = text("Import module", module_name(suggested))
     return Missing(
         archetype,
         owner,
