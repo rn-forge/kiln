@@ -13,8 +13,8 @@ Read it before changing anything structural.
 - **Archetype:** `node-lib` · **CI:** GitHub Actions, Sonar on
 - **Entrypoint:** `task`. Workflows and the gate never invoke `uv`, `mkdocs`,
   `pnpm`, `npx`, `nx`, `ng` or `kiln` directly; a document may name a
-  project-scoped native command no verb covers — the eleven root verbs are
-  `setup sync validate lint format typecheck test test:coverage build clean version`,
+  project-scoped native command no verb covers — the twelve root verbs are
+  `setup sync validate validate:quick lint format typecheck test test:coverage build clean version`,
   plus `docs:build docs:serve docs:generate`.
 - **Generated files** carry a header naming kiln, and kiln owns them, not this
   repo. Never edit one in place: that is drift, and `task lint` fails on it.

@@ -75,7 +75,7 @@ tasks:
     desc: Run the pytest suite quietly.
     internal: true
     cmds:
-      - uv run pytest -q {{.CLI_ARGS}}
+      - uv run pytest -q{{if .SKIP_SLOW}} -m "$({{.DEVOPS}} quick-filter)"{{end}} {{.CLI_ARGS}}{{if .SKIP_SLOW}} || [ $? -eq 5 ]{{end}}
 
   test:coverage:
     desc: Run the pytest suite with an XML coverage report for Sonar.

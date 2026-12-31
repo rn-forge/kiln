@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 __all__ = ["RootTask", "root_tasks"]
@@ -23,6 +23,8 @@ class RootTask:
     """Run in parallel instead of `cmds` (`dev`)."""
     prompt: str | None = None
     """Asked before the task runs; `--yes` answers it, and no answer fails the task (`clean`)."""
+    passes: str | None = None
+    """A variable each command hands on to the task it calls."""
 
 
 _DESCS: dict[str, dict[str, str]] = {
@@ -138,6 +140,26 @@ def _validate(context: Mapping[str, Any]) -> RootTask:
     return RootTask("validate", desc, cmds, step="workspace:banner")
 
 
+def _validate_quick(context: Mapping[str, Any]) -> RootTask:
+    cmds = (
+        "lint",
+        "typecheck",
+        "workspace:test:quick",
+        *_refs(context, "validate:quick"),
+    )
+    if context["node_lib"]:
+        gates = "lint, typecheck and test, without the docs build."
+    elif context["web_app"]:
+        gates = "lint, typecheck, and the tests, except pytest tests marked slow."
+    else:
+        gates = "lint, typecheck, and the tests not marked slow."
+    desc = (
+        f"The quick gate for while you work — {gates}"
+        " Run task validate before you push."
+    )
+    return RootTask("validate:quick", desc, cmds, step="workspace:banner")
+
+
 def _lint(context: Mapping[str, Any]) -> RootTask:
     node = context["node"]
     py = not context["node_lib"] and not context["docs_site"]
@@ -177,7 +199,7 @@ def _gates(context: Mapping[str, Any]) -> list[RootTask]:
 
     return [
         _task(context, "typecheck", *calls("typecheck")),
-        _task(context, "test", *calls("test")),
+        replace(_task(context, "test", *calls("test")), passes="SKIP_SLOW"),
         _task(context, "test:coverage", *calls("test:coverage", "test")),
     ]
 
@@ -192,6 +214,7 @@ def root_tasks(context: Mapping[str, Any]) -> list[RootTask]:
         _task(context, "setup", "sync"),
         _task(context, "sync", "python:sync", *(["node:sync"] if node else [])),
         _validate(context),
+        *([] if docs_site else [_validate_quick(context)]),
         _lint(context),
         _task(
             context,

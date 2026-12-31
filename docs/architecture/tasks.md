@@ -122,9 +122,9 @@ These are the internal tasks in each file:
   `lint:licenses`, `format`, `typecheck`, `test`, `build`, `e2e` and `clean`.
   In `node-lib` it also has `version`, which the root `version` calls.
 - **`quality`** has a `lint:` and a `format:` task for each of its three types.
-- **`workspace`** has `clean`, `banner`, `step` and `test`. `validate` prints a
-  numbered `banner` before each of its steps, and `lint` prints a `step`
-  marker. A `docs-site` has no `test`.
+- **`workspace`** has `clean`, `banner`, `step`, `test` and `test:quick`.
+  `validate` prints a numbered `banner` before each of its steps, and `lint`
+  prints a `step` marker. A `docs-site` has no `test` and no `test:quick`.
 - **`ci`** has `lint:workflows`, which checks the workflow files, and
   `secrets:install`, which downloads the secret scanner.
 - **`docs`** has `clean`.
@@ -141,6 +141,7 @@ These are the tasks a person runs.
 | -- | -- | -- |
 | `setup`, `sync`, `clean` | Install, update or remove what is on your machine | all |
 | `validate` | Run every check that must pass before a merge | all |
+| `validate:quick` | The same without the docs build and the tests marked `slow` | all but `docs-site` |
 | `lint`, `format` | Check, or fix formatting | all |
 | `typecheck`, `test`, `test:coverage` | Check the code | all but `docs-site` |
 | `build` | Build what the repository ships | all |
@@ -159,11 +160,11 @@ These are the tasks a person runs.
 | `web:client` | Regenerate the frontend's API client | `python-web-app`, if the backend generates one |
 | `dev` | Run `api:dev` and `web:dev` together | `python-web-app` |
 
-The root verbs are the ones without a colon, plus `test:coverage`. There are
-eleven, and `python-web-app` adds `dev`. A `docs-site` has seven, because it
-holds no code to type-check, test or version. In your own repository,
-`.rn-forge/kiln/standard.md` has this table for its archetype alone, with each
-`desc:` read from the task files.
+The root verbs are the ones without a colon, plus `validate:quick` and
+`test:coverage`. There are twelve, and `python-web-app` adds `dev`. A
+`docs-site` has seven, because it holds no code to type-check, test or version.
+In your own repository, `.rn-forge/kiln/standard.md` has this table for its
+archetype alone, with each `desc:` read from the task files.
 
 Some of them need more than a phrase:
 

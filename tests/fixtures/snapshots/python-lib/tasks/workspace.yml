@@ -5,7 +5,8 @@ version: "3"
 # the banner that `validate` prints between its steps, and the lighter
 # marker that `lint` prints before each of its.
 # `validate` reaches `test` through `workspace:test`, which skips tests that
-# already passed on the same code.
+# already passed on the same code. `validate:quick` reaches it through
+# `workspace:test:quick`, which skips them too and remembers nothing.
 
 tasks:
   banner:
@@ -37,10 +38,27 @@ tasks:
     cmds:
       - cmd: '{{.DEVOPS}} tested suites'
         if: '[ "{{.TESTED}}" = passed ]'
+      # Set here so that a value from the environment cannot leave tests out of a
+      # pass that is remembered.
       - task: :test
+        vars: {SKIP_SLOW: ''}
         if: '[ "{{.TESTED}}" != passed ]'
       - cmd: '{{.DEVOPS}} tested store {{.TESTED}}'
         if: '[ -n "{{.TESTED}}" ] && [ "{{.TESTED}}" != passed ]'
+
+  test:quick:
+    desc: Run the tests not marked slow, or only the declared suites when every test has already passed on this code.
+    internal: true
+    silent: true
+    vars:
+      TESTED:
+        sh: '{{if not .CLI_ARGS}}{{.DEVOPS}} tested key{{else}}true{{end}}'
+    cmds:
+      - cmd: '{{.DEVOPS}} tested suites --quick'
+        if: '[ "{{.TESTED}}" = passed ]'
+      - task: :test
+        vars: {SKIP_SLOW: 'true'}
+        if: '[ "{{.TESTED}}" != passed ]'
 
   clean:
     desc: Remove the build outputs and the scratch root.

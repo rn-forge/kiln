@@ -71,6 +71,21 @@ def _normalized(text: str) -> str:
 STEP = "workspace:step"
 
 
+def pytest_line(run: str, directory: str = "", args: str = "") -> str:
+    """The rendered `test` command of one Python package, run as `uv <run>`."""
+    where = f" {directory}" if directory else ""
+    return (
+        f"uv {run} -q"
+        f'{{{{if .SKIP_SLOW}}}} -m "$({{{{.DEVOPS}}}} quick-filter{where})"{{{{end}}}}'
+        f"{args}{{{{if .SKIP_SLOW}}}} || [ $? -eq 5 ]{{{{end}}}}"
+    )
+
+
+def passing(task: str) -> dict[str, object]:
+    """A root `test` call, which hands on `SKIP_SLOW`."""
+    return {"task": task, "vars": {"SKIP_SLOW": "{{.SKIP_SLOW}}"}}
+
+
 def _unmarked(cmds: list[dict]) -> list[dict]:
     return [c for c in cmds if c["task"] != STEP]
 

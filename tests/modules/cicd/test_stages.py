@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from tests.modules.tasks.support import passing
 from tests.conftest import LIB_PACKAGES, write_config
 from tests.modules.cicd import workflows
 
@@ -188,7 +189,7 @@ def test_validate_task(tmp_path: Path, archetype: str) -> None:
     assert all("COVERAGE_FILE=" in cmd for cmd in tasks["test"]["cmds"])
     assert {"plan", "integration", "smoke", "suites"} <= set(tasks)
     root = YamlUtils.load(files["Taskfile.yml"])["tasks"]
-    assert {"task": "node:test"} in root["test"]["cmds"] or archetype != (
+    assert passing("node:test") in root["test"]["cmds"] or archetype != (
         ArchetypeName.PYTHON_WEB_APP
     )
 

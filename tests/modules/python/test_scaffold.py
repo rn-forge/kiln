@@ -875,3 +875,47 @@ def test_package_preflight_refuses_a_bad_name(tmp_path: Path) -> None:
     root = _root(tmp_path, ArchetypeName.PYTHON_LIB)
     with pytest.raises(AppException, match="generate.invalid-name"):
         python_scaffold.package_preflight(root, load_config(root), "Bad_Name")
+
+
+@pytest.mark.parametrize(
+    "archetype",
+    [ArchetypeName.PYTHON_APP, ArchetypeName.PYTHON_TOOL, ArchetypeName.PYTHON_LIB],
+)
+def test_every_pytest_table_declares_the_slow_marker(
+    tmp_path: Path, archetype: str
+) -> None:
+    root = _root(tmp_path, archetype)
+    config = load_config(root)
+    scaffold(root, config)
+    tables = [
+        tool["pytest"]["ini_options"]
+        for relative in pyproject_paths(config)
+        if "pytest"
+        in (
+            tool := tomllib.loads((root / relative).read_text(encoding="utf-8")).get(
+                "tool", {}
+            )
+        )
+    ]
+    assert tables
+    for table in tables:
+        assert table["markers"] == ["slow: left out by task validate:quick"]
+
+
+def test_pytest_accepts_the_slow_marker_when_it_is_strict(tmp_path: Path) -> None:
+    root = _root(tmp_path, ArchetypeName.PYTHON_TOOL)
+    scaffold(root, load_config(root))
+    test = root / "tests" / "test_marked.py"
+    test.parent.mkdir(exist_ok=True)
+    test.write_text(
+        "import pytest\n\n\n@pytest.mark.slow\ndef test_marked() -> None:\n    pass\n",
+        encoding="utf-8",
+    )
+    done = subprocess.run(
+        [sys.executable, "-m", "pytest", "--strict-markers", str(test)],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr

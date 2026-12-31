@@ -39,6 +39,7 @@ ARGV = {
     "umbrella": ["--sha", "abc1234"],
     "upgrade-package": ["pkg"],
     "tested": ["key"],
+    "quick-filter": [],
     "evidence": ["collect", "--run", "1", "--sha", "abc1234", "--controls", "c.json"],
 }
 

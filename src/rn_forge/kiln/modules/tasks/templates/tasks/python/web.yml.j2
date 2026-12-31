@@ -63,8 +63,8 @@ tasks:
     internal: true
     cmds:
 {% if overrides.get("python:test") %}      - [[ override("python:test") ]]
-{% else %}      - uv run --directory [[ api_dir ]] --package [[ api_package ]] pytest -q {{.CLI_ARGS}}
-{% for p in internal_packages %}      - uv run --directory [[ p.dir ]] --package [[ p.name ]] pytest -q
+{% else %}      - uv run --directory [[ api_dir ]] --package [[ api_package ]] pytest -q{{if .SKIP_SLOW}} -m "$({{.DEVOPS}} quick-filter [[ api_dir ]])"{{end}} {{.CLI_ARGS}}{{if .SKIP_SLOW}} || [ $? -eq 5 ]{{end}}
+{% for p in internal_packages %}      - uv run --directory [[ p.dir ]] --package [[ p.name ]] pytest -q{{if .SKIP_SLOW}} -m "$({{.DEVOPS}} quick-filter [[ p.dir ]])"{{end}}{{if .SKIP_SLOW}} || [ $? -eq 5 ]{{end}}
 {% endfor %}{% endif %}
   test:coverage:
     desc: Run the API package's tests with an XML coverage report for Sonar.

@@ -101,7 +101,8 @@ repository of JavaScript libraries built with Nx.
 | `upgrade-package` | [Upgrades one locked package](#upgrade-package) | `deps:upgrade` |
 | `sonar-target` | [Prints the branch for CI's Sonar scan](#sonar-target) | `ci:sonar:target` |
 | `sonar-local` | [Scans your branch from your machine](#sonar-local) | `sonar:local` |
-| `tested` | [Remembers the code on which every test passed](#tested) | `workspace:test` |
+| `tested` | [Remembers the code on which every test passed](#tested) | `workspace:test`, `workspace:test:quick` |
+| `quick-filter` | [Prints the filter that leaves out slow tests](#quick-filter) | `python:test` |
 | `umbrella` | [Creates the GitHub release of a release page](#umbrella) | `ci:release:umbrella` |
 | `evidence collect` | [Records a run's security results](#evidence-collect) | `ci:release:evidence` |
 | `evidence render` | [Turns that record into a page](#evidence-render) | `release:evidence` |
@@ -515,7 +516,7 @@ branch and both commands, and runs neither.
 ### `tested`
 
 ```text
-kiln-devops tested key|suites|store [FINGERPRINT]
+kiln-devops tested key|suites|store [FINGERPRINT] [--quick]
 ```
 
 `task validate` uses it to run the tests only on code they have not passed on. A
@@ -529,10 +530,32 @@ and Node. Run it from the repository root.
   repository. Then every test runs and nothing is remembered.
 - `suites` says that the tests were skipped, then runs each suite in
   `[tool.workspace-ci.suites]` with `uv run pytest`. It returns the first
-  status that is not 0.
+  status that is not 0. With `--quick`, as `task validate:quick` runs it, each
+  suite also leaves out the tests marked `slow`, and a suite with no test left
+  counts as passed.
 - `store FINGERPRINT` remembers the pass, unless the code has changed since
   `key` printed the fingerprint. It keeps one empty file per fingerprint in
   the git folder, which all worktrees share.
+
+### `quick-filter`
+
+```text
+kiln-devops quick-filter [DIR]
+```
+
+`task validate:quick` uses it to leave out the pytest tests marked `slow`. It
+prints the expression for pytest's `-m` option, for the tests in `DIR`, or in
+the current folder. `DIR` has to be inside the current folder.
+
+pytest obeys only the last `-m`, so `-m "not slow"` alone would bring back the
+tests that your own `addopts` leaves out. The command therefore reads the `-m`
+in `addopts` and keeps it. With `addopts = "-m 'not scaffold'"` it prints:
+
+```text
+(not scaffold) and not slow
+```
+
+Without a `-m` in `addopts`, it prints `not slow`.
 
 ## Upgrading a locked package
 

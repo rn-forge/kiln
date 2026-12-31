@@ -60,7 +60,8 @@ committed? To ask it here, run `task kiln:doctor KILN_DOCTOR_FULL=1`.
 ## Every command
 
 These seven work the same way in every repository of this kind. There is no code
-here, so there is no `typecheck`, `test`, `test:coverage` or `version`.
+here, so there is no `validate:quick`, `typecheck`, `test`, `test:coverage` or
+`version`.
 
 | Command | What it does |
 | -- | -- |

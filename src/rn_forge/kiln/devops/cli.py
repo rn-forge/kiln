@@ -31,6 +31,7 @@ from rn_forge.kiln.devops import (
     package_json,
     proc,
     publishable,
+    quick,
     requirements,
     site,
     sonar,
@@ -253,6 +254,17 @@ def _parser() -> argparse.ArgumentParser:
     memory.set_defaults(func=_tested, validate=_check_tested)
     memory.add_argument("action", choices=["key", "suites", "store"])
     memory.add_argument("fingerprint", nargs="?", default="", metavar="FINGERPRINT")
+    memory.add_argument(
+        "--quick",
+        action="store_true",
+        help="with `suites`, leave out the tests marked `slow`",
+    )
+    filtering = commands.add_parser(
+        "quick-filter",
+        help="print the pytest `-m` expression that leaves out the slow tests",
+    )
+    filtering.set_defaults(func=_quick_filter, validate=_check_quick_filter)
+    filtering.add_argument("directory", nargs="?", default=".", metavar="DIR")
     return parser
 
 
@@ -332,6 +344,10 @@ def _check_upgrade(args: argparse.Namespace) -> None:
 def _check_tested(args: argparse.Namespace) -> None:
     if args.action == "store" and not args.fingerprint:
         raise ValueError("store needs the fingerprint that `key` printed")
+
+
+def _check_quick_filter(args: argparse.Namespace) -> None:
+    args.directory = _inside(args.directory, os.getcwd())
 
 
 def _validate(args: argparse.Namespace) -> None:
@@ -600,13 +616,13 @@ def _tested(args: argparse.Namespace) -> int:
             if key is not None:
                 print("passed" if tested.passed(root, key) else key)
     elif args.action == "suites":
-        return _suites(root)
+        return _suites(root, args.quick)
     elif not tested.store(root, args.fingerprint):
         print("The code changed while the tests ran, so this pass is not remembered.")
     return 0
 
 
-def _suites(root: Path) -> int:
+def _suites(root: Path, leave_out_slow: bool) -> int:
     print(
         "Skipped the tests: every one has already passed on this code."
         " To run them, use: task test"
@@ -622,9 +638,25 @@ def _suites(root: Path) -> int:
     sys.stdout.flush()
     status = 0
     for arguments in suites.values():
+        if leave_out_slow:
+            arguments = [*arguments, "-m", _marker_filter(root, arguments)]
         done = proc.run(["uv", "run", "pytest", *arguments], cwd=root)
-        status = status or done.returncode
+        # pytest exits 5 when the filter leaves no test.
+        if not (leave_out_slow and done.returncode == 5):
+            status = status or done.returncode
     return status
+
+
+def _marker_filter(directory: Path, arguments: list[str] | None = None) -> str:
+    try:
+        return quick.marker_filter(directory, arguments or [])
+    except ValueError as error:
+        raise _InputError(str(error)) from error
+
+
+def _quick_filter(args: argparse.Namespace) -> int:
+    print(_marker_filter(Path(args.directory)))
+    return 0
 
 
 def _workspace() -> ci.Workspace:

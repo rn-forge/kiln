@@ -189,13 +189,18 @@ SHARED_ARCHETYPES = (ArchetypeName.NODE_LIB, ArchetypeName.PYTHON_WEB_APP)
 
 @pytest.fixture(scope="session")
 def shared_build(
-    tmp_path_factory: pytest.TempPathFactory,
+    tmp_path_factory: pytest.TempPathFactory, request: pytest.FixtureRequest
 ) -> Callable[[str, Callable[[Path], None]], Path]:
     """Return `(name, build) -> Path`: builds `name` once per test run, across
     xdist workers, and returns its directory; the result is read-only.
     """
 
     def run(name: str, build: Callable[[Path], None]) -> Path:
+        if name in SHARED_ARCHETYPES:
+            current = os.environ["PYTEST_CURRENT_TEST"].rsplit(" ", 1)[0]
+            item = next(i for i in request.session.items if i.nodeid == current)
+            if item.get_closest_marker("slow") is None:
+                pytest.fail("Mark this test `slow`: it waits for a shared Node build.")
         if name in SHARED_ARCHETYPES and offline():
             pytest.skip(UNREACHABLE)
         base = tmp_path_factory.getbasetemp()

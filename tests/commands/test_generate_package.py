@@ -170,7 +170,8 @@ def test_member_pyproject_where_the_command_writes_is_pinned(
     assert ours["tool"]["pytest"] == {
         "ini_options": {
             "addopts": "-ra --import-mode=importlib -n auto "
-            "--durations=10 --durations-min=1.0"
+            "--durations=10 --durations-min=1.0",
+            "markers": ["slow: left out by task validate:quick"],
         }
     }
     pyright = ours["tool"]["pyright"]

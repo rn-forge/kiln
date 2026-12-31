@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 import pytest
+from collections.abc import Callable
 from pathlib import Path
 from rn_forge.kiln.composition import cycle
 from tests.modules.tasks.support import (
@@ -216,3 +217,34 @@ def test_workspace_verbs(tmp_path: Path) -> None:
         "Run each package's tests with coverage, combined into one XML report "
         "(used by CI/Sonar)."
     )
+
+
+QUICK = (
+    "The quick gate for while you work — lint, typecheck, and the tests not marked "
+    "slow. Run task validate before you push."
+)
+
+
+@pytest.mark.parametrize(
+    ("make", "expected"),
+    [
+        (_root, QUICK),
+        (
+            _node_root,
+            "The quick gate for while you work — lint, typecheck, and the tests, "
+            "except pytest tests marked slow. Run task validate before you push.",
+        ),
+        (
+            _node_lib_root,
+            "The quick gate for while you work — lint, typecheck and test, without "
+            "the docs build. Run task validate before you push.",
+        ),
+    ],
+    ids=["python", "web-app", "library"],
+)
+def test_the_quick_gate_says_what_it_leaves_out(
+    tmp_path: Path, make: Callable[[Path], Path], expected: str
+) -> None:
+    root = make(tmp_path)
+    cycle.apply(root)
+    assert _load(root, "Taskfile.yml")["tasks"]["validate:quick"]["desc"] == expected

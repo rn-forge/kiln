@@ -306,6 +306,12 @@ code here: `docs/`, `mkdocs.yml` and top-level Markdown.{% if python_code %} So 
 not see a change outside the repository, except to the version{% if python_code %}s of Python and{% else %} of{% endif %}
 Node. CI never skips tests this way, and `task test` always runs them.
 
+While you work, `task validate:quick` gives a faster answer. {% if node_lib %}It leaves out the docs build.{% else %}It leaves out
+the docs build and every pytest test marked `slow`. You choose those tests: put `@pytest.mark.slow` above one that takes long.{% endif %}
+On code that has already passed
+`task validate` it skips the tests too{% if python_code %}, and runs only the suites, without their slow tests{% endif %}. Its own pass is
+never remembered, so run `task validate` before you push.
+
 To fix a vulnerable dependency that you list yourself, raise its version in {% if node_lib %}`package.json`{% elif web_app %}`pyproject.toml` or
 `package.json`{% else %}`pyproject.toml`{% endif %} and run `task sync`. If another package brings it in, run
 `task deps:upgrade -- <package>`.{% if python_code %} If no fixed Python version exists, you can accept

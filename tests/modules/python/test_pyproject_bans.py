@@ -286,6 +286,8 @@ def test_a_dropped_raw_import_is_removed(
     assert "TID251" in ignores["tests/*"]
 
 
+@pytest.mark.network
+@pytest.mark.slow
 def test_scripts_are_exempt_from_the_banned_modules(
     monkeypatch: pytest.MonkeyPatch, rendered_copy: Callable[..., Path]
 ) -> None:

@@ -70,6 +70,7 @@ These are your commands. A setting you turn on later may add one:
 | `task test:coverage` | Run every project's tests, writing lcov reports to coverage/. |
 | `task typecheck` | Type-check every project through its Angular build. |
 | `task validate` | The aggregate gate — lint, typecheck, test, docs build. Any failure fails. Tests that already passed on the same code are skipped. |
+| `task validate:quick` | The quick gate for while you work — lint, typecheck and test, without the docs build. Run task validate before you push. |
 | `task version` | Print the publishable projects' version, or bump it, stamp its CHANGELOG.md [Unreleased] section and format it (pass -- patch\|minor\|major\|x.y.z). |
 
 - Run `task sync` after a pull or a lock change. Outside CI it also updates the
@@ -265,6 +266,10 @@ code. Documentation is not code here: `docs/`, `mkdocs.yml` and top-level
 Markdown. The skip does not see a change outside the repository, except to the
 version of Node. CI never skips tests this way, and `task test` always runs
 them.
+
+While you work, `task validate:quick` gives a faster answer. It leaves out the
+docs build. On code that has already passed `task validate` it skips the tests
+too. Its own pass is never remembered, so run `task validate` before you push.
 
 To fix a vulnerable dependency that you list yourself, raise its version in
 `package.json` and run `task sync`. If another package brings it in, run

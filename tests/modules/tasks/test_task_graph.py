@@ -307,7 +307,7 @@ def test_lint_toml_is_a_required_gate(name: str) -> None:
 
 
 @pytest.mark.parametrize("archetype", ARCHETYPES)
-def test_task_list_json_lists_exactly_the_ten_root_verbs(
+def test_task_list_json_lists_exactly_the_root_verbs(
     tmp_path: Path, archetype: str
 ) -> None:
     root = _root(tmp_path, archetype)
@@ -323,6 +323,7 @@ def test_task_list_json_lists_exactly_the_ten_root_verbs(
         "setup",
         "sync",
         "validate",
+        "validate:quick",
         "lint",
         "format",
         "typecheck",

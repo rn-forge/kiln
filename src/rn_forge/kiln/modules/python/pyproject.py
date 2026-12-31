@@ -56,6 +56,7 @@ RUFF_TARGET = "py" + PYTHON_VERSION.replace(".", "")
 PYTEST_ADDOPTS = (
     "-ra --import-mode=importlib -n auto --durations=10 --durations-min=1.0"
 )
+PYTEST_MARKERS = ["slow: left out by task validate:quick"]
 PYRIGHT_EXPECTED = {"typeCheckingMode": "strict", "reportMissingTypeStubs": False}
 RUFF_TEST_IGNORES = {"S101", "D", "ANN", "PLR2004", "TID251"}
 
@@ -320,7 +321,9 @@ def _tool_table(target: _Target) -> dict[str, object]:
     tests = test_glob(workspace_root=target.is_workspace_root)
     tool: dict[str, object] = {
         "pyright": {**PYRIGHT_EXPECTED, "venv": ".venv", "venvPath": target.venv_path},
-        "pytest": {"ini_options": {"addopts": PYTEST_ADDOPTS}},
+        "pytest": {
+            "ini_options": {"addopts": PYTEST_ADDOPTS, "markers": PYTEST_MARKERS}
+        },
     }
     if not (target.lib and not target.is_root):
         ruff: dict[str, object] = {
@@ -346,7 +349,11 @@ def _tool_table(target: _Target) -> dict[str, object]:
             "include": ["packages"],
         }
         tool["pytest"] = {
-            "ini_options": {"addopts": PYTEST_ADDOPTS, "testpaths": ["packages"]}
+            "ini_options": {
+                "addopts": PYTEST_ADDOPTS,
+                "markers": PYTEST_MARKERS,
+                "testpaths": ["packages"],
+            }
         }
     return tool
 

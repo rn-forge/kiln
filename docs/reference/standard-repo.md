@@ -36,15 +36,19 @@ few native commands, listed at the end of this section. And one upgrade has no
 task yet, so you [run uv yourself](#3-the-dependency-set).
 
 **The root verbs.** These are the commands with no prefix. A repository with
-code has all eleven, and a `docs-site` has seven, listed near the end of this
+code has all twelve, and a `docs-site` has seven, listed near the end of this
 section:
 
 ```text
-setup  sync  validate  lint  format  typecheck  test  test:coverage  build  clean  version
+setup  sync  validate  validate:quick  lint  format  typecheck  test  test:coverage  build  clean  version
 ```
 
 `validate` is the *gate*, the checks that must pass before work moves on. In a
 repository with code it calls `lint`, `typecheck`, `test` and `docs:build`.
+
+`validate:quick` is the shorter gate for while you work: `lint`, `typecheck` and
+the tests that are not marked `slow`
+([section 5](#5-what-task-validate-proves)).
 
 Three commands look after what is installed on your machine: `sync` brings it up
 to date, `setup` prepares a fresh checkout and `clean` throws it away. Every
@@ -93,7 +97,7 @@ The rest depend on the repository:
 | `api:migrate` | the same two, with the Django backend |
 | `web:dev` | `python-web-app` |
 | `web:client` | `python-web-app`, with the FastAPI backend |
-| `dev` | `python-web-app`, as a twelfth root verb |
+| `dev` | `python-web-app`, as a thirteenth root verb |
 
 `dev` runs `api:dev` and `web:dev` together, as parallel `deps:`. A dev server
 blocks, so with `cmds:`, which run in turn, the second would never start.
@@ -176,9 +180,9 @@ every package. To bump a version you must name the package:
 `task version -- patch rn-forge-commons`.
 
 **Only in a `docs-site`.** It has no code, so it has seven root verbs
-([ADR-0025](../adr/ADR-0025.md)). kiln leaves out `typecheck`, `test`,
-`test:coverage` and `version`. `build` runs `docs:build`, and `validate` runs
-`lint` and `docs:build`.
+([ADR-0025](../adr/ADR-0025.md)). kiln leaves out `validate:quick`, `typecheck`,
+`test`, `test:coverage` and `version`. `build` runs `docs:build`, and `validate`
+runs `lint` and `docs:build`.
 
 ```text
 setup  sync  validate  lint  format  build  clean
@@ -723,6 +727,20 @@ code, for example after you change only documentation. The suites in
 and top-level Markdown, so put a test that reads them in a suite. The skip does
 not see a change outside the repository, except to the versions of Python and
 Node. CI never skips tests this way, and `task test` always runs them.
+
+While you work, `task validate:quick` gives a faster answer. It leaves out the
+docs build and every pytest test marked `slow`. You choose those tests: put
+`@pytest.mark.slow` above one that takes long. On code that has already passed
+`task validate` it skips the tests too, and runs only the suites, without their
+slow tests. Its own pass is never remembered, so run `task validate` before you
+push.
+
+Vitest has no such mark, so the tests of every Node project run. If you replaced
+the test command under `[tasks.command_overrides]`, it runs yours as it is. A
+repository made before this command existed can use the mark without any setup.
+To stop pytest warning that it does not know the mark, add
+`markers = ["slow: left out by task validate:quick"]` under
+`[tool.pytest.ini_options]`.
 
 If the gate failed, the end of the output names the task that failed. If that is
 `kiln:doctor`, find the message under [kiln's checks](#kilns-checks). Otherwise,

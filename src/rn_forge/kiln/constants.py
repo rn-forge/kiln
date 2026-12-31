@@ -60,6 +60,7 @@ ROOT_VERBS = (
     "setup",
     "sync",
     "validate",
+    "validate:quick",
     "lint",
     "format",
     "typecheck",

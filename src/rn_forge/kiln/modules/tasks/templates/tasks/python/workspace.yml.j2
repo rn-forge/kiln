@@ -87,7 +87,7 @@ tasks:
         set -- {{.CLI_ARGS}}
         if [ $# -eq 0 ]; then
           for dir in {{.PACKAGE_DIRS}}; do
-            uv run --directory "$dir" --package "${dir##*/}" pytest -q || [ $? -eq 5 ]
+            uv run --directory "$dir" --package "${dir##*/}" pytest -q{{if .SKIP_SLOW}} -m "$({{.DEVOPS}} quick-filter "$dir")"{{end}} || [ $? -eq 5 ]
           done
           exit 0
         fi
@@ -95,7 +95,7 @@ tasks:
         shift
         for dir in {{.PACKAGE_DIRS}}; do
           if [ "${dir##*/}" = "$package" ]; then
-            uv run --directory "$dir" --package "$package" pytest -q "$@"
+            uv run --directory "$dir" --package "$package" pytest -q{{if .SKIP_SLOW}} -m "$({{.DEVOPS}} quick-filter "$dir")"{{end}} "$@"{{if .SKIP_SLOW}} || [ $? -eq 5 ]{{end}}
             exit $?
           fi
         done

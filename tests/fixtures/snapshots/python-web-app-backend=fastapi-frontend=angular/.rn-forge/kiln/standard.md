@@ -67,6 +67,7 @@ These are your commands. A setting you turn on later may add one:
 | `task test:coverage` | Run both test suites with coverage reports (used by CI/Sonar). |
 | `task typecheck` | Type-check the API in pyright strict mode and the frontend through its Angular build. |
 | `task validate` | The aggregate gate — lint, typecheck, test, docs build. Any failure fails. Tests that already passed on the same code are skipped. |
+| `task validate:quick` | The quick gate for while you work — lint, typecheck, and the tests, except pytest tests marked slow. Run task validate before you push. |
 | `task version` | Print the package version, or bump it, stamp its CHANGELOG.md [Unreleased] section and format it (pass -- patch\|minor\|major\|x.y.z). |
 | `task web:client` | Regenerate the frontend's API client from the API's OpenAPI document. |
 | `task web:dev` | Run the frontend dev server on port 4200. |
@@ -321,6 +322,13 @@ is not code here: `docs/`, `mkdocs.yml` and top-level Markdown. So put a test
 that reads them in a suite. The skip does not see a change outside the
 repository, except to the versions of Python and Node. CI never skips tests this
 way, and `task test` always runs them.
+
+While you work, `task validate:quick` gives a faster answer. It leaves out the
+docs build and every pytest test marked `slow`. You choose those tests: put
+`@pytest.mark.slow` above one that takes long. On code that has already passed
+`task validate` it skips the tests too, and runs only the suites, without their
+slow tests. Its own pass is never remembered, so run `task validate` before you
+push.
 
 To fix a vulnerable dependency that you list yourself, raise its version in
 `pyproject.toml` or `package.json` and run `task sync`. If another package

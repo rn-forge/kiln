@@ -14,6 +14,7 @@ from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.modules.tasks import TASKS
 from rn_forge.kiln.modules.tasks.config import GENERATED_NAMESPACES
 from tests.modules.tasks.support import (
+    passing,
     ALL_CELLS,
     ARCHETYPES,
     NODE_AUDITS,
@@ -232,8 +233,8 @@ def test_the_wrappers_call_node(tmp_path: Path) -> None:
     assert lint[lint.index({"task": "python:lint:imports"}) + 1] == {
         "task": "node:lint"
     }
-    for verb in ("test", "build"):
-        assert tasks[verb]["cmds"][-1] == {"task": f"node:{verb}"}
+    assert tasks["test"]["cmds"][-1] == passing("node:test")
+    assert tasks["build"]["cmds"][-1] == {"task": "node:build"}
     # `dev` is the one root verb that serves the frontend: it runs `web:dev`.
     assert tasks.pop("dev")["deps"] == [{"task": "api:dev"}, {"task": "web:dev"}]
     for task in tasks.values():
@@ -317,7 +318,7 @@ def test_node_lib_root_verbs_wrap_node(tmp_path: Path) -> None:
     assert {"task": "node:sync"} in tasks["sync"]["cmds"]
     assert {"task": "node:lint"} in tasks["lint"]["cmds"]
     assert tasks["typecheck"]["cmds"] == [{"task": "node:typecheck"}]
-    assert tasks["test"]["cmds"] == [{"task": "node:test"}]
+    assert tasks["test"]["cmds"] == [passing("node:test")]
     assert tasks["test:coverage"]["cmds"] == [{"task": "node:test"}]
     assert tasks["build"]["cmds"] == [{"task": "node:build"}]
     assert {"task": "typecheck"} in tasks["validate"]["cmds"]

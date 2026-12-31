@@ -17,6 +17,7 @@ from rn_forge.kiln.modules.tasks import TASKS
 from tests.conftest import module_findings, git, requires
 from tests.modules.cicd import workflows
 from tests.modules.tasks.support import (
+    pytest_line,
     ALL_CELLS,
     ARCHETYPES,
     NODE_AUDITS,
@@ -227,7 +228,7 @@ def test_the_bodies_moved_unchanged(tmp_path: Path) -> None:
         "uv run ruff format --check src $(test -d tests && echo tests) $(test -d scripts && echo scripts)",
     ]
     assert tasks["typecheck"]["cmds"] == ["uv run pyright src"]
-    assert tasks["test"]["cmds"] == ["uv run pytest -q {{.CLI_ARGS}}"]
+    assert tasks["test"]["cmds"] == [pytest_line("run pytest", args=" {{.CLI_ARGS}}")]
     assert tasks["build"]["env"] == {"UV_CACHE_DIR": "/tmp/demo-uv-cache"}
 
 
@@ -245,7 +246,13 @@ def test_workspace_is_clean_only(tmp_path: Path, archetype: str, extra: str) -> 
     root = _ci_root(tmp_path, archetype, extra)
     cycle.apply(root)
     workspace = _load(root, "tasks/workspace.yml")
-    assert set(workspace["tasks"]) == {"banner", "step", "test", "clean"}
+    assert set(workspace["tasks"]) == {
+        "banner",
+        "step",
+        "test",
+        "test:quick",
+        "clean",
+    }
     assert "vars" not in workspace
 
 
@@ -292,7 +299,14 @@ def test_the_wrappers_call_python_in_place(
         for r in refs(verb)
         if r in PYTHON_OLD_KEYS
         or r.startswith("workspace:")
-        and r not in ("workspace:clean", "workspace:banner", "workspace:test", STEP)
+        and r
+        not in (
+            "workspace:clean",
+            "workspace:banner",
+            "workspace:test",
+            "workspace:test:quick",
+            STEP,
+        )
     ]
 
 
@@ -633,7 +647,7 @@ def test_kiln_tasks_run_diff_and_apply(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("archetype", ARCHETYPES)
-def test_ten_root_verbs(tmp_path: Path, archetype: str) -> None:
+def test_root_verbs(tmp_path: Path, archetype: str) -> None:
     root = _root(tmp_path, archetype)
     cycle.apply(root)
     result = _run_task(root, "--list", "--json")

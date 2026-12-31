@@ -8,6 +8,7 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.kiln.composition import cycle
 from tests.conftest import requires
 from tests.modules.tasks.support import (
+    pytest_line,
     ARCHETYPES,
     _ci_tasks,
     _load,
@@ -128,14 +129,14 @@ def test_workspace_test_takes_a_package_and_pytest_args(
     cmd = "\n".join(str(c) for c in _python_test_cmds(root))
     assert "set -- {{.CLI_ARGS}}" in cmd
     assert "task test: unknown package '$package'; one of: {{.PACKAGES}}" in cmd
-    assert 'pytest -q "$@"' in cmd
+    assert 'quick-filter "$dir")"{{end}} "$@"' in cmd
     desc = _load(root, "Taskfile.yml")["tasks"]["test"]["desc"]
     assert "pass -- <package>" in desc
 
 
 def test_single_package_test_passes_args_to_pytest(tmp_path: Path) -> None:
     tool = _root(tmp_path / "tool", ArchetypeName.PYTHON_TOOL)
-    assert _python_test_cmds(tool) == ["uv run pytest -q {{.CLI_ARGS}}"]
+    assert _python_test_cmds(tool) == [pytest_line("run pytest", args=" {{.CLI_ARGS}}")]
     web = _web_root(
         tmp_path / "web",
         ArchetypeName.PYTHON_WEB_APP,
@@ -143,9 +144,13 @@ def test_single_package_test_passes_args_to_pytest(tmp_path: Path) -> None:
         extra='frontend = "angular"',
     )
     config = load_config(web)
+    api_dir = config.settings.api_dir
     assert _python_test_cmds(web) == [
-        f"uv run --directory {config.settings.api_dir} --package {config.name}-api "
-        "pytest -q {{.CLI_ARGS}}"
+        pytest_line(
+            f"run --directory {api_dir} --package {config.name}-api pytest",
+            api_dir,
+            " {{.CLI_ARGS}}",
+        )
     ]
 
 

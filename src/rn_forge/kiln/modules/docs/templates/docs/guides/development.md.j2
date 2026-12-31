@@ -140,8 +140,9 @@ committed? To ask it here, run `task kiln:doctor KILN_DOCTOR_FULL=1`.
 ## Every command
 
 {% if docs_site %}These seven work the same way in every repository of this kind. There is no code
-here, so there is no `typecheck`, `test`, `test:coverage` or `version`.
-{% else %}These eleven have the same names in every repository with code that kiln
+here, so there is no `validate:quick`, `typecheck`, `test`, `test:coverage` or
+`version`.
+{% else %}These twelve have the same names in every repository with code that kiln
 generates.
 {% endif %}
 | Command | What it does |
@@ -149,7 +150,8 @@ generates.
 | `task setup` | Prepares a fresh clone |
 | `task sync` | Installs exactly what the lock files list, and trims the caches in the repository |
 | `task validate` | Runs the gate |
-| `task lint` | Runs every check of style, safety and the repository's own rules |
+{% if not docs_site %}| `task validate:quick` | Runs the gate without the docs build{% if not node_lib %} and without the pytest tests marked `slow`{% endif %}. Use it while you work |
+{% endif %}| `task lint` | Runs every check of style, safety and the repository's own rules |
 | `task format` | Formats {% if docs_site %}Markdown, TOML and YAML{% else %}code, Markdown, TOML and YAML{% endif %}, in place |
 {% if not docs_site %}| `task typecheck` | Checks the types |
 | `task test` | Runs the tests |

@@ -84,8 +84,8 @@ Read it before changing anything structural.
 - **Archetype:** `python-tool` · **CI:** GitHub Actions, Sonar on
 - **Entrypoint:** `task`. Never invoke `uv`, `pytest`, `ruff`, `pyright`,
   `mkdocs`, `lint-imports` or `kiln` directly, in a workflow or in a document
-  — the eleven root verbs are
-  `setup sync validate lint format typecheck test test:coverage build clean version`,
+  — the twelve root verbs are
+  `setup sync validate validate:quick lint format typecheck test test:coverage build clean version`,
   plus `docs:build docs:serve docs:generate`.
 - **Generated files** carry a header naming kiln, and kiln owns them, not this
   repo. Never edit one in place: that is drift, and `task lint` fails on it.

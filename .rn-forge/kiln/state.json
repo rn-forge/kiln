@@ -106,7 +106,7 @@
     },
     ".rn-forge/kiln/standard.md": {
       "begin_marker": null,
-      "content_hash": "84abeb11f3ebcb050fe8d2310869aa23251f1de855d2eacdfce9ee00688db7ba",
+      "content_hash": "39fe87e791b030eac71c0c127a9065a2a706f0c36bb5557f381be195169a7325",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -130,7 +130,7 @@
     },
     "AGENTS.md#rn-forge kiln": {
       "begin_marker": "<!-- BEGIN rn-forge kiln -->",
-      "content_hash": "4117708d6c6c1670120a73b69af8bfcd6957409fc25cf92d00c55786063cc435",
+      "content_hash": "71c1022f4c346f86ca7d408d993f21420daae8f3d2e7cf008572790d821b6e28",
       "end_marker": "<!-- END rn-forge kiln -->",
       "key_paths": null,
       "kind": "block",
@@ -138,7 +138,7 @@
     },
     "Taskfile.yml": {
       "begin_marker": null,
-      "content_hash": "b2836780df24e53ef9b74011ed41583743f12921e954f92546635a14c5f92fd6",
+      "content_hash": "f86cc69664e2ecb788219ee271b754c15152e0d8cf3893f0d74c0edf46648bf2",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -402,7 +402,7 @@
     },
     "tasks/ci.yml": {
       "begin_marker": null,
-      "content_hash": "381ac1a9814c697c85f585e0f63530dc2efbf969f07ccf69f1f376a00f765acd",
+      "content_hash": "0b9d205f0718f07fc842da51f4695a759bb42f5e3eba9736098f8035e3706509",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -434,7 +434,7 @@
     },
     "tasks/python.yml": {
       "begin_marker": null,
-      "content_hash": "85dda45f71e9c3f778ee2718d0f2ffabd4a25925666b94bb9e8be3c33ea4cc05",
+      "content_hash": "4dc6520e491fb213ed00e9e330f641a2c3d4a4534866d03a4eacdb55b1fe56c3",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -466,7 +466,7 @@
     },
     "tasks/workspace.yml": {
       "begin_marker": null,
-      "content_hash": "09a2981feea731ee66ccd1b956f77763d55a35cdd5cb3b8613cc6a349d20c9e4",
+      "content_hash": "f3040714c77f337714c42224a10f6b0d75ecfdd91d3f7b52a8b3717a91c81b96",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",

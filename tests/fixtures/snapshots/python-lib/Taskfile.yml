@@ -62,6 +62,19 @@ tasks:
         vars: {STEP: "docs:build", N: 4, OF: 4}
       - task: docs:build
 
+  validate:quick:
+    desc: The quick gate for while you work — lint, typecheck, and the tests not marked slow. Run task validate before you push.
+    cmds:
+      - task: workspace:banner
+        vars: {STEP: "lint", N: 1, OF: 3}
+      - task: lint
+      - task: workspace:banner
+        vars: {STEP: "typecheck", N: 2, OF: 3}
+      - task: typecheck
+      - task: workspace:banner
+        vars: {STEP: "workspace:test:quick", N: 3, OF: 3}
+      - task: workspace:test:quick
+
   lint:
     desc: Every lint — Python, imports, Markdown, TOML and YAML formatting, kiln's checks (generated files, task layout, CI, dependencies, docs), workflow security, dependency vulnerabilities, dependency licences.
     cmds:
@@ -110,6 +123,7 @@ tasks:
     desc: Run each package's pytest suite, or one package's with pytest arguments (pass -- <package> [args]).
     cmds:
       - task: python:test
+        vars: {SKIP_SLOW: '{{.SKIP_SLOW}}'}
 
   test:coverage:
     desc: Run each package's tests with coverage, combined into one XML report (used by CI/Sonar).

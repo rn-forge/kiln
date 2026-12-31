@@ -99,7 +99,7 @@ tasks:
     desc: Run the API package's pytest suite.
     internal: true
     cmds:
-      - uv run --directory apps/api --package python-web-app-backend-fastapi-frontend-angular-api pytest -q {{.CLI_ARGS}}
+      - uv run --directory apps/api --package python-web-app-backend-fastapi-frontend-angular-api pytest -q{{if .SKIP_SLOW}} -m "$({{.DEVOPS}} quick-filter apps/api)"{{end}} {{.CLI_ARGS}}{{if .SKIP_SLOW}} || [ $? -eq 5 ]{{end}}
 
   test:coverage:
     desc: Run the API package's tests with an XML coverage report for Sonar.

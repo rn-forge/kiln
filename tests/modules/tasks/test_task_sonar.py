@@ -204,6 +204,8 @@ def test_workspace_test_tolerates_no_tests(tmp_path: Path) -> None:
             text = "\n".join(
                 c["cmd"] if isinstance(c, dict) else c for c in tasks[task]["cmds"]
             )
+            # the quick run's own guard is there in every archetype
+            text = text.replace("{{if .SKIP_SLOW}} " + guard + "{{end}}", "")
             assert (guard in text) is guarded
 
 

@@ -97,6 +97,13 @@ def test_xdist_workers_share_the_parent_basetemp(
         _cleanup(second)
 
 
+def test_an_unmarked_test_may_not_wait_for_a_shared_node_build(
+    shared_build,
+) -> None:
+    with pytest.raises(pytest.fail.Exception, match="Mark this test `slow`"):
+        shared_build(ArchetypeName.NODE_LIB, lambda _path: None)
+
+
 def test_only_the_nx_archetypes_are_shared(rendered) -> None:
     assert "shared" not in rendered(ArchetypeName.PYTHON_LIB).parts
 

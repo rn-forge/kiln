@@ -10,6 +10,7 @@ from rn_forge.kiln.config import api_package
 from rn_forge.kiln.constants import ArchetypeName
 from rn_forge.kiln.modules.tasks import TASKS
 from tests.conftest import write_config
+from tests.modules.tasks.support import pytest_line
 from tests.modules.tasks.test_task_archetypes import _ruff_commands, _run_commands
 from rn_forge.kiln.composition.manager import load as load_config
 
@@ -74,8 +75,9 @@ def test_typecheck_and_test_cover_each_package(tmp_path: Path, archetype: str) -
     typecheck = _ruff_commands(root, "typecheck")
     assert typecheck[-1].endswith("--package compositor pyright src")
     test = _ruff_commands(root, "test")
-    assert test[1] == (
-        "uv run --directory packages/render-engine --package render-engine pytest -q"
+    assert test[1] == pytest_line(
+        "run --directory packages/render-engine --package render-engine pytest",
+        "packages/render-engine",
     )
     assert [("{{.CLI_ARGS}}" in c) for c in test] == [True, False, False]
 
@@ -182,7 +184,9 @@ def test_app_test_runs_once_from_the_root(
     tmp_path: Path, archetype: str, packages: list[str]
 ) -> None:
     root = _app_root(tmp_path, archetype, packages)
-    assert _ruff_commands(root, "test") == ["uv run pytest -q {{.CLI_ARGS}}"]
+    assert _ruff_commands(root, "test") == [
+        pytest_line("run pytest", args=" {{.CLI_ARGS}}")
+    ]
 
 
 @pytest.mark.parametrize("archetype", APP_ARCHETYPES)

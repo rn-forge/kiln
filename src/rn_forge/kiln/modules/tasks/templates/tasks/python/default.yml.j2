@@ -59,7 +59,7 @@ tasks:
     internal: true
     cmds:
 {% if overrides.get("python:test") %}      - [[ override("python:test") ]]
-{% else %}      - uv run pytest -q {{.CLI_ARGS}}
+{% else %}      - uv run pytest -q{{if .SKIP_SLOW}} -m "$({{.DEVOPS}} quick-filter)"{{end}} {{.CLI_ARGS}}{{if .SKIP_SLOW}} || [ $? -eq 5 ]{{end}}
 {% endif %}
   test:coverage:
     desc: Run the pytest suite with an XML coverage report for Sonar.

@@ -51,4 +51,5 @@ tasks:
 {% for ref in task.cmds %}{% if task.step %}      - task: [[ task.step ]]
         vars: {STEP: "[[ ref ]]", N: [[ loop.index ]], OF: [[ task.cmds | length ]]}
 {% endif %}      - task: [[ ref ]]
-{% endfor %}{% endif %}{% endfor %}
+{% if task.passes %}        vars: {[[ task.passes ]]: '{{.[[ task.passes ]]}}'}
+{% endif %}{% endfor %}{% endif %}{% endfor %}

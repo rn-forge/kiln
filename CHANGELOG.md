@@ -63,6 +63,10 @@
 
 ### New
 
+- **`task validate:quick` is a faster gate for while you work.** It runs `lint`,
+  `typecheck` and the tests, and leaves out the docs build and the pytest
+  tests you mark `slow`. Every repository with code gets it. Run
+  `task validate` before you push.
 - **`task validate` skips tests that have already passed on the same code**, for
   example after you change only documentation. The suites in
   `[tool.workspace-ci.suites]` still run, so put a test that reads your

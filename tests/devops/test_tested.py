@@ -233,3 +233,18 @@ def test_suites_runs_each_declared_suite_and_returns_a_failure(
         "To run them, use: task test\n"
         "Running the suites this repository declares: docs, slow\n"
     )
+
+
+@pytest.mark.parametrize(("status", "expected"), [(0, 0), (5, 0), (3, 3)])
+def test_quick_suites_leave_out_their_slow_tests(
+    command: Path, versions: Versions, status: int, expected: int
+) -> None:
+    _write(
+        command,
+        "pyproject.toml",
+        '[project]\nname = "demo"\n\n[tool.workspace-ci.suites]\n'
+        'docs = ["-m", "docs"]\n',
+    )
+    versions.suite_status = {"(docs) and not slow": status}
+    assert cli.main(["tested", "suites", "--quick"]) == expected
+    assert versions.suites == [["-m", "docs", "-m", "(docs) and not slow"]]

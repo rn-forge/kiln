@@ -87,7 +87,7 @@ committed? To ask it here, run `task kiln:doctor KILN_DOCTOR_FULL=1`.
 
 ## Every command
 
-These eleven have the same names in every repository with code that kiln
+These twelve have the same names in every repository with code that kiln
 generates.
 
 | Command | What it does |
@@ -95,6 +95,7 @@ generates.
 | `task setup` | Prepares a fresh clone |
 | `task sync` | Installs exactly what the lock files list, and trims the caches in the repository |
 | `task validate` | Runs the gate |
+| `task validate:quick` | Runs the gate without the docs build and without the pytest tests marked `slow`. Use it while you work |
 | `task lint` | Runs every check of style, safety and the repository's own rules |
 | `task format` | Formats code, Markdown, TOML and YAML, in place |
 | `task typecheck` | Checks the types |

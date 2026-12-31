@@ -37,6 +37,10 @@ def two(root: Path) -> None:
         )
 
 
+def broken(root: Path) -> None:
+    (root / "pyproject.toml").write_text("not toml [", encoding="utf-8")
+
+
 def git(root: Path) -> None:
     subprocess.run(["git", "init", "-q", "-b", "feature", "."], check=True)
 
@@ -87,6 +91,7 @@ CASES: dict[str, tuple[Callable[[Path], None], dict[str, str], str, list[str]]] 
     "umbrella": (empty, {}, "", ["umbrella", "--sha", "abc1234"]),
     "upgrade-package": (empty, {}, "", ["upgrade-package", "nope"]),
     "tested": (empty, {}, "", ["tested", "store"]),
+    "quick-filter": (broken, {}, "", ["quick-filter"]),
     "evidence": (empty, {}, "", EVIDENCE),
     "evidence-collect": (
         empty,
