@@ -202,8 +202,8 @@ git commit -m "Turn Sonar off"
 ```
 
 If you change a setting and forget to apply it, a plain `task lint` still
-passes, but CI fails. `task lint KILN_DOCTOR_FULL=1` makes the check that CI
-makes.
+passes, but CI fails. `task kiln:doctor KILN_DOCTOR_FULL=1` makes the check that
+CI makes.
 
 [Configuration](../reference/standard-repo.md#9-configuration) lists every
 setting. To add tasks of your own or replace a command, see

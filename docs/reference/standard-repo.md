@@ -85,7 +85,7 @@ The rest depend on the repository:
 
 | Task | Where it exists |
 | -- | -- |
-| `kiln:diff`, `kiln:apply` | everywhere |
+| `kiln:doctor`, `kiln:diff`, `kiln:apply` | everywhere |
 | `kiln:pin`, `kiln:upgrade` | every repository kiln generates, but not kiln's own |
 | `sonar:local` | where `[ci] sonar` is on |
 | `release:evidence` | where `[ci.checks] release-evidence`, which records the security checks behind each release, is on |
@@ -782,9 +782,9 @@ If one of those outputs is missing, putting the site together fails.
 
 ### kiln's checks
 
-`task lint` runs `kiln doctor` once, as the internal task `kiln:doctor`. It runs
-every check, even after one has failed, and prints a line for each thing it
-found, a *finding*:
+`task lint` runs `kiln doctor` once, as the task `kiln:doctor`. To run it alone,
+use `task kiln:doctor`. `kiln doctor` runs every check, even after one has
+failed, and prints a line for each thing it found, a *finding*:
 
 ```text
 ✗ .github/workflows/mine.yml:8: [ci.entrypoint] step invokes `uv` directly — use `task` instead
@@ -1154,8 +1154,10 @@ branch and when you start the workflow by hand. On your machine, set the task
 variable `KILN_DOCTOR_FULL`:
 
 ```bash
-task lint KILN_DOCTOR_FULL=1
+task kiln:doctor KILN_DOCTOR_FULL=1
 ```
+
+`task lint` takes the same variable.
 
 **What it reports.** Only a full run gives these findings, and all are errors.
 `task kiln:diff` shows the difference before you decide. A seeded file is never

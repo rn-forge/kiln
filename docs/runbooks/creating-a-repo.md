@@ -264,7 +264,7 @@ CI also asks whether kiln would write anything different from what you
 committed. Ask the same question here:
 
 ```bash
-task lint KILN_DOCTOR_FULL=1
+task kiln:doctor KILN_DOCTOR_FULL=1
 ```
 
 It should pass. If it says that a file `would be update by a fresh render`, the

@@ -71,6 +71,9 @@
     ```json
     { "runtime": "node -p \"process.versions.node.split('.')[0]\"" }
     ```
+- **`task kiln:doctor` runs kiln's own checks without the rest of `task lint`.**
+  Add `KILN_DOCTOR_FULL=1` to also compare kiln's files with a fresh render,
+  as CI does by default.
 - **`task deps:upgrade -- <package>` upgrades one locked package**, including
   one that another package brings in, and then installs what the lock files
   list.

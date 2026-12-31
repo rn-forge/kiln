@@ -316,7 +316,7 @@ auditConfig:
     - GHSA-xxxx-xxxx-xxxx
 ```{% endif %}
 
-{% endif %}**kiln's checks.** `task lint` runs them as `kiln:doctor`. A message gives the
+{% endif %}**kiln's checks.** `task lint` runs them as `kiln:doctor`, and `task kiln:doctor` runs them alone. A message gives the
 file and what is wrong. Where it says `kiln apply`, run `task kiln:apply`. If it
 says that a file has drifted, first read section 2, "If you edited a kiln file".
 When the output is not a terminal, a line starts with `error:` or `warning:`, and
@@ -352,7 +352,7 @@ compares. It leaves your own files out.
 
 CI does this on every run or, with `[ci] doctor_full = "default-branch"`, only on
 a push to the default branch and when you start CI by hand. To do it yourself, run
-`task lint KILN_DOCTOR_FULL=1`. If it reports a difference, run `task kiln:apply`
+`task kiln:doctor KILN_DOCTOR_FULL=1`. If it reports a difference, run `task kiln:apply`
 and commit the result.
 
 ## 7. The state baseline

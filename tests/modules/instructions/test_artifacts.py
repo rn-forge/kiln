@@ -1057,3 +1057,15 @@ def test_the_node_standard_does_not_warn_about_its_evidence_record(
 ) -> None:
     standard = _rendered(_root(tmp_path, ArchetypeName.NODE_LIB))[STANDARD]
     assert "runs none of them" not in " ".join(standard.split())
+
+
+def test_kilns_pages_give_the_command_for_the_full_check(tmp_path: Path) -> None:
+    root = _new(tmp_path)
+    for page in (
+        STANDARD,
+        "docs/guides/development.md",
+        "docs/runbooks/recovering-from-drift.md",
+    ):
+        text = (root / page).read_text(encoding="utf-8")
+        assert "task kiln:doctor KILN_DOCTOR_FULL=1" in text, page
+        assert "task lint KILN_DOCTOR_FULL=1" not in text, page

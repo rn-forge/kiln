@@ -41,9 +41,6 @@ the table below counts as Active or New in release 1:
   kiln's own tests take over seven minutes. The slowest are being made
   cheaper, and then every repository with code gets a quick form of
   `task validate`.
-- **kiln's checks on their own**
-  ([F34.11](epics/E31-E40/E34-tasks-and-formatting/F34.11-kilns-checks-on-their-own.md)).
-  `task kiln:doctor` will run them without the rest of `task lint`.
 - **`feature/v1` on `main`, as one commit**
   ([F18.4](epics/E11-E20/E18-kiln-simplification/F18.4-one-commit-on-main.md)).
   This is the last step. The board lists it as deferred and not under
@@ -84,7 +81,7 @@ page.
 | Release | Status | Features |
 | -- | -- | -- |
 | [Release 2 — Azure DevOps as a second CI provider](../releases/R1-R10/release-2/index.md) | planned | 6 New |
-| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/R1-R10/release-1/index.md) | in progress | 5 Active · 1 New · 102 Closed |
+| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/R1-R10/release-1/index.md) | in progress | 5 Active · 103 Closed |
 | [Release 0 — the canon and the hand-authored goldens](../releases/release-0/index.md) | shipped (2026-09-12) | — |
 
 ## Backlog

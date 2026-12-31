@@ -2,14 +2,13 @@
 version: "3"
 
 # kiln's own checks on this repository — the files it generates and the
-# standard's rules on the rest — run once, by `lint`. `doctor` is internal;
-# `diff` and `apply` are public, reached as `kiln:diff` and `kiln:apply`, and
-# pass their arguments through (`task kiln:diff -- Taskfile.yml`).
+# standard's rules on the rest — run once in `lint`, as `kiln:doctor`, which you
+# can also run alone. `kiln:diff` and `kiln:apply` pass their arguments through
+# (`task kiln:diff -- Taskfile.yml`).
 
 tasks:
   doctor:
-    desc: Run kiln's checks on this repository — generated files, task layout, CI, dependencies, docs.
-    internal: true
+    desc: Run kiln's checks on this repository — generated files, task layout, CI, dependencies, docs — writing nothing. Add KILN_DOCTOR_FULL=1 to also compare kiln's files with a fresh render, as CI does by default.
     cmds:
       - cmd: '{{.KILN}} doctor .'
         if: '[ -z "{{.KILN_DOCTOR_FULL}}" ]'

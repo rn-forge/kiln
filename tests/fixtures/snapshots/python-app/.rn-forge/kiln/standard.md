@@ -55,6 +55,7 @@ These are your commands. A setting you turn on later may add one:
 | `task format` | Format Python code, TOML, YAML and Markdown prose in place. |
 | `task kiln:apply` | Re-render the generated files from .rn-forge/kiln/config.toml with the kiln [kiln] ref pins. On a terminal it asks before overwriting a drifted or conflicting file; pass --force-all, --dry-run or --force \<path> after `--`. |
 | `task kiln:diff` | Show what an apply would change in the generated files, deletions included, writing nothing. Pass paths after `--` to limit it to those files. |
+| `task kiln:doctor` | Run kiln's checks on this repository — generated files, task layout, CI, dependencies, docs — writing nothing. Add KILN_DOCTOR_FULL=1 to also compare kiln's files with a fresh render, as CI does by default. |
 | `task kiln:pin` | Pin kiln to a branch's newest commit, a tag or a SHA and re-render with it. Pass it after `--`; with none, follow `track`. If the apply fails, the pin goes back. |
 | `task kiln:upgrade` | Pin kiln to a ref after `--` (or follow `track`), re-resolve config.toml against the new kiln's defaults, apply its standard and run `task setup`, `task format` and `task validate`. A failure restores the previous pin, files and locks unless FORCE=1. |
 | `task lint` | Every lint — Python, imports, Markdown, TOML and YAML formatting, kiln's checks (generated files, task layout, CI, dependencies, docs), workflow security, dependency vulnerabilities, dependency licences. |
@@ -290,11 +291,12 @@ To fix a vulnerable dependency that you list yourself, raise its version in
 `task deps:upgrade -- <package>`. If no fixed Python version exists, you can
 accept the risk, with a reason, under `[[ci.checks.pip-audit.ignore]]`.
 
-**kiln's checks.** `task lint` runs them as `kiln:doctor`. A message gives the
-file and what is wrong. Where it says `kiln apply`, run `task kiln:apply`. If it
-says that a file has drifted, first read section 2, "If you edited a kiln file".
-When the output is not a terminal, a line starts with `error:` or `warning:`,
-and only an error fails the command.
+**kiln's checks.** `task lint` runs them as `kiln:doctor`, and
+`task kiln:doctor` runs them alone. A message gives the file and what is wrong.
+Where it says `kiln apply`, run `task kiln:apply`. If it says that a file has
+drifted, first read section 2, "If you edited a kiln file". When the output is
+not a terminal, a line starts with `error:` or `warning:`, and only an error
+fails the command.
 
 | Check | What it protects | How to fix it |
 | -- | -- | -- |
@@ -324,8 +326,8 @@ and compares. It leaves your own files out.
 
 CI does this on every run or, with `[ci] doctor_full = "default-branch"`, only
 on a push to the default branch and when you start CI by hand. To do it
-yourself, run `task lint KILN_DOCTOR_FULL=1`. If it reports a difference, run
-`task kiln:apply` and commit the result.
+yourself, run `task kiln:doctor KILN_DOCTOR_FULL=1`. If it reports a difference,
+run `task kiln:apply` and commit the result.
 
 ## 7. The state baseline
 

@@ -44,7 +44,7 @@ KILN_DOCTOR_CMDS = [
 
 
 @pytest.mark.parametrize(("archetype", "extra"), ALL_CELLS)
-def test_kiln_yml_holds_one_internal_doctor_task(
+def test_kiln_yml_holds_one_public_doctor_task(
     tmp_path: Path, archetype: str, extra: str
 ) -> None:
     root = _ci_root(tmp_path, archetype, extra)
@@ -53,8 +53,8 @@ def test_kiln_yml_holds_one_internal_doctor_task(
     assert set(document["tasks"]) == {"doctor", "diff", "apply", "pin", "upgrade"}
     assert not [n for n in ("diff", "apply") if "internal" in document["tasks"][n]]
     doctor = document["tasks"]["doctor"]
-    assert doctor["internal"] is True
-    assert doctor["desc"].strip()
+    assert "internal" not in doctor
+    assert "KILN_DOCTOR_FULL=1" in doctor["desc"]
     assert doctor["cmds"] == KILN_DOCTOR_CMDS
     assert _load(root, "Taskfile.yml")["includes"]["kiln"] == "tasks/kiln.yml"
 
@@ -325,3 +325,31 @@ def test_an_extra_ref_to_a_declared_include_loads(tmp_path: Path) -> None:
         ),
     )
     assert load_config(root).tasks.extra_refs == {"validate": ["own:go"]}
+
+
+@requires("task")
+@pytest.mark.parametrize(
+    ("args", "command"),
+    [((), "doctor ."), (("KILN_DOCTOR_FULL=1",), "doctor . --full")],
+)
+def test_the_doctor_task_runs_alone(
+    tmp_path: Path, args: tuple[str, ...], command: str
+) -> None:
+    root = _root(tmp_path)
+    cycle.apply(root)
+    result = _run_task(root, "--dry", "kiln:doctor", *args)
+    output = result.stdout + result.stderr
+    assert result.returncode == 0, output
+    lines = [line for line in output.splitlines() if line.startswith("task: [")]
+    assert len(lines) == 1, output
+    assert lines[0].startswith("task: [kiln:doctor] ")
+    assert lines[0].endswith(f"kiln {command}")
+
+
+@requires("task")
+def test_the_doctor_task_fails_when_doctor_does(tmp_path: Path) -> None:
+    root = _root(tmp_path)
+    cycle.apply(root)
+    # `false` stands in for a kiln that found an error.
+    result = _run_task(root, "kiln:doctor", "KILN=false")
+    assert result.returncode == 201, result.stderr

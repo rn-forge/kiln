@@ -629,7 +629,7 @@ def test_kiln_tasks_run_diff_and_apply(tmp_path: Path) -> None:
         "includes"
     ]
     assert includes["kiln"] == "tasks/kiln.yml"
-    assert specs["doctor"]["internal"] is True
+    assert "internal" not in specs["doctor"]
 
 
 @pytest.mark.parametrize("archetype", ARCHETYPES)
@@ -640,6 +640,7 @@ def test_ten_root_verbs(tmp_path: Path, archetype: str) -> None:
     assert result.returncode == 0, result.stderr
     names = {entry["name"] for entry in json.loads(result.stdout)["tasks"]}
     assert {n for n in names if n.startswith("kiln:")} == {
+        "kiln:doctor",
         "kiln:diff",
         "kiln:apply",
         "kiln:pin",

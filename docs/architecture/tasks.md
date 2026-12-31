@@ -79,10 +79,10 @@ and marks every other task `internal: true`. go-task refuses to run an internal
 task from the command line. Renaming one breaks no caller, but it does change
 the key you would use to [override](#extending-the-surface) it.
 
-**kiln's own checks are one task.** `kiln:doctor` runs `kiln doctor` once. If
-each check were a task, a repository could switch off a single kiln rule by
-replacing its command. To change what a rule expects, you change the
-configuration it reads.
+**kiln's own checks are one task.** `kiln:doctor` runs `kiln doctor` once. You
+can run it alone, or as part of `task lint`. If each check were a task, a
+repository could switch off a single kiln rule by replacing its command. To
+change what a rule expects, you change the configuration it reads.
 
 **kiln works out the descriptions and tables from the tasks,** so nobody has to
 keep them right by hand. A wrapper's description, its `desc:`, names the checks
@@ -100,7 +100,7 @@ your configuration. The root file includes each one under its own name, so
 | `Taskfile.yml` | The root verbs | all | every archetype |
 | `tasks/python.yml` | Run uv and the Python tools | none | every archetype |
 | `tasks/quality.yml` | Check and format Markdown, TOML and YAML | none | every archetype |
-| `tasks/kiln.yml` | Run kiln | `kiln:diff`, `kiln:apply`, `kiln:pin`, `kiln:upgrade` | every archetype |
+| `tasks/kiln.yml` | Run kiln | `kiln:doctor`, `kiln:diff`, `kiln:apply`, `kiln:pin`, `kiln:upgrade` | every archetype |
 | `tasks/workspace.yml` | Print progress, remove build outputs | none | every archetype |
 | `tasks/ci.yml` | Do CI's work | [the CI surface](#the-ci-surface) | every archetype, with its own body |
 | `tasks/docs.yml` | Build the docs site | `docs:build`, `docs:serve`, `docs:generate` | every archetype |
@@ -122,7 +122,6 @@ These are the internal tasks in each file:
   `lint:licenses`, `format`, `typecheck`, `test`, `build`, `e2e` and `clean`.
   In `node-lib` it also has `version`, which the root `version` calls.
 - **`quality`** has a `lint:` and a `format:` task for each of its three types.
-- **`kiln`** has `doctor`.
 - **`workspace`** has `clean`, `banner` and `step`. `validate` prints a numbered
   `banner` before each of its steps, and `lint` prints a `step` marker.
 - **`ci`** has `lint:workflows`, which checks the workflow files, and
@@ -147,6 +146,7 @@ These are the tasks a person runs.
 | `version` | Print or bump the version | all but `docs-site` |
 | `docs:build`, `docs:serve`, `docs:generate` | Build, serve or regenerate the docs site | all |
 | `deps:upgrade -- <package>` | Upgrade one locked package and install | all |
+| `kiln:doctor` | Run kiln's own checks | all |
 | `kiln:diff`, `kiln:apply` | Show, or apply, what kiln would change | all |
 | `kiln:pin -- <ref>` | Move the pin and apply | all but kiln itself |
 | `kiln:upgrade -- <ref>` | Move the pin, then apply and validate | all but kiln itself |

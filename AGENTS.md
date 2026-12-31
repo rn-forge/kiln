@@ -28,8 +28,8 @@ for every repository kiln generates, and it is the text that counts.
   also render this repo's own files, and a plain `task lint` does not notice
   when those are out of date. So run `task kiln:apply` here after editing a
   template, and prove that the files match a fresh render with
-  `task lint KILN_DOCTOR_FULL=1`. CI runs the same check on every pull request
-  into `main` (`[ci] doctor_full`).
+  `task kiln:doctor KILN_DOCTOR_FULL=1`. CI runs the same check on every pull
+  request into `main` (`[ci] doctor_full`).
 - **Never hand-copy a rendered file into this repo.** kiln's record of what it
   wrote would not match the copy, and `task lint` would report drift. S4.8.1
   retired hand-copying.

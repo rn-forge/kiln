@@ -108,7 +108,7 @@ files still match kiln's record. CI fails, because it also renders the files
 again and compares. To see what CI sees:
 
 ```bash
-task lint KILN_DOCTOR_FULL=1
+task kiln:doctor KILN_DOCTOR_FULL=1
 ```
 
 You should see one line for each file, such as

@@ -70,7 +70,7 @@ ones:
 | "step invokes … directly" | a workflow step calls a tool and not `task` | call the `task` command that does the job |
 
 CI asks one more question: would kiln write anything different from what you
-committed? To ask it here, run `task lint KILN_DOCTOR_FULL=1`.
+committed? To ask it here, run `task kiln:doctor KILN_DOCTOR_FULL=1`.
 
 ## Every command
 

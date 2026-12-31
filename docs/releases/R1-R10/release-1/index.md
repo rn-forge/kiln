@@ -107,7 +107,7 @@ yet, so `kiln new` creates one only with `--allow-untested`.
 | [F34.8 — Upgrading one locked package](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.8-upgrading-one-package.md) | E34 | Closed |
 | [F34.9 — ruff checks `scripts/` too](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.9-ruff-checks-scripts.md) | E34 | Closed |
 | [F34.10 — A gate you can run for every story](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.10-a-gate-for-every-story.md) | E34 | Active |
-| [F34.11 — Run kiln's checks on their own](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.11-kilns-checks-on-their-own.md) | E34 | New |
+| [F34.11 — Run kiln's checks on their own](../../../specs/epics/E31-E40/E34-tasks-and-formatting/F34.11-kilns-checks-on-their-own.md) | E34 | Closed |
 | [F35.1 — One workflow and its stages](../../../specs/epics/E31-E40/E35-ci/F35.1-one-workflow-and-its-stages.md) | E35 | Closed |
 | [F35.2 — The check registry and the dependency checks](../../../specs/epics/E31-E40/E35-ci/F35.2-the-check-registry-and-dependency-checks.md) | E35 | Closed |
 | [F35.3 — Workflow and supply-chain security](../../../specs/epics/E31-E40/E35-ci/F35.3-workflow-and-supply-chain-security.md) | E35 | Closed |
