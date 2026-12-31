@@ -12,11 +12,12 @@ tasks:
       - pnpm install
 
   sync:
-    desc: Re-install exactly what pnpm-lock.yaml lists, then reset the Nx cache and daemon.
+    desc: Re-install exactly what pnpm-lock.yaml lists, then stop the Nx daemon.
     internal: true
+    # Only the daemon: every worktree of the repository shares the Nx cache.
     cmds:
       - task: install
-      - pnpm exec nx reset
+      - pnpm exec nx reset --only-daemon
   lint:
     desc: Lint the frontend workspace with Nx.
     internal: true
@@ -103,7 +104,7 @@ tasks:
       - pnpm nx run-many -t e2e
 
   clean:
-    desc: Remove the Nx cache, coverage, the Angular cache, and every node_modules.
+    desc: Remove the repository's .nx folder, coverage, the Angular cache, and every node_modules.
     internal: true
     cmds:
       - rm -rf .nx coverage .angular

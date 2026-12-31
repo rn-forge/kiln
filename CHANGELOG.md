@@ -152,6 +152,11 @@
 - `kiln new` moves the finished repository into place instead of copying it,
   which is much faster for a web app. A run that fails no longer leaves files
   in the new folder.
+- **`task setup` and `task sync` keep the Nx cache.** All worktrees of a
+  repository share it, so running either in one worktree emptied it for the
+  others and could stop an Nx command running there. After you switch to
+  another version of Node, run `pnpm exec nx reset` yourself if you want every
+  test to run again.
 - **`kiln --json upgrade` answers in JSON.** Standard output holds one JSON
   object. The checks' output, and why an upgrade failed, go to standard error.
 - **`kiln new --config` no longer asks for what your file says.** On a terminal

@@ -1,7 +1,9 @@
 """`sync` re-installs from the locks and prunes the caches; `setup` is `sync` plus its own refs."""
 
 from __future__ import annotations
+import json
 import os
+import subprocess
 import sys
 import pytest
 from pathlib import Path
@@ -162,13 +164,73 @@ def test_sync_prunes_unless_kiln_skips_it(
 
 
 @pytest.mark.parametrize("make", [_node_lib_root, _node_root])
-def test_node_sync_installs_then_resets_nx(
+def test_node_sync_installs_then_stops_the_nx_daemon(
     tmp_path: Path, make: Callable[[Path], Path]
 ) -> None:
     root = make(tmp_path)
     cycle.apply(root)
     cmds = _load(root, "tasks/node.yml")["tasks"]["sync"]["cmds"]
-    assert cmds == [{"task": "install"}, "pnpm exec nx reset"]
+    assert cmds == [{"task": "install"}, "pnpm exec nx reset --only-daemon"]
+
+
+@requires("pnpm")
+@pytest.mark.network
+@pytest.mark.slow
+def test_node_sync_keeps_the_nx_cache_of_every_worktree(
+    tmp_path: Path, rendered: Callable[[str], Path]
+) -> None:
+    repo = rendered(ArchetypeName.PYTHON_WEB_APP)  # shared, so only read
+    last = _load(repo, "tasks/node.yml")["tasks"]["sync"]["cmds"][-1]
+    assert last.startswith("pnpm exec nx ")
+    reset = last.removeprefix("pnpm exec nx ").split()
+
+    a, b = tmp_path / "a", tmp_path / "b"
+    (a / "p").mkdir(parents=True)
+    (a / "nx.json").write_text('{"analytics": false}', encoding="utf-8")
+    (a / "package.json").write_text('{"name": "r", "private": true}', encoding="utf-8")
+    (a / ".gitignore").write_text("node_modules\n.nx\n", encoding="utf-8")
+    target = {
+        "executor": "nx:run-commands",
+        "cache": True,
+        "options": {"command": "true"},
+    }
+    (a / "p/project.json").write_text(
+        json.dumps({"name": "p", "targets": {"work": target}}), encoding="utf-8"
+    )
+    git(a, "init", "-q")
+    git(a, "add", ".")
+    git(a, "-c", "user.name=x", "-c", "user.email=x@x", "commit", "-qm", "initial")
+    git(a, "worktree", "add", "-q", "../b")
+    for worktree in (a, b):
+        (worktree / "node_modules").symlink_to(repo / "node_modules")
+
+    # A home of its own, so the developer's Nx cache is never touched.
+    home = tmp_path / "home"
+    home.mkdir()  # Nx shares its cache only under a home that exists
+    env = {
+        **os.environ,
+        "HOME": str(home),
+        "NX_NATIVE_FILE_CACHE_DIRECTORY": str(tmp_path / "native"),
+        "NX_DAEMON": "false",
+        "NX_NO_CLOUD": "true",
+        "NX_TUI": "false",
+    }
+
+    def nx(cwd: Path, *args: str) -> str:
+        result = subprocess.run(
+            ["node", "node_modules/nx/dist/bin/nx.js", *args],
+            cwd=cwd,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert result.returncode == 0, result.stdout + result.stderr
+        return result.stdout
+
+    nx(a, "run", "p:work")
+    nx(b, *reset)
+    assert "1/1 hit" in nx(a, "run", "p:work")
 
 
 @requires("task")
