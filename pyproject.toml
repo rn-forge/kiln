@@ -63,8 +63,10 @@ venv = ".venv"
 # `--durations` lists the slowest tests at the end of a run.
 addopts = "-ra --import-mode=importlib -n auto --durations=10 --durations-min=1.0"
 testpaths = ["tests"]
-# Each run's tree holds whole generated repositories, too large to keep three of.
+# A run's tree holds whole generated repositories, so a passing test's files go at
+# once, and a failed test's are kept until another run fails.
 tmp_path_retention_count = 1
+tmp_path_retention_policy = "failed"
 # Same reason: a golden repo's tests are run by that repo's own `task test`.
 norecursedirs = ["fixtures"]
 markers = [

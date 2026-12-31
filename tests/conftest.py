@@ -513,9 +513,12 @@ def _no_shell_leaks(tmp_path_factory: pytest.TempPathFactory) -> Iterator[None]:
     `COVERAGE_FILE`, which CI's `ci:test` sets for the outer run: a nested
     `coverage combine` would look for its data under that name.
 
-    `KILN_SKIP_PRUNE` is set because CI exports one absolute `UV_CACHE_DIR`: the
-    `uv run` around pytest holds that cache's lock, and a nested `task sync` would
-    wait on it to prune until uv times out.
+    `UV_CACHE_DIR` is made absolute so that every generated repository shares one
+    cache instead of filling a `.uv-cache` of its own.
+
+    `KILN_SKIP_PRUNE` is set because every run has one absolute cache: the `uv run`
+    around pytest holds that cache's lock, and a nested `task sync` would wait on it
+    to prune until uv times out.
 
     A nested pytest gets a temp root of its own, so that on exit it does not
     delete earlier runs' trees from the user's shared one, which takes minutes.
@@ -530,6 +533,8 @@ def _no_shell_leaks(tmp_path_factory: pytest.TempPathFactory) -> Iterator[None]:
         patch.delenv("UV_LOCKED", raising=False)
         patch.delenv("COVERAGE_FILE", raising=False)
         patch.setenv("KILN_SKIP_PRUNE", "1")
+        cache = os.environ.get("UV_CACHE_DIR") or ".uv-cache"
+        patch.setenv("UV_CACHE_DIR", str(Path(__file__).parents[1] / cache))
         # `mktemp` resolves this session's base temp before the variable moves it.
         nested = tmp_path_factory.mktemp("nested-temproot")
         patch.setenv("PYTEST_DEBUG_TEMPROOT", str(nested))

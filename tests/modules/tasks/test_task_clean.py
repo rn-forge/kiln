@@ -129,7 +129,14 @@ def test_clean_removes_everything_regenerable_in_a_python_lib(
     assert _run_task(root, "setup").returncode == 0
     assert _run_task(root, "build").returncode == 0
     site = load_config(root).docs_site_dir
-    for name in (".tmp", ".pytest_cache", ".ruff_cache", ".import_linter_cache", site):
+    for name in (
+        ".uv-cache",
+        ".tmp",
+        ".pytest_cache",
+        ".ruff_cache",
+        ".import_linter_cache",
+        site,
+    ):
         (root / name).mkdir(parents=True, exist_ok=True)
         (root / name / "x").write_text("x", encoding="utf-8")
     (root / "coverage.xml").write_text("x", encoding="utf-8")

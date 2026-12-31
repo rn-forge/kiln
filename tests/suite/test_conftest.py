@@ -316,3 +316,13 @@ def test_a_rendered_copy_leaves_node_modules_behind(tmp_path: Path) -> None:
         if path.is_file()
     )
     assert copied == ["src/c.py"]
+
+
+def test_generated_repositories_share_one_uv_cache() -> None:
+    cache = os.environ["UV_CACHE_DIR"]
+    assert Path(cache).is_absolute()
+    assert SESSION_ENV["UV_CACHE_DIR"] == cache
+
+
+def test_a_passing_test_leaves_no_files(pytestconfig: pytest.Config) -> None:
+    assert pytestconfig.getini("tmp_path_retention_policy") == "failed"
