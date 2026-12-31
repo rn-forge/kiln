@@ -217,3 +217,6 @@ None of these needs anything from you beyond the upgrade.
 - A new repository's README, docs home, development guide and other starter
   pages say what each page is for, what to write there first and what that
   could look like. Existing repositories keep their own pages.
+- The releasing runbook takes in each Dependabot update as one commit, with
+  `git merge --squash`, where it used a merge commit. The fix an update needs
+  goes into the same commit.

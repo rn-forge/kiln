@@ -32,7 +32,7 @@ F24.2, F24.3, F24.4, F24.5
 | [F40.4 — The umbrella release](F40.4-the-umbrella-release.md) | Closed | release-1 | 2 Closed |
 | [F40.5 — Security evidence for a release](F40.5-security-evidence.md) | Closed | release-1 | 4 Closed |
 | [F40.6 — The releasing runbook and Dependabot](F40.6-the-releasing-runbook.md) | Closed | release-1 | 3 Closed |
-| [F40.7 — One commit for each Dependabot update](F40.7-one-commit-per-update.md) | New | release-1 | 1 New |
+| [F40.7 — One commit for each Dependabot update](F40.7-one-commit-per-update.md) | Closed | release-1 | 1 Closed |
 
 <!-- END derived features -->
 

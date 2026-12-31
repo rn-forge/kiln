@@ -1144,7 +1144,6 @@ def test_releasing_carries_the_dependabot_steps(tmp_path: Path, archetype: str) 
     assert "## Dependabot updates" in page
     assert page.index("## Dependabot updates") < page.index("## Cutting a release")
     assert "gh pr list --author app/dependabot --state open" in page
-    assert "git merge --no-ff dependabot-<number>" in page
     assert "## Deferred Dependabot pull requests" in page
 
 

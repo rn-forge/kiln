@@ -307,6 +307,7 @@ def test_the_standard_points_dependabot_at_the_runbook(tmp_path: Path) -> None:
     standard = " ".join(_rendered(root)[STANDARD].split())
     paragraph = standard[standard.index("**Dependabot and releases.**") :]
     assert "`docs/runbooks/releasing.md`" in paragraph.split("\n")[0]
+    assert "one ordinary commit" in paragraph
     assert "target-branch" not in standard
 
 

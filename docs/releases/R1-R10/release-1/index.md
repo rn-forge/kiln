@@ -157,7 +157,7 @@ yet, so `kiln new` creates one only with `--allow-untested`.
 | [F40.4 — The umbrella release](../../../specs/epics/E31-E40/E40-releases/F40.4-the-umbrella-release.md) | E40 | Closed |
 | [F40.5 — Security evidence for a release](../../../specs/epics/E31-E40/E40-releases/F40.5-security-evidence.md) | E40 | Closed |
 | [F40.6 — The releasing runbook and Dependabot](../../../specs/epics/E31-E40/E40-releases/F40.6-the-releasing-runbook.md) | E40 | Closed |
-| [F40.7 — One commit for each Dependabot update](../../../specs/epics/E31-E40/E40-releases/F40.7-one-commit-per-update.md) | E40 | New |
+| [F40.7 — One commit for each Dependabot update](../../../specs/epics/E31-E40/E40-releases/F40.7-one-commit-per-update.md) | E40 | Closed |
 | [F41.1 — A voice and a shape for every page](../../../specs/epics/E41-E50/E41-docs-for-people/F41.1-voice-and-page-shapes.md) | E41 | Closed |
 | [F41.2 — Tests that check facts, not phrases](../../../specs/epics/E41-E50/E41-docs-for-people/F41.2-tests-check-facts.md) | E41 | Closed |
 | [F41.3 — The front door](../../../specs/epics/E41-E50/E41-docs-for-people/F41.3-front-door.md) | E41 | Closed |

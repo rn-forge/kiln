@@ -434,11 +434,12 @@ Write the ones that are this repository's own in
   where a file was built. The GitHub release carries all of these files.
 
 **Dependabot and releases.** Dependabot opens its pull requests against `main`.
-Never merge one there, because `main` publishes. Take them into the release
+Never merge one there, because `main` publishes. Take each one into the release
 branch, the one that carries the next release's updates, notes and version, as
-[`docs/runbooks/releasing.md`](../../docs/runbooks/releasing.md) says. A
-security update does not wait for the next release: it ships in a patch release
-of its own.
+one ordinary commit.
+[`docs/runbooks/releasing.md`](../../docs/runbooks/releasing.md) has the steps.
+A security update does not wait for the next release: it ships in a patch
+release of its own.
 
 ### CI checks
 

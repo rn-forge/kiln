@@ -55,9 +55,10 @@ If this release already has a branch, switch to that one instead, with
 ## Dependabot updates
 
 Dependabot, GitHub's dependency updater, opens its pull requests against `main`.
-Never merge them there, because `main` is where CI publishes from. Merge them
-into the release branch. Open its pull request only when each update is either
-in the branch or put off on purpose.
+Never merge them there, because `main` is where CI publishes from. Take each one
+into the release branch as one ordinary commit, so that the branch stays a
+straight line and you can revert an update on its own. Open the release pull
+request only when each update is either in the branch or put off on purpose.
 
 1. **List the open ones.**
 
@@ -68,31 +69,44 @@ in the branch or put off on purpose.
     You should see one line for each, starting with its number. If there are
     none, go to [Cutting a release](#cutting-a-release).
 
-1. **Merge each one into the release branch**, and check the result:
+1. **Take each one into the release branch as one commit.** Start with nothing
+   uncommitted, and commit one before you start the next:
 
     ```bash
     git fetch origin pull/<number>/head:dependabot-<number>
-    git merge --no-ff dependabot-<number>
+    git merge --squash dependabot-<number>
+    task setup
     task validate
     ```
 
-    `task validate` should end without an error. If it fails, make the fix in a
-    commit of its own.
+    `git merge --squash` changes your files but commits nothing. `task setup`
+    brings the lock file in line and installs the new versions. `task validate`
+    should end without an error. If it fails, make the fix now, so that it goes
+    into the same commit. Run `git add` on any file you created, then commit:
+
+    ```bash
+    git commit -a -m "Absorb Dependabot #<number>"
+    ```
+
+    To back out before you commit, run `git add -A` and then `git stash -u`,
+    which together set every uncommitted change aside, even in the middle of a
+    conflict. Then run `task setup`, which installs the old versions again.
 
     If git reports a conflict in a lock file, `uv.lock` or `pnpm-lock.yaml`,
-    never merge it by hand. What to do depends on whether `pyproject.toml` or
-    `package.json` names the package being updated:
+    resolve it before you run `task setup`, and never merge it by hand. What to
+    do depends on whether `pyproject.toml` or `package.json` names the package
+    being updated:
 
     - **It does.** Keep your branch's side of the lock file with
       `git checkout --ours <lock file>`. In the file that names the package,
       raise its minimum version to the pull request's, even if the pull request
       changed only the lock file: that is what makes the next command take the
       update. Run `task setup`, which writes the lock file again with that
-      version or a newer one. Then `git add` both files and `git commit`.
+      version or a newer one. Then run `task validate` and commit as above.
     - **It does not**, because another package brings it in. Run
-      `git merge --abort`, then `task deps:upgrade -- <package>` and
-      `task validate`, and commit the lock file. If the package stays where it
-      is, put the update off, as in the next step.
+      `git reset --merge`, then `task deps:upgrade -- <package>` and
+      `task validate`, and commit the lock file with the same message. If the
+      package stays where it is, put the update off, as in the next step.
 
 1. **Record each one you put off**, such as a major update that needs work of
    its own. List it with its reason under
@@ -100,8 +114,8 @@ in the branch or put off on purpose.
    page under `docs/releases/`.
 
 1. **Cut the release** as below. When the release pull request merges,
-   Dependabot closes each pull request you merged into it, because `main` has
-   its versions by then. Close any it leaves open.
+   Dependabot closes each pull request whose update you took in, because
+   `main` has its versions by then. Close any it leaves open.
 
 A security update does not wait for the next release. Ship it as soon as you
 can, in a patch release of its own: start a branch that carries only that

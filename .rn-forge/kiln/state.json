@@ -106,7 +106,7 @@
     },
     ".rn-forge/kiln/standard.md": {
       "begin_marker": null,
-      "content_hash": "82df9b6e587dbc1fdc60bc3ccecd62ca75e7f8d6097e3b1039d5a802315b4e82",
+      "content_hash": "95a4d573327b5006c39b3f5238b773a8264e6e3542a6c231564bcd1a07385209",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -330,7 +330,7 @@
     },
     "docs/runbooks/releasing.md": {
       "begin_marker": null,
-      "content_hash": "20f915d533c4bb5427c7d01454f7033a139b4475f4663c6be4c56c499b5ba47a",
+      "content_hash": "32ef3c9145015cb01825f0e1f62f147954899703a5df987f0ce6778bc7cda1de",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",

@@ -45,7 +45,7 @@ Jump to:
 | [E34 — Tasks and formatting](E31-E40/E34-tasks-and-formatting/index.md) | Active | 2 Active · 1 New · 8 Closed | release-1 |
 | [E35 — CI](E31-E40/E35-ci/index.md) | Active | 1 Active · 10 Closed | release-1 |
 | [E38 — Commands, install and upgrade](E31-E40/E38-commands-and-upgrade/index.md) | Active | 2 Active · 11 Closed | release-1 |
-| [E40 — Releases](E31-E40/E40-releases/index.md) | Active | 1 New · 6 Closed | release-1 |
+| [E40 — Releases](E31-E40/E40-releases/index.md) | Active | 7 Closed | release-1 |
 
 ### New
 
@@ -95,7 +95,7 @@ Jump to:
 | [E37 — Doctor and checks](E31-E40/E37-doctor/index.md) | Closed | 5 Closed | release-1 |
 | [E38 — Commands, install and upgrade](E31-E40/E38-commands-and-upgrade/index.md) | Active | 2 Active · 11 Closed | release-1 |
 | [E39 — Dependencies and the architecture baseline](E31-E40/E39-dependencies-and-baseline/index.md) | Closed | 6 Closed | release-1 |
-| [E40 — Releases](E31-E40/E40-releases/index.md) | Active | 1 New · 6 Closed | release-1 |
+| [E40 — Releases](E31-E40/E40-releases/index.md) | Active | 7 Closed | release-1 |
 
 ### E41–E50
 
