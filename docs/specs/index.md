@@ -88,6 +88,12 @@ page.
 
 Features with no Iteration, by State and epic.
 
+### New
+
+| Epic | Features |
+| -- | -- |
+| [E35 — CI](epics/E31-E40/E35-ci/index.md) | [F35.12](epics/E31-E40/E35-ci/F35.12-a-declared-job-waits-for-other-checks.md) |
+
 ### Deferred
 
 | Epic | Features | Entry criteria |

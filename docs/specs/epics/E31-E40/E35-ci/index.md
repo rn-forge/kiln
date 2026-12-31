@@ -37,6 +37,7 @@ F25.3, F30.4, F30.11, F30.13, F30.14
 | [F35.9 — Publishing from CI](F35.9-publishing-from-ci.md) | Closed | release-1 | 5 Closed |
 | [F35.10 — CI runs every check it claims](F35.10-ci-runs-every-check-it-claims.md) | Active | release-1 | 5 Closed |
 | [F35.11 — Coverage with parallel tests](F35.11-coverage-with-parallel-tests.md) | Closed | release-1 | 1 Closed |
+| [F35.12 — A job of your own can wait for other checks](F35.12-a-declared-job-waits-for-other-checks.md) | New | — | 1 New |
 
 <!-- END derived features -->
 
@@ -48,7 +49,8 @@ The features fall into three groups:
   in one place and adds the ones on dependencies.
   [F35.3](F35.3-workflow-and-supply-chain-security.md) secures the workflows
   themselves, and [F35.4](F35.4-extending-the-generated-ci.md) is how you add
-  to them.
+  to them. [F35.12](F35.12-a-declared-job-waits-for-other-checks.md) lets a
+  job you add wait for more than the first check.
 - **What runs in it.** [F35.5](F35.5-the-kiln-devops-planner.md) is the
   *planner*, the program behind the CI tasks.
   [F35.6](F35.6-what-a-python-run-selects-and-tests.md) and
