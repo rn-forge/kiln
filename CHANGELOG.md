@@ -83,6 +83,11 @@
   to this kiln.
   [The upgrade runbook](https://github.com/rn-forge/kiln/blob/feature/v1/docs/runbooks/upgrading-a-repo.md#rewriting-your-own-docs-optional)
   gives a command that runs it without installing kiln.
+- **A test run ends with its slowest tests**, ten at most and none under a
+  second, in each Python repository or package that kiln creates. To have the
+  list in a repository you already have, add
+  `--durations=10 --durations-min=1.0` to `addopts` under
+  `[tool.pytest.ini_options]`.
 
 ### Changed
 

@@ -15,6 +15,7 @@ from rn_forge.kiln.config import (
     pyproject_paths,
 )
 
+import os
 import re
 import subprocess
 import sys
@@ -664,7 +665,49 @@ def test_build_backend_survives(tmp_path: Path) -> None:
 
 
 def test_addopts_runs_on_every_core() -> None:
-    assert PYTEST_ADDOPTS == "-ra --import-mode=importlib -n auto"
+    tokens = PYTEST_ADDOPTS.split()
+    assert tokens[tokens.index("-n") + 1] == "auto"
+
+
+def test_a_test_run_lists_its_slowest_tests(tmp_path: Path) -> None:
+    (tmp_path / "pytest.ini").write_text(
+        f"[pytest]\naddopts = {PYTEST_ADDOPTS}\n", encoding="utf-8"
+    )
+    (tmp_path / "test_x.py").write_text(
+        "import time\n\n\n"
+        "def test_quick() -> None:\n    pass\n\n\n"
+        "def test_sleeps() -> None:\n    time.sleep(1.2)\n",
+        encoding="utf-8",
+    )
+    env = {
+        key: value
+        for key, value in os.environ.items()
+        if key != "PYTEST_ADDOPTS" and not key.startswith("PYTEST_XDIST")
+    }
+
+    run = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            "--basetemp",
+            str(tmp_path / "t"),
+        ],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert run.returncode == 0, run.stdout + run.stderr
+    _, heading, slowest = run.stdout.partition("slowest 10 durations")
+    assert heading, run.stdout
+    assert "test_sleeps" in slowest
+    assert "test_quick" not in slowest
 
 
 @pytest.mark.parametrize(

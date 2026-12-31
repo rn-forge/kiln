@@ -53,7 +53,9 @@ __all__ = [
 
 REQUIRES_PYTHON = f">={PYTHON_VERSION}"
 RUFF_TARGET = "py" + PYTHON_VERSION.replace(".", "")
-PYTEST_ADDOPTS = "-ra --import-mode=importlib -n auto"
+PYTEST_ADDOPTS = (
+    "-ra --import-mode=importlib -n auto --durations=10 --durations-min=1.0"
+)
 PYRIGHT_EXPECTED = {"typeCheckingMode": "strict", "reportMissingTypeStubs": False}
 RUFF_TEST_IGNORES = {"S101", "D", "ANN", "PLR2004", "TID251"}
 

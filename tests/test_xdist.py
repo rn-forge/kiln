@@ -20,6 +20,13 @@ def test_addopts_run_in_parallel() -> None:
     assert tokens[tokens.index("-n") + 1] == "auto"
 
 
+def test_addopts_list_the_slowest_tests() -> None:
+    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    tokens = pyproject["tool"]["pytest"]["ini_options"]["addopts"].split()
+    for token in ("--durations=10", "--durations-min=1.0"):
+        assert token in tokens, token
+
+
 def test_xdist_is_a_locked_dev_dependency() -> None:
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     entries = [

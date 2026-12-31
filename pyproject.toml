@@ -60,7 +60,8 @@ venv = ".venv"
 # importlib mode keeps same-named test modules in different directories from
 # colliding, and needs no __init__.py in tests/. `-n auto` runs one worker per
 # core, and a fixture with `scope="session"` is built once per worker.
-addopts = "-ra --import-mode=importlib -n auto"
+# `--durations` lists the slowest tests at the end of a run.
+addopts = "-ra --import-mode=importlib -n auto --durations=10 --durations-min=1.0"
 testpaths = ["tests"]
 # Each run's tree holds whole generated repositories, too large to keep three of.
 tmp_path_retention_count = 1
