@@ -122,7 +122,7 @@ def test_run_removes_containers_when_never_healthy() -> None:
     assert runner.commands()[-1] == ["docker", "rm", "-f", "kiln-ci-app-postgres"]
 
 
-def test_run_under_coverage_runs_coverage_and_names_the_data_file() -> None:
+def test_run_under_coverage_measures_and_names_the_data_file() -> None:
     runner = Runner()
     integration.run(
         _package(),
@@ -134,8 +134,8 @@ def test_run_under_coverage_runs_coverage_and_names_the_data_file() -> None:
     call = next((c, e) for c, e in runner.calls if c[0] == "uv")
     assert call[0] == [
         "uv", "run", "--directory", "packages/app", "--package", "app",
-        "coverage", "run", "--branch", "--rcfile", "/repo/pyproject.toml", "--source", "src",
-        "-m", "pytest", "-q", "-m", "x",
+        "pytest", "-q", "--cov=src", "--cov-branch", "--cov-fail-under=0",
+        "--cov-config=/repo/pyproject.toml", "--cov-report=", "-m", "x",
     ]  # fmt: skip
     assert call[1] == {
         "DATABASE_URL": "postgresql://ci@localhost:5432/ci",

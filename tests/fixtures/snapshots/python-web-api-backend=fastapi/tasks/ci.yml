@@ -104,7 +104,7 @@ tasks:
       - >-
         COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.python-web-api-backend-fastapi-api"
         uv run --directory apps/api --package python-web-api-backend-fastapi-api
-        coverage run --branch --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q
+        pytest -q --cov=src --cov-branch --cov-config="{{.ROOT_DIR}}/pyproject.toml" --cov-fail-under=0 --cov-report=
 
   integration:
     desc: "CI only: A member's tests against the service containers it declares (-- <package>)."
@@ -123,7 +123,7 @@ tasks:
     cmds:
       - |
         eval "set -- $SUITE_ARGS"
-        COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.suite.$SUITE_NAME" uv run coverage run --branch --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source apps/api/src -m pytest "$@"
+        COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.suite.$SUITE_NAME" uv run pytest --cov=apps/api/src --cov-branch --cov-config="{{.ROOT_DIR}}/pyproject.toml" --cov-fail-under=0 --cov-report= "$@"
 
   verify-release:
     desc: "CI only: Install the release from its git tag, outside the repository, and import it (-- <tag>)."

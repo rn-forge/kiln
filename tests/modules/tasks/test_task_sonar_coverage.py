@@ -29,7 +29,10 @@ PYTHON = [
     ArchetypeName.PYTHON_WEB_APP,
 ]
 FILE = 'COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.{{.CLI_ARGS}}"'
-RUN = '--branch --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest'
+RUN = (
+    'pytest -q --cov=src --cov-branch --cov-config="{{.ROOT_DIR}}/pyproject.toml"'
+    " --cov-fail-under=0 --cov-report="
+)
 
 
 def _extra(archetype: str) -> str:
@@ -40,7 +43,7 @@ def test_workspace_test_leg_writes_a_named_data_file(tmp_path: Path) -> None:
     root = _root(tmp_path, ArchetypeName.PYTHON_LIB)
     last = _ci_tasks(root)["tasks"]["test"]["cmds"][-1]  # type: ignore[index]
     assert FILE in last
-    assert f"coverage run {RUN}" in last
+    assert RUN in last
     assert '"$@"' in last
     assert "|| [ $? -eq 5 ]" not in last
 
@@ -71,7 +74,7 @@ def test_single_and_web_test_legs_write_a_named_data_file(tmp_path: Path) -> Non
     cmds = _ci_tasks(web)["tasks"]["test"]["cmds"]  # type: ignore[index]
     text = "\n".join(cmds)
     assert "combine" not in text
-    assert text.count(f"coverage run {RUN}") == 2
+    assert text.count(RUN) == 2
     for name in (api_package(config), "core"):
         assert f'COVERAGE_FILE="{{{{.ROOT_DIR}}}}/.coverage.{name}"' in text
 
@@ -95,7 +98,7 @@ def test_sonar_coverage_task_by_layout(tmp_path: Path, archetype: str) -> None:
         for needle in (
             "jq -r '.[].dir'",
             "packages/alpha packages/beta",
-            "coverage run --branch ",
+            RUN,
             "|| [ $? -eq 5 ]",
         ):
             assert needle in script
@@ -153,6 +156,9 @@ def _package_root(base: Path) -> Path:
         (package / "src" / name).mkdir(parents=True, exist_ok=True)
         (package / "src" / name / "__init__.py").write_text(MODULE, encoding="utf-8")
         (package / "tests").mkdir(exist_ok=True)
+        (package / "pyproject.toml").write_text(
+            '[tool.pytest.ini_options]\naddopts = "-n 2"\n', encoding="utf-8"
+        )
         (package / "tests" / f"test_{name}.py").write_text(
             f"from {name} import f\n\n\ndef test_f():\n    assert f(True) == 1\n",
             encoding="utf-8",
@@ -222,7 +228,7 @@ def test_split_coverage_matches_one_run(tmp_path: Path) -> None:
     )
     assert fallback.returncode == 0, fallback.stdout + fallback.stderr
     after = split_log.read_text(encoding="utf-8").splitlines()[before:]
-    runs = [line for line in after if "coverage run" in line]
+    runs = [line for line in after if "--cov=src" in line]
     assert len(runs) == 1
     assert "--package beta" in runs[0]
     assert not any("--package alpha" in line for line in after)
@@ -236,3 +242,23 @@ def test_split_coverage_matches_one_run(tmp_path: Path) -> None:
     assert "packages/beta/src/beta/__init__.py" in got
     # The fixture's `branch = false` loses to the flag, in every leg.
     assert _branches(split) == _branches(one) == ("2", "4")
+
+
+@requires("task", "jq")
+def test_a_coverage_threshold_does_not_fail_one_package(tmp_path: Path) -> None:
+    root = _package_root(tmp_path / "root")
+    (root / "pyproject.toml").write_text(
+        "[tool.coverage.report]\nfail_under = 99\n", encoding="utf-8"
+    )
+    leg = _run_task(
+        root,
+        "ci:test",
+        "--",
+        "alpha",
+        env={
+            **_env(tmp_path, root, tmp_path / "uv.log"),
+            "PACKAGE_DIR": "packages/alpha",
+            "PYTEST_ARGS": "",
+        },
+    )
+    assert leg.returncode == 0, leg.stdout + leg.stderr

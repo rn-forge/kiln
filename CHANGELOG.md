@@ -4,6 +4,8 @@
 
 ### You may have to act
 
+- **Coverage now needs `pytest-cov` in every Python repository.** `kiln new` has
+  always added it. If yours does not have it, add it to the `dev` group.
 - **`deps` is now a namespace kiln generates.** If a `[tasks] includes` entry of
   yours uses it, give it another name.
 - **A Python file in your top folder's `scripts/` can now fail `task lint`.**
@@ -154,6 +156,9 @@
 
 ### Fixed
 
+- **Coverage counts tests that run in parallel.** With `-n auto`, which
+  `kiln new` writes, the coverage of a web app, a web API or a library was
+  reported as 0%, and so was that of any suite or integration test.
 - `kiln new` moves the finished repository into place instead of copying it,
   which is much faster for a web app. A run that fails no longer leaves files
   in the new folder.

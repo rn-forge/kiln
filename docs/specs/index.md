@@ -31,10 +31,6 @@ the table below counts as Active or New in release 1:
   ([F35.10](epics/E31-E40/E35-ci/F35.10-ci-runs-every-check-it-claims.md)).
   This is built. It waits for the owner to look at one CI run each of a Node
   library and a web app, after the branch is pushed.
-- **Coverage that counts parallel tests**
-  ([F35.11](epics/E31-E40/E35-ci/F35.11-coverage-with-parallel-tests.md)). The
-  coverage report of a web app or a library says 0% when its tests run on
-  several cores, as they do in every new repository.
 - **Error messages that keep their text**
   ([F38.11](epics/E31-E40/E38-commands-and-upgrade/F38.11-messages-you-can-act-on.md)).
   Its other fixes are built. An error still loses whatever stands in square
@@ -91,7 +87,7 @@ page.
 | Release | Status | Features |
 | -- | -- | -- |
 | [Release 2 — Azure DevOps as a second CI provider](../releases/R1-R10/release-2/index.md) | planned | 6 New |
-| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/R1-R10/release-1/index.md) | in progress | 5 Active · 3 New · 100 Closed |
+| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/R1-R10/release-1/index.md) | in progress | 5 Active · 2 New · 101 Closed |
 | [Release 0 — the canon and the hand-authored goldens](../releases/release-0/index.md) | shipped (2026-09-12) | — |
 
 ## Backlog

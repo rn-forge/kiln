@@ -88,7 +88,7 @@ def test_coverage_writes_one_data_file_per_member_then_combines(
     cmds = _ruff_commands(root, "test:coverage")
     data = [c for c in cmds if "COVERAGE_FILE=" in c]
     assert len(data) == 3
-    assert all("coverage run --branch " in c for c in data)
+    assert all(" --cov=src --cov-branch " in c for c in data)
     assert [c.split(".coverage.")[1].split('"')[0] for c in data] == [
         api_package(load_config(root)),
         "render-engine",

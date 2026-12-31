@@ -64,7 +64,7 @@ tasks:
         selected=$(jq -r '.[].dir' <<<"$SELECTED")
         for dir in [[ package_dirs | join(" ") ]]; do
           if ! grep -qxF "$dir" <<<"$selected"; then
-            COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.${dir##*/}" uv run --directory "$dir" --package "${dir##*/}" coverage run --branch --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q || [ $? -eq 5 ]
+            COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.${dir##*/}" uv run --directory "$dir" --package "${dir##*/}" pytest -q --cov=src --cov-branch --cov-config="{{.ROOT_DIR}}/pyproject.toml" --cov-fail-under=0 --cov-report= || [ $? -eq 5 ]
           fi
         done
         uv run coverage combine
@@ -528,11 +528,11 @@ tasks:
 {% if web %}      - >-
         COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.[[ api_package ]]"
         uv run --directory [[ api_dir ]] --package [[ api_package ]]
-        coverage run --branch --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q
+        pytest -q --cov=src --cov-branch --cov-config="{{.ROOT_DIR}}/pyproject.toml" --cov-fail-under=0 --cov-report=
 {% for p in internal_packages %}      - >-
         COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.[[ p.name ]]"
         uv run --directory [[ p.dir ]] --package [[ p.name ]]
-        coverage run --branch --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q
+        pytest -q --cov=src --cov-branch --cov-config="{{.ROOT_DIR}}/pyproject.toml" --cov-fail-under=0 --cov-report=
 {% endfor %}{% else %}      - >-
         COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.{{.CLI_ARGS}}"
         uv run pytest -q --cov=[[ package ]]{% for p in internal_packages %} --cov=[[ p.module ]]{% endfor %} --cov-branch --cov-report=
@@ -564,7 +564,7 @@ tasks:
       - uv run --directory "$PACKAGE_DIR" --package {{.CLI_ARGS}} pyright src
       - |
         eval "set -- $PYTEST_ARGS"
-{% if coverage_reuse %}        COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.{{.CLI_ARGS}}" uv run --directory "$PACKAGE_DIR" --package {{.CLI_ARGS}} coverage run --branch --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q "$@"
+{% if coverage_reuse %}        COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.{{.CLI_ARGS}}" uv run --directory "$PACKAGE_DIR" --package {{.CLI_ARGS}} pytest -q --cov=src --cov-branch --cov-config="{{.ROOT_DIR}}/pyproject.toml" --cov-fail-under=0 --cov-report= "$@"
 {% else %}        uv run --directory "$PACKAGE_DIR" --package {{.CLI_ARGS}} pytest -q "$@"
 {% endif %}
 {% endif %}  integration:
@@ -584,7 +584,7 @@ tasks:
     cmds:
       - |
         eval "set -- $SUITE_ARGS"
-{% if coverage_reuse %}        COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.suite.$SUITE_NAME" uv run coverage run --branch --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source {% set sources = [] if workspace or web else ["src"] %}{% for dir in package_dirs %}{% set _ = sources.append(dir ~ "/src") %}{% endfor %}[[ sources | join(",") ]] -m pytest "$@"
+{% if coverage_reuse %}        COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.suite.$SUITE_NAME" uv run pytest{% set sources = [] if workspace or web else ["src"] %}{% for dir in package_dirs %}{% set _ = sources.append(dir ~ "/src") %}{% endfor %}{% for source in sources %} --cov=[[ source ]]{% endfor %} --cov-branch --cov-config="{{.ROOT_DIR}}/pyproject.toml" --cov-fail-under=0 --cov-report= "$@"
 {% else %}        uv run pytest "$@"
 {% endif %}
   verify-release:

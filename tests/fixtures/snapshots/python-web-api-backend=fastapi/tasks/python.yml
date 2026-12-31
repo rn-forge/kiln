@@ -114,7 +114,7 @@ tasks:
       - >-
         COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.python-web-api-backend-fastapi-api"
         uv run --directory apps/api --package python-web-api-backend-fastapi-api
-        coverage run --branch --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q
+        pytest -q --cov=src --cov-branch --cov-config="{{.ROOT_DIR}}/pyproject.toml" --cov-fail-under=0 --cov-report=
       - uv run coverage combine
       - uv run coverage xml -o coverage.xml
 

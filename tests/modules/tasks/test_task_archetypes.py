@@ -454,9 +454,10 @@ def test_commands_follow_the_story(tmp_path: Path) -> None:
     assert tasks["smoke"]["cmds"] == ['{{.DEVOPS}} smoke {{.CLI_ARGS}} "${EXTRA:-}"']  # type: ignore[index]
     assert tasks["suites"]["cmds"] == [  # type: ignore[index]
         'eval "set -- $SUITE_ARGS"\n'
-        'COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.suite.$SUITE_NAME" uv run coverage run --branch '
-        '--rcfile "{{.ROOT_DIR}}/pyproject.toml" '
-        '--source packages/alpha/src,packages/beta/src -m pytest "$@"\n'
+        'COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.suite.$SUITE_NAME" uv run pytest '
+        "--cov=packages/alpha/src --cov=packages/beta/src --cov-branch "
+        '--cov-config="{{.ROOT_DIR}}/pyproject.toml" '
+        '--cov-fail-under=0 --cov-report= "$@"\n'
     ]
 
 
@@ -479,7 +480,7 @@ def test_ci_tasks_pass_test_arguments_as_separate_words(
         encoding="utf-8",
     )
     stub.chmod(0o755)
-    tail = ["pytest"] if name == "suites" else ["pytest", "-q"]
+    tail = ["--cov-report="]
 
     def last_call(value: str) -> list[str]:
         argv.unlink(missing_ok=True)

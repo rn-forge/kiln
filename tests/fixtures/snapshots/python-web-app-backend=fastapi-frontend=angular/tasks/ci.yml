@@ -119,7 +119,7 @@ tasks:
       - >-
         COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.python-web-app-backend-fastapi-frontend-angular-api"
         uv run --directory apps/api --package python-web-app-backend-fastapi-frontend-angular-api
-        coverage run --branch --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q
+        pytest -q --cov=src --cov-branch --cov-config="{{.ROOT_DIR}}/pyproject.toml" --cov-fail-under=0 --cov-report=
 
   test:frontend:
     desc: "CI only: Run the frontend's tests."
@@ -143,7 +143,7 @@ tasks:
     cmds:
       - |
         eval "set -- $SUITE_ARGS"
-        COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.suite.$SUITE_NAME" uv run coverage run --branch --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source apps/api/src -m pytest "$@"
+        COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.suite.$SUITE_NAME" uv run pytest --cov=apps/api/src --cov-branch --cov-config="{{.ROOT_DIR}}/pyproject.toml" --cov-fail-under=0 --cov-report= "$@"
 
   verify-release:
     desc: "CI only: Install the release from its git tag, outside the repository, and import it (-- <tag>)."

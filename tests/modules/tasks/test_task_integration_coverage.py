@@ -54,9 +54,9 @@ def test_ci_suites_runs_under_coverage_over_every_source(tmp_path: Path) -> None
     lib = _ci_root(tmp_path / "lib", ArchetypeName.PYTHON_LIB)
     script = _suites(lib)
     assert DATA in script
-    assert "coverage run --branch " in script
-    assert "--source packages/alpha/src,packages/beta/src " in script
-    assert script.rstrip().endswith('-m pytest "$@"')
+    assert " --cov-branch " in script
+    assert " --cov=packages/alpha/src --cov=packages/beta/src " in script
+    assert script.rstrip().endswith('--cov-report= "$@"')
 
     app = write_config(
         tmp_path / "app",
@@ -64,7 +64,7 @@ def test_ci_suites_runs_under_coverage_over_every_source(tmp_path: Path) -> None
         name="demo",
         packages=["packages/core"],
     )
-    assert "--source src,packages/core/src " in _suites(app)
+    assert " --cov=src --cov=packages/core/src " in _suites(app)
 
     web = _web_root(
         tmp_path / "web",
@@ -72,7 +72,7 @@ def test_ci_suites_runs_under_coverage_over_every_source(tmp_path: Path) -> None
         "fastapi",
         extra='packages = ["packages/x"]',
     )
-    assert "--source apps/api/src,packages/x/src " in _suites(web)
+    assert " --cov=apps/api/src --cov=packages/x/src " in _suites(web)
 
     off = _override(_ci_root(tmp_path / "off", ArchetypeName.PYTHON_LIB))
     assert _suites(off).rstrip().endswith('uv run pytest "$@"')

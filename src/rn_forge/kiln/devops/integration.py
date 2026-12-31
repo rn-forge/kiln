@@ -135,17 +135,16 @@ def run(
                 return failure.fail(f"{service.name} did not become ready")
         prefix = ["uv", "run", "--directory", package.dir, "--package", package.name]
         env = expose
-        if coverage_root is None:
-            tests = ["pytest"]
-        else:
-            tests = [
-                "coverage", "run", "--branch",
-                "--rcfile", str(coverage_root / "pyproject.toml"),
-                "--source", "src", "-m", "pytest",
+        measure: list[str] = []
+        if coverage_root is not None:
+            measure = [
+                "--cov=src", "--cov-branch", "--cov-fail-under=0",
+                f"--cov-config={coverage_root / 'pyproject.toml'}", "--cov-report=",
             ]  # fmt: skip
             data = coverage_root / f".coverage.{package.name}.integration"
             env = {**expose, "COVERAGE_FILE": str(data)}
-        return runner([*prefix, *tests, "-q", *pytest_args, *extra], env=env).returncode
+        command = [*prefix, "pytest", "-q", *measure, *pytest_args, *extra]
+        return runner(command, env=env).returncode
     finally:
         for service in package.services:
             runner(["docker", "rm", "-f", container(package, service)])
