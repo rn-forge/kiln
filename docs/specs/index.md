@@ -108,12 +108,19 @@ instructions, in its epic's `_briefs/` folder.
    and the story's brief.
 1. Write the tests first, and name each `test_<subject>_<behaviour>` after the
    behaviour it proves. Put no spec ID in its name, docstring or comments.
-   Every acceptance item that a script can check is a test, so that
-   `task validate` is the whole scripted check.
+   Every acceptance item that a script can check is a test, so no other script
+   has to check the story.
 1. Build what the brief says, and nothing it does not list.
-1. Run `task validate`.
+1. Run `task validate:quick`, and every test the brief names, slow ones
+   included.
 1. Record in the brief's result what the build settled.
 1. Commit nothing before the review.
+
+After a rebase that brings in other work, run `task validate:quick` again. The
+full gate, `task validate`, takes longer, so it does not run for each story. It
+runs once for a *group*, the stories that are built side by side and merged
+before the next ones start. Whoever merges the last of them runs it on the
+branch they were merged into. It also runs before every push.
 
 ## Conventions
 

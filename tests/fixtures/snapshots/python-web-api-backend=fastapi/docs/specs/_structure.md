@@ -225,10 +225,17 @@ keeps the explanation, scope, acceptance and state.
   settled. A decision still to be made stays its own story, so a brief never
   asks its reader to decide. A brief for a decision story asks for the
   reproduction and the comparison of options; the owner decides.
-- **Validation is split:** the implementer runs the full gate, `task validate`,
-  in its worktree and records the results in the brief. The reviewer reads the
-  diff and the results, and after the merge re-runs only the brief's targeted
-  tests. The full gate runs again once per feature, when it closes.
+- **Validation is split:** the implementer runs `task validate:quick` in its
+  worktree, and every test the brief names, slow ones included, and records
+  the results in the brief. The reviewer reads the diff and the results, and
+  after the merge re-runs only the brief's targeted tests. After a rebase that
+  brings in other work, whoever rebased runs `task validate:quick` again.
+- **The full gate comes later:** `task validate` takes longer, so it does not
+  run for each story. It runs once for a group, the stories that are built
+  side by side and merged before the next ones start. Whoever merges the last
+  of them runs it on the branch they were merged into. It also runs before
+  every push. A fault that only a slow test can see may show up only then, and
+  not in the story that caused it.
 - **Closing:** the commit that flips the story to `Closed (<date>)` deletes the
   brief and adds at most one outcome line to the story, such as a measurement
   its acceptance asked for. History keeps the brief.
@@ -274,8 +281,8 @@ Run in the worktree, in order; each must exit 0:
 
 1. `task setup`
 1. `task format`
-1. <the targeted test commands>
-1. `task validate`
+1. <the targeted test commands, with each slow test the change touches>
+1. `task validate:quick`
 
 ## Review re-run
 

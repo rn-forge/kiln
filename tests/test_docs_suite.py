@@ -34,6 +34,9 @@ NAMED = {
     ),
     "tests/devops/test_ci.py": ("test_plan_outputs_match_documented_keys",),
     "tests/modules/cicd/test_pages.py": ("test_the_idea_row_is_gone",),
+    "tests/modules/docs/test_build_rules.py": (
+        "test_kiln_s_own_steps_name_both_gates",
+    ),
     "tests/modules/cicd/test_sonar.py": (
         "test_standard_names_both_keys_in_its_ci_example",
     ),

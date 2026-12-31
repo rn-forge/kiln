@@ -225,10 +225,15 @@ keeps the explanation, scope, acceptance and state.
   settled. A decision still to be made stays its own story, so a brief never
   asks its reader to decide. A brief for a decision story asks for the
   reproduction and the comparison of options; the owner decides.
-- **Validation is split:** the implementer runs the full gate, `task validate`,
-  in its worktree and records the results in the brief. The reviewer reads the
-  diff and the results, and after the merge re-runs only the brief's targeted
-  tests. The full gate runs again once per feature, when it closes.
+- **Validation is split:** the implementer runs `task validate` in its worktree,
+  and every test the brief names, and records the results in the brief. The
+  reviewer reads the diff and the results, and after the merge re-runs only
+  the brief's targeted tests. After a rebase that brings in other work,
+  whoever rebased runs `task validate` again.
+- **The gate runs again for the group:** a group is the stories that are built
+  side by side and merged before the next ones start. Whoever merges the last
+  of them runs `task validate` on the branch they were merged into. It also
+  runs before every push.
 - **Closing:** the commit that flips the story to `Closed (<date>)` deletes the
   brief and adds at most one outcome line to the story, such as a measurement
   its acceptance asked for. History keeps the brief.

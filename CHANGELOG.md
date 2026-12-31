@@ -112,6 +112,10 @@
 
 ### Changed
 
+- **The rules for building a story ask for `task validate:quick`**, with the
+  tests the brief names, and for `task validate` once per group of stories and
+  before a push. This is in `docs/specs/_structure.md`, in repositories that
+  keep their specs there.
 - **`kiln new` removes its working copy after a success.** It used to leave
   `.staging/<name>/` behind, and you had to delete it before you could use the
   name again. A failed run still keeps it.
