@@ -47,7 +47,7 @@ tasks:
       - task: python:sync
 
   validate:
-    desc: The aggregate gate — lint, typecheck, test, docs build. Any failure fails.
+    desc: The aggregate gate — lint, typecheck, test, docs build. Any failure fails. Tests that already passed on the same code are skipped.
     cmds:
       - task: workspace:banner
         vars: {STEP: "lint", N: 1, OF: 4}
@@ -56,8 +56,8 @@ tasks:
         vars: {STEP: "typecheck", N: 2, OF: 4}
       - task: typecheck
       - task: workspace:banner
-        vars: {STEP: "test", N: 3, OF: 4}
-      - task: test
+        vars: {STEP: "workspace:test", N: 3, OF: 4}
+      - task: workspace:test
       - task: workspace:banner
         vars: {STEP: "docs:build", N: 4, OF: 4}
       - task: docs:build

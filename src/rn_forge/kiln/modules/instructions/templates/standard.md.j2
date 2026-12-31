@@ -300,7 +300,13 @@ exempt in its own source folder.{% endif %}
   builds with `--strict`;
 - none of kiln's own checks, below, reports an error.
 
-{% if not docs_site %}To fix a vulnerable dependency that you list yourself, raise its version in {% if node_lib %}`package.json`{% elif web_app %}`pyproject.toml` or
+{% if not docs_site %}`task validate` skips the tests when every one has already passed on the same
+code{% if python_code %}, but still runs the suites in `[tool.workspace-ci.suites]`{% endif %}. Documentation is not
+code here: `docs/`, `mkdocs.yml` and top-level Markdown.{% if python_code %} So put a test that reads them in a suite.{% endif %} The skip does
+not see a change outside the repository, except to the version{% if python_code %}s of Python and{% else %} of{% endif %}
+Node. CI never skips tests this way, and `task test` always runs them.
+
+To fix a vulnerable dependency that you list yourself, raise its version in {% if node_lib %}`package.json`{% elif web_app %}`pyproject.toml` or
 `package.json`{% else %}`pyproject.toml`{% endif %} and run `task sync`. If another package brings it in, run
 `task deps:upgrade -- <package>`.{% if python_code %} If no fixed Python version exists, you can accept
 the risk, with a reason, under `[[ci.checks.pip-audit.ignore]]`.{% endif %}{% if node_lib or web_app %} If a vulnerable npm

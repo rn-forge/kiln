@@ -25,7 +25,13 @@ NAMED = {
         "test_this_repositorys_yaml_is_clean",
         "test_the_formatter_runs_on_a_dirty_file",
     ),
+    "tests/commands/test_apply.py": (
+        "test_the_drift_runbook_s_command_restores_the_file",
+    ),
     "tests/commands/test_prompt.py": ("test_the_runbook_is_gone_and_unlinked",),
+    "tests/commands/test_untested_archetype.py": (
+        "test_the_catalogue_marks_the_archetype_untested",
+    ),
     "tests/devops/test_ci.py": ("test_plan_outputs_match_documented_keys",),
     "tests/modules/cicd/test_pages.py": ("test_the_idea_row_is_gone",),
     "tests/modules/cicd/test_sonar.py": (

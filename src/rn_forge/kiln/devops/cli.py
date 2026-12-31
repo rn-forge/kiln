@@ -34,6 +34,7 @@ from rn_forge.kiln.devops import (
     requirements,
     site,
     sonar,
+    tested,
     umbrella,
     uv,
     verify_release,
@@ -246,6 +247,12 @@ def _parser() -> argparse.ArgumentParser:
     render.add_argument("--run", required=True, metavar="ID")
     render.add_argument("--release", required=True, metavar="N")
     render.add_argument("--releases", default="docs/releases", metavar="DIR")
+    memory = commands.add_parser(
+        "tested", help="remember the code on which every test has passed"
+    )
+    memory.set_defaults(func=_tested, validate=_check_tested)
+    memory.add_argument("action", choices=["key", "suites", "store"])
+    memory.add_argument("fingerprint", nargs="?", default="", metavar="FINGERPRINT")
     return parser
 
 
@@ -320,6 +327,11 @@ def _check_upgrade(args: argparse.Namespace) -> None:
         raise ValueError("pass one package: task deps:upgrade -- <package>")
     if args.packages[0].startswith("-"):
         raise ValueError(f"'{args.packages[0]}' is an option, not a package name")
+
+
+def _check_tested(args: argparse.Namespace) -> None:
+    if args.action == "store" and not args.fingerprint:
+        raise ValueError("store needs the fingerprint that `key` printed")
 
 
 def _validate(args: argparse.Namespace) -> None:
@@ -578,6 +590,41 @@ def _evidence_render(args: argparse.Namespace) -> int:
 
 def _upgrade_package(args: argparse.Namespace) -> int:
     return lockfiles.upgrade(Path.cwd(), args.packages[0])
+
+
+def _tested(args: argparse.Namespace) -> int:
+    root = Path.cwd()
+    if args.action == "key":
+        if not os.environ.get("CI") and not os.environ.get("PYTEST_ADDOPTS"):
+            key = tested.fingerprint(root)
+            if key is not None:
+                print("passed" if tested.passed(root, key) else key)
+    elif args.action == "suites":
+        return _suites(root)
+    elif not tested.store(root, args.fingerprint):
+        print("The code changed while the tests ran, so this pass is not remembered.")
+    return 0
+
+
+def _suites(root: Path) -> int:
+    print(
+        "Skipped the tests: every one has already passed on this code."
+        " To run them, use: task test"
+    )
+    if not (root / uv.MANIFEST).is_file():
+        return 0
+    try:
+        suites = uv.load_workspace(root).suites
+    except ValueError as error:
+        raise _InputError(str(error)) from error
+    if suites:
+        print(f"Running the suites this repository declares: {', '.join(suites)}")
+    sys.stdout.flush()
+    status = 0
+    for arguments in suites.values():
+        done = proc.run(["uv", "run", "pytest", *arguments], cwd=root)
+        status = status or done.returncode
+    return status
 
 
 def _workspace() -> ci.Workspace:

@@ -101,6 +101,7 @@ repository of JavaScript libraries built with Nx.
 | `upgrade-package` | [Upgrades one locked package](#upgrade-package) | `deps:upgrade` |
 | `sonar-target` | [Prints the branch for CI's Sonar scan](#sonar-target) | `ci:sonar:target` |
 | `sonar-local` | [Scans your branch from your machine](#sonar-local) | `sonar:local` |
+| `tested` | [Remembers the code on which every test passed](#tested) | `workspace:test` |
 | `umbrella` | [Creates the GitHub release of a release page](#umbrella) | `ci:release:umbrella` |
 | `evidence collect` | [Records a run's security results](#evidence-collect) | `ci:release:evidence` |
 | `evidence render` | [Turns that record into a page](#evidence-render) | `release:evidence` |
@@ -508,6 +509,30 @@ Runs `task test:coverage`, then `sonar-scanner` with the checked-out branch and
 `SONAR_TOKEN` set and `sonar-scanner` on your `PATH`. It refuses to scan `main`.
 `--branch` names the branch when none is checked out. `--dry-run` prints the
 branch and both commands, and runs neither.
+
+## Skipping tests that have passed
+
+### `tested`
+
+```text
+kiln-devops tested key|suites|store [FINGERPRINT]
+```
+
+`task validate` uses it to run the tests only on code they have not passed on. A
+*fingerprint* is a hash of every file that git does not ignore and that is not
+[documentation](#which-packages-a-change-selects), with the versions of Python
+and Node. Run it from the repository root.
+
+- `key` prints `passed` when every test has passed on this fingerprint, and
+  otherwise the fingerprint. It prints nothing when `CI` or `PYTEST_ADDOPTS`
+  is set and not empty, or when there is no fingerprint, as outside a git
+  repository. Then every test runs and nothing is remembered.
+- `suites` says that the tests were skipped, then runs each suite in
+  `[tool.workspace-ci.suites]` with `uv run pytest`. It returns the first
+  status that is not 0.
+- `store FINGERPRINT` remembers the pass, unless the code has changed since
+  `key` printed the fingerprint. It keeps one empty file per fingerprint in
+  the git folder, which all worktrees share.
 
 ## Upgrading a locked package
 

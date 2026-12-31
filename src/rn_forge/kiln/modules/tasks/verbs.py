@@ -129,10 +129,12 @@ def _task(context: Mapping[str, Any], verb: str, *cmds: str) -> RootTask:
 
 def _validate(context: Mapping[str, Any]) -> RootTask:
     docs_site = context["docs_site"]
-    gate = ["lint"] if docs_site else ["lint", "typecheck", "test"]
+    gate = ["lint"] if docs_site else ["lint", "typecheck", "workspace:test"]
     cmds = (*gate, "docs:build", *_refs(context, "validate"))
     gates = "lint, docs build" if docs_site else "lint, typecheck, test, docs build"
     desc = f"The aggregate gate — {gates}. Any failure fails."
+    if not docs_site:
+        desc += " Tests that already passed on the same code are skipped."
     return RootTask("validate", desc, cmds, step="workspace:banner")
 
 

@@ -38,6 +38,7 @@ ARGV = {
     "requirements": [],
     "umbrella": ["--sha", "abc1234"],
     "upgrade-package": ["pkg"],
+    "tested": ["key"],
     "evidence": ["collect", "--run", "1", "--sha", "abc1234", "--controls", "c.json"],
 }
 

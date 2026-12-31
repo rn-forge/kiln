@@ -245,7 +245,7 @@ def test_workspace_is_clean_only(tmp_path: Path, archetype: str, extra: str) -> 
     root = _ci_root(tmp_path, archetype, extra)
     cycle.apply(root)
     workspace = _load(root, "tasks/workspace.yml")
-    assert set(workspace["tasks"]) == {"banner", "step", "clean"}
+    assert set(workspace["tasks"]) == {"banner", "step", "test", "clean"}
     assert "vars" not in workspace
 
 
@@ -292,7 +292,7 @@ def test_the_wrappers_call_python_in_place(
         for r in refs(verb)
         if r in PYTHON_OLD_KEYS
         or r.startswith("workspace:")
-        and r not in ("workspace:clean", "workspace:banner", STEP)
+        and r not in ("workspace:clean", "workspace:banner", "workspace:test", STEP)
     ]
 
 
@@ -585,7 +585,7 @@ def test_root_validate_still_runs_the_nx_verbs(tmp_path: Path) -> None:
     assert cmds == [
         {"task": "lint"},
         {"task": "typecheck"},
-        {"task": "test"},
+        {"task": "workspace:test"},
         {"task": "docs:build"},
     ]
 

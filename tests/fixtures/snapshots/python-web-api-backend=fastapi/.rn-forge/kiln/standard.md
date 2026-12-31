@@ -64,7 +64,7 @@ These are your commands. A setting you turn on later may add one:
 | `task test` | Run the pytest suite, or pass pytest arguments after --. |
 | `task test:coverage` | Run the pytest suite with an XML coverage report (used by CI/Sonar). |
 | `task typecheck` | Static type-check the package in pyright strict mode. |
-| `task validate` | The aggregate gate — lint, typecheck, test, docs build. Any failure fails. |
+| `task validate` | The aggregate gate — lint, typecheck, test, docs build. Any failure fails. Tests that already passed on the same code are skipped. |
 | `task version` | Print the package version, or bump it, stamp its CHANGELOG.md [Unreleased] section and format it (pass -- patch\|minor\|major\|x.y.z). |
 
 - Run `task sync` after a pull or a lock change. Outside CI it also updates the
@@ -291,6 +291,13 @@ one place that starts processes, list it in `raw_imports` under `[archetype]`.
 - the workflows have no mistake or known security problem, and the docs site
   builds with `--strict`;
 - none of kiln's own checks, below, reports an error.
+
+`task validate` skips the tests when every one has already passed on the same
+code, but still runs the suites in `[tool.workspace-ci.suites]`. Documentation
+is not code here: `docs/`, `mkdocs.yml` and top-level Markdown. So put a test
+that reads them in a suite. The skip does not see a change outside the
+repository, except to the versions of Python and Node. CI never skips tests this
+way, and `task test` always runs them.
 
 To fix a vulnerable dependency that you list yourself, raise its version in
 `pyproject.toml` and run `task sync`. If another package brings it in, run

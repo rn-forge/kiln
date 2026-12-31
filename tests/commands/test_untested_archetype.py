@@ -56,6 +56,7 @@ def test_the_menu_offers_an_untested_archetype_only_when_allowed(
     assert ArchetypeName.PYTHON_WEB_APP in offered
 
 
+@pytest.mark.docs
 def test_the_catalogue_marks_the_archetype_untested() -> None:
     standard = Path(__file__).parents[2] / "docs" / "reference" / "standard-repo.md"
     (row,) = [

@@ -575,7 +575,7 @@ def test_the_libs_fixture_renders_and_validates(tmp_path: Path) -> None:
     assert _ruff_commands(root, "typecheck", "libs/alpha") == [
         "uv run --directory libs/alpha --package alpha pyright src"
     ]
-    result = _run_task(root, "--dry", "validate")
+    result = _run_task(root, "--dry", "validate", "DEVOPS=true")
     assert result.returncode == 0, result.stderr
 
 

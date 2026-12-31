@@ -69,7 +69,7 @@ These are your commands. A setting you turn on later may add one:
 | `task test` | Run every project's tests with Nx. |
 | `task test:coverage` | Run every project's tests, writing lcov reports to coverage/. |
 | `task typecheck` | Type-check every project through its Angular build. |
-| `task validate` | The aggregate gate — lint, typecheck, test, docs build. Any failure fails. |
+| `task validate` | The aggregate gate — lint, typecheck, test, docs build. Any failure fails. Tests that already passed on the same code are skipped. |
 | `task version` | Print the publishable projects' version, or bump it, stamp its CHANGELOG.md [Unreleased] section and format it (pass -- patch\|minor\|major\|x.y.z). |
 
 - Run `task sync` after a pull or a lock change. Outside CI it also updates the
@@ -259,6 +259,12 @@ checks it. There is no `.importlinter` here, because it is for Python code.
 - the workflows have no mistake or known security problem, and the docs site
   builds with `--strict`;
 - none of kiln's own checks, below, reports an error.
+
+`task validate` skips the tests when every one has already passed on the same
+code. Documentation is not code here: `docs/`, `mkdocs.yml` and top-level
+Markdown. The skip does not see a change outside the repository, except to the
+version of Node. CI never skips tests this way, and `task test` always runs
+them.
 
 To fix a vulnerable dependency that you list yourself, raise its version in
 `package.json` and run `task sync`. If another package brings it in, run

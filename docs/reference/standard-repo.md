@@ -717,6 +717,13 @@ in a `docs-site` only `lint` and `docs:build`. Part of `lint` is `kiln doctor`,
 kiln's own checks on the files it owns and on the rules this page sets for
 yours.
 
+`task validate` skips the tests when every one has already passed on the same
+code, for example after you change only documentation. The suites in
+`[tool.workspace-ci.suites]` still run. Documentation is `docs/`, `mkdocs.yml`
+and top-level Markdown, so put a test that reads them in a suite. The skip does
+not see a change outside the repository, except to the versions of Python and
+Node. CI never skips tests this way, and `task test` always runs them.
+
 If the gate failed, the end of the output names the task that failed. If that is
 `kiln:doctor`, find the message under [kiln's checks](#kilns-checks). Otherwise,
 find the task under [the steps of the gate](#the-steps-of-the-gate).

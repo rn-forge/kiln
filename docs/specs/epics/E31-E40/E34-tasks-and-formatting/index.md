@@ -33,7 +33,7 @@ Replaces: F4.10, F4.12, F17.1, F17.2, F17.3, F17.4, F17.5, F19.1
 | [F34.7 — Dev servers that run side by side](F34.7-dev-server-ports.md) | Active | release-1 | 3 Closed |
 | [F34.8 — Upgrading one locked package](F34.8-upgrading-one-package.md) | Closed | release-1 | 1 Closed |
 | [F34.9 — ruff checks `scripts/` too](F34.9-ruff-checks-scripts.md) | Closed | release-1 | 1 Closed |
-| [F34.10 — A gate you can run for every story](F34.10-a-gate-for-every-story.md) | Active | release-1 | 3 New · 5 Closed |
+| [F34.10 — A gate you can run for every story](F34.10-a-gate-for-every-story.md) | Active | release-1 | 2 New · 6 Closed |
 | [F34.11 — Run kiln's checks on their own](F34.11-kilns-checks-on-their-own.md) | Closed | release-1 | 1 Closed |
 
 <!-- END derived features -->

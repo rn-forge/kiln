@@ -127,6 +127,7 @@ def test_force_rewrites_only_the_named_path(repo: Path) -> None:
     assert editorconfig.read_text(encoding="utf-8") == original_editorconfig
 
 
+@pytest.mark.docs
 def test_the_drift_runbook_s_command_restores_the_file(repo: Path) -> None:
     runbook = Path(__file__).resolve().parents[2] / (
         "docs/runbooks/recovering-from-drift.md"

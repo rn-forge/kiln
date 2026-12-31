@@ -63,6 +63,10 @@
 
 ### New
 
+- **`task validate` skips tests that have already passed on the same code**, for
+  example after you change only documentation. The suites in
+  `[tool.workspace-ci.suites]` still run, so put a test that reads your
+  documentation in one. `task test` always runs every test.
 - **A new Node version runs the tests again.** In a new repository with Node
   projects, Nx no longer reuses results stored under another major version of
   Node. For the same in a repository you already have, add this to

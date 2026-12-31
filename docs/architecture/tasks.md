@@ -101,7 +101,7 @@ your configuration. The root file includes each one under its own name, so
 | `tasks/python.yml` | Run uv and the Python tools | none | every archetype |
 | `tasks/quality.yml` | Check and format Markdown, TOML and YAML | none | every archetype |
 | `tasks/kiln.yml` | Run kiln | `kiln:doctor`, `kiln:diff`, `kiln:apply`, `kiln:pin`, `kiln:upgrade` | every archetype |
-| `tasks/workspace.yml` | Print progress, remove build outputs | none | every archetype |
+| `tasks/workspace.yml` | Print progress, run the tests `validate` needs, remove build outputs | none | every archetype |
 | `tasks/ci.yml` | Do CI's work | [the CI surface](#the-ci-surface) | every archetype, with its own body |
 | `tasks/docs.yml` | Build the docs site | `docs:build`, `docs:serve`, `docs:generate` | every archetype |
 | `tasks/deps.yml` | Upgrade a locked package | `deps:upgrade` | every archetype |
@@ -122,8 +122,9 @@ These are the internal tasks in each file:
   `lint:licenses`, `format`, `typecheck`, `test`, `build`, `e2e` and `clean`.
   In `node-lib` it also has `version`, which the root `version` calls.
 - **`quality`** has a `lint:` and a `format:` task for each of its three types.
-- **`workspace`** has `clean`, `banner` and `step`. `validate` prints a numbered
-  `banner` before each of its steps, and `lint` prints a `step` marker.
+- **`workspace`** has `clean`, `banner`, `step` and `test`. `validate` prints a
+  numbered `banner` before each of its steps, and `lint` prints a `step`
+  marker. A `docs-site` has no `test`.
 - **`ci`** has `lint:workflows`, which checks the workflow files, and
   `secrets:install`, which downloads the secret scanner.
 - **`docs`** has `clean`.
@@ -252,6 +253,10 @@ directly or through another task, as `required_validate` in its
 `archetype.toml`. A test in kiln holds every archetype to its list. In your
 repository, editing one out is *drift*, a change to something kiln owns, and
 `task lint` reports it.
+
+`validate` reaches `test` through `workspace:test`, which skips tests that have
+already passed on the same code
+([`kiln-devops tested`](../reference/kiln-devops.md#tested)).
 
 Every archetype requires `kiln:doctor`, `ci:lint:workflows`,
 `quality:lint:markdown`, `quality:lint:toml` and `quality:lint:yaml`. The others

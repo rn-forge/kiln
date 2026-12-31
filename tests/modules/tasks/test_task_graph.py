@@ -228,7 +228,7 @@ def test_validate_prints_a_banner_before_each_step(tmp_path: Path) -> None:
                 {"task": step},
             )
         ]
-        assert steps[:3] == ["lint", "typecheck", "test"]
+        assert steps[:3] == ["lint", "typecheck", "workspace:test"]
 
 
 def test_the_banner_task(tmp_path: Path) -> None:
