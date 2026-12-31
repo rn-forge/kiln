@@ -51,6 +51,8 @@ PNPM_VERSION = "12.15.0"
 _NVMRC = ".nvmrc"
 _UNIT_TEST_EXECUTORS = ("@angular/build:unit-test", "@nx/angular:unit-test")
 _COVERAGE_OPTIONS = {"coverage": True, "coverageReporters": ["text-summary", "lcov"]}
+_NODE_MAJOR_INPUT = {"runtime": "node -p \"process.versions.node.split('.')[0]\""}
+"""An Nx input: a result stored under one Node major is not used under another."""
 _RELEASE = {
     "projects": ["tag:publishable"],
     "version": {
@@ -171,7 +173,8 @@ def reconcile_node(root: Path, workspace: Path, config: KilnConfig) -> None:
       scaffolder's `.gitignore` body is appended to `root/.gitignore` after
       uv's;
     - `.nvmrc`, the root `package.json`'s `packageManager` and `name`, and
-      `nx.json`'s coverage settings and `release` block;
+      `nx.json`'s coverage settings, Node version input and `release`
+      block;
     - for a `node-lib`, empty `libs/.gitkeep` and `apps/.gitkeep`, and nothing
       else;
     - otherwise the application directory renamed to `config.web_dir` with its
@@ -292,6 +295,9 @@ def _pin_and_name_package(package_path: Path, repository: str) -> None:
 def _configure_nx(root: Path, config: KilnConfig) -> None:
     path = root / "nx.json"
     nx = DocumentUtils.read(path)
+    shared = nx.setdefault("namedInputs", {}).setdefault("sharedGlobals", [])
+    if _NODE_MAJOR_INPUT not in shared:
+        shared.append(dict(_NODE_MAJOR_INPUT))
     defaults = nx.setdefault("targetDefaults", {})
     for executor in _UNIT_TEST_EXECUTORS:
         options = defaults.setdefault(executor, {}).setdefault("options", {})

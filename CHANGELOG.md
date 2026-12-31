@@ -63,6 +63,14 @@
 
 ### New
 
+- **A new Node version runs the tests again.** In a new repository with Node
+  projects, Nx no longer reuses results stored under another major version of
+  Node. For the same in a repository you already have, add this to
+  `sharedGlobals` under `namedInputs` in `nx.json`, and check that `default`
+  lists `sharedGlobals`:
+    ```json
+    { "runtime": "node -p \"process.versions.node.split('.')[0]\"" }
+    ```
 - **`task deps:upgrade -- <package>` upgrades one locked package**, including
   one that another package brings in, and then installs what the lock files
   list.
@@ -164,9 +172,9 @@
   in the new folder.
 - **`task setup` and `task sync` keep the Nx cache.** All worktrees of a
   repository share it, so running either in one worktree emptied it for the
-  others and could stop an Nx command running there. After you switch to
-  another version of Node, run `pnpm exec nx reset` yourself if you want every
-  test to run again.
+  others and could stop an Nx command running there. If your `nx.json` does
+  not have the Node version input described under New, run
+  `pnpm exec nx reset` yourself after you switch to another version of Node.
 - **`kiln --json upgrade` answers in JSON.** Standard output holds one JSON
   object. The checks' output, and why an upgrade failed, go to standard error.
 - **`kiln new --config` no longer asks for what your file says.** On a terminal

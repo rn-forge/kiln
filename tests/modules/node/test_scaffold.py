@@ -594,6 +594,38 @@ def test_reconcile_node_keeps_what_nx_json_already_holds(
     assert DocumentUtils.read(root / "nx.json")["analytics"] is False
 
 
+_NODE_MAJOR_INPUT = {"runtime": "node -p \"process.versions.node.split('.')[0]\""}
+
+
+@pytest.mark.parametrize("lib", [True, False])
+def test_reconcile_node_makes_the_node_major_an_input(
+    tmp_path: Path, lib: bool
+) -> None:
+    root, _ = _reconciled(tmp_path, lib=lib)
+
+    inputs = DocumentUtils.read(root / "nx.json")["namedInputs"]
+    assert inputs["sharedGlobals"] == [_NODE_MAJOR_INPUT]
+    assert "sharedGlobals" in inputs["default"]
+
+
+@pytest.mark.parametrize("lib", [True, False])
+def test_reconcile_node_keeps_the_shared_inputs_nx_json_already_holds(
+    tmp_path: Path, lib: bool
+) -> None:
+    root = _lib_root(tmp_path) if lib else _root(tmp_path)
+    workspace = _workspace(tmp_path)
+    if lib:
+        shutil.rmtree(workspace / "apps")
+    nx = DocumentUtils.read(workspace / "nx.json")
+    nx["namedInputs"]["sharedGlobals"] = ["{workspaceRoot}/x"]
+    DocumentUtils.write(workspace / "nx.json", nx)
+
+    reconcile_node(root, workspace, load_config(root))
+
+    inputs = DocumentUtils.read(root / "nx.json")["namedInputs"]
+    assert inputs["sharedGlobals"] == ["{workspaceRoot}/x", _NODE_MAJOR_INPUT]
+
+
 RELEASE = {
     "projects": ["tag:publishable"],
     "version": {

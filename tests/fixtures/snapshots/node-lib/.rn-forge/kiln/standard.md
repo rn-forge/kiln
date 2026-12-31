@@ -464,6 +464,8 @@ up only when CI or a release needs the setting.
   `dist/tarballs/`.
 - `targetDefaults.verify-dist` depends on `pack`, is not cached, and checks the
   packed manifest.
+- `namedInputs.sharedGlobals` holds the major version of Node, so that Nx does
+  not reuse a result from another one.
 
 Add `nxCloudId` when you move to Nx Cloud.
 
