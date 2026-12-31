@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 import inspect
-import json
 import os
 import pytest
 import shutil
@@ -68,24 +67,47 @@ def test_target_equals_workspace(
     target = tmp_path / "out" / "demo"
     workspace = tmp_path / ".staging" / "demo" / "workspace"
     staged: dict[str, bytes] = {}
-    copytree = shutil.copytree
+    record_scaffolded = cycle.record_scaffolded
 
-    def record(src: Any, *args: Any, **kwargs: Any) -> Any:
-        if Path(src) == workspace:
-            staged.update(_hashes(workspace))
-        return copytree(src, *args, **kwargs)
+    def record(root: Path) -> None:
+        record_scaffolded(root)
+        staged.update(_hashes(workspace))
 
-    monkeypatch.setattr(shutil, "copytree", record)
+    monkeypatch.setattr(cycle, "record_scaffolded", record)
     new_repo(target, archetype=ArchetypeName.PYTHON_TOOL, yes=True)
 
-    state = STATE_PATH.as_posix()
-    final = _hashes(target)
-    # `new` records the scaffolded list in the target's state.json last.
-    for hashes in (staged, final):
-        document = json.loads(hashes[state])
-        document["metadata"].pop("scaffolded", None)
-        hashes[state] = json.dumps(document, sort_keys=True).encode()
-    assert staged == final
+    assert staged == _hashes(target)
+
+
+def test_the_finished_repository_is_moved_not_copied(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    workspace = tmp_path / ".staging" / "demo" / "workspace"
+    copytree = shutil.copytree
+
+    def refuse(src: Any, *args: Any, **kwargs: Any) -> Any:
+        if Path(src) == workspace:
+            raise AssertionError("the finished repository was copied")
+        return copytree(src, *args, **kwargs)
+
+    monkeypatch.setattr(shutil, "copytree", refuse)
+    target = tmp_path / "demo"
+    new_repo(target, archetype=ArchetypeName.PYTHON_TOOL, yes=True)
+
+    assert (target / ".git").is_dir()
+
+
+def test_a_repository_can_be_created_from_inside_its_empty_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = tmp_path / "demo"
+    target.mkdir()
+    monkeypatch.chdir(target)
+
+    new_repo(target, archetype=ArchetypeName.PYTHON_TOOL, yes=True)
+
+    assert (target / "pyproject.toml").is_file()
+    assert not (target / ".staging").exists()
 
 
 def test_another_runs_working_copy_is_kept(tmp_path: Path) -> None:
@@ -125,12 +147,14 @@ def test_a_copy_that_cannot_be_removed_is_a_warning(
     assert f"Could not remove {run}" in printed
 
 
-def test_a_failure_after_the_copy_keeps_the_working_copy(
+def test_a_failure_at_the_last_step_leaves_no_target(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    _new_that_fails_at_the_last_step(tmp_path / "demo", monkeypatch)
+    target = tmp_path / "demo"
+    _new_that_fails_at_the_last_step(target, monkeypatch)
 
-    assert (tmp_path / ".staging" / "demo" / "workspace").is_dir()
+    assert not target.exists()
+    assert (tmp_path / ".staging" / "demo" / "workspace" / "pyproject.toml").is_file()
 
 
 def test_a_name_can_be_used_again_after_a_success(tmp_path: Path) -> None:

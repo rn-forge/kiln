@@ -193,11 +193,13 @@ def new(
         node_scaffold.format_node(workspace)
     output.fail_on_errors(workspace)
 
+    run("git-init", "git", "init", "-q", cwd=workspace)
+    cycle.record_scaffolded(workspace)
+    # Last, so a failed run leaves the target as it was. A move, because a web
+    # app's `node_modules` takes minutes to copy.
     directory.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(workspace, directory, symlinks=True, dirs_exist_ok=True)
-    # Last, so a failed run leaves no repository; the file linters need a root.
-    run("git-init", "git", "init", "-q", cwd=directory)
-    cycle.record_scaffolded(directory)
+    for path in list(workspace.iterdir()):
+        shutil.move(path, directory / path.name)
     staging.remove(workspace)
     rows = output.change_rows(result.changes)
     _report(directory, resolved, rows)

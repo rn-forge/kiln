@@ -1,4 +1,4 @@
-"""Where `kiln new` builds a repository before it copies it into place."""
+"""Where `kiln new` builds a repository before it moves it into place."""
 
 from __future__ import annotations
 

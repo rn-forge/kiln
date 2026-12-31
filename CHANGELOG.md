@@ -149,6 +149,9 @@
 
 ### Fixed
 
+- `kiln new` moves the finished repository into place instead of copying it,
+  which is much faster for a web app. A run that fails no longer leaves files
+  in the new folder.
 - **`kiln --json upgrade` answers in JSON.** Standard output holds one JSON
   object. The checks' output, and why an upgrade failed, go to standard error.
 - **`kiln new --config` no longer asks for what your file says.** On a terminal
