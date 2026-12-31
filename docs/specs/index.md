@@ -38,9 +38,9 @@ the table below counts as Active or New in release 1:
   a release of that.
 - **A gate you can run for every story**
   ([F34.10](epics/E31-E40/E34-tasks-and-formatting/F34.10-a-gate-for-every-story.md)).
-  kiln's own tests take over seven minutes. The slowest are being made
-  cheaper, and then every repository with code gets a quick form of
-  `task validate`.
+  Every story is built. The slowest tests are cheaper, and every repository
+  with code has a quick form of `task validate`. What is left is for the owner
+  to check.
 - **`feature/v1` on `main`, as one commit**
   ([F18.4](epics/E11-E20/E18-kiln-simplification/F18.4-one-commit-on-main.md)).
   This is the last step. The board lists it as deferred and not under
