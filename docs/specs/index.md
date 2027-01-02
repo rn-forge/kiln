@@ -41,6 +41,14 @@ the table below counts as Active or New in release 1:
   Every story is built. The slowest tests are cheaper, and every repository
   with code has a quick form of `task validate`. What is left is for the owner
   to check.
+- **A job of your own that waits for kiln's checks**
+  ([F35.12](epics/E31-E40/E35-ci/F35.12-a-declared-job-waits-for-other-checks.md)).
+  A repository that releases from its own job can publish while the secret
+  scan is still running. It is ready for a brief.
+- **One Python version, chosen by the repository**
+  ([F35.13](epics/E31-E40/E35-ci/F35.13-one-python-version.md)). CI overrides
+  the version in `.python-version`, so the two can differ and CI then fails.
+  It is ready for a brief.
 - **`feature/v1` on `main`, as one commit**
   ([F18.4](epics/E11-E20/E18-kiln-simplification/F18.4-one-commit-on-main.md)).
   This is the last step. The board lists it as deferred and not under
@@ -81,18 +89,12 @@ page.
 | Release | Status | Features |
 | -- | -- | -- |
 | [Release 2 — Azure DevOps as a second CI provider](../releases/R1-R10/release-2/index.md) | planned | 6 New |
-| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/R1-R10/release-1/index.md) | in progress | 5 Active · 103 Closed |
+| [Release 1 — kiln generates and self-hosts the Python and web archetypes](../releases/R1-R10/release-1/index.md) | in progress | 5 Active · 2 New · 103 Closed |
 | [Release 0 — the canon and the hand-authored goldens](../releases/release-0/index.md) | shipped (2026-09-12) | — |
 
 ## Backlog
 
 Features with no Iteration, by State and epic.
-
-### New
-
-| Epic | Features |
-| -- | -- |
-| [E35 — CI](epics/E31-E40/E35-ci/index.md) | [F35.12](epics/E31-E40/E35-ci/F35.12-a-declared-job-waits-for-other-checks.md) |
 
 ### Deferred
 
