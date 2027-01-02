@@ -46,6 +46,8 @@ def _run_task(
     # The generated CI sets KILN_DOCTOR_FULL on push and dispatch; a test asks
     # for it explicitly, never inherits it.
     merged = {k: v for k, v in os.environ.items() if k != "KILN_DOCTOR_FULL"}
+    # `task` colours its output when CI is set, and tests read it as plain text.
+    merged["NO_COLOR"] = "1"
     merged.update(env or {})
     return subprocess.run(
         ["task", *args],
