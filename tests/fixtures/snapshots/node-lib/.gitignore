@@ -1,0 +1,15 @@
+# BEGIN rn-forge kiln
+# kiln's own state
+.rn-forge/kiln/backups/
+.rn-forge/kiln/rendered/
+.rn-forge/kiln/state.lock
+
+# macOS
+.DS_Store
+
+# Scratch root (tests and tools write here; task clean removes it)
+.tmp/
+
+# Docs build output ([docs] site_dir)
+.docs-site/
+# END rn-forge kiln

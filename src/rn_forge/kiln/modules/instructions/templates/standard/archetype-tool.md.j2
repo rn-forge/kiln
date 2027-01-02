@@ -1,0 +1,5 @@
+- **Archetype:** `python-tool`, the kind of repository this is: a command-line
+  tool that installs and upgrades itself. It holds one uv package with a `src/`
+  layout, and pytest, ruff and pyright run at the root. You declare its command
+  line in `.rn-forge/kiln/config.toml` instead of assembling it by hand, and the
+  commands that install it in the `[lifecycle]` table there.

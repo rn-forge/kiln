@@ -1,0 +1,6 @@
+// `task web:dev` sets API_PORT to `[archetype] api_port`.
+const target = `http://localhost:${process.env.API_PORT ?? 8000}`;
+
+export default {
+  '/v1': { target, secure: false },
+};

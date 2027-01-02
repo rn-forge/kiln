@@ -1,0 +1,42 @@
+# The python-tool archetype (kiln ADR-0005): a python-app that installs itself as a tool.
+name = "python-tool"
+description = "A command-line tool that installs and upgrades itself"
+modules = ["core", "python", "docs", "tasks", "cicd", "instructions"]
+settings = "AppSettings"
+layout = "single"
+stack = ["python"]
+python_product = true
+frontend = false
+lifecycle = true
+releases = ["tag-exists", "none"]
+# kiln itself is on the list: CI reaches it only through a committed `task` entrypoint.
+forbidden_tools = [
+    "uv",
+    "pytest",
+    "ruff",
+    "pyright",
+    "mkdocs",
+    "lint-imports",
+    "kiln",
+]
+required_validate = [
+    "python:lint",
+    "kiln:doctor",
+    "python:lint:imports",
+    "ci:lint:workflows",
+    "python:lint:audit",
+    "quality:lint:markdown",
+    "quality:lint:toml",
+    "quality:lint:yaml",
+    "python:typecheck",
+    "python:test",
+]
+
+[dependencies]
+required = ["rn-forge-commons", "rn-forge-cli", "rn-forge-tooling"]
+allowed = [
+    "rn-forge-commons",
+    "rn-forge-cli",
+    "rn-forge-tooling",
+    "rn-forge-data",
+]

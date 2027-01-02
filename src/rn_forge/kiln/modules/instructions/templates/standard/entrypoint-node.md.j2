@@ -1,0 +1,7 @@
+No workflow step invokes `uv`, `mkdocs`, `pnpm`, `npx`, `nx`, `ng` or `kiln`
+directly. The workflow kiln wrote here makes two exceptions, both for Nx Cloud
+(section 8). For anything that `task validate`, `lint`, `test` or `build` does,
+use that command, and not the tool behind it. A document may name a native command that works on
+one project and that no `task` command covers, where it says what the command is
+for. Examples are `pnpm exec nx serve <app>`, `pnpm exec nx g …` and
+`pnpm exec nx show project <name>`.

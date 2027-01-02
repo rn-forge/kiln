@@ -1,0 +1,133 @@
+{
+  "metadata": {
+    "config_hash": "964e95d5a9845a5dc8cc054c211185986622a7c2b23e793bd28b08747f058a8a",
+    "config_provenance": {
+      "archetype.python-tool.module": {
+        "layer": "repo",
+        "value": "agentkit"
+      },
+      "archetype.python-tool.packages": {
+        "layer": "repo",
+        "value": []
+      },
+      "archetype.python-tool.raw_imports": {
+        "layer": "repo",
+        "value": []
+      },
+      "ci.doctor_full": {
+        "layer": "defaults",
+        "value": "default-branch"
+      },
+      "ci.hooks.docs": {
+        "layer": "defaults",
+        "value": []
+      },
+      "ci.hooks.setup": {
+        "layer": "defaults",
+        "value": []
+      },
+      "ci.jobs": {
+        "layer": "defaults",
+        "value": []
+      },
+      "ci.provider": {
+        "layer": "defaults",
+        "value": "github"
+      },
+      "ci.sonar": {
+        "layer": "defaults",
+        "value": true
+      },
+      "ci.sonar_coverage_exclusions": {
+        "layer": "defaults",
+        "value": []
+      },
+      "ci.sonar_exclusions": {
+        "layer": "defaults",
+        "value": []
+      },
+      "cli.commands": {
+        "layer": "repo",
+        "value": [
+          {
+            "name": "doctor",
+            "target": "agentkit.commands:doctor_all"
+          },
+          {
+            "name": "global",
+            "target": "agentkit.commands:global_app"
+          },
+          {
+            "name": "repo",
+            "target": "agentkit.commands:repo_app"
+          }
+        ]
+      },
+      "cli.default_log_level": {
+        "layer": "repo",
+        "value": "warning"
+      },
+      "cli.help": {
+        "layer": "flags",
+        "value": "The agentkit command line."
+      },
+      "cli.name": {
+        "layer": "flags",
+        "value": "agentkit"
+      },
+      "docs.external_url": {
+        "layer": "defaults",
+        "value": ""
+      },
+      "docs.profile": {
+        "layer": "flags",
+        "value": "mkdocs"
+      },
+      "docs.site_dir": {
+        "layer": "defaults",
+        "value": ".docs-site"
+      },
+      "kiln.ref": {
+        "layer": "repo",
+        "value": "883afec2d4a605862f86b7fd3cd6f86cd79fe5e0"
+      },
+      "kiln.track": {
+        "layer": "repo",
+        "value": "feature/v1"
+      },
+      "lifecycle.namespace": {
+        "layer": "repo",
+        "value": "self"
+      },
+      "lifecycle.product": {
+        "layer": "repo",
+        "value": "agentkit.product:PRODUCT"
+      },
+      "repository.archetype": {
+        "layer": "flags",
+        "value": "python-tool"
+      },
+      "repository.lifecycle": {
+        "layer": "defaults",
+        "value": true
+      },
+      "repository.name": {
+        "layer": "flags",
+        "value": "agentkit"
+      },
+      "repository.owner": {
+        "layer": "repo",
+        "value": "rn-tools"
+      },
+      "schema_version": {
+        "layer": "defaults",
+        "value": 1
+      },
+      "tasks.includes": {
+        "layer": "defaults",
+        "value": []
+      }
+    },
+    "kiln_version": "0.1.0"
+  }
+}

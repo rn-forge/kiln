@@ -1,0 +1,10 @@
+This repository is built on the rn-forge libraries, which come from pykit,
+rn-forge's repository of shared Python code. It must declare each of these as a
+runtime dependency:
+
+- `rn-forge-commons` holds what suits any program.
+- `rn-forge-cli` holds the process and command-line shape.
+{% if web %}- `rn-forge-web` holds the format of HTTP requests and responses, without a
+  framework. It needs only `rn-forge-commons`.
+- `rn-forge-{{ backend }}` builds on `rn-forge-web` for the API's framework.
+{% endif %}

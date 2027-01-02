@@ -1,0 +1,5 @@
+- **Archetype:** `python-lib`, the kind of repository this is: a uv workspace of
+  libraries that are published separately. {% if packages %}The packages are
+  {% for package in packages %}`packages/{{ package }}`{% if not loop.last %}, {% endif %}{% endfor %}{% else %}It has no packages until you add one
+  (section 2){% endif %}. Each package has its own `src/` layout, tests and
+  release tag, `<package>-v<version>`.

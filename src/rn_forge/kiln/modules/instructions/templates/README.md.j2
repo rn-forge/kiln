@@ -1,0 +1,100 @@
+# {{ name }}
+
+> **Replace this box.** Say in a short paragraph what this repository gives the
+> people who use it, and why they would want it. A made-up weather project might
+> write:
+>
+{% if docs_site %}> *Raincheck Handbook holds the design and the decisions behind the Raincheck
+> service. Read it before you change the service, or when you wonder why it
+> works the way it does.*
+{% elif workspace %}> *Raincheck is a set of Python packages for programs that depend on the
+> weather. `raincheck-forecast` fetches a forecast, and `raincheck-alerts`
+> decides whether it is worth warning someone.*
+{% elif node_lib %}> *Raincheck is a set of Angular libraries for showing the weather.
+> `@raincheck/charts` draws a forecast, and `@raincheck/icons` has a symbol for
+> each kind of sky.*
+{% elif web %}> *Raincheck tells you each morning whether to take an umbrella. It reads the
+> forecast for your street, not for the whole city.*
+{% else %}> *Raincheck tells you whether to take an umbrella. It reads the forecast for
+> your street, not for the whole city, and answers yes or no.*
+{% endif %}
+## Using it
+
+{% if docs_site %}> **Replace this box.** Say where the site is published, and which page to read
+> first. For example:
+>
+> *Read the handbook at `https://docs.raincheck.example`. If you are new here,
+> start with "How a forecast becomes a warning".*
+{% else %}> **Replace this box.** Show the shortest way to try it, and what the reader
+> should see. Start with how to install or open it. For example:
+>
+{% if workspace %}> ```python
+> from raincheck_forecast import forecast
+>
+> print(forecast("Oslo").summary)  # Rain from 14:00
+> ```
+{% elif node_lib %}> ```html
+> <raincheck-chart city="Oslo" />
+> ```
+{% elif web %}> *Open `https://raincheck.example`, enter your street and press Check. You see
+> "Take an umbrella" or "Leave it at home".*
+{% else %}> ```console
+> $ raincheck Oslo
+> Take an umbrella: rain from 14:00.
+> ```
+{% endif %}{% endif %}
+The rest of the documentation starts at [the docs home](docs/index.md).
+
+## Working here
+
+{% if web_app or node_lib %}You need `uv`, `task`, `pnpm` and the version of Node that `.nvmrc` names. After
+you clone the repository, install what it uses and run its checks:
+{% else %}You need `uv` and `task`. After you clone the repository, install what it uses
+and run its checks:
+{% endif %}
+```bash
+task setup
+task validate
+```
+
+- Run everything through `task`, so that you use the same tools and settings as
+  everyone else and as CI. `task validate` is the gate: the set of checks a
+  change must pass. [Development](docs/guides/development.md) shows the
+  everyday loop and what to do when a check fails.
+- kiln, a tool that sets up repositories to one standard and keeps their shared
+  files up to date, writes some of the files here. The first line of such a
+  file says that it was generated. Do not edit one, because `task lint` fails
+  on the edit. Change `.rn-forge/kiln/config.toml` and run `task kiln:apply`
+  instead. The rules are in
+  [.rn-forge/kiln/standard.md](.rn-forge/kiln/standard.md).
+{% if work %}- [The specs](docs/specs/index.md) show what is planned, being built and
+  finished.
+{% endif %}- [The decisions](docs/adr/index.md) say why things are the way they are.
+{% if web %}
+## Running the API
+
+{% if web_app %}`task dev` starts the API and the frontend together, and Ctrl-C stops both. To
+run only the frontend, use `task web:dev`. `task --list` names the port each one
+uses.
+
+{% endif %}{{ api_paragraph }}{% if backend_starter %}
+
+The smallest `app.py` that works uses `rn-forge-fastapi`'s standard application:
+
+```python
+from rn_forge.fastapi import AppConfig, FastApiApp
+
+app = FastApiApp(AppConfig())
+```{% endif %}
+{% endif %}
+## Conventions
+
+{% if docs_site %}- Pages are Markdown under `docs/`. `task docs:build` builds the site with
+  MkDocs in strict mode, so a broken link fails the build. There is no code to
+  build or test.
+{% elif node_lib %}- The libraries use Node 24, pnpm and Nx, with Angular, ESLint and Vitest. The
+  docs tools are Python and run through uv.
+{% else %}- Python code is for Python 3.14, in a `src/` layout. pyright checks it in
+  strict mode, and ruff lints and formats it.
+{% endif %}{% if web_app %}- The frontend uses Node 24, pnpm and Nx, with Angular, ESLint and Vitest.
+{% endif %}

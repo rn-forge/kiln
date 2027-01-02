@@ -1,0 +1,62 @@
+name: Golden render
+
+on: workflow_call
+
+jobs:
+  golden-render:
+    # Every shipped archetype x flag cell must still render.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the toolchain
+        uses: ./.github/actions/setup # zizmor: ignore[self-repository] actionlint rejects the $/ form
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install dependencies
+        run: task setup
+
+      - name: Render every golden cell
+        run: task self:golden:render
+
+  golden-validate:
+    # A cell that renders must also pass its own gate. The other cells are
+    # validated locally: `task self:golden:validate`.
+    strategy:
+      fail-fast: false
+      matrix:
+        archetype: [python-lib, python-web-app, node-lib, docs-site]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the toolchain
+        uses: ./.github/actions/setup # zizmor: ignore[self-repository] actionlint rejects the $/ form
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install dependencies
+        run: task setup
+
+      - name: Render the golden cell
+        run: task self:golden:render ARCHETYPE="$ARCHETYPE"
+        env:
+          ARCHETYPE: ${{ matrix.archetype }}
+
+      - name: Validate the golden cell
+        run: task self:golden:validate ARCHETYPE="$ARCHETYPE"
+        env:
+          ARCHETYPE: ${{ matrix.archetype }}
