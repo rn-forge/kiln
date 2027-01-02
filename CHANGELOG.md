@@ -63,6 +63,10 @@
 
 ### New
 
+- **A job of your own can wait for all of kiln's checks.** Set
+  `after_checks = true` on a `[[ci.jobs]]` entry that publishes, and it starts
+  only once every check kiln generates has finished and none failed or was
+  cancelled. Nothing changes without it.
 - **`task validate:quick` is a faster gate for while you work.** It runs `lint`,
   `typecheck` and the tests, and leaves out the docs build and the pytest
   tests you mark `slow`. Every repository with code gets it. Run

@@ -87,12 +87,11 @@ def _check_jobs(checks: frozenset[str]) -> list[str]:
     ]
 
 
-def job_needs(config: KilnConfig, checks: frozenset[str]) -> dict[str, list[str]]:
-    """The `needs` list of each `ci.yml` job whose list depends on config, by job id."""
+def generated_checks(config: KilnConfig, checks: frozenset[str]) -> list[str]:
+    """The jobs kiln generates that run before a release, by job id."""
     layout = config.manifest.layout
     node_lib = layout == "node"
     docs_site = layout == "docs"
-    release = config.release
     before = ["validate", "dependency-review"]
     if node_lib:
         before += ["test-cloud", "test-local", "smoke"]
@@ -104,6 +103,14 @@ def job_needs(config: KilnConfig, checks: frozenset[str]) -> dict[str, list[str]
     if config.ci.sonar:
         before.append("sonar")
     before += _check_jobs(checks)
+    return before
+
+
+def job_needs(config: KilnConfig, checks: frozenset[str]) -> dict[str, list[str]]:
+    """The `needs` list of each `ci.yml` job whose list depends on config, by job id."""
+    layout = config.manifest.layout
+    release = config.release
+    before = generated_checks(config, checks)
     before += [job.name for job in config.ci.jobs if job.required]
     staged = ["release", "verify-release"] if release != "none" else []
     after = list(staged)
@@ -214,6 +221,7 @@ def render(config: KilnConfig) -> list[Artifact]:
         "check_jobs": _check_jobs(checks),
         "family": family,
         "needs": job_needs(config, checks),
+        "generated_checks": generated_checks(config, checks),
         "api_dir": api.api_dir if api else None,
         "web_dir": web_ui.web_dir if web_ui else None,
         "web_project": web_project(config),

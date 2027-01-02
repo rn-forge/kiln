@@ -625,7 +625,8 @@ contents = "read"
 required = true
 ```
 
-kiln writes a job that calls your reusable workflow after `validate`.
+kiln writes a job that calls your reusable workflow. The job starts after
+`validate`, unless `after_checks` is on.
 
 | Key | Holds | Default |
 | -- | -- | -- |
@@ -635,6 +636,7 @@ kiln writes a job that calls your reusable workflow after `validate`.
 | `contents` | `read` or `write` | `read` |
 | `required` | whether `checks-ok` and `ci-ok` wait for it | `true` |
 | `scoped` | whether a docs-only change skips it | `false` |
+| `after_checks` | whether it waits for all of kiln's checks | `false` |
 
 - `name` may not be a job kiln generates.
 - `uses` is `./.github/workflows/<file>.yml`. It may not be `ci.yml` or a
@@ -644,6 +646,11 @@ kiln writes a job that calls your reusable workflow after `validate`.
   With `false` the job still runs, but nothing waits for it.
 - `scoped` is not available for `docs-site`, which has no job that tells a
   docs-only change apart.
+- Use `after_checks = true` for a job that publishes. Without it, a version
+  could be out before the secret scan fails. With it, the job starts once
+  every check kiln generates has finished, and only if none failed or was
+  cancelled. A skipped check counts as passed. The job does not wait for your
+  other declared jobs. If it also runs your tests, those tests start later.
 
 The `ci-hooks` check in `task lint` reports an action or workflow file that does
 not exist and a workflow that cannot be called. It refuses a `uses` that names a

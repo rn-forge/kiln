@@ -332,3 +332,97 @@ def test_declared_name() -> None:
     from rn_forge.kiln.modules.cicd.config import GENERATED_JOBS
 
     assert "secret-scan" in GENERATED_JOBS
+
+
+# A declared job that waits for every generated check.
+
+NOT_FAILED = (
+    "!cancelled() && !contains(needs.*.result, 'failure') "
+    "&& !contains(needs.*.result, 'cancelled')"
+)
+AFTER = "after_checks = true\n"
+
+
+def _docs_site(tmp_path: Path, extra: str) -> Path:
+    root = _root(tmp_path, ArchetypeName.DOCS_SITE, sonar=False, release="none")
+    config = root / ".rn-forge" / "kiln" / "config.toml"
+    config.write_text(config.read_text(encoding="utf-8") + extra, encoding="utf-8")
+    return root
+
+
+def test_after_checks_defaults_false() -> None:
+    assert CiJob(name="x", uses=CALL).after_checks is False
+
+
+@pytest.mark.parametrize("archetype", ARCHETYPES)
+def test_after_checks_off_renders_as_before(tmp_path: Path, archetype: str) -> None:
+    off = _write(tmp_path / "off", archetype, _job("x", "after_checks = false\n"))
+    plain = _write(tmp_path / "plain", archetype, _job("x"))
+    assert _ci(off) == _ci(plain)
+
+
+def test_after_checks_off_renders_as_before_on_docs_site(tmp_path: Path) -> None:
+    off = _docs_site(tmp_path / "off", _job("x", "after_checks = false\n"))
+    plain = _docs_site(tmp_path / "plain", _job("x"))
+    assert _ci(off) == _ci(plain)
+
+
+@pytest.mark.parametrize("archetype", ARCHETYPES)
+def test_after_checks_waits_for_every_generated_check(
+    tmp_path: Path, archetype: str
+) -> None:
+    extra = _job("x", AFTER) + _job("gate")
+    jobs = _jobs(_write(tmp_path, archetype, extra))
+    assert jobs["x"]["needs"] == _barrier(archetype, True)
+    assert {"x", "gate"} <= set(jobs["checks-ok"]["needs"])  # type: ignore[arg-type]
+
+
+def test_after_checks_runs_after_a_skipped_check_and_not_after_a_failed_one(
+    tmp_path: Path,
+) -> None:
+    jobs = _jobs(_write(tmp_path, extra=_job("x", AFTER)))
+    assert jobs["x"]["if"] == f"${{{{ {NOT_FAILED} }}}}"
+
+
+def test_after_checks_keeps_the_events(tmp_path: Path) -> None:
+    extra = _job("x", AFTER + 'events = ["pull_request", "push"]\n')
+    jobs = _jobs(_write(tmp_path, extra=extra))
+    assert jobs["x"]["if"] == (
+        f"${{{{ {NOT_FAILED} && "
+        "(github.event_name == 'pull_request' || github.event_name == 'push') }}"
+    )
+
+
+@pytest.mark.parametrize(
+    ("archetype", "scoped"),
+    [
+        (ArchetypeName.PYTHON_TOOL, "needs.plan.outputs.packages != '[]'"),
+        (ArchetypeName.NODE_LIB, "needs.validate.outputs.docs-only != 'true'"),
+    ],
+)
+def test_after_checks_keeps_scoped(tmp_path: Path, archetype: str, scoped: str) -> None:
+    extra = _job("x", AFTER + 'scoped = true\nevents = ["push"]\n')
+    job = _jobs(_write(tmp_path, archetype, extra))["x"]
+    assert job["needs"] == _barrier(archetype, True)
+    assert job["if"] == (
+        f"${{{{ {NOT_FAILED} && {scoped} && (github.event_name == 'push') }}}}"
+    )
+
+
+def test_after_checks_omits_a_check_that_is_off(tmp_path: Path) -> None:
+    jobs = _jobs(_write(tmp_path, extra=OFF + _job("x", AFTER)))
+    assert "secret-scan" not in jobs["x"]["needs"]  # type: ignore[operator]
+
+
+def test_after_checks_on_docs_site(tmp_path: Path) -> None:
+    jobs = _jobs(_docs_site(tmp_path, _job("x", AFTER)))
+    needs = jobs["x"]["needs"]
+    assert needs == [n for n in jobs["checks-ok"]["needs"] if n != "x"]  # type: ignore[attr-defined]
+    assert "secret-scan" in needs  # type: ignore[operator]
+
+
+def test_an_optional_job_can_wait_for_the_checks(tmp_path: Path) -> None:
+    extra = _job("x", "required = false\n" + AFTER)
+    jobs = _jobs(_write(tmp_path, extra=extra))
+    assert jobs["x"]["needs"] == _barrier(ArchetypeName.PYTHON_LIB, True)
+    assert "x" not in jobs["checks-ok"]["needs"]  # type: ignore[operator]

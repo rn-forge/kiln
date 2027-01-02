@@ -64,3 +64,26 @@ def test_job_needs_matches_the_rendered_workflow(tmp_path: Path, name: str) -> N
     assert expected
     for job, needs in expected.items():
         assert rendered[job]["needs"] == needs
+
+
+@pytest.mark.parametrize("name", CASES)
+def test_no_generated_check_needs_a_declared_job(tmp_path: Path, name: str) -> None:
+    root = _case(tmp_path, name)
+    path = root / ".rn-forge" / "kiln" / "config.toml"
+    path.write_text(
+        path.read_text(encoding="utf-8")
+        + '\n[[ci.jobs]]\nname = "mine"\nuses = "./.github/workflows/mine.yml"\n'
+        + "after_checks = true\n",
+        encoding="utf-8",
+    )
+    rendered = workflows.jobs(_rendered(root))
+    pending = list(rendered["mine"]["needs"])
+    assert pending
+    seen: set[str] = set()
+    while pending:
+        job = pending.pop()
+        assert job != "mine"
+        if job not in seen:
+            seen.add(job)
+            needs = rendered[job].get("needs", [])
+            pending += [needs] if isinstance(needs, str) else needs

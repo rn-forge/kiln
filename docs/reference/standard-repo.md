@@ -1581,6 +1581,7 @@ events = ["pull_request"]
 contents = "read"          # read | write
 required = true            # a failure stops the release and the merge
 scoped = false             # true skips the job on a change only to documentation
+after_checks = false       # true waits for all of kiln's checks, for a job that publishes
 
 [ci.checks]
 licenses = true            # or a table: { deny = ["GPL-*"], ignore = ["some-package"] }
@@ -1727,7 +1728,8 @@ other:
 
 #### `[[ci.jobs]]`
 
-Each entry adds a job that calls a workflow of yours after `validate`.
+Each entry adds a job that calls a workflow of yours after `validate`, or after
+all of kiln's checks when `after_checks` is on.
 
 | Key | Accepts | Default | What it does |
 | -- | -- | -- | -- |
@@ -1737,6 +1739,7 @@ Each entry adds a job that calls a workflow of yours after `validate`.
 | `contents` | `"read"`, `"write"` | `"read"` | The job's `contents` permission. Use `"write"` for a job that creates releases. |
 | `required` | `true`, `false` | `true` | Whether a failure of the job stops the release and, once you have [made `ci-ok` a required check](../runbooks/releasing.md#one-time-setup) on GitHub, the merge. |
 | `scoped` | `true`, `false` | `false` | Whether a change only to documentation skips the job. `kiln apply` refuses `true` in a `docs-site`. |
+| `after_checks` | `true`, `false` | `false` | Whether the job starts only once every check kiln generates has finished and none failed or was cancelled (a skipped one counts as passed). Use it for a job that publishes, so that no version is out before the secret scan fails. It does not wait for your other declared jobs, and a job that also runs your tests starts later. |
 
 #### `[ci.checks]`
 

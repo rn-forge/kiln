@@ -195,10 +195,10 @@ validate:
 
 {#- `flat` is a family whose scoped jobs wait on `validate` alone and skip on `docs-only`. #}
 {% macro ci_jobs(flat) -%}
-{% for job in jobs %}
+{% for job in jobs %}{% set scoped = "needs.validate.outputs.docs-only != 'true'" if flat else "needs.plan.outputs.packages != '[]'" %}{% set events = "github.event_name == '" ~ job.events | join("' || github.event_name == '") ~ "'" if job.events | length < 3 else "" %}{% set conditions = ["!cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')"] if job.after_checks else [] %}{% if job.scoped %}{% set conditions = conditions + [scoped] %}{% endif %}{% if events %}{% set conditions = conditions + ["(" ~ events ~ ")" if conditions else events] %}{% endif %}
   [[ job.name ]]:
-    needs: [[ "validate" if (not job.scoped or flat) else "[validate, plan]" ]]
-{% if job.scoped or job.events | length < 3 %}    if: ${{ {% if job.scoped %}[[ "needs.validate.outputs.docs-only != 'true'" if flat else "needs.plan.outputs.packages != '[]'" ]]{% if job.events | length < 3 %} && ({% endif %}{% endif %}{% if job.events | length < 3 %}{% for event in job.events %}github.event_name == '[[ event ]]'{% if not loop.last %} || {% endif %}{% endfor %}{% if job.scoped %}){% endif %}{% endif %} }}
+    needs: [[ "[" ~ generated_checks | join(", ") ~ "]" if job.after_checks else "[validate, plan]" if job.scoped and not flat else "validate" ]]
+{% if conditions %}    if: ${{ [[ conditions | join(" && ") ]] }}
 {% endif %}    permissions:
       contents: [[ job.contents ]]
     uses: [[ job.uses ]] # zizmor: ignore[self-repository] actionlint rejects the $/ form

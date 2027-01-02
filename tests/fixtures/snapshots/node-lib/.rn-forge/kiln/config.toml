@@ -123,8 +123,8 @@ track = "feature/v1"
 # Default: [].
 # sonar_coverage_exclusions = []
 
-# Extra jobs, each calling one reusable workflow after `validate`. Changing
-# the list rewrites `ci.yml` on `kiln apply`.
+# Extra jobs, each calling one reusable workflow after `validate`, or after all
+# of kiln's checks. Changing the list rewrites `ci.yml` on `kiln apply`.
 # jobs = []
 
 # Local actions the generated CI runs at its extension points.

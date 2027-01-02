@@ -119,7 +119,7 @@ yet, so `kiln new` creates one only with `--allow-untested`.
 | [F35.9 — Publishing from CI](../../../specs/epics/E31-E40/E35-ci/F35.9-publishing-from-ci.md) | E35 | Closed |
 | [F35.10 — CI runs every check it claims](../../../specs/epics/E31-E40/E35-ci/F35.10-ci-runs-every-check-it-claims.md) | E35 | Active |
 | [F35.11 — Coverage with parallel tests](../../../specs/epics/E31-E40/E35-ci/F35.11-coverage-with-parallel-tests.md) | E35 | Closed |
-| [F35.12 — A job of your own can wait for kiln's checks](../../../specs/epics/E31-E40/E35-ci/F35.12-a-declared-job-waits-for-other-checks.md) | E35 | New |
+| [F35.12 — A job of your own can wait for kiln's checks](../../../specs/epics/E31-E40/E35-ci/F35.12-a-declared-job-waits-for-other-checks.md) | E35 | Closed |
 | [F35.13 — One Python version, and you can move ahead of kiln](../../../specs/epics/E31-E40/E35-ci/F35.13-one-python-version.md) | E35 | New |
 | [F36.1 — The site configuration](../../../specs/epics/E31-E40/E36-docs-and-work-items/F36.1-site-configuration.md) | E36 | Closed |
 | [F36.2 — Navigation and areas](../../../specs/epics/E31-E40/E36-docs-and-work-items/F36.2-navigation.md) | E36 | Closed |

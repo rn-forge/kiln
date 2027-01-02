@@ -474,7 +474,7 @@
     }
   },
   "metadata": {
-    "config_hash": "d97f3744e044f9dff9291f43beeed4e0711666a05aea2bdb2cd343206147243b",
+    "config_hash": "ef11fc357ea71d9a63a31ed6013a400df75cd03e3a57ea9027896fdbdc875bb6",
     "kiln_ref": "feature/v1",
     "migrations": [
       "block_entries",

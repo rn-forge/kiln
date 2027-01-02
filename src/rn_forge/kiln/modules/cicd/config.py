@@ -84,7 +84,7 @@ class CiHooks(ConfigModel):
 
 
 class CiJob(ConfigModel):
-    """A repository-declared job that calls a reusable workflow after `validate`."""
+    """A repository-declared job that calls a reusable workflow after `validate`, or after all of kiln's checks."""
 
     name: str
     """The job's name in `ci.yml`: kebab-case, and not a job kiln generates.
@@ -108,6 +108,10 @@ class CiJob(ConfigModel):
     scoped: bool = False
     """`True` skips the job on a change only to documentation. Not available for
     `docs-site`."""
+    after_checks: bool = False
+    """`True` starts the job only after every check kiln generates has finished,
+    and only when none failed or was cancelled. A skipped check counts as passed.
+    Changing it rewrites the job in `ci.yml` on `kiln apply`."""
 
     @field_validator("uses")
     @classmethod
@@ -154,8 +158,8 @@ class CiConfig(ConfigModel):
     hooks: CiHooks = Field(default_factory=CiHooks)
     """Local actions the generated CI runs at its extension points."""
     jobs: list[CiJob] = Field(default_factory=list[CiJob])
-    """Extra jobs, each calling one reusable workflow after `validate`. Changing
-    the list rewrites `ci.yml` on `kiln apply`."""
+    """Extra jobs, each calling one reusable workflow after `validate`, or after all
+    of kiln's checks. Changing the list rewrites `ci.yml` on `kiln apply`."""
     checks: dict[str, bool | dict[str, object]] = Field(default_factory=dict)
     """Switches for the configurable checks: a name from the check registry set to
     a bool, or for `licenses` a table of its policy; `pip-audit` is always on and

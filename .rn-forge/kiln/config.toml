@@ -197,8 +197,8 @@ setup = [
     "./.github/actions/setup-node",
 ]
 
-# Extra jobs, each calling one reusable workflow after `validate`. Changing
-# the list rewrites `ci.yml` on `kiln apply`.
+# Extra jobs, each calling one reusable workflow after `validate`, or after all
+# of kiln's checks. Changing the list rewrites `ci.yml` on `kiln apply`.
 [[ci.jobs]]
 # The job's name in `ci.yml`: kebab-case, and not a job kiln generates.
 # Changing it renames the job on `kiln apply`.
@@ -232,6 +232,12 @@ required = true
 # `docs-site`.
 # Default: false.
 scoped = true
+
+# `True` starts the job only after every check kiln generates has finished,
+# and only when none failed or was cancelled. A skipped check counts as passed.
+# Changing it rewrites the job in `ci.yml` on `kiln apply`.
+# Default: false.
+after_checks = false
 
 # Switches for the configurable checks: a name from the check registry set to
 # a bool, or for `licenses` a table of its policy; `pip-audit` is always on and
