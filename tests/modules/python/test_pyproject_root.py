@@ -182,6 +182,44 @@ def test_pin_ruff_target_corrects_a_stale_value(tmp_path: Path) -> None:
     assert _toml(path)["tool"]["ruff"]["target-version"] == RUFF_TARGET
 
 
+def _with_target(root: Path, value: str) -> Path:
+    path = root / "pyproject.toml"
+    path.write_text(
+        _BARE + f'\n[tool.ruff]\ntarget-version = "{value}"\n', encoding="utf-8"
+    )
+    return path
+
+
+def test_pin_ruff_target_keeps_a_newer_value(tmp_path: Path) -> None:
+    root, config = _root(tmp_path, ArchetypeName.PYTHON_WEB_APP)
+    path = _with_target(root, "py399")
+    before = path.read_bytes()
+
+    assert pin_ruff_target(root, config) is False
+    assert path.read_bytes() == before
+
+
+def test_pin_ruff_target_replaces_a_value_it_cannot_read(tmp_path: Path) -> None:
+    root, config = _root(tmp_path, ArchetypeName.PYTHON_WEB_APP)
+    path = _with_target(root, "latest")
+
+    assert pin_ruff_target(root, config) is True
+    assert _toml(path)["tool"]["ruff"]["target-version"] == RUFF_TARGET
+
+
+@pytest.mark.parametrize("archetype", list(VIRTUAL))
+def test_reconcile_keeps_a_newer_ruff_target(tmp_path: Path, archetype: str) -> None:
+    root, config = _root(tmp_path, archetype)
+    path = root / "pyproject.toml"
+    path.write_text(
+        ROOT + '\n[tool.ruff]\ntarget-version = "py399"\n', encoding="utf-8"
+    )
+
+    reconcile_pyproject(root, config, Path("pyproject.toml"), root_groups(config))
+
+    assert _toml(path)["tool"]["ruff"]["target-version"] == "py399"
+
+
 def test_pin_ruff_target_leaves_a_package_root_alone(tmp_path: Path) -> None:
     root, config = _root(tmp_path, ArchetypeName.PYTHON_TOOL)
     before = (root / "pyproject.toml").read_bytes()

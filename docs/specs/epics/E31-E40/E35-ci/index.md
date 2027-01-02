@@ -38,7 +38,7 @@ F25.3, F30.4, F30.11, F30.13, F30.14
 | [F35.10 — CI runs every check it claims](F35.10-ci-runs-every-check-it-claims.md) | Active | release-1 | 5 Closed |
 | [F35.11 — Coverage with parallel tests](F35.11-coverage-with-parallel-tests.md) | Closed | release-1 | 1 Closed |
 | [F35.12 — A job of your own can wait for kiln's checks](F35.12-a-declared-job-waits-for-other-checks.md) | Closed | release-1 | 1 Closed |
-| [F35.13 — One Python version, and you can move ahead of kiln](F35.13-one-python-version.md) | New | release-1 | 2 New |
+| [F35.13 — One Python version, and you can move ahead of kiln](F35.13-one-python-version.md) | Active | release-1 | 1 New · 1 Closed |
 
 <!-- END derived features -->
 

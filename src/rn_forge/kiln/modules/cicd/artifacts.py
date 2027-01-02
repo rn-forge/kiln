@@ -25,7 +25,6 @@ from rn_forge.kiln.modules.cicd import controls, registry
 from rn_forge.kiln.modules.cicd.config import STAGES
 from rn_forge.kiln.modules.core.coverage import reuses_coverage, reuses_node_coverage
 from rn_forge.kiln.modules.core.pins import load_pins
-from rn_forge.kiln.modules.core.versions import PYTHON_VERSION
 
 __all__ = ["load_pins", "render"]
 
@@ -180,7 +179,6 @@ def render(config: KilnConfig) -> list[Artifact]:
         "workspace": workspace,
         "packages": [Path(package).name for package in members(config)],
         "internal_packages": internal_packages(config),
-        "python_version": PYTHON_VERSION,
         "site_dir": config.docs_site_dir,
         "sonar": ci.sonar,
         "sonar_exclusions": [

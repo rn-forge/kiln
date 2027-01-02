@@ -190,8 +190,9 @@ def pin_ruff_target(root: Path, config: KilnConfig, *, write: bool = True) -> bo
     """Pin a Python archetype's virtual root `[tool.ruff] target-version`; whether it changed.
 
     ruff takes its target only from `requires-python` in the file that holds its
-    configuration, and a virtual root has none. With `write=False` it answers
-    the same and writes nothing.
+    configuration, and a virtual root has none. A value newer than
+    `RUFF_TARGET` stays. With `write=False` it answers the same and writes
+    nothing.
     """
     path = root / "pyproject.toml"
     if (
@@ -203,14 +204,36 @@ def pin_ruff_target(root: Path, config: KilnConfig, *, write: bool = True) -> bo
     document = DocumentUtils.read_document(path)
     tool = document.setdefault("tool", {})
     ruff = tool.setdefault("ruff", {})
-    if ruff.get("target-version") == RUFF_TARGET:
+    current = ruff.get("target-version")
+    wanted = _ruff_target(current)
+    if current == wanted:
         return False
     if not write:
         return True
-    ruff["target-version"] = RUFF_TARGET
+    ruff["target-version"] = wanted
     DocumentUtils.write_document(path, document)
     blank_before_tables(path)
     return True
+
+
+def _ruff_target(current: object) -> str:
+    """*current* when it is a target newer than `RUFF_TARGET`, else `RUFF_TARGET`."""
+    if isinstance(current, str) and _version(current) > _version(RUFF_TARGET):
+        return current
+    return RUFF_TARGET
+
+
+def _version(target: str) -> tuple[int, int]:
+    """The (major, minor) a `py<major><minor>` *target* names, or (0, 0)."""
+    match = re.fullmatch(r"py(\d)(\d+)", target)
+    return (int(match[1]), int(match[2])) if match else (0, 0)
+
+
+def _current_ruff_target(path: Path) -> object:
+    """The `[tool.ruff] target-version` *path* has now, or `None`."""
+    document = DictUtils.as_mapping(DocumentUtils.read(path, missing_ok=True))
+    tool = DictUtils.as_mapping(document.get("tool"))
+    return DictUtils.as_mapping(tool.get("ruff")).get("target-version")
 
 
 def _remove_project(path: Path, *, write: bool = True) -> bool:
@@ -271,7 +294,9 @@ def _extra_dev(
 
 def _reconcile(target: _Target) -> None:
     path = target.path
-    updates: dict[str, object] = {"tool": _tool_table(target)}
+    updates: dict[str, object] = {
+        "tool": _tool_table(target, _current_ruff_target(path))
+    }
     if target.is_workspace_root:
         _remove_project(path)
     else:
@@ -317,7 +342,7 @@ def test_glob(*, workspace_root: bool) -> str:
     return "**/tests/*" if workspace_root else "tests/*"
 
 
-def _tool_table(target: _Target) -> dict[str, object]:
+def _tool_table(target: _Target, ruff_target: object) -> dict[str, object]:
     tests = test_glob(workspace_root=target.is_workspace_root)
     tool: dict[str, object] = {
         "pyright": {**PYRIGHT_EXPECTED, "venv": ".venv", "venvPath": target.venv_path},
@@ -330,7 +355,7 @@ def _tool_table(target: _Target) -> dict[str, object]:
             "lint": {"per-file-ignores": {tests: sorted(RUFF_TEST_IGNORES)}}
         }
         if target.is_workspace_root:
-            ruff["target-version"] = RUFF_TARGET
+            ruff["target-version"] = _ruff_target(ruff_target)
         tool["ruff"] = ruff
     if not target.is_workspace_root:
         tool["uv"] = {

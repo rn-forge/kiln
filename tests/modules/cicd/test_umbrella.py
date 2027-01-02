@@ -1,11 +1,16 @@
 """The `umbrella` job and the umbrella release."""
 
 from __future__ import annotations
+import os
+import re
+import subprocess
 import pytest
 from pathlib import Path
 from rn_forge.commons.exceptions import AppException
+from rn_forge.commons.fs.documents import YamlUtils
 from tests.modules.cicd.support import (
     ARCHETYPES,
+    SETUP_ACTION,
     _ci_jobs,
     _ci_tasks_text_of,
     _rendered,
@@ -159,15 +164,73 @@ def test_node_lib_on(tmp_path: Path) -> None:
     assert "verify-release" not in job["needs"]  # type: ignore[operator]
 
 
-def test_the_setup_action_follows_the_constant(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    root = _root(tmp_path)
-    path = ".github/actions/setup/action.yml"
-    assert 'python-version: "3.14"' in _rendered(root)[path]
+EVERY_ARCHETYPE = (
+    *UMBRELLA_ARCHETYPES,
+    ArchetypeName.NODE_LIB,
+    ArchetypeName.DOCS_SITE,
+)
+PYTHON_SETUP = tuple(a for a in EVERY_ARCHETYPE if a != ArchetypeName.NODE_LIB)
 
-    monkeypatch.setattr(
-        "rn_forge.kiln.modules.cicd.artifacts.PYTHON_VERSION", "3.99", raising=False
+
+def _setup_action(tmp_path: Path, archetype: str) -> str:
+    if archetype == ArchetypeName.DOCS_SITE:
+        root = _root(tmp_path, archetype, sonar=False, release="none")
+    else:
+        root = _sonar_root(tmp_path, archetype)
+    return _rendered(root)[SETUP_ACTION]
+
+
+def _setup_steps(text: str) -> list[dict[str, object]]:
+    return YamlUtils.load(text)["runs"]["steps"]  # type: ignore[index]
+
+
+def _version_step(steps: list[dict[str, object]]) -> dict[str, object]:
+    return next(step for step in steps if step.get("id") == "python")
+
+
+@pytest.mark.parametrize("archetype", EVERY_ARCHETYPE)
+def test_the_setup_action_names_no_python_version(
+    tmp_path: Path, archetype: str
+) -> None:
+    assert not re.search(r'python-version: "?\d', _setup_action(tmp_path, archetype))
+
+
+@pytest.mark.parametrize("archetype", PYTHON_SETUP)
+def test_the_setup_action_gives_uv_the_repository_s_version(
+    tmp_path: Path, archetype: str
+) -> None:
+    steps = _setup_steps(_setup_action(tmp_path, archetype))
+    uv = next(
+        step
+        for step in steps
+        if str(step.get("uses", "")).startswith("astral-sh/setup-uv")
     )
 
-    assert 'python-version: "3.99"' in _rendered(root)[path]
+    assert uv["with"]["python-version"] == "${{ steps.python.outputs.version }}"  # type: ignore[index]
+    assert steps.index(_version_step(steps)) < steps.index(uv)
+
+
+@pytest.mark.parametrize(
+    ("text", "version"),
+    [
+        ("3.14\n", "3.14"),
+        ("3.15.2", "3.15.2"),
+        ("# ours\n\n  3.15  # new\n3.14\n", "3.15"),
+    ],
+)
+def test_the_version_step_reads_the_file_as_uv_does(
+    tmp_path: Path, text: str, version: str
+) -> None:
+    steps = _setup_steps(_setup_action(tmp_path / "repo", ArchetypeName.PYTHON_TOOL))
+    run = str(_version_step(steps)["run"])
+    (tmp_path / ".python-version").write_text(text, encoding="utf-8")
+    output = tmp_path / "output"
+
+    subprocess.run(
+        ["bash", "-eo", "pipefail", "-c", run],
+        cwd=tmp_path,
+        env={**os.environ, "GITHUB_OUTPUT": str(output)},
+        check=True,
+    )
+
+    assert output.read_text(encoding="utf-8") == f"version={version}\n"

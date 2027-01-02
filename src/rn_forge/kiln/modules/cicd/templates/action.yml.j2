@@ -61,10 +61,10 @@ runs:
         repo-token: ${{ inputs.github-token }}
 {% else %}name: Set up the toolchain
 description: >-
-  Install the pinned interpreter and go-task, and nothing else. Every CI job
-  runs these steps right after its own checkout; a composite action is how
-  they stay one copy instead of four. The checkout cannot live in here:
-  GitHub resolves a local action from the checked-out tree.
+  Install uv, set to the Python version in `.python-version`, and go-task, and
+  nothing else. Every CI job runs these steps right after its own checkout; a
+  composite action is how they stay one copy instead of four. The checkout
+  cannot live in here: GitHub resolves a local action from the checked-out tree.
 
 inputs:
   github-token:
@@ -74,10 +74,17 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Read the Python version
+      id: python
+      # The first line that is not blank or a comment, as uv reads it.
+      run: |
+        echo "version=$(awk '!/^[ \t\r]*(#|$)/ { print $1; exit }' .python-version)" >> "$GITHUB_OUTPUT"
+      shell: bash
+
     - name: Install uv
       uses: [[ pins["setup-uv"].uses ]]@[[ pins["setup-uv"].sha ]] # [[ pins["setup-uv"].version ]]
       with:
-        python-version: "[[ python_version ]]"
+        python-version: ${{ steps.python.outputs.version }}
         enable-cache: true
         ignore-nothing-to-cache: true
         # The kiln pin lives in config.toml, so a pin change saves a fresh cache.

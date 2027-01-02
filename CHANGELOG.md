@@ -4,6 +4,9 @@
 
 ### You may have to act
 
+- **CI now uses the Python version in `.python-version`.** If yours differs from
+  the version CI used (3.14), CI moves to yours with this upgrade. Check the
+  file, and run `task sync` if you change it.
 - **Coverage now needs `pytest-cov` in every Python repository.** `kiln new` has
   always added it. If yours does not have it, add it to the `dev` group.
 - **`deps` is now a namespace kiln generates.** If a `[tasks] includes` entry of
@@ -63,6 +66,8 @@
 
 ### New
 
+- **You can move to a newer Python without waiting for kiln.** Change
+  `.python-version`, run `task sync` and push.
 - **A job of your own can wait for all of kiln's checks.** Set
   `after_checks = true` on a `[[ci.jobs]]` entry that publishes, and it starts
   only once every check kiln generates has finished and none failed or was

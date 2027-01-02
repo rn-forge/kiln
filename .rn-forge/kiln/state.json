@@ -10,7 +10,7 @@
     },
     ".github/actions/setup/action.yml": {
       "begin_marker": null,
-      "content_hash": "ab78f9d018e3d1390e280f9147e5037d622e3883a2ff56d5771bd91c97b8331c",
+      "content_hash": "7fffc2f3d2acf6df549a3e0247669abbd62d6355de24e827e1de40b7c2a9fc39",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -106,7 +106,7 @@
     },
     ".rn-forge/kiln/standard.md": {
       "begin_marker": null,
-      "content_hash": "39fe87e791b030eac71c0c127a9065a2a706f0c36bb5557f381be195169a7325",
+      "content_hash": "5683f730f20cd663bfdda86042cc9a41f2cb6095c7a2c4b3e72c8557c0de6ea6",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",

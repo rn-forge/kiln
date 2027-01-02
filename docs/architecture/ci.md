@@ -135,6 +135,20 @@ By default `kiln doctor --full`, which renders every file again and compares,
 runs in `validate` on every run. With `[ci] doctor_full = "default-branch"` it
 runs only on a push to the default branch and on a dispatch.
 
+### The Python version
+
+If CI chose its own Python, a test could fail there and pass on your machine. So
+CI runs on the version in `.python-version`, the file `uv` reads on your
+machine, and your tests run on the same Python in both places.
+
+To move to another version, change the file and run `task sync`, which may also
+change `uv.lock`. Commit both and push. You can take a newer Python before kiln
+itself does. The oldest version kiln supports is the one it writes into a new
+repository, 3.14 now.
+
+`requires-python` in `pyproject.toml` is separate. It says what people who
+install your package may run, so changing `.python-version` leaves it alone.
+
 ### The planner
 
 CI has to decide things, such as which packages a change affects. As shell

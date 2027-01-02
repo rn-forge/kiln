@@ -277,6 +277,7 @@ you configure yourself still run in their own tasks.
 | `.mdformat.toml`, `.taplo.toml`, `.yamlfmt.yaml`; `openapi-ts.config.ts` (`python-web-app` with FastAPI) | you | seeded |
 | `<repo-name>.code-workspace` | you; it starts with one relative folder, `{ "path": "." }` | seeded |
 | `pyproject.toml` | you, except a few keys described below | scaffolded |
+| `.python-version` | you; CI and `uv` use it, and it must be at least the version kiln writes in a new repository | scaffolded |
 | `src/**`, `tests/**` | you; `kiln doctor` does not police their structure | scaffolded |
 | `src/<module>/cli.toml` (`python-tool`) | kiln, copied from `config.toml` | managed |
 | `README.md` | you; it is for people, with no directive for agents | scaffolded |
@@ -321,7 +322,8 @@ The docs tree is split in the same way:
       `flake8-tidy-imports.banned-api` table. The `banned-api` check compares
       them. [Section 4](#4-the-import-boundary) says what they do.
     - `target-version`, in a Python repository whose root is a workspace with no
-      package of its own ([why](#where-the-version-lives)).
+      package of its own ([why](#where-the-version-lives)). kiln writes it,
+      keeps a newer value and raises an older one.
 
 **Changing a managed file.** Change `.rn-forge/kiln/config.toml` and run
 `task kiln:apply`.
@@ -653,7 +655,8 @@ A *virtual* workspace root is one with no package of its own. It has no
 one, and `kiln doctor` reports it (`deps.root-project`). Without that table ruff
 cannot tell which Python to target, because it reads `requires-python` only from
 the file that holds its configuration. So kiln writes
-`[tool.ruff] target-version` there instead.
+`[tool.ruff] target-version` there instead. It keeps a value newer than its own
+and raises an older one.
 
 ## 4. The import boundary
 
