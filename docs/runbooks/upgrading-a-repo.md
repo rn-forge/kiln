@@ -60,6 +60,11 @@ no `task kiln:pin`.
     then one line for each generated file, where `update` marks a changed one,
     and then the checks. The command ends without an error.
 
+    If your `.python-version` is older than the oldest Python kiln supports, the
+    upgrade raises it and prints the old and the new version, and `task setup`
+    updates `uv.lock` to match. If the file is missing, the upgrade writes it.
+    It never changes a newer version.
+
     If nothing changed, you see
     `already up to date at <sha>; nothing to validate` and you are done. If it
     ends with an error, go to [When it fails](#when-it-fails).
@@ -77,6 +82,11 @@ no `task kiln:pin`.
     files of your own. An upgrade does not change which rn-forge versions you
     depend on. The rules for those are in
     [section 3 of the standard](../reference/standard-repo.md#3-the-dependency-set).
+
+    If the upgrade raised `.python-version`, commit it and `uv.lock` with the
+    rest. `requires-python` in `pyproject.toml` stays as it is, because it says
+    what people who install your package may run, and raising it is your
+    decision.
 
     The tree was clean when you started, so everything listed is from the
     upgrade:

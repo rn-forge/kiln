@@ -207,7 +207,13 @@ def test_the_upgrade_runbook_is_listed_in_the_index() -> None:
 
     assert "](upgrading-a-repo.md)" in index
     text = page.read_text(encoding="utf-8")
-    for needle in ("task kiln:upgrade -- <ref>", "FORCE=1", "task kiln:pin"):
+    for needle in (
+        "task kiln:upgrade -- <ref>",
+        "FORCE=1",
+        "task kiln:pin",
+        ".python-version",
+        "requires-python",
+    ):
         assert needle in text, needle
 
 

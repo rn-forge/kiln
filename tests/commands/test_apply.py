@@ -954,3 +954,68 @@ def test_a_missing_importlinter_block_says_to_restore_the_markers(
     apply(force=_forced(message))
 
     assert _findings(repo, ".importlinter") == []
+
+
+def _python_version(repo: Path, text: str) -> Path:
+    path = repo / ".python-version"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def _said(capsys: pytest.CaptureFixture[str]) -> str:
+    captured = capsys.readouterr()
+    return " ".join((captured.out + captured.err).split())
+
+
+def test_apply_raises_an_old_python_version(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = _python_version(repo, "3.13\n")
+
+    apply()
+
+    assert path.read_text(encoding="utf-8") == "3.14\n"
+    assert "3.13 → 3.14" in _said(capsys)
+    apply()
+    assert "3.13 → 3.14" not in _said(capsys)
+
+
+def test_apply_writes_a_missing_python_version(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (repo / ".python-version").unlink(missing_ok=True)
+
+    apply()
+
+    assert (repo / ".python-version").read_text(encoding="utf-8") == "3.14\n"
+    assert "Python version 3.14 written to .python-version" in _said(capsys)
+
+
+def test_apply_keeps_a_newer_python_version(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = _python_version(repo, "3.99\n")
+
+    apply()
+
+    assert path.read_bytes() == b"3.99\n"
+    assert ".python-version" not in _said(capsys)
+
+
+def test_apply_says_when_it_cannot_read_the_python_version(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = _python_version(repo, "latest\n")
+
+    apply()
+
+    assert path.read_bytes() == b"latest\n"
+    assert ".python-version names no version kiln can read" in _said(capsys)
+
+
+def test_a_dry_run_leaves_an_old_python_version(repo: Path) -> None:
+    path = _python_version(repo, "3.13\n")
+
+    apply(dry_run=True)
+
+    assert path.read_bytes() == b"3.13\n"

@@ -167,7 +167,9 @@ one that is there:
   `docs/index.md` and each area's `index.md`; and the formatters' settings,
   `.mdformat.toml`, `.taplo.toml` and `.yamlfmt.yaml`.
 - `.python-version` names the Python version that `uv` and CI use. To change it,
-  edit it and run `task sync`.
+  edit it and run `task sync`. It is the one exception: `task kiln:apply`
+  raises a version older than kiln's minimum, or writes a missing file, and
+  never touches a newer one. After it raises one, run `task sync`.
 - `.rn-forge/kiln/config.toml` and `scripts/` are yours from the start.
 
 `kiln doctor`, which `task lint` runs, neither requires your files nor compares

@@ -42,9 +42,9 @@ the table below counts as Active or New in release 1:
   with code has a quick form of `task validate`. What is left is for the owner
   to check.
 - **One Python version, chosen by the repository**
-  ([F35.13](epics/E31-E40/E35-ci/F35.13-one-python-version.md)). CI overrides
-  the version in `.python-version`, so the two can differ and CI then fails.
-  It is ready for a brief.
+  ([F35.13](epics/E31-E40/E35-ci/F35.13-one-python-version.md)). This is
+  built. CI uses the version in `.python-version`. It waits for one passing CI
+  run in a repository whose version is newer than kiln's minimum.
 - **`feature/v1` on `main`, as one commit**
   ([F18.4](epics/E11-E20/E18-kiln-simplification/F18.4-one-commit-on-main.md)).
   This is the last step. The board lists it as deferred and not under

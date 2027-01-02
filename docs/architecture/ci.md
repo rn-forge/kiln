@@ -144,7 +144,9 @@ machine, and your tests run on the same Python in both places.
 To move to another version, change the file and run `task sync`, which may also
 change `uv.lock`. Commit both and push. You can take a newer Python before kiln
 itself does. The oldest version kiln supports is the one it writes into a new
-repository, 3.14 now.
+repository, 3.14 now. `kiln apply` raises an older version to that minimum and
+writes a missing file, and never touches a newer one; after an apply that raises
+it, run `task sync`.
 
 `requires-python` in `pyproject.toml` is separate. It says what people who
 install your package may run, so changing `.python-version` leaves it alone.

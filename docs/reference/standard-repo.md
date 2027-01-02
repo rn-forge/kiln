@@ -277,7 +277,7 @@ you configure yourself still run in their own tasks.
 | `.mdformat.toml`, `.taplo.toml`, `.yamlfmt.yaml`; `openapi-ts.config.ts` (`python-web-app` with FastAPI) | you | seeded |
 | `<repo-name>.code-workspace` | you; it starts with one relative folder, `{ "path": "." }` | seeded |
 | `pyproject.toml` | you, except a few keys described below | scaffolded |
-| `.python-version` | you; CI and `uv` use it, and it must be at least the version kiln writes in a new repository | scaffolded |
+| `.python-version` | you; kiln writes it when it is missing or older than the minimum, the version kiln writes in a new repository. CI and `uv` use it. `kiln apply` raises an older version to the minimum and writes a missing file, and never touches a newer one; after an apply that raises it, run `task sync` | scaffolded |
 | `src/**`, `tests/**` | you; `kiln doctor` does not police their structure | scaffolded |
 | `src/<module>/cli.toml` (`python-tool`) | kiln, copied from `config.toml` | managed |
 | `README.md` | you; it is for people, with no directive for agents | scaffolded |
@@ -1864,7 +1864,8 @@ kiln self  install  upgrade  uninstall  cleanup  status  doctor
 
 - `kiln --version` prints the version.
 - `kiln diff` takes the files to show, or none for all of them. It also shows
-  the files and blocks an apply would delete or remove.
+  the files and blocks an apply would delete or remove, and a
+  `.python-version` that an apply would raise or write.
   `kiln diff --old <path>` compares with another checkout instead, and takes
   no files.
 - `kiln upgrade --pin-only` moves only the pin.

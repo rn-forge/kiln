@@ -109,6 +109,7 @@ def busy(
     monkeypatch.chdir(root)
     git(root, "init", "-q")
     _leave_work_for_every_migration(root)
+    _write(root, ".python-version", "3.13\n")
     yield root
     console.set_mode(OutputMode.PLAIN)
 
@@ -166,6 +167,7 @@ def test_the_footprint_holds_exactly_what_an_apply_writes(
         if before.get(name) != after.get(name)
     }
     assert changed == instance.paths
+    assert Path(".python-version") in instance.paths
     assert Path("docs/untouched.md") not in instance.paths
     state = json.loads((busy / STATE_PATH).read_text(encoding="utf-8"))
     assert ".gitignore" not in state["entries"]

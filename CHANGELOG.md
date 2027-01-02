@@ -68,6 +68,10 @@
 
 - **You can move to a newer Python without waiting for kiln.** Change
   `.python-version`, run `task sync` and push.
+- **An upgrade raises a Python version that is too old.** When `.python-version`
+  is older than the oldest Python kiln supports, or missing, `kiln apply` and
+  `kiln upgrade` write that version and say so. An upgrade also updates
+  `uv.lock` to match. `requires-python` stays as it is.
 - **A job of your own can wait for all of kiln's checks.** Set
   `after_checks = true` on a `[[ci.jobs]]` entry that publishes, and it starts
   only once every check kiln generates has finished and none failed or was

@@ -16,7 +16,7 @@ from rn_forge.commons.runtime.console import console
 from rn_forge.kiln.commands import output
 from rn_forge.kiln.composition import cycle
 from rn_forge.kiln.composition.inventory import KINDS, inventory
-from rn_forge.kiln.modules.core import umbrella
+from rn_forge.kiln.modules.core import python_version, umbrella
 from rn_forge.kiln.modules.core.checks.generated import block_body
 
 __all__ = ["diff"]
@@ -35,7 +35,9 @@ def diff(
     With no PATHS, every managed and block artifact whose disk content differs
     from its fresh render is diffed, and so is every file and block an apply
     would remove because kiln no longer renders it; PATHS (generated files,
-    relative to the current directory) limit it to those files.
+    relative to the current directory) limit it to those files. A
+    `.python-version` that an apply would raise or write is shown too, and
+    PATHS may name it.
 
     `--old` is another repository's checkout: instead of diffing the artifacts,
     list every file of this (reference) repository and of that one with its
@@ -76,16 +78,23 @@ def _diff_artifacts(paths: list[Path]) -> None:
     prepared = cycle.prepare(root)
     changes = prepared.plan.changes
 
+    version_path = python_version.PATH.as_posix()
+    show_version = True
     if paths:
         wanted = {_relative(root, path): path for path in paths}
         for relative, given in wanted.items():
-            if not any(c.path == relative for c in changes):
+            if relative != version_path and not any(
+                c.path == relative for c in changes
+            ):
                 raise AppException(
                     "diff.unknown-path: {} is not a generated file", given
                 )
         changes = [c for c in changes if c.path in wanted]
+        show_version = version_path in wanted
 
     diffs = _diffs(root, changes, prepared.store.load())
+    if show_version and (text := _python_version_diff(root)):
+        diffs.append((version_path, text))
 
     def diff_text() -> None:
         for _, text in diffs:
@@ -151,3 +160,19 @@ def _removal(
             tofile=after,
         )
     )
+
+
+def _python_version_diff(root: Path) -> str:
+    """The diff an apply would make to `.python-version`; `""` if it writes nothing."""
+    found = python_version.read(root)
+    if not found.raised:
+        return ""
+    name = python_version.PATH.as_posix()
+    lines = difflib.unified_diff(
+        found.before.splitlines(keepends=True),
+        found.after.splitlines(keepends=True),
+        fromfile="/dev/null" if found.current is None else name,
+        tofile=name,
+    )
+    # A file may end without a newline, which would run two lines together.
+    return "".join(line if line.endswith("\n") else f"{line}\n" for line in lines)

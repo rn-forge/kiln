@@ -496,6 +496,47 @@ def test_target_restores_pin_files_and_lock_after_failed_validate(
     assert ignored.read_text(encoding="utf-8") == "keep me"
 
 
+def _commit_old_python_version(root: Path) -> None:
+    (root / ".python-version").write_text("3.13\n", encoding="utf-8")
+    _commit(root, "old python version")
+
+
+def test_target_raises_an_old_python_version_before_the_gate(
+    repo: Repo, kiln_remote_sha: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _commit_old_python_version(repo.root)
+    capsys.readouterr()
+
+    def observe_writes() -> None:
+        assert (repo.root / ".python-version").read_bytes() == b"3.14\n"
+        assert ("task", "setup") in repo.task_calls
+
+    repo.before_validate = observe_writes
+    upgrade(target_ref=kiln_remote_sha)
+
+    captured = capsys.readouterr()
+    assert "3.13 → 3.14" in " ".join((captured.out + captured.err).split())
+
+
+def test_target_restores_an_old_python_version_after_failed_validate(
+    repo: Repo, kiln_remote_sha: str
+) -> None:
+    _commit_old_python_version(repo.root)
+    before = _files(repo.root)
+
+    def observe_writes() -> None:
+        assert (repo.root / ".python-version").read_bytes() == b"3.14\n"
+        assert (repo.root / LOCK).read_text(encoding="utf-8") == "new lock"
+
+    repo.before_validate = observe_writes
+    repo.update_lock = True
+    repo.exit_codes[("task", "validate")] = [1]
+    with pytest.raises(AppException, match="upgrade.failed: task validate failed"):
+        upgrade(target_ref=kiln_remote_sha)
+
+    assert _files(repo.root) == before
+
+
 def _commit_files(root: Path, *names: str) -> None:
     for name in names:
         path = root / name

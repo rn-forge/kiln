@@ -317,3 +317,42 @@ def test_old_is_an_option() -> None:
         "json",
     ]
     assert "--old" in (diff.__doc__ or "")
+
+
+def test_diff_shows_a_python_version_an_apply_would_raise(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = repo / ".python-version"
+    path.write_text("3.13\n", encoding="utf-8")
+
+    lines = _diff_rows(capsys)[".python-version"].splitlines()
+
+    assert lines[:2] == ["--- .python-version", "+++ .python-version"]
+    assert lines[3:] == ["-3.13", "+3.14"]
+    assert path.read_bytes() == b"3.13\n"
+
+
+def test_diff_takes_python_version_as_a_path(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = repo / ".python-version"
+    path.write_text("3.14\n", encoding="utf-8")
+    _edit_taskfile(repo)
+
+    diff([Path(".python-version")])
+    assert capsys.readouterr().out == ""
+
+    path.write_text("3.13\n", encoding="utf-8")
+    rows = _diff_rows(capsys, [Path(".python-version")])
+    assert list(rows) == [".python-version"]
+
+
+def test_diff_shows_a_missing_python_version_as_new(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (repo / ".python-version").unlink(missing_ok=True)
+
+    lines = _diff_rows(capsys)[".python-version"].splitlines()
+
+    assert lines[:2] == ["--- /dev/null", "+++ .python-version"]
+    assert lines[3:] == ["+3.14"]
